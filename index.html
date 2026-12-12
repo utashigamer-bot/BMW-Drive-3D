@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HomeForge 3D — Éditeur de maison 3D</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: "Segoe UI", system-ui, Arial, sans-serif; background: #10151d; color: #e8edf4; overflow: hidden; }
+  #app { display: flex; height: 100%; }
+  #panel {
+    width: 300px; min-width: 300px; background: #171e29; border-right: 1px solid #263144;
+    padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; z-index: 10;
+  }
+  #panel h1 { font-size: 20px; letter-spacing: .3px; }
+  #panel h1 span { color: #f59e0b; }
+  #panel .sub { font-size: 12px; color: #93a3b8; margin-top: 2px; }
+  .group { background: #1d2736; border: 1px solid #2a3850; border-radius: 10px; padding: 10px; }
+  .group h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #93a3b8; margin-bottom: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    background: #26344a; color: #e8edf4; border: 1px solid #354a6b; border-radius: 8px;
+    padding: 8px 10px; font-size: 13px; cursor: pointer; flex: 1 1 auto;
+  }
+  button:hover { background: #2f415f; }
+  button.primary { background: #b45309; border-color: #d97706; }
+  button.primary:hover { background: #d97706; }
+  button.active { background: #2563eb; border-color: #3b82f6; }
+  button.danger { background: #7f1d1d; border-color: #b91c1c; }
+  label.field { display: block; font-size: 12px; color: #aebccf; margin: 8px 0 3px; }
+  label.field b { color: #fbbf24; float: right; font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: #f59e0b; }
+  input[type="color"] { width: 100%; height: 32px; border: none; background: none; cursor: pointer; }
+  #selection-empty { font-size: 13px; color: #93a3b8; line-height: 1.5; }
+  #scene-wrap { flex: 1; position: relative; min-width: 0; }
+  #scene { position: absolute; inset: 0; touch-action: none; }
+  #hint {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+    background: rgba(13,18,27,.85); border: 1px solid #2a3850; border-radius: 999px;
+    padding: 6px 14px; font-size: 12px; color: #c4d0e0; white-space: nowrap; pointer-events: none;
+    max-width: 94%; overflow: hidden; text-overflow: ellipsis;
+  }
+  #toast {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%) translateY(-70px);
+    background: #14532d; border: 1px solid #22c55e; color: #dcfce7; border-radius: 10px;
+    padding: 9px 16px; font-size: 13px; transition: transform .3s; pointer-events: none; z-index: 20;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  @media (max-width: 760px) {
+    #app { flex-direction: column; }
+    #scene-wrap { order: 1; flex: 1; }
+    #panel { order: 2; width: 100%; min-width: 0; max-height: 46%; border-right: none; border-top: 1px solid #263144; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Home<span>Forge</span> 3D</h1>
+      <div class="sub">Conçois ta maison en 3D, aux vraies dimensions (en mètres).</div>
+    </div>
+
+    <div class="group">
+      <h2>Construire</h2>
+      <div class="row">
+        <button id="btn-wall" class="primary">+ Mur</button>
+        <button id="btn-window">+ Fenêtre</button>
+        <button id="btn-door">+ Porte</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="btn-roof">Toit : non</button>
+        <button id="btn-view">Vue : 3D</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Meubles (clique pour ajouter)</h2>
+      <div class="row" id="catalog"></div>
+    </div>
+
+    <div class="group" id="selection-box">
+      <h2>Sélection</h2>
+      <div id="selection-empty">Clique sur un mur, une fenêtre, une porte ou un meuble pour le modifier. Glisse-le pour le déplacer.</div>
+      <div id="selection-fields"></div>
+    </div>
+
+    <div class="group">
+      <h2>Projet</h2>
+      <div class="row">
+        <button id="btn-save" class="primary">Sauvegarder</button>
+        <button id="btn-export">Exporter JSON</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="btn-reset">Maison d'exemple</button>
+        <button id="btn-clear" class="danger">Tout effacer</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="scene-wrap">
+    <div id="scene"></div>
+    <div id="toast"></div>
+    <div id="hint">Glisser : tourner la caméra · Molette / pincer : zoomer · Cliquer un élément : le sélectionner et le déplacer</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js"></script>
+<script>
+"use strict";
+
+/* ---------- Données ---------- */
+var uid = 1;
+function nextId() { return uid++; }
+
+var CATALOG = {
+  canape:   { label: "Canapé",   w: 2.0, d: 0.9, h: 0.85, color: 0x4f6f9f },
+  table:    { label: "Table",    w: 1.6, d: 0.9, h: 0.75, color: 0x9a6b43 },
+  chaise:   { label: "Chaise",   w: 0.45, d: 0.45, h: 0.9, color: 0x7a5230 },
+  lit:      { label: "Lit",      w: 1.6, d: 2.0, h: 0.55, color: 0xd8dee8 },
+  armoire:  { label: "Armoire",  w: 1.5, d: 0.6, h: 2.1, color: 0x8a6844 },
+  bureau:   { label: "Bureau",   w: 1.4, d: 0.7, h: 0.75, color: 0x5b6b7f },
+  tv:       { label: "Meuble TV", w: 1.8, d: 0.45, h: 0.5, color: 0x2b3442 },
+  cuisine:  { label: "Cuisine",  w: 2.4, d: 0.65, h: 0.92, color: 0xe3e8ef },
+  baignoire:{ label: "Baignoire", w: 1.7, d: 0.75, h: 0.6, color: 0xf2f5f9 },
+  plante:   { label: "Plante",   w: 0.45, d: 0.45, h: 1.1, color: 0x2e7d46 }
+};
+
+function exampleHouse() {
+  uid = 1;
+  var walls = [
+    { id: nextId(), x: 0,    z: -3,   length: 8,   height: 2.6, angle: 0,   color: "#e8e0d0" },
+    { id: nextId(), x: 0,    z: 3,    length: 8,   height: 2.6, angle: 0,   color: "#e8e0d0" },
+    { id: nextId(), x: -4,   z: 0,    length: 6,   height: 2.6, angle: 90,  color: "#e8e0d0" },
+    { id: nextId(), x: 4,    z: 0,    length: 6,   height: 2.6, angle: 90,  color: "#e8e0d0" },
+    { id: nextId(), x: 0.5,  z: -0.8, length: 4.4, height: 2.6, angle: 90,  color: "#dfe6ee" }
+  ];
+  var openings = [
+    { id: nextId(), wallId: walls[1].id, type: "door",   width: 0.95, height: 2.1, offset: -2.4 },
+    { id: nextId(), wallId: walls[1].id, type: "window", width: 1.8,  height: 1.3, offset: 1.4 },
+    { id: nextId(), wallId: walls[0].id, type: "window", width: 1.4,  height: 1.2, offset: -2 },
+    { id: nextId(), wallId: walls[0].id, type: "window", width: 1.4,  height: 1.2, offset: 2.2 },
+    { id: nextId(), wallId: walls[3].id, type: "window", width: 1.2,  height: 1.2, offset: 0 }
+  ];
+  var furniture = [
+    { id: nextId(), type: "canape",  x: 2.1,  z: 1.9,  rotation: 180 },
+    { id: nextId(), type: "tv",      x: 2.1,  z: 0.2,  rotation: 0 },
+    { id: nextId(), type: "table",   x: -2.4, z: 1.4,  rotation: 0 },
+    { id: nextId(), type: "chaise",  x: -2.4, z: 0.6,  rotation: 180 },
+    { id: nextId(), type: "chaise",  x: -2.4, z: 2.2,  rotation: 0 },
+    { id: nextId(), type: "cuisine", x: -2.6, z: -2.55, rotation: 0 },
+    { id: nextId(), type: "lit",     x: 2.6,  z: -1.8, rotation: 90 },
+    { id: nextId(), type: "armoire", x: 1.0,  z: -2.6, rotation: 0 },
+    { id: nextId(), type: "plante",  x: -3.5, z: 2.5,  rotation: 0 }
+  ];
+  return { walls: walls, openings: openings, furniture: furniture, roof: true };
+}
+
+var state = exampleHouse();
+var selected = null; // { kind: "wall"|"opening"|"furniture", id: number }
+
+/* ---------- Scène Three.js ---------- */
+var wrap = document.getElementById("scene");
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc7e8);
+scene.fog = new THREE.Fog(0x9fc7e8, 45, 110);
+
+var camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
+var cam = { theta: 0.7, phi: 0.95, radius: 17, tx: 0, tz: 0, plan: false };
+
+var renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x6a7a5a, 0.85));
+var sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(14, 20, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+scene.add(sun);
+
+/* Sol : pelouse + dalle + grille (1 carreau = 1 m) */
+var grass = new THREE.Mesh(
+  new THREE.PlaneGeometry(90, 90),
+  new THREE.MeshLambertMaterial({ color: 0x6fae56 })
+);
+grass.rotation.x = -Math.PI / 2;
+grass.position.y = -0.02;
+grass.receiveShadow = true;
+scene.add(grass);
+
+var grid = new THREE.GridHelper(40, 40, 0xffffff, 0xffffff);
+grid.material.transparent = true;
+grid.material.opacity = 0.16;
+grid.position.y = 0.001;
+scene.add(grid);
+
+var houseGroup = new THREE.Group();
+scene.add(houseGroup);
+var pickables = [];
+
+function mat(color) { return new THREE.MeshLambertMaterial({ color: color }); }
+
+function box(w, h, d, color, x, y, z) {
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+var WALL_T = 0.18; // épaisseur des murs (m)
+
+/* Construit un mur avec ses ouvertures (vrais trous : segments + linteau + appui) */
+function buildWall(wall) {
+  var g = new THREE.Group();
+  g.position.set(wall.x, 0, wall.z);
+  g.rotation.y = -wall.angle * Math.PI / 180;
+  var L = wall.length, H = wall.height;
+  var color = new THREE.Color(wall.color).getHex();
+  var ops = state.openings.filter(function (o) { return o.wallId === wall.id; })
+    .map(function (o) {
+      var half = Math.min(o.width / 2, L / 2);
+      var c = Math.max(-L / 2 + half, Math.min(L / 2 - half, o.offset));
+      var sill = o.type === "window" ? 0.9 : 0;
+      var top = Math.min(H, sill + o.height);
+      return { o: o, from: c - half, to: c + half, sill: sill, top: top, c: c };
+    })
+    .sort(function (a, b) { return a.from - b.from; });
+
+  function segment(from, to, y0, y1) {
+    var len = to - from;
+    if (len <= 0.01 || y1 - y0 <= 0.01) return;
+    var m = box(len, y1 - y0, WALL_T, color, (from + to) / 2, (y0 + y1) / 2, 0);
+    m.userData = { kind: "wall", id: wall.id };
+    g.add(m); pickables.push(m);
+  }
+
+  var cursor = -L / 2;
+  ops.forEach(function (op) {
+    segment(cursor, op.from, 0, H);
+    segment(op.from, op.to, 0, op.sill);       // sous la fenêtre
+    segment(op.from, op.to, op.top, H);        // linteau au-dessus
+    cursor = Math.max(cursor, op.to);
+
+    var w = op.to - op.from, h = op.top - op.sill, cy = (op.top + op.sill) / 2;
+    if (op.o.type === "window") {
+      var glass = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, 0.04),
+        new THREE.MeshPhongMaterial({ color: 0x9fd4f2, transparent: true, opacity: 0.45, shininess: 120 })
+      );
+      glass.position.set(op.c, cy, 0);
+      glass.userData = { kind: "opening", id: op.o.id };
+      g.add(glass); pickables.push(glass);
+      // cadre
+      var fc = 0xf5f5f5, ft = 0.06;
+      [[w + ft, ft, op.c, op.top], [w + ft, ft, op.c, op.sill]].forEach(function (p) {
+        g.add(box(p[0], p[1], WALL_T + 0.04, fc, p[2], p[3], 0));
+      });
+      [[op.from], [op.to], [op.c]].forEach(function (p) {
+        g.add(box(ft, h, WALL_T + 0.04, fc, p[0], cy, 0));
+      });
+    } else {
+      var door = box(w, h, 0.07, 0x7c4a26, op.c, cy, 0);
+      door.userData = { kind: "opening", id: op.o.id };
+      g.add(door); pickables.push(door);
+      var knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), mat(0xd9b23c));
+      knob.position.set(op.c + w / 2 - 0.12, 1.05, 0.08);
+      g.add(knob);
+    }
+  });
+  segment(cursor, L / 2, 0, H);
+  return g;
+}
+
+function buildFurniture(f) {
+  var def = CATALOG[f.type];
+  var g = new THREE.Group();
+  g.position.set(f.x, 0, f.z);
+  g.rotation.y = -f.rotation * Math.PI / 180;
+  var main = box(def.w, def.h, def.d, def.color, 0, def.h / 2, 0);
+  main.userData = { kind: "furniture", id: f.id };
+  g.add(main); pickables.push(main);
+
+  if (f.type === "canape") {
+    g.add(box(def.w, 0.45, 0.22, 0x42597a, 0, def.h + 0.1, -def.d / 2 + 0.11));
+    g.add(box(0.22, 0.3, def.d, 0x42597a, -def.w / 2 + 0.11, def.h, 0));
+    g.add(box(0.22, 0.3, def.d, 0x42597a, def.w / 2 - 0.11, def.h, 0));
+  } else if (f.type === "lit") {
+    g.add(box(def.w, 0.18, def.d * 0.62, 0x7fa6c9, 0, def.h + 0.06, def.d * 0.16));
+    g.add(box(def.w * 0.8, 0.12, 0.4, 0xffffff, 0, def.h + 0.05, -def.d / 2 + 0.3));
+    g.add(box(def.w, 0.7, 0.08, 0x8a6844, 0, 0.55, -def.d / 2));
+  } else if (f.type === "tv") {
+    var screen = box(1.5, 0.85, 0.05, 0x11161f, 0, def.h + 0.55, 0);
+    screen.userData = { kind: "furniture", id: f.id };
+    g.add(screen); pickables.push(screen);
+  } else if (f.type === "plante") {
+    var leaves = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 12), mat(0x2e7d46));
+    leaves.position.y = def.h + 0.25; leaves.castShadow = true;
+    leaves.userData = { kind: "furniture", id: f.id };
+    g.add(leaves); pickables.push(leaves);
+    g.add(box(0.34, 0.4, 0.34, 0xb0603a, 0, 0.2, 0));
+  } else if (f.type === "table" || f.type === "bureau") {
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) {
+      g.add(box(0.07, def.h, 0.07, 0x5d4630, s[0] * (def.w / 2 - 0.08), def.h / 2, s[1] * (def.d / 2 - 0.08)));
+    });
+  } else if (f.type === "chaise") {
+    g.add(box(def.w, 0.55, 0.06, 0x6b4a2c, 0, def.h, -def.d / 2 + 0.03));
+  }
+  return g;
+}
+
+function buildRoof() {
+  if (!state.walls.length) return null;
+  var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, maxH = 0;
+  state.walls.forEach(function (w) {
+    var a = w.angle * Math.PI / 180;
+    var dx = Math.cos(a) * w.length / 2, dz = Math.sin(a) * w.length / 2;
+    minX = Math.min(minX, w.x - Math.abs(dx)); maxX = Math.max(maxX, w.x + Math.abs(dx));
+    minZ = Math.min(minZ, w.z - Math.abs(dz)); maxZ = Math.max(maxZ, w.z + Math.abs(dz));
+    maxH = Math.max(maxH, w.height);
+  });
+  var g = new THREE.Group();
+  var wdt = (maxX - minX) + 0.7, dep = (maxZ - minZ) + 0.7;
+  var cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  var rise = Math.min(2.2, dep * 0.32);
+  var slopeLen = Math.sqrt(Math.pow(dep / 2, 2) + rise * rise);
+  var ang = Math.atan2(rise, dep / 2);
+  [-1, 1].forEach(function (s) {
+    var panel = box(wdt, 0.12, slopeLen, 0x9a4438, cx, maxH + rise / 2, cz + s * dep / 4);
+    panel.rotation.x = s * ang;
+    g.add(panel);
+  });
+  return g;
+}
+
+function rebuild() {
+  while (houseGroup.children.length) houseGroup.remove(houseGroup.children[0]);
+  pickables = [];
+  // dalle au sol sous la maison
+  if (state.walls.length) {
+    var xs = state.walls.map(function (w) { return w.x; });
+    var zs = state.walls.map(function (w) { return w.z; });
+    var slab = box(11, 0.08, 9, 0xcbbfa8, (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, 0.02,
+                   (Math.min.apply(null, zs) + Math.max.apply(null, zs)) / 2);
+    slab.castShadow = false;
+    houseGroup.add(slab);
+  }
+  state.walls.forEach(function (w) { houseGroup.add(buildWall(w)); });
+  state.furniture.forEach(function (f) { houseGroup.add(buildFurniture(f)); });
+  if (state.roof) { var r = buildRoof(); if (r) houseGroup.add(r); }
+  highlight();
+}
+
+var highlightBox = null;
+function highlight() {
+  if (highlightBox) { scene.remove(highlightBox); highlightBox = null; }
+  if (!selected) return;
+  var obj = findSelected();
+  if (!obj) return;
+  var bb = new THREE.Box3();
+  pickables.filter(function (p) { return p.userData.kind === selected.kind && p.userData.id === selected.id; })
+    .forEach(function (p) { bb.expandByObject(p); });
+  if (bb.isEmpty()) return;
+  highlightBox = new THREE.Box3Helper(bb, 0xf59e0b);
+  scene.add(highlightBox);
+}
+
+/* ---------- Caméra (orbite maison, tactile inclus) ---------- */
+function updateCamera() {
+  if (cam.plan) {
+    camera.position.set(cam.tx, cam.radius + 6, cam.tz + 0.01);
+  } else {
+    camera.position.set(
+      cam.tx + cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta),
+      cam.radius * Math.cos(cam.phi),
+      cam.tz + cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta)
+    );
+  }
+  camera.lookAt(cam.tx, 0.6, cam.tz);
+}
+
+function resize() {
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize);
+
+(function animate() {
+  requestAnimationFrame(animate);
+  updateCamera();
+  renderer.render(scene, camera);
+})();
+
+/* ---------- Interactions pointeur ---------- */
+var raycaster = new THREE.Raycaster();
+var pointers = {};
+var drag = null; // { mode: "camera"|"move"|"pinch", ... }
+
+function pickAt(clientX, clientY) {
+  var rect = renderer.domElement.getBoundingClientRect();
+  var ndc = new THREE.Vector2(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1
+  );
+  raycaster.setFromCamera(ndc, camera);
+  var hits = raycaster.intersectObjects(pickables, false);
+  return hits.length ? hits[0].object.userData : null;
+}
+
+function groundPoint(clientX, clientY) {
+  var rect = renderer.domElement.getBoundingClientRect();
+  var ndc = new THREE.Vector2(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1
+  );
+  raycaster.setFromCamera(ndc, camera);
+  var plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  var pt = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(plane, pt) ? pt : null;
+}
+
+renderer.domElement.addEventListener("pointerdown", function (e) {
+  renderer.domElement.setPointerCapture(e.pointerId);
+  pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if (Object.keys(pointers).length === 2) {
+    var pts = Object.values(pointers);
+    drag = { mode: "pinch", dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) };
+    return;
+  }
+  var hit = pickAt(e.clientX, e.clientY);
+  if (hit) {
+    select(hit.kind, hit.id);
+    var pt = groundPoint(e.clientX, e.clientY);
+    var obj = findSelected();
+    if (pt && obj && hit.kind !== "opening") {
+      drag = { mode: "move", dx: obj.x - pt.x, dz: obj.z - pt.z, moved: false };
+    } else {
+      drag = { mode: "camera", x: e.clientX, y: e.clientY };
+    }
+  } else {
+    drag = { mode: "camera", x: e.clientX, y: e.clientY, empty: true };
+  }
+});
+
+renderer.domElement.addEventListener("pointermove", function (e) {
+  if (!pointers[e.pointerId] || !drag) return;
+  pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if (drag.mode === "pinch") {
+    var pts = Object.values(pointers);
+    if (pts.length === 2) {
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      cam.radius = Math.max(5, Math.min(45, cam.radius * drag.dist / Math.max(d, 1)));
+      drag.dist = d;
+    }
+    return;
+  }
+  if (drag.mode === "camera") {
+    cam.theta -= (e.clientX - drag.x) * 0.006;
+    if (!cam.plan) cam.phi = Math.max(0.15, Math.min(1.45, cam.phi - (e.clientY - drag.y) * 0.006));
+    drag.x = e.clientX; drag.y = e.clientY; drag.moved = true;
+  } else if (drag.mode === "move") {
+    var pt = groundPoint(e.clientX, e.clientY);
+    var obj = findSelected();
+    if (pt && obj) {
+      obj.x = Math.round((pt.x + drag.dx) * 10) / 10;
+      obj.z = Math.round((pt.z + drag.dz) * 10) / 10;
+      drag.moved = true;
+      rebuild();
+    }
+  }
+});
+
+function endPointer(e) {
+  delete pointers[e.pointerId];
+  if (drag && drag.mode === "camera" && drag.empty && !drag.moved) select(null);
+  if (Object.keys(pointers).length === 0) drag = null;
+}
+renderer.domElement.addEventListener("pointerup", endPointer);
+renderer.domElement.addEventListener("pointercancel", endPointer);
+renderer.domElement.addEventListener("wheel", function (e) {
+  e.preventDefault();
+  cam.radius = Math.max(5, Math.min(45, cam.radius * (e.deltaY > 0 ? 1.1 : 0.9)));
+}, { passive: false });
+
+/* ---------- Sélection et panneau de réglages ---------- */
+function findSelected() {
+  if (!selected) return null;
+  var list = selected.kind === "wall" ? state.walls
+    : selected.kind === "opening" ? state.openings : state.furniture;
+  return list.find(function (o) { return o.id === selected.id; }) || null;
+}
+
+function select(kind, id) {
+  selected = kind ? { kind: kind, id: id } : null;
+  renderSelection();
+  highlight();
+}
+
+function slider(label, value, min, max, step, unit, onInput) {
+  var wrapEl = document.createElement("div");
+  var lab = document.createElement("label");
+  lab.className = "field";
+  lab.innerHTML = label + " <b>" + value.toFixed(2).replace(/\.?0+$/, "") + " " + unit + "</b>";
+  var input = document.createElement("input");
+  input.type = "range"; input.min = min; input.max = max; input.step = step; input.value = value;
+  input.addEventListener("input", function () {
+    var v = parseFloat(input.value);
+    lab.querySelector("b").textContent = v.toFixed(2).replace(/\.?0+$/, "") + " " + unit;
+    onInput(v);
+    rebuild();
+  });
+  wrapEl.appendChild(lab);
+  wrapEl.appendChild(input);
+  return wrapEl;
+}
+
+function renderSelection() {
+  var empty = document.getElementById("selection-empty");
+  var fields = document.getElementById("selection-fields");
+  fields.innerHTML = "";
+  var obj = findSelected();
+  if (!obj) { empty.style.display = "block"; return; }
+  empty.style.display = "none";
+
+  var title = document.createElement("div");
+  title.style.cssText = "font-size:14px;font-weight:600;margin-bottom:4px";
+  title.textContent = selected.kind === "wall" ? "Mur"
+    : selected.kind === "opening" ? (obj.type === "window" ? "Fenêtre" : "Porte")
+    : CATALOG[obj.type].label;
+  fields.appendChild(title);
+
+  if (selected.kind === "wall") {
+    fields.appendChild(slider("Longueur", obj.length, 0.5, 15, 0.1, "m", function (v) { obj.length = v; }));
+    fields.appendChild(slider("Hauteur", obj.height, 1, 4, 0.05, "m", function (v) { obj.height = v; }));
+    fields.appendChild(slider("Angle", obj.angle, 0, 180, 5, "°", function (v) { obj.angle = v; }));
+    var lab = document.createElement("label");
+    lab.className = "field"; lab.textContent = "Couleur du mur";
+    var color = document.createElement("input");
+    color.type = "color"; color.value = obj.color;
+    color.addEventListener("input", function () { obj.color = color.value; rebuild(); });
+    fields.appendChild(lab); fields.appendChild(color);
+  } else if (selected.kind === "opening") {
+    fields.appendChild(slider("Largeur", obj.width, 0.4, 4, 0.05, "m", function (v) { obj.width = v; }));
+    fields.appendChild(slider("Hauteur", obj.height, 0.4, 2.4, 0.05, "m", function (v) { obj.height = v; }));
+    fields.appendChild(slider("Position sur le mur", obj.offset, -5, 5, 0.1, "m", function (v) { obj.offset = v; }));
+  } else {
+    fields.appendChild(slider("Rotation", obj.rotation, 0, 360, 15, "°", function (v) { obj.rotation = v; }));
+  }
+
+  var del = document.createElement("button");
+  del.className = "danger";
+  del.style.cssText = "width:100%;margin-top:12px";
+  del.textContent = "Supprimer";
+  del.addEventListener("click", function () {
+    if (selected.kind === "wall") {
+      state.walls = state.walls.filter(function (w) { return w.id !== obj.id; });
+      state.openings = state.openings.filter(function (o) { return o.wallId !== obj.id; });
+    } else if (selected.kind === "opening") {
+      state.openings = state.openings.filter(function (o) { return o.id !== obj.id; });
+    } else {
+      state.furniture = state.furniture.filter(function (f) { return f.id !== obj.id; });
+    }
+    select(null);
+    rebuild();
+    toast("Élément supprimé");
+  });
+  fields.appendChild(del);
+}
+
+/* ---------- Boutons ---------- */
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(function () { t.classList.remove("show"); }, 2200);
+}
+
+document.getElementById("btn-wall").addEventListener("click", function () {
+  var w = { id: nextId(), x: 0, z: 5, length: 4, height: 2.6, angle: 0, color: "#e8e0d0" };
+  state.walls.push(w);
+  rebuild(); select("wall", w.id);
+  toast("Mur ajouté : glisse-le, puis règle sa longueur");
+});
+
+function addOpening(type) {
+  var wall = (selected && selected.kind === "wall") ? findSelected() : state.walls[state.walls.length - 1];
+  if (!wall) { toast("Ajoute d'abord un mur !"); return; }
+  var o = {
+    id: nextId(), wallId: wall.id, type: type,
+    width: type === "window" ? 1.4 : 0.95,
+    height: type === "window" ? 1.2 : 2.1,
+    offset: 0
+  };
+  state.openings.push(o);
+  rebuild(); select("opening", o.id);
+  toast((type === "window" ? "Fenêtre" : "Porte") + " ajoutée sur le mur");
+}
+document.getElementById("btn-window").addEventListener("click", function () { addOpening("window"); });
+document.getElementById("btn-door").addEventListener("click", function () { addOpening("door"); });
+
+var roofBtn = document.getElementById("btn-roof");
+function syncRoofBtn() { roofBtn.textContent = "Toit : " + (state.roof ? "oui" : "non"); roofBtn.classList.toggle("active", state.roof); }
+roofBtn.addEventListener("click", function () { state.roof = !state.roof; syncRoofBtn(); rebuild(); });
+
+var viewBtn = document.getElementById("btn-view");
+viewBtn.addEventListener("click", function () {
+  cam.plan = !cam.plan;
+  viewBtn.textContent = "Vue : " + (cam.plan ? "Plan" : "3D");
+  viewBtn.classList.toggle("active", cam.plan);
+});
+
+var catalogEl = document.getElementById("catalog");
+Object.keys(CATALOG).forEach(function (key) {
+  var b = document.createElement("button");
+  b.textContent = CATALOG[key].label;
+  b.addEventListener("click", function () {
+    var f = { id: nextId(), type: key, x: 0, z: 0, rotation: 0 };
+    state.furniture.push(f);
+    rebuild(); select("furniture", f.id);
+    toast(CATALOG[key].label + " ajouté : glisse-le à sa place");
+  });
+  catalogEl.appendChild(b);
+});
+
+document.getElementById("btn-save").addEventListener("click", function () {
+  try {
+    localStorage.setItem("homeforge3d", JSON.stringify(state));
+    toast("Projet sauvegardé dans ce navigateur");
+  } catch (err) {
+    toast("Sauvegarde impossible ici, utilise l'export JSON");
+  }
+});
+
+document.getElementById("btn-export").addEventListener("click", function () {
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "homeforge3d-maison.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Plan exporté en JSON");
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  state = exampleHouse();
+  select(null); syncRoofBtn(); rebuild();
+  toast("Maison d'exemple restaurée");
+});
+
+document.getElementById("btn-clear").addEventListener("click", function () {
+  state = { walls: [], openings: [], furniture: [], roof: false };
+  select(null); syncRoofBtn(); rebuild();
+  toast("Terrain vide : à toi de construire !");
+});
+
+/* ---------- Démarrage : recharge la sauvegarde si elle existe ---------- */
+try {
+  var saved = localStorage.getItem("homeforge3d");
+  if (saved) {
+    var parsed = JSON.parse(saved);
+    if (parsed && parsed.walls && parsed.openings && parsed.furniture) {
+      state = parsed;
+      var maxId = 0;
+      state.walls.concat(state.openings, state.furniture).forEach(function (o) { maxId = Math.max(maxId, o.id); });
+      uid = maxId + 1;
+    }
+  }
+} catch (err) { /* pas de sauvegarde : on garde l'exemple */ }
+
+resize();
+syncRoofBtn();
+rebuild();
+</script>
+</body>
+</html>
