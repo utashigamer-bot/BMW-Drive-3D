@@ -175,7 +175,8 @@ En jeu, tu as aussi :
   friction** par essieu (accélérer/freiner et tourner se partagent la même
   adhérence), **transfert de charge** longitudinal et latéral avec
   sensibilité à la charge, **longueur de relaxation** du pneu, direction
-  limitée par l'adhérence disponible avec retour au centre, intégration à
+  **direction arcade-assistée généreuse à toutes les vitesses** (la voiture
+  tourne franchement même à 150 km/h) avec retour au centre, intégration à
   pas fixe 240 Hz indépendante du FPS. **Immobilité totale à l'arrêt**
   (zone morte statique, maintien de frein, aucun creep), arrêt franc au
   freinage, accroche nette en virage à vitesse normale, décrochage
@@ -189,15 +190,14 @@ En jeu, tu as aussi :
   (résolution, ombres, bloom/FXAA, distance d'affichage), **reflets
   réglables en %** (0 à 100 %) et **volume en %**. Tes choix sont
   sauvegardés sur l'appareil ; en Auto, la qualité s'adapte toute seule
-  au FPS
+  au FPS. **Reflets sobres par défaut (35 %)** pour garder une image
+  lisible ; le curseur permet de les remonter si tu veux
 - 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
   champ de vision qui s'élargit avec la vitesse et le turbo
-- 🌤️ **Graphismes poussés** : heure dorée cinématographique (soleil chaud
-  rasant, longues ombres douces, ciel dégradé, brouillard léger),
-  **post-traitement** comme dans un vrai jeu — bloom sur le soleil, les
-  phares, les enseignes et les feux, antialiasing FXAA, étalonnage
-  (vignette, saturation, teinte chaude) et tone mapping ACES. Matériaux
-  PBR : tours vitrées réfléchissantes, asphalte fissuré avec reflets,
+- 🌤️ **Graphismes lisibles** : lumière de jour douce, longues ombres,
+  ciel dégradé, brouillard léger, **post-traitement discret** — bloom
+  léger, antialiasing FXAA, étalonnage sobre et tone mapping ACES.
+  Matériaux PBR : tours vitrées peu miroir, asphalte fissuré,
   trottoirs en relief, mer et fontaines animées avec reflets, vitrines
   lumineuses, enseignes qui brillent, nuages qui dérivent, oiseaux
   lointains. Sur la voiture : reflets d'environnement renforcés, **feux
