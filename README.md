@@ -178,10 +178,15 @@ En jeu, tu as aussi :
   V8 de SUV coupé plus sportif. **XM** : V8 hybride rechargeable très
   grave, assistance électrique plus présente. **i4 M50** : électrique
   grave et futuriste. **iX M60** : électrique encore plus grave et
-  spatial. **Démarrage moteur distinctif** (version 2026.12.12-13),
-  surtout **M4 / M4 Competition (S58)** : démarreur bref, explosion
-  initiale grave et pleine, montée franche du régime puis retombée au
-  ralenti avec petit grondement (et petits pops sur M4/M4 Competition) ;
+  spatial. **Démarrage à froid M4 / M4 Competition refait après
+  recherche** (version 2026.12.12-15), d'après le vrai S58 : démarreur
+  très bref, **aboiement initial grave** (bark, ~1 880 tr/min M4 /
+  ~2 050 M4 Competition), puis **ralenti haut de chauffe catalyseur**
+  rauque (~1 320 / ~1 420 tr/min) qui **redescend progressivement**
+  vers le ralenti chaud, avec crépitements courts et léger cliquetis
+  wastegate ; la phase froide réelle (~20 s à 1 min) est compressée
+  en ~3 s de jeu, et un coup de gaz rend la main au son normal.
+  Le compte-tours suit la séquence ;
   les autres thermiques ont le même principe avec leur caractère
   (V8 plus grave). Au spawn, avec `R` et au redémarrage après calage
   (signal « prêt » doux pour les électriques). Synthèse WebAudio,
@@ -207,7 +212,7 @@ En jeu, tu as aussi :
   redémarrer »), sans casse définitive. Éteint : plus de son moteur,
   plus d'accélération ni de turbo, la voiture roule en roue libre et
   s'arrête. Électriques : signal « prêt », le maintien ne change rien
-  (version 2026.12.12-14)
+  (version 2026.12.12-15)
 - 🔥 **Turbo** : `Shift` donne un coup de pouce net mais raisonnable
   (+32 % d'accélération, vitesse max +12 %, flammes aux échappements,
   champ de vision légèrement élargi). La jauge se vide en ~5 s et se
@@ -249,8 +254,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-14`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-14`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-15`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-15`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
