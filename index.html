@@ -241,7 +241,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-18</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-19</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -312,7 +312,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-18. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-19. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -365,7 +365,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-18";
+var APP_VERSION="2026.12.12-19";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -391,30 +391,59 @@ window.addEventListener("unhandledrejection",function(e){
 });
 /* Écran de chargement : étapes honnêtes, pourcentage réel quand le
    modèle se télécharge, fondu à la fin, et garde-fou anti-blocage
-   (jamais d'écran figé muet : retrait + message après 20 s). */
-var loadingMode="initial",loadingTimer=null,loadingFadeTimer=null;
+   (jamais d'écran figé muet : retrait + message après 20 s).
+   Durée minimale d'affichage (2026.12.12-19, demande de Léo-Paul) :
+   ~1,8 s au premier chargement, ~2,8 s à l'entrée en mode Conduire,
+   pour avoir le temps de voir l'écran pendant que la map se génère
+   derrière. La barre avance régulièrement pendant ce temps (petite
+   progression automatique entre les étapes, jamais figée, jamais en
+   arrière). Ça ne ralentit pas le jeu, juste l'écran. */
+var loadingMode="initial",loadingTimer=null,loadingFadeTimer=null,
+    loadingCreepTimer=null,loadingShownAt=0,loadingMinMs=0,
+    loadingCurrentPct=0,loadingFinishing=false;
 function loadingSet(step,pct){
   var bar=document.getElementById("loadingBar"),
       st=document.getElementById("loadingStep"),
       pc=document.getElementById("loadingPct");
   if(!bar||!st||!pc)return;
   pct=Math.max(0,Math.min(100,Math.round(pct)));
+  if(pct<loadingCurrentPct)pct=loadingCurrentPct; /* jamais en arrière */
+  loadingCurrentPct=pct;
   bar.style.width=pct+"%";st.textContent=step;pc.textContent=pct+" %";
+}
+function loadingStopCreep(){
+  if(loadingCreepTimer){clearInterval(loadingCreepTimer);loadingCreepTimer=null;}
 }
 function loadingHideNow(){
   var el=document.getElementById("loadingScreen");
   if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
   if(loadingFadeTimer){clearTimeout(loadingFadeTimer);loadingFadeTimer=null;}
+  loadingStopCreep();loadingFinishing=false;
   if(el){el.classList.remove("fade");el.hidden=true;}
   loadingMode="done";
 }
 function loadingShow(mode,step,pct){
   var el=document.getElementById("loadingScreen");
   if(!el)return;
-  loadingMode=mode;
+  loadingMode=mode;loadingFinishing=false;
+  loadingShownAt=Date.now();
+  loadingMinMs=(mode==="drive")?2800:1800;
+  loadingCurrentPct=0;
   if(loadingFadeTimer){clearTimeout(loadingFadeTimer);loadingFadeTimer=null;}
   el.hidden=false;el.classList.remove("fade");
   loadingSet(step,pct);
+  /* Progression régulière entre les étapes : +1 % toutes les 120 ms,
+     plafonnée sous la fin (les vraies étapes et le pourcentage réel
+     du téléchargement passent devant quand ils arrivent). */
+  loadingStopCreep();
+  loadingCreepTimer=setInterval(function(){
+    if(loadingFinishing||loadingMode==="done")return;
+    var cap=(loadingMode==="drive")?92:90;
+    if(loadingCurrentPct<cap){
+      var st=document.getElementById("loadingStep");
+      loadingSet(st?st.textContent:step,loadingCurrentPct+1);
+    }
+  },120);
   if(loadingTimer)clearTimeout(loadingTimer);
   loadingTimer=setTimeout(function(){
     loadingHideNow();
@@ -423,16 +452,34 @@ function loadingShow(mode,step,pct){
       "Si la voiture ou la map ne s'affiche pas, recharge la page.");
   },20000);
 }
-function loadingFinish(){
-  var el=document.getElementById("loadingScreen");
-  if(!el||el.hidden||loadingMode==="done")return;
+function loadingFinishNow(el){
+  loadingStopCreep();
   loadingSet("Prêt !",100);
   if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
-  loadingMode="done";
+  loadingMode="done";loadingFinishing=false;
   loadingFadeTimer=setTimeout(function(){
     el.classList.add("fade");
     loadingFadeTimer=setTimeout(function(){el.hidden=true;el.classList.remove("fade");},480);
   },260);
+}
+function loadingFinish(){
+  var el=document.getElementById("loadingScreen");
+  if(!el||el.hidden||loadingMode==="done"||loadingFinishing)return;
+  loadingFinishing=true;
+  var rest=loadingMinMs-(Date.now()-loadingShownAt);
+  if(rest<=0){loadingFinishNow(el);return;}
+  /* Tout est prêt mais l'écran n'a pas encore vécu sa durée minimale :
+     la barre glisse régulièrement jusqu'à 99 % pendant le reste du
+     temps, puis « Prêt ! » et le fondu habituel. */
+  loadingStopCreep();
+  var startPct=loadingCurrentPct,startAt=Date.now();
+  loadingCreepTimer=setInterval(function(){
+    var k=Math.min(1,(Date.now()-startAt)/rest);
+    var st=document.getElementById("loadingStep");
+    loadingSet(st?st.textContent:"Chargement…",
+      startPct+(99-startPct)*k);
+    if(k>=1)loadingFinishNow(el);
+  },100);
 }
 function loadingFinishInitial(){
   if(loadingMode==="initial")loadingFinish();
