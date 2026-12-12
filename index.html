@@ -31,6 +31,9 @@
   .btn{flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#eef2f8;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
   .btn.active{background:#1c69d4;border-color:#7db6ff}
   #disclaimer{font-size:10.5px;color:#7d8aa3;margin-top:6px;line-height:1.35}
+  #disclaimer a{color:#9db8dd}
+  #chargement{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:rgba(13,18,30,.88);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:12px 20px;font-size:14px;font-weight:650;backdrop-filter:blur(10px)}
+  #chargement[hidden]{display:none}
   #erreur{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.92);padding:24px;text-align:center}
   #erreur[hidden]{display:none}
   #erreur .box{max-width:440px;background:#141b2a;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:26px 24px}
@@ -61,6 +64,7 @@
 </header>
 <nav id="models" aria-label="Modèles"></nav>
 <section id="spec" aria-live="polite"></section>
+<div id="chargement" hidden>Chargement du modèle 3D détaillé…</div>
 <div id="panel">
   <div class="group"><span class="lab">Carrosserie</span><span id="colors" style="display:contents"></span></div>
   <div class="group"><span class="lab">Jantes</span><span id="wheelColors" style="display:contents"></span>
@@ -72,7 +76,7 @@
     <button class="btn active" id="btnSpin">🔄 Rotation auto</button>
     <button class="btn" id="btnPhoto">📸 Photo PNG</button>
   </div>
-  <div id="disclaimer">Projet de fan, non affilié à BMW. Modèles 3D stylisés et non officiels ; noms et caractéristiques donnés à titre d'information (versions récentes, valeurs constructeur susceptibles de varier selon l'année et les options, vitesse max souvent limitée à 250 km/h, plus élevée avec le pack M Driver).</div>
+  <div id="disclaimer">Projet de fan, non affilié à BMW. Vrais modèles 3D détaillés d'artistes indépendants (Sketchfab, licence CC BY 4.0), pas des fichiers officiels BMW. Crédits : M2 Manuel Contento · M3 Touring G81, M6 Gran Coupé Black Snow · M4 G82, X6 M, i8 vecarz · M4 Competition SRT Performance · M5 CS fvrenbld · X5 M David_Holiday · X7 M60i Nazh Design · X3 tonielpro520 — détails et liens dans le README. Si un modèle ne charge pas, une version stylisée s'affiche. Noms et caractéristiques à titre d'information.</div>
 </div>
 <div id="erreur" hidden>
   <div class="box">
@@ -88,9 +92,11 @@ function afficherErreur(texte){
   if(texte)document.getElementById("erreurTexte").textContent=texte;
   e.hidden=false;
 }
-function demarrer(){
+let THREE=null,GLTFLoader=null,MeshoptDecoder=null;
+function demarrer(three,loaderClass,meshopt){
+THREE=three;GLTFLoader=loaderClass;MeshoptDecoder=meshopt;
 try{
-/* BMW Drive 3D — visualiseur fan, modèles stylisés non officiels */
+/* BMW Drive 3D — visualiseur fan, modèles 3D détaillés CC BY non officiels */
 const MODELS=[
  {id:"m2",name:"BMW M2",sub:"Coupé · G87 (2024)",body:"coupe",L:4.58,W:1.89,H:1.40,power:"480 ch",accel:"4,0 s",vmax:"250 km/h",extra:"285 km/h pack M Driver",engine:"6 cyl. 3.0 biturbo"},
  {id:"m3",name:"BMW M3",sub:"Berline · G80",body:"sedan",L:4.80,W:1.90,H:1.44,power:"480 ch",accel:"4,2 s",vmax:"250 km/h",extra:"Boîte manuelle 6 rapports",engine:"6 cyl. 3.0 biturbo"},
@@ -104,6 +110,24 @@ const MODELS=[
  {id:"i4",name:"BMW i4 M50",sub:"Gran Coupé électrique",body:"ev",L:4.78,W:1.85,H:1.45,power:"544 ch",accel:"3,9 s",vmax:"225 km/h",extra:"Autonomie max ≈ 520 km",engine:"100 % électrique"},
  {id:"ix",name:"BMW iX M60",sub:"SUV électrique",body:"evsuv",L:4.96,W:1.97,H:1.70,power:"619 ch",accel:"3,8 s",vmax:"250 km/h",extra:"Autonomie max ≈ 566 km",engine:"100 % électrique"}
 ];
+
+/* Vrais modèles 3D détaillés (glTF/GLB, licence CC BY 4.0, attribution ci-dessous).
+   Hébergés via CDN jsDelivr (repli raw.githubusercontent), versions épinglées par commit. */
+const CARROS="https://cdn.jsdelivr.net/gh/pedrosoandre/carros@e51f72746a6adf84836aef63aebc2a3c4968bf05/assets/";
+const CARROS_RAW="https://raw.githubusercontent.com/pedrosoandre/carros/e51f72746a6adf84836aef63aebc2a3c4968bf05/assets/";
+const REAL={
+ m2:{file:"bmw-m2.glb",label:"BMW M2 (exact)",credit:"Manuel Contento",src:"https://sketchfab.com/3d-models/none-394feedd0a0742c595917c7b0f6edcad",paint:/MAT_LIVERY/,glass:/MAT_GLASS/,rim:/MAT_RIM/},
+ m3:{file:"bmw-m3.glb",label:"BMW M3 Competition Touring G81",credit:"Black Snow",src:"https://sketchfab.com/3d-models/e2a4d608b2034e639c7eb6a2ef8dbfa1",paint:/Coloured_(gloss|matte)/,glass:/Glass_(Dark|Saphir)/,rim:/Wheel1A_Rim/},
+ m4:{file:"bmw-g82-m4.glb",label:"BMW M4 G82 (exact)",credit:"vecarz",src:"https://sketchfab.com/3d-models/none-bdea1df6c22e4efd9b01a52034789fd7",paint:/PaintTNR/,glass:/Window_Material1/,rim:/rim_B/},
+ m4c:{urls:["https://cdn.jsdelivr.net/gh/lukaizj/car-mod-saas@2a4cbf3b06769d7dff84bfdd3d1f445ef672be1a/public/models/bmw-m4.web.glb","https://raw.githubusercontent.com/lukaizj/car-mod-saas/2a4cbf3b06769d7dff84bfdd3d1f445ef672be1a/public/models/bmw-m4.web.glb"],label:"BMW M4 Competition (exact)",credit:"SRT Performance",src:"https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b",paint:/Meshesbody/,glass:/Mesheswindows/,rim:/m8rim/},
+ m5:{urls:["https://cdn.jsdelivr.net/gh/5krm/m5cs@450c7c1915d5f1cdfc5bf300383c7fb8e6b9da13/public/models/bmw-m5-cs/scene.min.glb","https://raw.githubusercontent.com/5krm/m5cs/450c7c1915d5f1cdfc5bf300383c7fb8e6b9da13/public/models/bmw-m5-cs/scene.min.glb"],label:"BMW M5 CS F90",credit:"fvrenbld",paint:/Bodyshell|Bonnet|Boot|DoorColor/,glass:/Window/,rim:/Hub/},
+ m8:{file:"bmw-m6.glb",label:"BMW M6 Gran Coupé (le plus proche)",credit:"Black Snow",src:"https://sketchfab.com/3d-models/none-f132152d91dd41bda8ae806ad6e4a5d2",paint:/f06d_(body|pink)/,glass:/quati_glass/,rim:/flanje_wheel/},
+ x5m:{file:"bmw-x5.glb",label:"BMW X5 M Competition 2020 (exact)",credit:"David_Holiday",src:"https://sketchfab.com/3d-models/9b211d525797457e988c903f67d0b753",paint:/Color_M08|Marina_Bay_Blue|paint1Mtl/,glass:/^Windows$|HeadLights_Glass/,rim:/Rims1|CSB_Rim/},
+ x6m:{file:"bmw-x6m-competition.glb",label:"BMW X6 M Competition (exact)",credit:"vecarz",src:"https://sketchfab.com/3d-models/none-3979a908081948e0971f5a5380b60a0f",paint:/^body$/,glass:/^glass$/,rim:/^rim[12]$/},
+ xm:{file:"bmw-x7.glb",label:"BMW X7 M60i (grand SUV le plus proche)",credit:"Nazh Design",src:"https://sketchfab.com/3d-models/05fe5fcdec714aa7b23b226c0aec51ad",paint:null,glass:null,rim:null},
+ i4:{file:"bmw-i8.glb",label:"BMW i8 (électrique BMW le plus proche)",credit:"vecarz",src:"https://sketchfab.com/3d-models/b7108d20560c43e2b0a2d1473b311cfb",paint:/Paint_Material1|Coloured_Material1/,glass:/Window_Material1/,rim:/Wheel1A_3D/},
+ ix:{file:"bmw-x3.glb",label:"BMW X3 2020 (SUV BMW le plus proche)",credit:"tonielpro520",src:"https://sketchfab.com/3d-models/5142078aebec406688e19401985050ec",paint:/Carro_Pintura/,glass:/Carro_Vidros/,rim:/Carro_Roda/}
+};
 const COLORS=[["Bleu M","#1c69d4"],["Bleu nuit","#12275e"],["Noir carbone","#101216"],["Gris Brooklyn","#8d939c"],["Argent","#c9ccd1"],["Blanc alpin","#f2f3f5"],["Rouge Melbourne","#b01e28"],["Vert Île de Man","#0d5c46"],["Jaune São Paulo","#c8d92e"],["Violet Twilight","#4b2a63"],["Orange Sunset","#d96a1e"],["Gris Dravit","#4a4d52"]];
 const WHEEL_COLORS=[["Noir","#17181c"],["Argent","#c7cbd1"],["Bronze","#9a6b3f"],["Gris foncé","#3c4046"]];
 const GLASS=[["Clair","#9fc6dd",0.35],["Fumé","#2b3a46",0.72],["Noir","#0d1218",0.9]];
@@ -197,6 +221,9 @@ function profileMesh(pts,width,bevel,mat){
 
 let car=null,doors=[],headlights=[],currentModel=MODELS[3],reflection=null,reflPaint=[];
 let lightsOn=false,doorsOpen=false,doorAnim=0;
+let curPaint=COLORS[0][1],curWheel=WHEEL_COLORS[0][1],curGlass=GLASS[1];
+let realMats={paint:[],glass:[],rim:[]},realLoaded=false;
+const realCache={},chargementEl=document.getElementById("chargement");
 
 function bodyParams(m){
   const t=m.body,suv=(t==="suv"||t==="suvcoupe"||t==="xm"||t==="evsuv");
@@ -241,7 +268,7 @@ function buildWheel(r){
   return g;
 }
 
-function buildCar(m){
+function buildProcedural(m){
   if(car){scene.remove(car);}
   doors=[];headlights=[];
   const p=bodyParams(m),L=m.L,W=m.W,H=m.H;
@@ -404,22 +431,114 @@ function buildCar(m){
     drlV.position.set(L/2+0.015,baseY+p.belt*0.80-0.035,s*(W/2-0.38)+o+(o<0?-0.085:0.085));car.add(drlV);
   }
   scene.add(car);
-  /* Reflet miroir sur le podium */
+  makeReflection();
+  applyLights();applyDoors(true);
+}
+function makeReflection(){
   if(reflection){scene.remove(reflection);}
   reflection=car.clone(true);reflPaint=[];
   reflection.traverse(o=>{
     if(o.isMesh){
-      const wasPaint=o.material===paintMat;
-      o.material=o.material.clone();
-      o.material.transparent=true;o.material.opacity=0.16;o.material.depthWrite=false;
+      o.material=(Array.isArray(o.material)?o.material:[o.material]).map(mt=>{
+        const c=mt.clone();c.transparent=true;c.opacity=0.16;c.depthWrite=false;
+        if(mt===paintMat||realMats.paint.includes(mt))reflPaint.push(c);return c;
+      });
+      if(o.material.length===1)o.material=o.material[0];
       o.castShadow=false;o.receiveShadow=false;
-      if(wasPaint)reflPaint.push(o.material);
     }
     if(o.isLight)o.intensity=0;
   });
   reflection.scale.y=-1;reflection.position.y=0.24;
   scene.add(reflection);
-  applyLights();applyDoors(true);
+}
+/* --- Vrai modèle 3D détaillé (GLB CC BY), repli stylisé si échec --- */
+function applyRealColors(){
+  realMats.paint.forEach(mt=>{if(mt.color)mt.color.set(curPaint);});
+  realMats.rim.forEach(mt=>{if(mt.color)mt.color.set(curWheel);});
+  realMats.glass.forEach(mt=>{if(mt.color){mt.color.set(curGlass[1]);mt.transparent=true;mt.opacity=Math.max(curGlass[2],0.55);}});
+}
+function normalizeReal(group,m){
+  group.updateMatrixWorld(true);
+  const hide=[];
+  group.traverse(o=>{if(o.isMesh){
+    o.geometry.computeBoundingBox();
+    const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+    const sz=b.getSize(new THREE.Vector3());
+    /* plaque/sol parasite du modèle source (ex. plan « Piano » de la M2) */
+    if(sz.y<0.02*Math.max(sz.x,sz.z)&&Math.max(sz.x,sz.z)>0)hide.push(o);
+  }});
+  hide.forEach(o=>o.visible=false);
+  group.updateMatrixWorld(true);
+  const box=new THREE.Box3();
+  group.traverse(o=>{if(o.isMesh&&o.visible){
+    o.geometry.computeBoundingBox();
+    box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+  }});
+  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  const lengthAxisX=size.x>=size.z;
+  const scale=m.L/Math.max(size.x,size.z);
+  const wrap=new THREE.Group();
+  group.position.set(-center.x,-box.min.y,-center.z);
+  wrap.add(group);
+  wrap.scale.setScalar(scale);
+  if(!lengthAxisX)wrap.rotation.y=Math.PI/2; /* avant +Z des modèles source -> +X */
+  const outer=new THREE.Group();outer.add(wrap);outer.position.y=0.12;
+  return outer;
+}
+async function loadReal(m){
+  const cfg=REAL[m.id];if(!cfg)return null;
+  if(realCache[m.id])return realCache[m.id];
+  const urls=cfg.urls||[CARROS+cfg.file,CARROS_RAW+cfg.file];
+  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+  let lastErr=null;
+  for(const url of urls){
+    try{
+      const gltf=await loader.loadAsync(url,ev=>{
+        if(ev.total)chargementEl.textContent="Chargement du modèle 3D détaillé… "+Math.round(ev.loaded/ev.total*100)+" %";
+      });
+      const outer=normalizeReal(gltf.scene,m);
+      const mats={paint:[],glass:[],rim:[]};
+      outer.traverse(o=>{if(o.isMesh){
+        o.castShadow=true;o.receiveShadow=true;
+        (Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
+          if(cfg.paint&&cfg.paint.test(mt.name)&&!mats.paint.includes(mt))mats.paint.push(mt);
+          if(cfg.glass&&cfg.glass.test(mt.name)&&!mats.glass.includes(mt))mats.glass.push(mt);
+          if(cfg.rim&&cfg.rim.test(mt.name)&&!mats.rim.includes(mt))mats.rim.push(mt);
+          if(mt.isMeshStandardMaterial)mt.envMapIntensity=1.15;
+        });
+      }});
+      /* faisceaux de phares (les portes du modèle détaillé ne s'ouvrent pas) */
+      const spots=[];
+      for(const sd of[-1,1]){
+        const spot=new THREE.SpotLight(0xcfe6ff,0,16,0.42,0.5,1.2);
+        spot.position.set(m.L/2,0.75,sd*(m.W/2-0.38));
+        spot.target.position.set(m.L/2+9,-0.6,sd*(m.W/2-0.2));
+        outer.add(spot);outer.add(spot.target);spots.push(spot);
+      }
+      const entry={group:outer,mats,spots};
+      realCache[m.id]=entry;return entry;
+    }catch(e){lastErr=e;console.warn("Modèle 3D non chargé:",url,e);}
+  }
+  throw lastErr||new Error("chargement impossible");
+}
+function buildCar(m){
+  realLoaded=false;realMats={paint:[],glass:[],rim:[]};
+  buildProcedural(m); /* affichage immédiat, remplacé par le vrai modèle dès qu'il arrive */
+  if(!REAL[m.id])return;
+  chargementEl.hidden=false;
+  chargementEl.textContent="Chargement du modèle 3D détaillé…";
+  loadReal(m).then(entry=>{
+    if(currentModel!==m||!entry)return;
+    if(car)scene.remove(car);
+    car=entry.group;doors=[];headlights=entry.spots;realMats=entry.mats;realLoaded=true;
+    scene.add(car);makeReflection();applyRealColors();applyLights();
+    chargementEl.hidden=true;
+  }).catch(()=>{
+    if(currentModel===m){
+      chargementEl.textContent="Modèle détaillé indisponible, version stylisée affichée.";
+      setTimeout(()=>{if(currentModel===m)chargementEl.hidden=true;},3500);
+    }
+  });
 }
 
 function applyLights(){
@@ -494,7 +613,9 @@ function showSpec(m){
    "<div class='row'><span>0 à 100 km/h</span><b>"+m.accel+"</b></div>"+
    "<div class='row'><span>Vitesse max</span><b>"+m.vmax+"</b></div>"+
    "<div class='row'><span>Moteur</span><b>"+m.engine+"</b></div>"+
-   "<div class='row'><span>Info</span><b>"+m.extra+"</b></div>";
+   "<div class='row'><span>Info</span><b>"+m.extra+"</b></div>"+
+   (REAL[m.id]?"<div class='row'><span>Modèle 3D</span><b>"+REAL[m.id].label+"</b></div>"+
+   "<div class='sub' style='margin:6px 0 0'>par "+REAL[m.id].credit+" · CC BY 4.0</div>":"");
 }
 MODELS.forEach(m=>{
   const b=document.createElement("button");
@@ -516,9 +637,9 @@ function swatches(elId,items,apply){
     el.appendChild(b);
   });
 }
-swatches("colors",COLORS,it=>{paintMat.color.set(it[1]);reflPaint.forEach(m=>m.color.set(it[1]));});
-swatches("wheelColors",WHEEL_COLORS,it=>wheelMat.color.set(it[1]));
-swatches("glassColors",GLASS,it=>{glassMat.color.set(it[1]);glassMat.opacity=it[2];});
+swatches("colors",COLORS,it=>{curPaint=it[1];paintMat.color.set(it[1]);reflPaint.forEach(m=>m.color.set(it[1]));applyRealColors();});
+swatches("wheelColors",WHEEL_COLORS,it=>{curWheel=it[1];wheelMat.color.set(it[1]);applyRealColors();});
+swatches("glassColors",GLASS,it=>{curGlass=it;glassMat.color.set(it[1]);glassMat.opacity=it[2];applyRealColors();});
 
 document.getElementById("btnLights").onclick=()=>{lightsOn=!lightsOn;applyLights();};
 document.getElementById("btnDoors").onclick=()=>{doorsOpen=!doorsOpen;applyDoors(false);};
@@ -564,25 +685,39 @@ requestAnimationFrame(loop);
   afficherErreur("La 3D n'a pas pu démarrer sur cet appareil (WebGL peut-être désactivé). Essaie un autre navigateur, ou active l'accélération matérielle dans les réglages du navigateur, puis réessaie.");
 }
 }
-/* Chargement de Three.js avec CDN de secours (l'ancienne URL cdnjs « r158 » renvoyait un 404) */
+/* Chargement de Three.js en modules ES (GLTFLoader + décodeur Meshopt pour les vrais modèles),
+   avec CDN de secours : ?cdn=unpkg si jsDelivr échoue. */
 (function(){
-  var CDNS=[
-    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js",
-    "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js",
-    "https://unpkg.com/three@0.158.0/build/three.min.js"
-  ];
-  function charger(i){
-    if(i>=CDNS.length){
+  var cdn=new URLSearchParams(location.search).get("cdn")==="unpkg"
+    ? "https://unpkg.com/three@0.158.0"
+    : "https://cdn.jsdelivr.net/npm/three@0.158.0";
+  var map=document.createElement("script");
+  map.type="importmap";
+  map.textContent=JSON.stringify({imports:{
+    "three":cdn+"/build/three.module.js",
+    "three/addons/":cdn+"/examples/jsm/"
+  }});
+  document.head.appendChild(map);
+  var started=false;
+  setTimeout(function(){
+    if(!started&&new URLSearchParams(location.search).get("cdn")!=="unpkg"){
+      location.search="?cdn=unpkg";
+    }else if(!started){
       afficherErreur("Le moteur 3D n'a pas pu se charger depuis internet. Vérifie ta connexion, puis réessaie.");
-      return;
     }
-    var s=document.createElement("script");
-    s.src=CDNS[i];
-    s.onload=function(){ if(window.THREE)demarrer(); else charger(i+1); };
-    s.onerror=function(){ charger(i+1); };
-    document.head.appendChild(s);
-  }
-  charger(0);
+  },15000);
+  Promise.all([
+    import("three"),
+    import("three/addons/loaders/GLTFLoader.js"),
+    import("three/addons/libs/meshopt_decoder.module.js")
+  ]).then(function(mods){
+    started=true;
+    demarrer(mods[0],mods[1].GLTFLoader,mods[2].MeshoptDecoder);
+  }).catch(function(err){
+    console.error(err);
+    if(new URLSearchParams(location.search).get("cdn")!=="unpkg")location.search="?cdn=unpkg";
+    else afficherErreur("Le moteur 3D n'a pas pu se charger depuis internet. Vérifie ta connexion, puis réessaie.");
+  });
 })();
 </script>
 </body>

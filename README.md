@@ -4,10 +4,12 @@ Un visualiseur de voitures 3D dans le navigateur, façon configurateur de salon 
 tu choisis ton modèle **BMW M**, tu changes les couleurs, et tu tournes autour de la voiture
 pour la regarder sous tous les angles.
 
-> ⚠️ **Projet de fan, non affilié à BMW.** Les modèles 3D sont **stylisés et non officiels**
-> (aucun fichier ni logo BMW n'est utilisé). Les noms de modèles et les caractéristiques
-> sont donnés à titre d'information, d'après les données publiques du constructeur pour des
-> versions récentes ; ils peuvent varier selon l'année, le marché et les options.
+> ⚠️ **Projet de fan, non affilié à BMW.** Les voitures sont de **vrais modèles 3D
+> détaillés** créés par des artistes indépendants et partagés sous licence **CC BY 4.0**
+> (voir crédits ci-dessous) — ce ne sont pas des fichiers officiels BMW. Les noms de
+> modèles et les caractéristiques sont donnés à titre d'information, d'après les données
+> publiques du constructeur pour des versions récentes ; ils peuvent varier selon
+> l'année, le marché et les options.
 
 ## Les modèles
 
@@ -25,8 +27,38 @@ pour la regarder sous tous les angles.
 | BMW i4 M50 | Gran Coupé électrique | 544 ch | 3,9 s | 225 km/h |
 | BMW iX M60 | SUV électrique | 619 ch | 3,8 s | 250 km/h |
 
-Chaque modèle a sa propre silhouette 3D (coupé, berline, SUV, SUV coupé, électrique)
-et sa fiche technique affichée dans l'application.
+Chaque modèle affiche un vrai modèle 3D détaillé (fichier GLB) et sa fiche technique.
+Quand le modèle exact n'existe pas en licence libre, le modèle BMW le plus proche est
+utilisé et c'est indiqué dans l'application et dans le tableau des crédits ci-dessous.
+Si un fichier ne charge pas (connexion, CDN), une version stylisée construite en code
+s'affiche à la place, le temps du chargement ou en secours.
+
+## Crédits des modèles 3D (CC BY 4.0)
+
+Tous les modèles sont sous licence
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) :
+réutilisation et redistribution autorisées avec attribution. Merci aux auteurs !
+
+| Emplacement | Modèle 3D affiché | Auteur | Source |
+|---|---|---|---|
+| M2 | BMW M2 | Manuel Contento | [Sketchfab](https://sketchfab.com/3d-models/none-394feedd0a0742c595917c7b0f6edcad) |
+| M3 | BMW M3 Competition Touring G81 | Black Snow | [Sketchfab](https://sketchfab.com/3d-models/e2a4d608b2034e639c7eb6a2ef8dbfa1) |
+| M4 | BMW M4 G82 | vecarz | [Sketchfab](https://sketchfab.com/3d-models/none-bdea1df6c22e4efd9b01a52034789fd7) |
+| M4 Competition | BMW M4 Competition M Package | SRT Performance | [Sketchfab](https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b) |
+| M5 | BMW M5 CS F90 | fvrenbld | Sketchfab (via le dépôt 5krm/m5cs) |
+| M8 Competition | BMW M6 Gran Coupé (le plus proche) | Black Snow | [Sketchfab](https://sketchfab.com/3d-models/none-f132152d91dd41bda8ae806ad6e4a5d2) |
+| X5 M Competition | BMW X5 M Competition 2020 | David_Holiday | [Sketchfab](https://sketchfab.com/3d-models/9b211d525797457e988c903f67d0b753) |
+| X6 M Competition | BMW X6 M Competition | vecarz | [Sketchfab](https://sketchfab.com/3d-models/none-3979a908081948e0971f5a5380b60a0f) |
+| XM Label | BMW X7 M60i (grand SUV le plus proche) | Nazh Design | [Sketchfab](https://sketchfab.com/3d-models/05fe5fcdec714aa7b23b226c0aec51ad) |
+| i4 M50 | BMW i8 (électrique BMW le plus proche) | vecarz | [Sketchfab](https://sketchfab.com/3d-models/b7108d20560c43e2b0a2d1473b311cfb) |
+| iX M60 | BMW X3 2020 (SUV BMW le plus proche) | tonielpro520 | [Sketchfab](https://sketchfab.com/3d-models/5142078aebec406688e19401985050ec) |
+
+Les fichiers GLB sont chargés depuis des CDN publics (jsDelivr / GitHub) qui
+redistribuent ces modèles sous la même licence, notamment la bibliothèque
+[carros](https://github.com/pedrosoandre/carros) (modèles CC BY uniquement).
+Modifications : mise à l'échelle, recentrage, teinte de carrosserie/jantes/vitres,
+éclairage de studio. Les portes des modèles détaillés ne s'ouvrent pas ; la couleur
+ne s'applique pas au X7 (matériau unique texturé).
 
 ## Fonctionnalités
 
@@ -35,7 +67,7 @@ et sa fiche technique affichée dans l'application.
 - 🔄 **Rotation libre** tactile ou souris, zoom pincement/molette, rotation automatique
 - 📷 **Vues prédéfinies** : 3/4 avant, avant, profil, arrière, dessus, intérieur
 - 💡 **Phares allumables** avec vrais faisceaux lumineux
-- 🚪 **Portes ouvrantes** animées
+- 🚪 **Portes ouvrantes** animées sur la version stylisée de secours
 - 📸 **Photo PNG** du rendu à télécharger
 - 🏁 Studio propre : podium, anneau lumineux, ombres, reflets
 
@@ -64,8 +96,9 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 ## Technique
 
 - Un seul fichier `index.html` autonome
-- [Three.js](https://threejs.org/) (CDN) pour la 3D, voitures construites en code
-  (profils extrudés, matériaux physiques, ombres douces)
+- [Three.js](https://threejs.org/) (CDN, modules ES) pour la 3D : GLTFLoader +
+  décodeur Meshopt pour les vrais modèles GLB, matériaux physiques, ombres douces ;
+  voitures stylisées construites en code en secours
 - Interface en français, pensée pour mobile et PC
 
 ## Idées d'améliorations
