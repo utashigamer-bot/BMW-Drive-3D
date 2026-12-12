@@ -1,61 +1,85 @@
 # HomeForge 3D 🏠
 
-Un petit logiciel pour **concevoir et visualiser une maison en 3D**, directement dans le navigateur.
-Tu places des murs aux vraies dimensions (en mètres), tu ajoutes des fenêtres et des portes à la taille que tu veux, tu meubles les pièces, et tu regardes le résultat en 3D ou en plan vu du dessus.
+Un logiciel pour **concevoir une maison** directement dans le navigateur, comme les pros :
+tu **dessines le plan** (vu du dessus), puis tu **regardes le résultat en 3D**.
+
+> **Le principe : on modifie en Plan, on regarde en 3D.**
+> En ouvrant le logiciel, tu arrives directement sur le plan de ta maison.
 
 Projet créé par Léo-Paul, avec l'aide de Jarvis.
 
 ## Fonctionnalités
 
-- **Murs réglables** : longueur, hauteur, angle et couleur, en mètres.
-- **Fenêtres et portes** posées sur les murs, avec de vrais trous dans le mur : largeur, hauteur et position réglables.
-- **10 meubles** à placer et déplacer : canapé, table, chaise, lit, armoire, bureau, meuble TV, cuisine, baignoire, plante.
-- **Toit** à deux pentes, qu'on peut afficher ou cacher.
-- **Deux vues** : 3D (on tourne autour de la maison) et Plan (vu du dessus, pratique pour placer les meubles).
-- **Maison d'exemple** chargée au démarrage pour tester tout de suite.
-- **Sauvegarde** dans le navigateur (bouton « Sauvegarder ») : ton projet est rechargé à la prochaine visite.
-- **Export JSON** du plan, pour garder ou partager ta maison.
-- Fonctionne sur **PC et mobile** (tactile : glisser pour tourner, pincer pour zoomer).
+### 📐 Vue Plan (pour modifier)
+- **Tracer des murs** : touche le point de départ, puis le point d'arrivée.
+  La longueur s'affiche **en direct, en mètres**, et les murs s'enchaînent.
+- **Accrochage intelligent** : les murs s'accrochent à la grille (0,25 m)
+  et aux extrémités des autres murs, pour des coins parfaits.
+- **Hauteur des murs** réglable (pour chaque mur ou pour les nouveaux).
+- **Fenêtres et portes** : touche un mur pour les poser, puis règle leur
+  **largeur, hauteur et position**. Glisse-les le long du mur pour les déplacer.
+- **12 meubles** à poser et déplacer : canapé, table, chaise, lit, armoire,
+  bureau, meuble TV, cuisine, frigo, baignoire, lavabo, plante.
+  Pivoter, dupliquer, supprimer en un tap.
+- **La base (le terrain)** : largeur, profondeur et sol au choix
+  (herbe, béton, bois, carrelage, sable, ardoise).
+- **Grille 1 carreau = 1 mètre**, cotes affichées sur chaque mur et sur la base.
+- **Annuler / refaire**, suppression de l'élément sélectionné.
+- **Sauvegarde automatique** dans le navigateur : tu retrouves ta maison à la prochaine visite.
+- **Export / import JSON** pour garder ou partager ton plan.
+
+### 🏠 Vue 3D (pour regarder)
+- La maison en 3D avec de **vrais trous** pour les fenêtres (vitres) et les portes,
+  les meubles, les ombres et un **toit à deux pentes** qu'on peut afficher ou cacher.
+- Tourne autour avec le doigt ou la souris, zoome en pinçant ou avec la molette.
+- **Photo PNG** de ta maison à télécharger.
+
+Fonctionne sur **PC et mobile** (iPhone inclus, tout est tactile).
 
 ## Comment lancer
 
 ### Option 1 : GitHub Pages (le plus simple)
-
 1. Sur GitHub, ouvre les **Settings** du dépôt.
 2. Clique sur **Pages** dans le menu de gauche.
 3. Dans « Build and deployment », choisis la branche **main** et le dossier **/ (root)**, puis **Save**.
-4. Attends une minute, puis ouvre l'adresse indiquée (du type `https://utashigamer-bot.github.io/Home-forge-3D/`).
+4. Attends une minute, puis ouvre l'adresse indiquée
+   (du type `https://utashigamer-bot.github.io/Home-forge-3D/`).
 
 ### Option 2 : en local
-
 Télécharge le fichier `index.html` et ouvre-le avec ton navigateur (double-clic).
-Il faut une connexion internet la première fois, car la librairie 3D (Three.js) est chargée depuis un CDN.
+Il faut une connexion internet, car la librairie 3D (Three.js) est chargée depuis un CDN.
 
 ## Comment utiliser
 
-1. **Tourner la caméra** : glisse sur le fond. **Zoomer** : molette de la souris, ou pincer sur mobile.
-2. **Ajouter un mur** : bouton « + Mur », puis glisse-le à sa place. Clique dessus pour régler sa longueur, sa hauteur, son angle et sa couleur avec les curseurs.
-3. **Ajouter une fenêtre ou une porte** : sélectionne d'abord le mur (clique dessus), puis bouton « + Fenêtre » ou « + Porte ». Règle ensuite la largeur, la hauteur et la position sur le mur.
-4. **Ajouter un meuble** : clique sur son nom dans le catalogue, puis glisse-le à sa place. Clique dessus pour le faire pivoter.
-5. **Toit et vue** : boutons « Toit » et « Vue » pour afficher le toit ou passer en plan vu du dessus.
-6. **Supprimer** un élément : clique dessus, puis bouton « Supprimer » dans le panneau Sélection.
-7. **Sauvegarder** : bouton « Sauvegarder » (dans le navigateur) ou « Exporter JSON » (télécharge un fichier).
-8. **Recommencer** : « Maison d'exemple » recharge la maison de départ, « Tout effacer » part d'un terrain vide.
+1. **Tu arrives sur le Plan** avec une maison d'exemple. Le bouton **Plan / 3D** en haut
+   permet de basculer à tout moment.
+2. **Tracer un mur** : outil **🧱 Mur**, touche le départ, touche l'arrivée.
+   Recommence pour enchaîner, puis **« ✓ Terminer le mur »**.
+3. **Fenêtre / porte** : outil **🪟 Fenêtre** ou **🚪 Porte**, puis touche le mur
+   à l'endroit voulu. Règle la taille avec les curseurs du panneau.
+4. **Meubles** : outil **🛋️ Meubles**, choisis un meuble, touche le plan pour le poser.
+   Ensuite glisse-le pour le déplacer, ou touche-le pour le pivoter / dupliquer / supprimer.
+5. **Base et hauteur** : outil **⬜ Base** pour la taille du terrain, le sol,
+   la hauteur des murs et le toit.
+6. **Sélection** : outil **👆 Sélection**, touche un élément pour le déplacer
+   ou changer ses réglages. Les points orange aux bouts d'un mur permettent
+   de changer sa longueur. Glisse le fond pour déplacer la vue, pince pour zoomer.
+7. **Voir en 3D** : bouton **🏠 3D** en haut. Glisse pour tourner autour de la maison.
+8. **Projet** : outil **📁 Projet** pour exporter/importer ton plan en JSON,
+   recharger la maison d'exemple ou tout effacer.
 
-Astuce : la grille au sol fait **1 carreau = 1 mètre**, pratique pour vérifier les dimensions.
+Astuce : la grille fait **1 carreau = 1 mètre**, parfait pour vérifier les dimensions.
 
 ## Technique
 
-- Un seul fichier `index.html` : HTML + CSS + JavaScript.
-- Rendu 3D avec [Three.js](https://threejs.org/) chargé via CDN.
-- Aucune installation, aucun serveur nécessaire.
+- Un seul fichier `index.html` : HTML + CSS + JavaScript, aucune installation.
+- Plan 2D dessiné en canvas, rendu 3D avec [Three.js](https://threejs.org/) via CDN.
+- Sauvegarde locale (`localStorage`), export/import JSON.
 
 ## Idées d'améliorations
 
-- Tracer les murs en deux clics (point de départ, point d'arrivée) comme dans les vrais logiciels.
-- Plusieurs étages et un escalier.
-- Plus de meubles, et des textures (parquet, carrelage, brique).
-- Mesures affichées directement sur les murs en 3D.
-- Importer un plan JSON exporté.
-- Mode visite à la première personne (se promener dans la maison).
-- Calcul automatique de la surface de chaque pièce.
+- Pièces reconnues automatiquement avec leur surface (salon, chambre…)
+- Étage supplémentaire et escalier
+- Couleurs de peinture par pièce, textures de sol
+- Mode « visite » à hauteur d'yeux dans la maison
+- Partage du plan par un simple lien
