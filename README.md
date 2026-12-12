@@ -186,6 +186,10 @@ En jeu, tu as aussi :
   vers le ralenti chaud, avec crépitements courts et léger cliquetis
   wastegate ; la phase froide réelle (~20 s à 1 min) est compressée
   en ~3 s de jeu, et un coup de gaz rend la main au son normal.
+  **Version 2026.12.12-16** : démarrage M4 / M4 Competition un peu
+  plus fort, et **fondu enchaîné** entre la fin du démarrage et le
+  son moteur normal (régime continu, plus de coupure audible), y
+  compris au coup de gaz pendant la chauffe et au maintien de `R`.
   Le compte-tours suit la séquence ;
   les autres thermiques ont le même principe avec leur caractère
   (V8 plus grave). Au spawn, avec `R` et au redémarrage après calage
@@ -254,8 +258,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-15`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-15`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-16`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-16`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux

@@ -197,7 +197,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-15</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-16</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -268,7 +268,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-15. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-16. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -321,7 +321,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-15";
+var APP_VERSION="2026.12.12-16";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -3715,7 +3715,7 @@ function starterPlanFor(id,p){
     idleRpm:p.idle,coldIdleRpm,coldDur,
     engineOnAt:fireAt+(isM4?2.55:0.52),
     totalDur:fireAt+coldDur,
-    gain:(comp?1.18:isM4?1.08:v8?0.98:0.9)*(p.volume||1),
+    gain:(comp?1.36:isM4?1.24:v8?0.98:0.9)*(p.volume||1),
     deep:p.deep||0.7,popCount:0,
     popGain:(comp?0.55:0.4)*(p.pop||0.5),
     crackleCount:comp?4:isM4?3:0,
@@ -3758,9 +3758,40 @@ function starterHoldPlan(holdSec,plan){
     rpm:plan&&plan.electric?0:Math.round(flare+(4800-flare)*intensity),
     gainMul:1+0.85*intensity};
 }
+/* Fondu enchaîné démarrage -> son moteur normal (pur, testable) :
+   le moteur normal monte en douceur (smoothstep) pendant que la voix
+   de démarrage redescend, avec un long recouvrement — plus de coupure
+   ni de trou entre la fin du démarrage et le ralenti. Fenêtre : de
+   0,5 s avant engineOnAt jusqu'à un peu après la fin de la séquence. */
+function starterCrossfade(plan,sec){
+  if(!plan)return 1;
+  const t=Number.isFinite(sec)?sec:0;
+  if(plan.electric){
+    const a=plan.engineOnAt-0.15,b=plan.engineOnAt+0.30;
+    const k=clamp01((t-a)/(b-a));return k*k*(3-2*k);
+  }
+  const fadeStart=Math.max(plan.fireAt+0.25,plan.engineOnAt-0.5);
+  const fadeEnd=Math.max(fadeStart+0.25,plan.totalDur+0.10);
+  const k=clamp01((t-fadeStart)/(fadeEnd-fadeStart));
+  return k*k*(3-2*k);
+}
+/* Régime fractionnel pour le SON pendant le démarrage : aligné sur le
+   régime réel de la séquence froide (même fréquence d'allumage que la
+   voix de démarrage), puis glissé en continu vers le régime normal au
+   rythme du fondu — aucune marche de hauteur au passage de relais. */
+function starterAudioRpmFrac(plan,profile,sec,normalFrac){
+  if(!plan||plan.electric||!profile)return normalFrac;
+  const mix=starterCrossfade(plan,sec);
+  if(mix>=1)return normalFrac;
+  const cold=coldStartRpmAt(plan,sec);
+  const aligned=clamp01((cold-profile.idle)
+    /Math.max(1,profile.redline-profile.idle));
+  return aligned+(normalFrac-aligned)*mix;
+}
 // === AUDIO TESTABLE END ===
 let audioCtx=null,audioNodes=null,soundOn=true,lastGear=null;
 const audioState={prevLoad:0,prevBoosting:false,prevRpm:0,loadSmooth:0,starterUntil:0,
+  starterStartedAt:0,handoverAt:0,handoverFrom:0,
   popCooldownUntil:0,lastUpdate:0,lastBurble:0,coldPlan:null,coldStartedAtPerf:0};
 function initAudio(){
   if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
@@ -3856,6 +3887,7 @@ function noiseBurst(o){
   g.gain.exponentialRampToValueAtTime(0.0001,t+o.dur);
   src.connect(f);f.connect(g);g.connect(audioNodes.master);
   src.start(t,Math.random()*1.4);src.stop(t+o.dur+0.03);
+  return g;
 }
 function thump(o){
   if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
@@ -3869,6 +3901,7 @@ function thump(o){
   g.gain.exponentialRampToValueAtTime(0.0001,t+o.dur);
   osc.connect(g);g.connect(audioNodes.master);
   osc.start(t);osc.stop(t+o.dur+0.03);
+  return g;
 }
 /* Pop d'échappement : claquement grave + souffle court. */
 function popSound(intensity,delay){
@@ -3898,18 +3931,38 @@ function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   /* Ralenti vivant : micro-variation du régime quand on ne touche à rien. */
   const idleWobble=(!electric&&rpm<0.2&&targetLoad<0.3)
     ?Math.sin(t*23)*0.004+Math.sin(t*7.3)*0.003:0;
-  /* Pendant le démarrage, pas de ralenti en double par-dessus. */
-  /* Gaz franc pendant la chauffe froide : on rend la main au son
-     moteur normal tout de suite, pas d'attente ni de double son. */
-  if(targetLoad>0.55&&t<(audioState.starterUntil||0)
-      &&audioState.coldPlan&&audioState.coldPlan.isM4)stopStarterSound();
-  const engOn=extra.engineOn!==false&&t>=(audioState.starterUntil||0);
+  /* Fondu enchaîné démarrage -> moteur normal : le son moteur monte
+     progressivement pendant que la voix de démarrage redescend, sans
+     trou ni clic (avant : allumage d'un coup à starterUntil, coupure
+     audible). Gaz franc pendant la chauffe : passage de relais rapide
+     mais fondu aussi, jamais de coupure sèche. */
+  if(targetLoad>0.55&&audioState.coldPlan&&audioState.coldPlan.isM4)
+    handoverStarterToEngine();
+  let engineMix=1;
+  if(audioState.coldPlan){
+    const elapsed=t-(audioState.starterStartedAt||t);
+    engineMix=starterCrossfade(audioState.coldPlan,elapsed);
+    if(engineMix>=1&&elapsed>audioState.coldPlan.totalDur+0.15)
+      audioState.coldPlan=null;
+  }else if(audioState.handoverAt){
+    const age=t-audioState.handoverAt;
+    if(age<0.32){
+      const k=clamp01(age/0.22),sm=k*k*(3-2*k);
+      engineMix=audioState.handoverFrom+(1-audioState.handoverFrom)*sm;
+    }else audioState.handoverAt=0;
+  }
+  const engOn=extra.engineOn!==false&&engineMix>0;
   const params=soundParamsFor(p,{rpm:clamp01(rpm+idleWobble),load:loadS,
     boosting,speedFrac,slip:extra.slip||0,braking:extra.braking});
   if(!engOn){ /* moteur éteint : silence moteur, seuls vent/route/pneus */
     params.gains=params.gains.map(()=>0);
     params.engineGain=0;params.exhaustGain=0;params.intakeGain=0;
     params.turboGain=0;params.assistGain=0;
+  }else if(engineMix<1){ /* fondu d'entrée du moteur normal */
+    params.gains=params.gains.map(g=>g*engineMix);
+    params.engineGain*=engineMix;params.exhaustGain*=engineMix;
+    params.intakeGain*=engineMix;params.turboGain*=engineMix;
+    params.assistGain*=engineMix;
   }
   const set=(param,v,tc)=>param.setTargetAtTime(v,t,tc||0.045);
   set(n.master.gain,soundOn&&gameMode?0.82*(SETTINGS.volume/100):0,0.07);
@@ -3987,7 +4040,7 @@ function shiftBlip(up){
    Tout passe par le master : réglage volume et touche M respectés.
    Synthèse WebAudio, pas un enregistrement BMW. Les voix du démarrage
    sont suivies pour pouvoir les couper si on éteint/sort pendant. */
-let starterVoices=[],starterHoldVoice=null;
+let starterVoices=[],starterGainNodes=[],starterHoldVoice=null;
 function stopStarterHoldVoice(){
   if(!starterHoldVoice)return;
   const v=starterHoldVoice;starterHoldVoice=null;
@@ -3999,9 +4052,34 @@ function stopStarterHoldVoice(){
   }
   v.sources.forEach(src=>{try{src.stop(audioCtx?audioCtx.currentTime+0.22:0);}catch(_){}});
 }
+/* Sortie en fondu des voix de démarrage : jamais de stop() sec
+   (clic / coupure), les gains descendent puis les sources s'arrêtent. */
+function fadeStarterVoices(fadeSec){
+  if(!audioCtx){starterVoices=[];starterGainNodes=[];return;}
+  const t=audioCtx.currentTime,dur=fadeSec||0.18;
+  starterGainNodes.forEach(g=>{try{
+    g.gain.cancelScheduledValues(t);
+    g.gain.linearRampToValueAtTime(0.0001,t+dur);}catch(_){}});
+  starterVoices.forEach(v=>{try{v.stop(t+dur+0.10);}catch(_){}});
+  starterVoices=[];starterGainNodes=[];
+}
 function stopStarterSound(){
-  starterVoices.forEach(v=>{try{v.stop();}catch(_){}});
-  starterVoices=[];audioState.starterUntil=0;audioState.coldPlan=null;
+  fadeStarterVoices(0.14);
+  audioState.starterUntil=0;audioState.coldPlan=null;
+  audioState.handoverAt=0;
+  stopStarterHoldVoice();
+}
+/* Coup de gaz pendant la chauffe : la voix de démarrage s'efface en
+   fondu pendant que le moteur normal monte (handover lu par
+   updateAudio), au lieu d'être coupée d'un coup. */
+function handoverStarterToEngine(){
+  if(!audioCtx||!audioState.coldPlan)return;
+  const t=audioCtx.currentTime;
+  const elapsed=t-(audioState.starterStartedAt||t);
+  audioState.handoverFrom=starterCrossfade(audioState.coldPlan,elapsed);
+  audioState.handoverAt=t;
+  fadeStarterVoices(0.20);
+  audioState.starterUntil=0;audioState.coldPlan=null;
   stopStarterHoldVoice();
 }
 /* Voix continue du démarreur maintenu : grondement grave dont le
@@ -4046,7 +4124,7 @@ function updateStarterHoldVoice(holdSec){
   v.oscs.forEach(h=>h.o.frequency.setTargetAtTime(pulse*h.mult,t,0.06));
   v.filter.frequency.setTargetAtTime(700+1100*hp.intensity,t,0.07);
   v.gain.gain.setTargetAtTime(
-    (0.10+0.20*hp.intensity)*Math.min(1.15,v.plan.gain||1),t,0.07);
+    (0.10+0.20*hp.intensity)*Math.min(1.32,v.plan.gain||1),t,0.07);
   v.noiseGain.gain.setTargetAtTime(0.035+0.085*hp.intensity,t,0.07);
   v.grindGain.gain.setTargetAtTime(0.055*hp.grind*hp.grind,t,0.05);
   v.grindF.frequency.setTargetAtTime(
@@ -4078,6 +4156,8 @@ function starterSound(){
   const p=soundProfileFor(currentModel.id);
   const plan=starterPlanFor(currentModel.id,p);
   audioState.starterUntil=audioCtx.currentTime+plan.engineOnAt;
+  audioState.starterStartedAt=audioCtx.currentTime;
+  audioState.handoverAt=0;
   audioState.coldPlan=plan;audioState.coldStartedAtPerf=performance.now();
   if(plan.electric){
     thump({f0:392,f1:392,dur:0.16,gain:0.035});
@@ -4088,14 +4168,15 @@ function starterSound(){
   }
   const t=audioCtx.currentTime,n=audioNodes;
   const track=src=>{starterVoices.push(src);return src;};
+  const trackGain=g=>{if(g)starterGainNodes.push(g);return g;};
   /* 1) Démarreur : impulsions mécaniques graves qui accélèrent
         légèrement, souffle filtré bas — jamais aigu. */
   for(let i=0;i<plan.crankPulses;i++){
     const d=i*plan.crankStep,up=1+i*0.07;
-    thump({f0:54*up,f1:41*up,dur:0.075,gain:0.13*plan.gain,delay:d,
-      type:'triangle'});
-    noiseBurst({dur:0.065,f0:430*up,f1:190,type:'bandpass',q:1.1,
-      gain:0.045*plan.gain,delay:d});
+    trackGain(thump({f0:54*up,f1:41*up,dur:0.075,gain:0.13*plan.gain,
+      delay:d,type:'triangle'}));
+    trackGain(noiseBurst({dur:0.065,f0:430*up,f1:190,type:'bandpass',
+      q:1.1,gain:0.045*plan.gain,delay:d}));
   }
   const tf=t+plan.fireAt;
   /* 2) Explosion initiale : souffle brun grave + coup de poitrine. */
@@ -4110,8 +4191,10 @@ function starterSound(){
   boomG.gain.exponentialRampToValueAtTime(0.34*plan.gain,tf+0.018);
   boomG.gain.exponentialRampToValueAtTime(0.0001,tf+0.58);
   boom.connect(boomF);boomF.connect(boomG);boomG.connect(n.master);
+  trackGain(boomG);
   boom.start(tf,Math.random()*1.2);boom.stop(tf+0.62);
-  thump({f0:47,f1:96,dur:0.34,gain:0.30*plan.gain,delay:plan.fireAt});
+  trackGain(thump({f0:47,f1:96,dur:0.34,gain:0.30*plan.gain,
+    delay:plan.fireAt}));
   /* 3) Bark puis ralenti froid : fondamental d'allumage six cylindres
         + harmoniques basses. M4 : montée éclair, plateau haut de
         chauffe catalyseur (~1 320 / 1 420 tr/min), descente douce
@@ -4138,14 +4221,16 @@ function starterSound(){
     flareG.gain.exponentialRampToValueAtTime(0.34*plan.gain,tf+0.09);
     flareG.gain.exponentialRampToValueAtTime(0.17*plan.gain,tf+0.55);
     flareG.gain.setValueAtTime(0.17*plan.gain,tf+1.55);
-    flareG.gain.exponentialRampToValueAtTime(0.075*plan.gain,tf+2.55);
-    flareG.gain.exponentialRampToValueAtTime(0.0001,tf+dur);
+    /* Queue en fondu linéaire long : recouvre l'entrée du moteur
+       normal (crossfade) au lieu de s'écraser en exponentielle. */
+    flareG.gain.exponentialRampToValueAtTime(0.115*plan.gain,tf+2.55);
+    flareG.gain.linearRampToValueAtTime(0.0001,tf+dur+0.10);
   }else{
     flareG.gain.exponentialRampToValueAtTime(0.30*plan.gain,tf+0.11);
-    flareG.gain.exponentialRampToValueAtTime(0.085*plan.gain,tf+0.5);
-    flareG.gain.exponentialRampToValueAtTime(0.0001,tf+0.92);
+    flareG.gain.exponentialRampToValueAtTime(0.075*plan.gain,tf+0.62);
+    flareG.gain.linearRampToValueAtTime(0.0001,tf+dur+0.10);
   }
-  flareF.connect(flareG);flareG.connect(n.master);
+  flareF.connect(flareG);flareG.connect(n.master);trackGain(flareG);
   [[1,'triangle',1],[2,'sine',0.78],[3,'sine',0.38],[4,'sine',0.16]]
     .forEach(h=>{
     const o=track(audioCtx.createOscillator()),g=audioCtx.createGain();
@@ -4166,14 +4251,15 @@ function starterSound(){
     o.start(tf);o.stop(tf+dur+0.05);
   });
   /* Souffle d'échappement : fort au bark, rauque pendant la chauffe. */
-  noiseBurst({dur:plan.isM4?2.6:0.75,f0:plan.isM4?620:300,f1:95,
-    type:'lowpass',q:0.6,gain:(plan.isM4?0.15:0.11)*plan.gain*(p.exhaust||1),
-    delay:plan.fireAt+0.02,brown:true});
+  trackGain(noiseBurst({dur:plan.isM4?3.0:0.85,f0:plan.isM4?620:300,
+    f1:95,type:'lowpass',q:0.6,
+    gain:(plan.isM4?0.15:0.11)*plan.gain*(p.exhaust||1),
+    delay:plan.fireAt+0.02,brown:true}));
   /* Crépitements courts (crackles) de chauffe, pas de gros pops. */
   for(let i=0;i<(plan.crackleCount||0);i++)
-    noiseBurst({dur:0.045,f0:900,f1:180,type:'lowpass',q:0.8,
-      gain:0.05*plan.gain,delay:plan.fireAt+0.48+i*0.24
-        +(i%2)*0.07,brown:true});
+    trackGain(noiseBurst({dur:0.045,f0:900,f1:180,type:'lowpass',
+      q:0.8,gain:0.05*plan.gain,delay:plan.fireAt+0.48+i*0.24
+        +(i%2)*0.07,brown:true}));
   /* Léger cliquetis wastegate pendant le ralenti froid, très discret. */
   if(plan.rattleGain>0){
     const rs=track(audioCtx.createBufferSource());
@@ -4188,7 +4274,7 @@ function starterSound(){
     lfo.type='square';lfo.frequency.value=26;
     const lfoG=audioCtx.createGain();lfoG.gain.value=plan.rattleGain*0.55;
     lfo.connect(lfoG);lfoG.connect(rg.gain);
-    rs.connect(rf);rf.connect(rg);rg.connect(n.master);
+    rs.connect(rf);rf.connect(rg);rg.connect(n.master);trackGain(rg);
     rs.start(tf+0.3,Math.random());rs.stop(tf+2.4);
     lfo.start(tf+0.3);lfo.stop(tf+2.4);
   }
@@ -5371,15 +5457,24 @@ function updateGame(dt){
   const load=!engRunning?0:(input.gas||phys.boosting?1:(input.brake?0.25:0.12));
   const coldElapsed=audioState.coldPlan
     ?(performance.now()-audioState.coldStartedAtPerf)/1000:99;
+  const normalRpmFrac=!engRunning?0
+    :manualMode?phys.rpm
+    :(input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55));
   const rpmShow=starterHoldState
     ?starterHoldPlan((performance.now()-starterHoldState.startedAt)/1000,
         starterHoldState.plan).rpm/8000
     :audioState.coldPlan&&engRunning
       &&coldElapsed<audioState.coldPlan.totalDur
     ?coldStartRpmAt(audioState.coldPlan,coldElapsed)/8000
-    :!engRunning?0
-    :manualMode?phys.rpm
-    :(input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55));
+    :normalRpmFrac;
+  /* Son : pendant le démarrage, régime aligné sur la séquence froide
+     puis glissé vers le régime normal au rythme du fondu enchaîné
+     (coup de gaz franc = reprise immédiate, comme le handover). */
+  const audioRpm=audioState.coldPlan&&engRunning&&!electric
+    ?(load>0.55&&audioState.coldPlan.isM4?normalRpmFrac
+      :starterAudioRpmFrac(audioState.coldPlan,
+          soundProfileFor(currentModel.id),coldElapsed,normalRpmFrac))
+    :rpmShow;
   const gearNow=manualMode?phys.gear:gb.gear;
   if(!manualMode&&engRunning&&lastGear!==null&&gb.gear!==lastGear
       &&/^\d$/.test(gb.gear)&&/^\d$/.test(lastGear))
@@ -5389,7 +5484,7 @@ function updateGame(dt){
     Math.max(0,Math.min(1,(Math.abs(phys.vr)-2.0)/8.5)))
     +((input.hand&&Math.abs(phys.vf)>7)?0.30:0);
   updateFuel(dt,phys,rpmShow);
-  updateAudio(rpmShow,load,phys.boosting,electric,Math.min(1,speedFrac),
+  updateAudio(audioRpm,load,phys.boosting,electric,Math.min(1,speedFrac),
     {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
      engineOn:engRunning});
   const gearShown=engRunning?gearNow:'';dashState.gear=gearShown;
