@@ -73,9 +73,16 @@ ne s'applique pas au X7 (matériau unique texturé).
 - 📸 **Photo PNG** du rendu à télécharger
 - 🏁 Studio propre : podium, anneau lumineux, ombres, reflets
 - 🎮 **Mode jeu** : le bouton **Conduire** fait apparaître la voiture choisie
-  (avec sa couleur) dans une ville simple — routes, bâtiments, arbres,
-  lampadaires — et tu roules librement, avec compteur de vitesse, caméra de
-  poursuite (3 vues), collisions avec les bâtiments et dérive au frein à main.
+  (avec sa couleur) dans un **downtown de 880 m de côté** à échelle réaliste —
+  boulevard central avec terre-plein planté, avenues de 4 voies, rues
+  secondaires, rocade périphérique, gratte-ciel au centre (jusqu'à ~145 m)
+  qui décroissent vers les bords, parc, place avec fontaine et obélisque,
+  parkings, front de mer au sud, feux de circulation fonctionnels, voitures
+  garées, enseignes de commerces fictives — et tu roules librement, avec
+  compteur de vitesse, caméra de poursuite (3 vues), collisions et dérive
+  au frein à main. Ville **originale construite en code**, inspirée de
+  l'ambiance d'un centre-ville type GTA : aucun asset, aucune texture et
+  aucune carte de GTA/Rockstar n'est copiée.
   Les **roues tournent et braquent** et la caisse bouge sur ses amortisseurs
   (plongée au freinage, roulis en virage) sur 10 modèles sur 11 ; seul le XM
   (modèle 3D en un seul bloc texturé) roule sans roues animées
@@ -129,10 +136,16 @@ En jeu, tu as aussi :
 - 🗺️ **Minimap** en haut à gauche : routes, bâtiments et ta position en direct
 - 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
   champ de vision qui s'élargit avec la vitesse et le turbo
-- 🌤️ **Graphismes** : ciel dégradé, soleil, nuages, skyline lointaine,
-  façades et routes détaillées (passages piétons, reflets de vitres),
-  arbres et lampadaires en instancing, et **qualité adaptative** : si ton
-  appareil rame, la résolution baisse automatiquement pour rester fluide
+- 🌤️ **Graphismes** : ciel dégradé, soleil, nuages, skyline lointaine et
+  collines, 8 styles de façades (tours vitrées, pierre, brique…) avec
+  fenêtres à taille réelle, rez-de-chaussée commerçants, marquages routiers
+  complets (voies, passages piétons, lignes d'arrêt, stationnement),
+  brouillard de distance et ombres qui suivent la voiture. Côté technique,
+  comme dans un vrai jeu : **fusion des géométries statiques** par matériau,
+  **instancing** (arbres, lampadaires, feux, voitures garées…), textures
+  générées par canvas et partagées, **grille spatiale** pour les collisions
+  et **qualité adaptative** : si ton appareil rame, la résolution baisse
+  automatiquement pour rester fluide
 
 ## Technique
 
@@ -140,6 +153,10 @@ En jeu, tu as aussi :
 - [Three.js](https://threejs.org/) (CDN, modules ES) pour la 3D : GLTFLoader +
   décodeur Meshopt pour les vrais modèles GLB, matériaux physiques, ombres douces ;
   voitures stylisées construites en code en secours
+- Ville procédurale déterministe (plan généré en données, puis rendu) :
+  ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/
+  lampadaires pour seulement ~75 draw calls grâce à la fusion de géométries
+  et à l'instancing
 - Interface en français, pensée pour mobile et PC
 
 ## Idées d'améliorations
