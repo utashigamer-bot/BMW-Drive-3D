@@ -66,8 +66,13 @@ voitures simples construites en code si le chargement échoue.
 
 Modifications : mise à l'échelle, recentrage, teinte de carrosserie/jantes/vitres,
 éclairage de studio, roues mises sur pivots pour le mode jeu (détection
-géométrique et découpage des meshes de roues fusionnés, sans changer l'aspect). Les portes des modèles détaillés ne s'ouvrent pas ; la couleur
-ne s'applique pas au X7 (matériau unique texturé).
+géométrique et découpage des meshes de roues fusionnés, sans changer l'aspect). Les portes des modèles détaillés ne s'ouvrent pas (le bouton Portes
+n'apparaît que sur la version stylisée de secours) ; la couleur
+ne s'applique pas au X7 (matériau unique texturé), et les boutons
+non applicables sont grisés. Les feux allumés sont ceux du modèle
+d'origine, repérés par nom, position et couleur : rien n'est ajouté
+sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
+(cas du modèle en un seul bloc texturé), aucun feu n'est ajouté.
 
 ## Fonctionnalités
 
@@ -75,10 +80,12 @@ ne s'applique pas au X7 (matériau unique texturé).
 - 🎨 **12 couleurs de carrosserie** métallisées, **4 couleurs de jantes**, **3 teintes de vitres**
 - 🔄 **Rotation libre** tactile ou souris, zoom pincement/molette, rotation automatique
 - 📷 **Vues prédéfinies** : 3/4 avant, avant, profil, arrière, dessus, intérieur
-- 💡 **Phares allumables** avec vrais faisceaux lumineux
+- 💡 **Phares et feux arrière d'origine allumables** (émission douce,
+  stop plus net au freinage, éclairage de la route sans faisceau visible)
 - 🚪 **Portes ouvrantes** animées sur la version stylisée de secours
 - 📸 **Photo PNG** du rendu à télécharger
-- 🏁 Studio propre : podium, anneau lumineux, ombres, reflets
+- 🏁 Studio propre : podium, anneau lumineux, ombres, reflets sobres
+  (sans clone-reflet coûteux)
 - 🎮 **Mode jeu** : le bouton **Conduire** fait apparaître la voiture choisie
   (avec sa couleur) dans un **downtown de 880 m de côté** à échelle réaliste —
   boulevard central avec terre-plein planté, avenues de 4 voies, rues
@@ -114,7 +121,7 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 2. **Glisse** sur l'écran pour tourner autour, **pince** ou **molette** pour zoomer
 3. **Change la couleur** de la carrosserie, des jantes et des vitres en bas
 4. Essaie les **vues** toutes prêtes, dont la vue **Intérieur**
-5. Allume les **phares**, ouvre les **portes**, puis prends une **photo PNG**
+5. Allume les **phares**, puis prends une **photo PNG**
 6. Clique sur **🏁 Conduire** pour rouler en ville avec la voiture choisie
 
 ## Mode jeu : les commandes
@@ -166,59 +173,42 @@ En jeu, tu as aussi :
   et s'arrête ; le compteur affiche « 🔴 Moteur éteint — E pour
   démarrer ». En réappuyant sur `E`, le démarreur tourne puis le moteur
   prend (signal « prêt » pour les électriques)
-- 🔥 **Turbo** : `Shift` donne un gros coup de puissance (accélération et
-  vitesse max relevées, flammes aux échappements, champ de vision élargi).
-  La jauge se vide en ~3,5 s et se recharge en ~7 s
+- 🔥 **Turbo** : `Shift` donne un coup de pouce net mais raisonnable
+  (+32 % d'accélération, vitesse max +12 %, flammes aux échappements,
+  champ de vision légèrement élargi). La jauge se vide en ~5 s et se
+  recharge en ~8 s
 - 🗺️ **Minimap** en haut à gauche : routes, bâtiments et ta position en direct
-- 🛞 **Physique des pneus refaite (v2)** : modèle bicyclette dynamique +
-  **Magic Formula de Pacejka complète** (B-C-D-E, rigidité de dérive par
-  essieu, pic d'adhérence puis décrochage progressif), **cercle de
-  friction** par essieu (accélérer/freiner et tourner se partagent la même
-  adhérence), **transfert de charge** longitudinal et latéral avec
-  sensibilité à la charge, **longueur de relaxation** du pneu, direction
-  **direction arcade-assistée généreuse à toutes les vitesses** (la voiture
-  tourne franchement même à 150 km/h) avec retour au centre, intégration à
-  pas fixe 240 Hz indépendante du FPS. **Immobilité totale à l'arrêt**
-  (zone morte statique, maintien de frein, aucun creep), arrêt franc au
-  freinage, accroche nette en virage à vitesse normale, décrochage
-  seulement aux limites (trop de gaz, turbo, frein à main) et récupérable.
-  Chaque véhicule a ses réglages : un SUV est plus lourd et plus haut, une
-  électrique a le couple immédiat et un centre de gravité bas. Une aide
-  douce (façon ESP) garde la conduite fun et contrôlable au clavier et au
-  tactile, sans forcer la trajectoire
+- 🛞 **Conduite arcade simple et cohérente** : un seul modèle facile à
+  comprendre — accélération franche (M4 Competition : 0-100 en ~3,4 s
+  en simulation), freinage fort et stable (100→0 en ~26 m, 180→0 en
+  ~83 m), direction efficace à toutes les vitesses avec diminution
+  douce, adhérence unique, frein moteur léger (roue libre 100→87 km/h
+  en 5 s), vitesse max égale à celle de la fiche, drift au frein à
+  main contrôlable et récupérable, marche arrière limitée à ~20 km/h,
+  immobilité parfaite à l'arrêt, collisions en 2 cercles (avant +
+  arrière) à la taille de la voiture. Les SUV sont un peu moins vifs,
+  les électriques ont le couple immédiat. Pas un simulateur : une
+  conduite fun et prévisible au clavier comme au tactile
 - ⚙️ **Menu Réglages** (bouton dans le visualiseur et en jeu) : qualité
   graphique **Auto / Très faible / Faible / Moyen / Haut / Ultra**
   (résolution, ombres, bloom/FXAA, distance d'affichage), **reflets
   réglables en %** (0 à 100 %) et **volume en %**. Tes choix sont
-  sauvegardés sur l'appareil ; en Auto, la qualité s'adapte toute seule
-  au FPS. **Reflets sobres par défaut (35 %)** pour garder une image
-  lisible ; le curseur permet de les remonter si tu veux
+  sauvegardés sur l'appareil ; en Auto, on démarre léger et la qualité
+  monte seulement si le FPS suit (jamais jusqu'en Ultra tout seul).
+  **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
+  le curseur permet de les remonter si tu veux
 - 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
   champ de vision qui s'élargit avec la vitesse et le turbo
-- 🌤️ **Graphismes lisibles** : lumière de jour douce, longues ombres,
-  ciel dégradé, brouillard léger, **post-traitement discret** — bloom
-  léger, antialiasing FXAA, étalonnage sobre et tone mapping ACES.
-  Matériaux PBR : tours vitrées peu miroir, asphalte fissuré,
-  trottoirs en relief, mer et fontaines animées avec reflets, vitrines
-  lumineuses, enseignes qui brillent, nuages qui dérivent, oiseaux
-  lointains. Sur la voiture : reflets d'environnement renforcés, **feux
-  stop qui s'illuminent au freinage**, **fumée de pneus et traces au sol**
-  en drift / frein à main / burnout turbo. Le visualiseur profite du même
-  soin (podium et sol très réfléchissants, anneau lumineux).
-  Côté technique, comme dans un vrai jeu : **fusion des géométries
-  statiques** par matériau, **instancing** (arbres, lampadaires, feux,
-  voitures garées…), textures canvas détaillées et partagées (façades avec stores et
-  salissures, asphalte avec traces de pneus et fissures, trottoirs,
-  herbe, toits, parkings avec taches d'huile, écorce, feuillage, bois,
-  pierre, métal — avec relief), **grille spatiale** pour les collisions
-  et **qualité adaptative** (mode Auto du menu Réglages) :
-  si le FPS chute, le jeu coupe d'abord le bloom, puis réduit les ombres
-  et la résolution, et remonte tout seul quand ça va mieux — pensé pour
-  rester fluide sur iPhone 11 comme sur PC modeste.
+- 🌤️ **Graphismes allégés et lisibles** : jour clair et neutre, bloom
+  très léger seulement en Ultra, pas de vignette gênante, reflets
+  sobres, façades à échelle réaliste (fenêtres plus petites), routes
+  neutres, arbres et buissons simples, passages piétons à bonne
+  échelle, enseignes et vitrines calmes. Ville de 880 m conservée,
+  fusion des géométries statiques, instancing, grille spatiale pour
+  les collisions, résolution plafonnée et ombres moyennes par défaut :
+  la fluidité d'abord, sur iPhone 11 comme sur PC modeste.
   ⚠️ Honnêtement : ce n'est pas GTA 5 (un jeu de 100 Go fait par des
-  centaines de personnes, impossible dans un fichier web sur téléphone),
-  mais c'est le maximum de ce que le navigateur et ton appareil permettent
-  sans ramer
+  centaines de personnes, impossible dans un fichier web sur téléphone)
 
 ## Technique
 
@@ -233,15 +223,10 @@ En jeu, tu as aussi :
   ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/
   lampadaires pour seulement ~75 draw calls grâce à la fusion de géométries
   et à l'instancing
-- Physique des pneus : modèle bicyclette dynamique + Magic Formula de
-  Pacejka (B-C-D-E), cercle de friction par essieu, transfert de charge
-  longitudinal/latéral, longueur de relaxation, pas fixe 240 Hz —
-  références : Pacejka *Tyre and Vehicle Dynamics*, Gillespie
-  *Fundamentals of Vehicle Dynamics*, Milliken & Milliken
-  *Race Car Vehicle Dynamics*. Testée en Node : immobilité parfaite à
-  l'arrêt (déplacement 0,0000 m en 10 s), 0-100 en ~3,2 s (coupé),
-  freinage 100→0 en ~35 m, virage à 50 km/h à ~0,98 g sans glisse
-  parasite, drift au frein à main contrôlé et récupérable
+- Conduite : modèle arcade unique testé en Node (0-100, freinages
+  100→0 et 180→0, virages à 50/100/150 km/h, drift et récupération,
+  immobilité, roue libre, collisions avant/arrière, aucun NaN sur
+  entrées aléatoires)
 - Sons 100 % synthèse WebAudio grave (impulsions d'échappement,
   harmoniques basses, bruits filtrés, pops, souffle turbo, pneus, vent)
   avec un profil sonore par véhicule et compresseur de mixage ; aucun
@@ -256,4 +241,4 @@ En jeu, tu as aussi :
 - [x] Mode « conduite » : la voiture roule en ville (fait !)
 - [ ] Comparateur de deux modèles côte à côte
 
-- Conduite arcade renforcée : freinage très puissant, direction franche à toutes les vitesses, feux arrière rouges (stop renforcé au freinage), phares sans faisceau visible, optimisations de fluidité (minimap 15 i/s, pools réduits, qualité adaptative plus réactive).
+- Version simple et propre : barre de feux ajoutée retirée (feux d'origine seulement), HUD épuré, conduite arcade unique et cohérente, graphismes allégés en jour clair, performance légère par défaut (Auto qui démarre bas, plus de clone-reflet du podium, photo PNG sans buffer permanent).
