@@ -111,9 +111,28 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Freiner / marche arrière | `S` / `↓` | bouton **Frein** |
 | Tourner | `Q` `D` / `A` `D` / `←` `→` | boutons **◀ ▶** |
 | Frein à main (dérive) | `Espace` | bouton **Frein à main** |
+| **Turbo** 🔥 (boost + flammes) | `Shift` | bouton **🔥 Turbo** |
+| Son moteur on/off | `M` ou bouton 🔊 | bouton 🔊 |
 | Changer de caméra | `C` ou bouton 📷 | bouton 📷 |
 | Respawn | `R` ou bouton ↺ | bouton ↺ |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
+
+En jeu, tu as aussi :
+
+- 🔊 **Son moteur synthétisé** (aucun fichier audio) : le régime monte dans
+  chaque rapport de la boîte 8 vitesses, on entend les passages de rapport ;
+  les modèles électriques ont un sifflement aigu et doux. Rapport et régime
+  sont affichés à côté du compteur
+- 🔥 **Turbo** : `Shift` donne un gros coup de puissance (accélération et
+  vitesse max relevées, flammes aux échappements, champ de vision élargi).
+  La jauge se vide en ~3,5 s et se recharge en ~7 s
+- 🗺️ **Minimap** en haut à gauche : routes, bâtiments et ta position en direct
+- 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
+  champ de vision qui s'élargit avec la vitesse et le turbo
+- 🌤️ **Graphismes** : ciel dégradé, soleil, nuages, skyline lointaine,
+  façades et routes détaillées (passages piétons, reflets de vitres),
+  arbres et lampadaires en instancing, et **qualité adaptative** : si ton
+  appareil rame, la résolution baisse automatiquement pour rester fluide
 
 ## Technique
 
