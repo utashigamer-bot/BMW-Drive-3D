@@ -188,7 +188,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-11</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-12</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -258,7 +258,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-11. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-12. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -294,7 +294,7 @@
       <button class="btn" data-realclutch="non">Embrayage réaliste : Non</button>
       <button class="btn" data-realclutch="oui">Embrayage réaliste : Oui</button>
     </div>
-    <p class="note">En boîte manuelle (N) : point de patinage, démarrage progressif, moteur qui broute sur un rapport trop haut et qui <b>cale</b> si tu relâches trop vite sans gaz, si tu démarres en 2e sans gaz ni patinage soigné (en 4e et plus, départ impossible), si tu freines jusqu'à l'arrêt en prise sans embrayer, et la boîte refuse les rapports gaz à fond. Redémarrage avec R (point mort ou embrayage appuyé). Désactivé : conduite simple et tolérante. Sans effet en automatique.</p>
+    <p class="note">En boîte manuelle (N) : point de patinage, démarrage progressif, moteur qui broute sur un rapport trop haut et qui <b>cale</b> si tu démarres en 2e sans gaz ni patinage soigné (en 4e et plus, départ impossible), si tu freines jusqu'à l'arrêt en prise sans embrayer, et la boîte refuse les rapports gaz à fond. En <b>1ère et marche arrière</b>, pas de calage au démarrage : petit à-coup si tu relâches d'un coup, puis la voiture part au ralenti ou avec un peu de gaz (clavier tout-ou-rien). Redémarrage avec R (point mort ou embrayage appuyé). Désactivé : conduite simple et tolérante. Sans effet en automatique.</p>
     <h3>Reflets et son</h3>
     <div class="settingRow"><label for="reflectionRange">✨ Reflets</label><input id="reflectionRange" type="range" min="0" max="100" step="1" value="100"><output id="reflectionValue">100 %</output></div>
     <div class="settingRow"><label for="volumeRange">🔊 Volume</label><input id="volumeRange" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue">80 %</output></div>
@@ -311,7 +311,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-11";
+var APP_VERSION="2026.12.12-12";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -1371,6 +1371,8 @@ function physicsStep(st,input,dt,params,colliders){
   if(st.clutchTime===undefined)st.clutchTime=0;
   if(st.biteTime===undefined)st.biteTime=0;
   if(st.startGrace===undefined)st.startGrace=0;
+  if(st.launchJudder===undefined)st.launchJudder=0;
+  if(st.prevEngageFactor===undefined)st.prevEngageFactor=1;
   let vf,vr;
   if(st.vf===undefined||st.vr===undefined){
     const fx0=Math.cos(st.heading),fz0=-Math.sin(st.heading);
@@ -1433,8 +1435,10 @@ function physicsStep(st,input,dt,params,colliders){
     /* --- Embrayage : engagement 0 (pédale appuyée) -> 1 (relâchée).
        Réaliste : la pédale s'enfonce vite, se relâche en ~0,4 s, avec
        un point de patinage entre les deux (traction partielle, régime
-       qui chute). Relâcher d'un coup sans gaz au démarrage = calage ;
-       relâcher par petits coups ou avec du gaz = démarrage propre.
+       qui chute). En 1ère/marche arrière, relâcher d'un coup sans gaz
+       = petit à-coup puis départ au ralenti, sans caler (clavier
+       tout-ou-rien, 2026.12.12-12) ; les rapports supérieurs restent
+       stricts (voir plus bas).
        Désactivé : engagement instantané, comportement tolérant. --- */
     if(!manual)st.clutchEngage=1;
     else if(!realisticClutch)st.clutchEngage=clutch?0:1;
@@ -1447,6 +1451,17 @@ function physicsStep(st,input,dt,params,colliders){
       ?(()=>{const t=Math.max(0,Math.min(1,(clutchEngage-0.15)/0.62));
           return t*t*(3-2*t);})()
       :(clutch?0:1);
+    /* Départ sec en 1ère/marche arrière (2026.12.12-12) : au clavier
+       on ne peut pas relâcher doucement en accélérant, donc plus de
+       calage ici — juste un bref à-coup/broutage quand l'engagement
+       franchit le point de friction trop vite sans gaz, puis la
+       voiture part au ralenti ou avec un peu de gaz. */
+    if(st.launchJudder>0)st.launchJudder=Math.max(0,st.launchJudder-h);
+    if(realisticClutch&&engineOn&&(st.manualGear===1||st.manualGear===-1)&&
+       st.prevEngageFactor<0.82&&engageFactor>=0.82&&Math.abs(vf)<0.85&&
+       gasRaw<0.16&&brakeRaw<0.05&&st.biteTime<0.52&&st.startGrace<=0)
+      st.launchJudder=0.38;
+    st.prevEngageFactor=engageFactor;
     /* Temps passé au point de patinage : relâcher d'un coup le
        traverse trop vite (calage sans gaz), relâcher par petits
        coups y reste assez longtemps pour démarrer en douceur. */
@@ -1472,13 +1487,12 @@ function physicsStep(st,input,dt,params,colliders){
          sentir vraiment. Démarrer en 8e (ou 4e et +) = calage direct,
          impossible même gaz à fond. En 3e : très compliqué. En 2e :
          faisable seulement avec du gaz ET un patinage soigné (temps
-         au point de friction). En 1ère : relâcher d'un coup sans gaz
-         cale toujours. Et freiner jusqu'à l'arrêt en prise sans
-         embrayer = calage, comme en vrai. */
+         au point de friction). En 1ère/marche arrière : jamais de
+         calage au démarrage (à-coup seulement, voir launchJudder).
+         Et freiner jusqu'à l'arrêt en prise sans embrayer = calage,
+         comme en vrai. */
       if(Math.abs(vf)>3.2)st.wasMoving=true;
       else if(Math.abs(vf)<0.3&&(clutch||gearNow===0))st.wasMoving=false;
-      const stallStart=st.startGrace<=0&&engageFactor>0.82&&Math.abs(vf)<0.85&&
-        gasRaw<0.16&&st.biteTime<0.52&&(gearNow===1||gearNow===-1);
       const stallGear2=!st.wasMoving&&clutchEngage>0.90&&gearNow===2&&Math.abs(vf)<2.2&&
         (gasRaw<0.42||st.biteTime<0.55);
       const stallGear3=!st.wasMoving&&clutchEngage>0.88&&gearNow===3&&Math.abs(vf)<2.8&&
@@ -1486,7 +1500,7 @@ function physicsStep(st,input,dt,params,colliders){
       const stallGearHigh=!st.wasMoving&&engageFactor>0.55&&gearNow>=4&&Math.abs(vf)<3.5;
       const stallStopInGear=st.wasMoving&&st.startGrace<=0&&
         clutchEngage>0.85&&Math.abs(vf)<0.75&&gearNow!==0;
-      if(stallStart||stallGear2||stallGear3||stallGearHigh||
+      if(stallGear2||stallGear3||stallGearHigh||
          stallStopInGear||st.lugTimer>0.9){
         st.stalled=true;st.lugTimer=0;st.wasMoving=false;
       }
@@ -1535,6 +1549,8 @@ function physicsStep(st,input,dt,params,colliders){
         }
       }
       if(lugging)aLong*=0.42; /* rapport trop haut : presque pas de couple */
+      if(st.launchJudder>0) /* à-coup de départ sec en 1ère/R, sans caler */
+        aLong*=0.62+0.28*Math.sin(st.clutchTime*42);
       if(brakeRaw>0){ /* en manuel, le frein ne fait que freiner */
         if(Math.abs(vf)>0.25)aLong-=Math.sign(vf)*brake*P.brakeDecel;
         st.brakeHold=0;
@@ -1558,6 +1574,8 @@ function physicsStep(st,input,dt,params,colliders){
           rpmTarget-=bite*0.07*(1-gasRaw);
           if(lugging)rpmTarget*=1+Math.sin(st.clutchTime*38)*0.16*
             Math.min(1,st.lugTimer+0.3); /* broutage audible/visible */
+          if(st.launchJudder>0)rpmTarget*=1+Math.sin(st.clutchTime*42)*0.18*
+            Math.min(1,st.launchJudder/0.38); /* à-coup de départ 1ère/R */
           rpmTarget=Math.max(0.08,Math.min(1,rpmTarget));
         }else rpmTarget=(clutch||gear===0)?freeRpm:engagedRpm;
       }
@@ -1792,7 +1810,7 @@ function physicsStep(st,input,dt,params,colliders){
     alphaFront:st.steer-Math.atan2(vr,Math.abs(vf)+2),
     alphaRear:-Math.atan2(vr,Math.abs(vf)+2),
     ax,ay,engineOn,manual,clutch,clutchEngage,engageFactor,
-    realisticClutch,lugging,stalled:st.stalled,
+    realisticClutch,lugging,launchJudder:st.launchJudder>0,stalled:st.stalled,
     tire,bodyY:st.bodyY,tirePitch:st.tirePitch,tireRoll:st.tireRoll,
     surfaceGrip:tire.grip,surfaces:tire.surfaces,
     gear:manual?(st.manualGear<0?'R':st.manualGear===0?'N':String(st.manualGear)):null,
@@ -4295,7 +4313,7 @@ function toggleManual(){
        dans une vraie voiture, pour ne pas caler d'entrée. */
     if(SETTINGS.realisticClutch&&Math.abs(driveState.vf||0)<2){
       driveState.manualGear=0;driveState.clutchEngage=input.boost?0:1;
-      showPrompt('⚙️ Manuel + embrayage réaliste : Shift+E pour passer la 1ère, gaz léger, relâche doucement',4);
+      showPrompt('⚙️ Manuel + embrayage réaliste : Shift+E pour passer la 1ère, relâche Shift, petit gaz et ça part',4);
     }
   }
   updateManualHud();
