@@ -3,1080 +3,437 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HomeForge 3D — Éditeur de maison</title>
+<title>BMW Drive 3D — Visualiseur de modèles M</title>
 <style>
-:root{
-  --bg:#0f172a; --panel:#16213b; --panel2:#1e2b47; --line:#2b3a5c;
-  --text:#e8eef9; --muted:#93a4c3; --accent:#f59e0b; --accent2:#38bdf8;
-  --danger:#f87171; --radius:12px;
-}
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-html,body{height:100%; margin:0}
-body{
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:var(--bg); color:var(--text);
-  display:flex; flex-direction:column; overflow:hidden;
-}
-button{font:inherit; color:inherit; background:none; border:none; cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--accent2); outline-offset:1px}
-header{
-  flex:0 0 auto; display:flex; align-items:center; gap:10px;
-  padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--line); z-index:5;
-}
-.logo{font-weight:800; font-size:17px; white-space:nowrap}
-.logo span{color:var(--accent)}
-.view-switch{margin:0 auto; display:flex; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:3px}
-.view-switch button{padding:7px 22px; border-radius:999px; font-weight:700; color:var(--muted); min-height:38px}
-.view-switch button.active{background:var(--accent); color:#1a1205}
-.head-btns{display:flex; gap:6px; align-items:center}
-.icon-btn{width:40px; height:40px; border-radius:10px; background:var(--panel2); border:1px solid var(--line); font-size:17px; display:grid; place-items:center}
-.icon-btn:disabled{opacity:.35; cursor:default}
-#saveState{font-size:12px; color:var(--muted); white-space:nowrap}
-main{flex:1 1 auto; display:flex; min-height:0}
-nav#tools{flex:0 0 78px; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; gap:6px; padding:10px 8px; overflow-y:auto}
-.tool{display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 2px; border-radius:var(--radius); color:var(--muted); font-size:11.5px; font-weight:600; border:1px solid transparent; min-height:58px}
-.tool .ic{font-size:21px; line-height:1}
-.tool.active{background:var(--panel2); color:var(--text); border-color:var(--accent)}
-.tool:active{transform:scale(.97)}
-section#stage{flex:1 1 auto; position:relative; min-width:0; min-height:0; background:#0b1220}
-#planCanvas,#view3d{position:absolute; inset:0; width:100%; height:100%; display:block}
-#planCanvas{touch-action:none; cursor:crosshair}
-#view3d{touch-action:none; cursor:grab}
-.hidden{display:none !important}
-#hint{position:absolute; left:50%; transform:translateX(-50%); bottom:12px; background:rgba(10,16,30,.9); border:1px solid var(--line); padding:8px 14px; border-radius:999px; font-size:13px; pointer-events:none; max-width:94%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-#finishWall{position:absolute; right:12px; bottom:56px; background:var(--accent); color:#1a1205; font-weight:800; padding:12px 18px; border-radius:999px; min-height:46px; box-shadow:0 6px 20px rgba(0,0,0,.45)}
-#zoomBtns{position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:6px}
-#zoomBtns button{width:42px; height:42px; border-radius:10px; background:rgba(22,33,59,.92); border:1px solid var(--line); font-size:19px; font-weight:700}
-aside#panel{flex:0 0 292px; background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; padding:14px; font-size:14px}
-aside#panel h2{font-size:15px; margin:0 0 4px}
-aside#panel h3{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:18px 0 8px}
-aside#panel p{color:var(--muted); line-height:1.45; margin:6px 0}
-.field{margin:12px 0}
-.field label{display:flex; justify-content:space-between; font-weight:600; margin-bottom:6px}
-.field label output{color:var(--accent); font-variant-numeric:tabular-nums}
-.field input[type=range]{width:100%; accent-color:var(--accent); height:28px}
-.swatches{display:flex; gap:8px; flex-wrap:wrap}
-.swatch{width:40px; height:40px; border-radius:10px; border:2px solid var(--line)}
-.swatch.active{border-color:var(--accent); transform:scale(1.06)}
-.btn{display:block; width:100%; padding:12px; border-radius:11px; font-weight:700; background:var(--panel2); border:1px solid var(--line); margin:8px 0; min-height:46px}
-.btn.primary{background:var(--accent); color:#1a1205; border-color:var(--accent)}
-.btn.danger{background:transparent; color:var(--danger); border-color:var(--danger)}
-.btn:active{transform:scale(.98)}
-.catalog{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-.catalog button{background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:10px 6px; font-size:13px; font-weight:600; min-height:56px}
-.catalog button .ic{display:block; font-size:20px; margin-bottom:2px}
-.catalog button.active{border-color:var(--accent); color:var(--accent)}
-.stats{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-.stat{background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:10px}
-.stat b{display:block; font-size:17px}
-.stat span{font-size:11.5px; color:var(--muted)}
-.row2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-.row2 .btn{margin:4px 0}
-@media (max-width:760px){
-  .logo{font-size:15px}
-  #saveState{display:none}
-  .view-switch button{padding:7px 16px}
-  main{flex-direction:column}
-  nav#tools{order:2; flex:0 0 auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-top:1px solid var(--line); padding:6px}
-  .tool{flex:1 0 62px; min-height:54px; padding:7px 2px}
-  section#stage{order:1}
-  aside#panel{order:3; flex:0 1 auto; max-height:34vh; border-left:none; border-top:1px solid var(--line); padding:10px 14px}
-}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0e14;color:#eef2f8}
+  #scene{position:fixed;inset:0;touch-action:none;cursor:grab}
+  #scene:active{cursor:grabbing}
+  header{position:fixed;top:0;left:0;right:0;padding:14px 18px 8px;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,14,.72),transparent);z-index:5}
+  header h1{margin:0;font-size:clamp(22px,4.5vw,34px);letter-spacing:.5px;font-weight:800}
+  header h1 .m{background:linear-gradient(90deg,#5aa7ff,#1c3f94 55%,#e22739);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{margin:2px 0 0;font-size:13px;color:#aeb9cc}
+  #models{position:fixed;top:86px;left:0;right:0;display:flex;gap:8px;padding:6px 14px;overflow-x:auto;z-index:6;scrollbar-width:none}
+  #models::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:rgba(16,22,36,.78);color:#eef2f8;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:650;cursor:pointer;backdrop-filter:blur(8px)}
+  .chip.active{background:#1c69d4;border-color:#7db6ff;box-shadow:0 4px 18px rgba(28,105,212,.55)}
+  #spec{position:fixed;left:14px;top:138px;z-index:5;background:rgba(13,18,30,.72);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;backdrop-filter:blur(10px);max-width:250px;pointer-events:none}
+  #spec h2{margin:0;font-size:20px}
+  #spec .sub{font-size:12px;color:#aeb9cc;margin:2px 0 9px}
+  #spec .row{display:flex;justify-content:space-between;gap:18px;font-size:13.5px;padding:3px 0;border-top:1px solid rgba(255,255,255,.08)}
+  #spec .row b{font-variant-numeric:tabular-nums}
+  #panel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(11,15,24,.86);border-top:1px solid rgba(255,255,255,.13);backdrop-filter:blur(14px);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .group{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:3px 0;scrollbar-width:none}
+  .group::-webkit-scrollbar{display:none}
+  .group .lab{flex:0 0 auto;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#93a2ba;width:74px}
+  .sw{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+  .sw.active{border-color:#fff;box-shadow:0 0 0 2px #1c69d4}
+  .btn{flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#eef2f8;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .btn.active{background:#1c69d4;border-color:#7db6ff}
+  #disclaimer{font-size:10.5px;color:#7d8aa3;margin-top:6px;line-height:1.35}
+  @media(max-width:640px){#spec{top:auto;bottom:196px;max-width:205px;padding:9px 11px}#spec h2{font-size:16px}#models{top:78px}}
 </style>
 </head>
 <body>
+<canvas id="scene"></canvas>
 <header>
-  <div class="logo">HomeForge <span>3D</span></div>
-  <div class="view-switch" aria-label="Choisir la vue">
-    <button id="btnPlan" class="active" type="button">📐 Plan</button>
-    <button id="btn3d" type="button">🏠 3D</button>
-  </div>
-  <div class="head-btns">
-    <span id="saveState">Sauvegardé ✓</span>
-    <button class="icon-btn" id="btnUndo" type="button" title="Annuler" aria-label="Annuler">↩</button>
-    <button class="icon-btn" id="btnRedo" type="button" title="Refaire" aria-label="Refaire">↪</button>
-  </div>
+  <h1>BMW <span class="m">Drive 3D</span></h1>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.</p>
 </header>
-<main>
-  <nav id="tools" aria-label="Outils"></nav>
-  <section id="stage">
-    <canvas id="planCanvas"></canvas>
-    <div id="view3d" class="hidden"></div>
-    <div id="zoomBtns">
-      <button id="zoomIn" type="button" aria-label="Zoomer">+</button>
-      <button id="zoomOut" type="button" aria-label="Dézoomer">−</button>
-      <button id="zoomFit" type="button" aria-label="Tout afficher">⤢</button>
-    </div>
-    <button id="finishWall" class="hidden" type="button">✓ Terminer le mur</button>
-    <div id="hint"></div>
-  </section>
-  <aside id="panel"></aside>
-</main>
+<nav id="models" aria-label="Modèles"></nav>
+<section id="spec" aria-live="polite"></section>
+<div id="panel">
+  <div class="group"><span class="lab">Carrosserie</span><span id="colors" style="display:contents"></span></div>
+  <div class="group"><span class="lab">Jantes</span><span id="wheelColors" style="display:contents"></span>
+    <span class="lab" style="width:auto;margin-left:10px">Vitres</span><span id="glassColors" style="display:contents"></span></div>
+  <div class="group"><span class="lab">Vues</span><span id="views" style="display:contents"></span></div>
+  <div class="group"><span class="lab">Options</span>
+    <button class="btn" id="btnLights">💡 Phares</button>
+    <button class="btn" id="btnDoors">🚪 Portes</button>
+    <button class="btn active" id="btnSpin">🔄 Rotation auto</button>
+    <button class="btn" id="btnPhoto">📸 Photo PNG</button>
+  </div>
+  <div id="disclaimer">Projet de fan, non affilié à BMW. Modèles 3D stylisés et non officiels ; noms et caractéristiques donnés à titre d'information (versions récentes, valeurs constructeur susceptibles de varier selon l'année et les options, vitesse max souvent limitée à 250 km/h, plus élevée avec le pack M Driver).</div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js"></script>
 <script>
 "use strict";
-/* HomeForge 3D — on modifie en PLAN (2D), on regarde en 3D. Unités : mètres. */
-const $=s=>document.querySelector(s);
-const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const fmt=v=>(Math.round(v*100)/100).toString().replace(".",",")+" m";
-let uid=1; const newId=()=>uid++;
-
-const FURNITURE={
-  canape:{nom:"Canapé",ic:"🛋️",w:2.0,d:0.9,h:0.85,coul:"#7c8db5"},
-  table:{nom:"Table",ic:"🍽️",w:1.4,d:0.9,h:0.75,coul:"#b08968"},
-  chaise:{nom:"Chaise",ic:"🪑",w:0.45,d:0.45,h:0.9,coul:"#a3b18a"},
-  lit:{nom:"Lit",ic:"🛏️",w:1.6,d:2.0,h:0.55,coul:"#cdb4db"},
-  armoire:{nom:"Armoire",ic:"🚪",w:1.2,d:0.6,h:2.0,coul:"#9c6644"},
-  bureau:{nom:"Bureau",ic:"💻",w:1.4,d:0.7,h:0.75,coul:"#6d8ea0"},
-  tv:{nom:"Meuble TV",ic:"📺",w:1.6,d:0.45,h:0.55,coul:"#495867"},
-  cuisine:{nom:"Cuisine",ic:"🍳",w:2.4,d:0.65,h:0.9,coul:"#577590"},
-  frigo:{nom:"Frigo",ic:"🧊",w:0.7,d:0.7,h:1.8,coul:"#ced4da"},
-  baignoire:{nom:"Baignoire",ic:"🛁",w:1.7,d:0.75,h:0.6,coul:"#e9f5f8"},
-  lavabo:{nom:"Lavabo",ic:"🚿",w:0.9,d:0.5,h:0.85,coul:"#dfe7ee"},
-  plante:{nom:"Plante",ic:"🪴",w:0.5,d:0.5,h:1.1,coul:"#588157"},
-};
-const BASE_COLORS=[
-  {nom:"Herbe",coul:"#5d8a4a"},{nom:"Béton",coul:"#9aa3ad"},
-  {nom:"Bois clair",coul:"#c8a87e"},{nom:"Carrelage",coul:"#cfd8dc"},
-  {nom:"Sable",coul:"#e0cfa8"},{nom:"Ardoise",coul:"#5b6770"},
+/* BMW Drive 3D — visualiseur fan, modèles stylisés non officiels */
+const MODELS=[
+ {id:"m2",name:"BMW M2",sub:"Coupé · G87 (2024)",body:"coupe",L:4.58,W:1.89,H:1.40,power:"480 ch",accel:"4,0 s",vmax:"250 km/h",extra:"285 km/h pack M Driver",engine:"6 cyl. 3.0 biturbo"},
+ {id:"m3",name:"BMW M3",sub:"Berline · G80",body:"sedan",L:4.80,W:1.90,H:1.44,power:"480 ch",accel:"4,2 s",vmax:"250 km/h",extra:"Boîte manuelle 6 rapports",engine:"6 cyl. 3.0 biturbo"},
+ {id:"m4",name:"BMW M4",sub:"Coupé · G82",body:"coupe",L:4.80,W:1.92,H:1.40,power:"480 ch",accel:"4,2 s",vmax:"250 km/h",extra:"Boîte manuelle 6 rapports",engine:"6 cyl. 3.0 biturbo"},
+ {id:"m4c",name:"BMW M4 Competition",sub:"Coupé M xDrive · G82 (2024)",body:"coupe",L:4.80,W:1.92,H:1.40,power:"530 ch",accel:"3,5 s",vmax:"250 km/h",extra:"290 km/h pack M Driver",engine:"6 cyl. 3.0 biturbo"},
+ {id:"m5",name:"BMW M5",sub:"Berline hybride · G90 (2024)",body:"sedan",L:5.10,W:1.97,H:1.51,power:"727 ch",accel:"3,5 s",vmax:"250 km/h",extra:"305 km/h pack M Driver",engine:"V8 4.4 biturbo hybride"},
+ {id:"m8",name:"BMW M8 Competition",sub:"Coupé · F92",body:"gt",L:4.87,W:1.91,H:1.36,power:"625 ch",accel:"3,2 s",vmax:"250 km/h",extra:"305 km/h pack M Driver",engine:"V8 4.4 biturbo"},
+ {id:"x5m",name:"BMW X5 M Competition",sub:"SUV · F95 (2023)",body:"suv",L:4.94,W:2.01,H:1.75,power:"625 ch",accel:"3,9 s",vmax:"250 km/h",extra:"285 km/h pack M Driver",engine:"V8 4.4 biturbo 48 V"},
+ {id:"x6m",name:"BMW X6 M Competition",sub:"SUV coupé · F96 (2023)",body:"suvcoupe",L:4.96,W:2.02,H:1.70,power:"625 ch",accel:"3,9 s",vmax:"250 km/h",extra:"285 km/h pack M Driver",engine:"V8 4.4 biturbo 48 V"},
+ {id:"xm",name:"BMW XM Label",sub:"SUV hybride · G09",body:"xm",L:5.11,W:2.01,H:1.76,power:"748 ch",accel:"3,8 s",vmax:"250 km/h",extra:"290 km/h pack M Driver",engine:"V8 4.4 hybride rechargeable"},
+ {id:"i4",name:"BMW i4 M50",sub:"Gran Coupé électrique",body:"ev",L:4.78,W:1.85,H:1.45,power:"544 ch",accel:"3,9 s",vmax:"225 km/h",extra:"Autonomie max ≈ 520 km",engine:"100 % électrique"},
+ {id:"ix",name:"BMW iX M60",sub:"SUV électrique",body:"evsuv",L:4.96,W:1.97,H:1.70,power:"619 ch",accel:"3,8 s",vmax:"250 km/h",extra:"Autonomie max ≈ 566 km",engine:"100 % électrique"}
 ];
-const WALL_COLORS=["#f2ede4","#e8dcc8","#d9e2ec","#f3d9cf","#dde5d5","#ffffff"];
+const COLORS=[["Bleu M","#1c69d4"],["Bleu nuit","#12275e"],["Noir carbone","#101216"],["Gris Brooklyn","#8d939c"],["Argent","#c9ccd1"],["Blanc alpin","#f2f3f5"],["Rouge Melbourne","#b01e28"],["Vert Île de Man","#0d5c46"],["Jaune São Paulo","#c8d92e"],["Violet Twilight","#4b2a63"],["Orange Sunset","#d96a1e"],["Gris Dravit","#4a4d52"]];
+const WHEEL_COLORS=[["Noir","#17181c"],["Argent","#c7cbd1"],["Bronze","#9a6b3f"],["Gris foncé","#3c4046"]];
+const GLASS=[["Clair","#9fc6dd",0.35],["Fumé","#2b3a46",0.72],["Noir","#0d1218",0.9]];
 
-function maisonExemple(){
-  uid=1;
-  const W=(x1,y1,x2,y2)=>({id:newId(),x1,y1,x2,y2,h:2.6,coul:"#f2ede4"});
-  const murs=[W(-5,-3.5,5,-3.5),W(5,-3.5,5,3.5),W(5,3.5,-5,3.5),W(-5,3.5,-5,-3.5),
-              W(0.5,-3.5,0.5,0.8),W(0.5,0.8,5,0.8)];
-  const O=(wall,type,offset,width,height,sill)=>({id:newId(),wallId:murs[wall].id,type,offset,width,height,sill});
-  const ouvertures=[O(0,"porte",7.6,0.95,2.1,0),O(0,"fenetre",2.2,1.6,1.2,0.9),
-    O(2,"fenetre",2.0,1.8,1.3,0.85),O(2,"fenetre",7.8,1.4,1.2,0.9),
-    O(1,"fenetre",3.4,1.4,1.2,0.9),O(3,"fenetre",3.4,1.2,1.1,0.95),
-    O(4,"porte",2.6,0.85,2.05,0),O(5,"porte",1.2,0.85,2.05,0)];
-  const M=(kind,x,y,rot)=>({id:newId(),kind,x,y,rot:rot||0});
-  const meubles=[M("canape",-3.2,2.4),M("tv",-3.2,0.2),M("table",-3.4,-2.0),
-    M("chaise",-4.3,-2.0,90),M("chaise",-2.5,-2.0,270),M("cuisine",3.6,-3.05),
-    M("frigo",4.55,-1.9),M("lit",3.6,2.3),M("armoire",1.15,3.1),M("bureau",-0.1,-2.9),
-    M("baignoire",4.05,1.35),M("plante",-4.5,2.9)];
-  return {base:{w:13,d:10,coul:"#5d8a4a"},wallHeight:2.6,roof:true,
-          walls:murs,openings:ouvertures,furniture:meubles};
+const canvas=document.getElementById("scene");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0b0e14);
+scene.fog=new THREE.Fog(0x0b0e14,18,42);
+const camera=new THREE.PerspectiveCamera(42,1,0.1,100);
+
+scene.add(new THREE.HemisphereLight(0xdfeaff,0x1a1e28,0.95));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);
+sun.position.set(6,9,4);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-6;sun.shadow.camera.right=6;sun.shadow.camera.top=6;sun.shadow.camera.bottom=-6;
+scene.add(sun);
+const rim=new THREE.DirectionalLight(0x6fa8ff,1.1);rim.position.set(-7,4,-6);scene.add(rim);
+const fill=new THREE.PointLight(0xffe0b8,18,30);fill.position.set(0,4,7);scene.add(fill);
+
+/* Studio */
+const floor=new THREE.Mesh(new THREE.CircleGeometry(16,64),
+  new THREE.MeshStandardMaterial({color:0x141a26,roughness:0.35,metalness:0.55}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const podium=new THREE.Mesh(new THREE.CylinderGeometry(3.9,4.05,0.12,72),
+  new THREE.MeshStandardMaterial({color:0x1d2536,roughness:0.25,metalness:0.7}));
+podium.position.y=0.06;podium.receiveShadow=true;scene.add(podium);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3.9,0.022,10,90),
+  new THREE.MeshBasicMaterial({color:0x2f7fe0}));
+ring.rotation.x=Math.PI/2;ring.position.y=0.125;scene.add(ring);
+const grid=new THREE.PolarGridHelper(7.5,12,6,64,0x2a3852,0x1c273c);
+grid.position.y=0.012;scene.add(grid);
+
+/* Matériaux partagés */
+const paintMat=new THREE.MeshPhysicalMaterial({color:COLORS[0][1],roughness:0.28,metalness:0.65,clearcoat:0.9,clearcoatRoughness:0.18});
+const glassMat=new THREE.MeshPhysicalMaterial({color:GLASS[1][1],roughness:0.08,metalness:0.4,transparent:true,opacity:GLASS[1][2]});
+const wheelMat=new THREE.MeshStandardMaterial({color:WHEEL_COLORS[0][1],roughness:0.35,metalness:0.85});
+const blackMat=new THREE.MeshStandardMaterial({color:0x0c0e12,roughness:0.6,metalness:0.3});
+const chromeMat=new THREE.MeshStandardMaterial({color:0xd7dbe0,roughness:0.15,metalness:1});
+const tireMat=new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:0.95});
+const headMat=new THREE.MeshStandardMaterial({color:0xcfe6ff,emissive:0x8fc2ff,emissiveIntensity:0.25,roughness:0.2});
+const tailMat=new THREE.MeshStandardMaterial({color:0x7d0d16,emissive:0xd21f2c,emissiveIntensity:0.55,roughness:0.3});
+const seatMat=new THREE.MeshStandardMaterial({color:0x23262e,roughness:0.85});
+
+function roundedBox(w,h,d,r,mat){
+  const s=new THREE.Shape(),x=-w/2,y=-h/2;
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);
+  s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);
+  s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(d-2*r,0.01),bevelEnabled:true,bevelThickness:r,bevelSize:r*0.9,bevelSegments:3,curveSegments:10});
+  g.translate(0,0,-d/2+r);
+  const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m;
 }
-function projetVide(){
-  uid=1;
-  return {base:{w:13,d:10,coul:"#5d8a4a"},wallHeight:2.6,roof:true,walls:[],openings:[],furniture:[]};
+/* Profil latéral extrudé sur la largeur : pts = [[x,y],...] */
+function profileMesh(pts,width,bevel,mat){
+  const s=new THREE.Shape();
+  s.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){
+    const p=pts[i],prev=pts[i-1];
+    if(p.length>2)s.quadraticCurveTo(prev[0]+(p[0]-prev[0])*0.55,prev[1]+(p[1]-prev[1])*0.55,p[0],p[1]);
+    else s.lineTo(p[0],p[1]);
+  }
+  s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(width-2*bevel,0.05),bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel*0.85,bevelSegments:4,curveSegments:14});
+  g.translate(0,0,-width/2+bevel);
+  const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m;
 }
 
-let state;
-try{
-  const saved=localStorage.getItem("homeforge3d-v2");
-  state=saved?JSON.parse(saved):maisonExemple();
-  uid=1+Math.max(0,...state.walls.map(w=>w.id),...state.openings.map(o=>o.id),...state.furniture.map(f=>f.id));
-}catch(e){ state=maisonExemple(); }
+let car=null,doors=[],headlights=[],currentModel=MODELS[3];
+let lightsOn=false,doorsOpen=false,doorAnim=0;
 
-let view="plan", tool="select", pendingFurniture=null;
-let selection=null, wallStart=null, mousePlan=null;
-
-let history=[], future=[];
-const snapshot=()=>JSON.stringify(state);
-function pushHistory(){ history.push(snapshot()); if(history.length>60)history.shift(); future.length=0; majUndoBtns(); }
-function undo(){ if(!history.length)return; future.push(snapshot()); state=JSON.parse(history.pop()); selection=null; wallStart=null; apresChangement(); majUndoBtns(); }
-function redo(){ if(!future.length)return; history.push(snapshot()); state=JSON.parse(future.pop()); selection=null; wallStart=null; apresChangement(); majUndoBtns(); }
-function majUndoBtns(){ $("#btnUndo").disabled=!history.length; $("#btnRedo").disabled=!future.length; }
-
-let saveTimer=null;
-function sauvegarder(){
-  $("#saveState").textContent="…";
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{
-    try{ localStorage.setItem("homeforge3d-v2",snapshot()); $("#saveState").textContent="Sauvegardé ✓"; }
-    catch(e){ $("#saveState").textContent="Sauvegarde impossible"; }
-  },350);
-}
-function apresChangement(){
-  sauvegarder(); dessinerPlan(); majPanneau(); majHint();
-  if(view==="3d") construire3D();
+function bodyParams(m){
+  const t=m.body,suv=(t==="suv"||t==="suvcoupe"||t==="xm"||t==="evsuv");
+  return{
+    suv,
+    clearance:suv?0.24:0.14,
+    belt:suv?m.H*0.62:m.H*0.66,          /* hauteur de caisse */
+    cabinX:t==="gt"?-0.25:(suv?-0.1:0.0),
+    cabinL:m.L*(t==="coupe"||t==="gt"?0.46:(t==="sedan"?0.5:(t==="ev"?0.54:0.58))),
+    wheelR:suv?0.40:0.35,
+    wheelbase:m.L*0.60,
+    spoiler:(t==="coupe"||t==="gt")&&m.id!=="m4",
+    rails:(t==="suv"||t==="xm"||t==="evsuv"),
+    ev:(t==="ev"||t==="evsuv")
+  };
 }
 
-const wallById=id=>state.walls.find(w=>w.id===id);
-const wallLen=w=>Math.hypot(w.x2-w.x1,w.y2-w.y1);
-function projSurMur(w,p){
-  const dx=w.x2-w.x1, dy=w.y2-w.y1, L2=dx*dx+dy*dy||1e-9;
-  const t=clamp(((p.x-w.x1)*dx+(p.y-w.y1)*dy)/L2,0,1);
-  const q={x:w.x1+dx*t,y:w.y1+dy*t};
-  return {t,dist:Math.hypot(p.x-q.x,p.y-q.y),point:q,offset:t*Math.sqrt(L2)};
+function buildWheel(r){
+  const g=new THREE.Group();
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,r*0.72,36),tireMat);
+  tire.rotation.x=Math.PI/2;tire.castShadow=true;g.add(tire);
+  const rimM=new THREE.Mesh(new THREE.CylinderGeometry(r*0.62,r*0.62,r*0.74,28),wheelMat);
+  rimM.rotation.x=Math.PI/2;g.add(rimM);
+  for(let i=0;i<5;i++){
+    const sp=new THREE.Mesh(new THREE.BoxGeometry(r*0.16,r*1.12,r*0.78),wheelMat);
+    sp.rotation.z=i*Math.PI*2/5;sp.castShadow=true;g.add(sp);
+  }
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.16,r*0.16,r*0.8,18),chromeMat);
+  hub.rotation.x=Math.PI/2;g.add(hub);
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(r*0.5,r*0.5,r*0.76,28),
+    new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:0.4,metalness:0.9}));
+  disc.rotation.x=Math.PI/2;g.add(disc);
+  return g;
 }
-function snapPoint(p){
-  let best=null,bd=0.35;
-  for(const w of state.walls){
-    for(const e of [{x:w.x1,y:w.y1},{x:w.x2,y:w.y2}]){
-      const d=Math.hypot(p.x-e.x,p.y-e.y);
-      if(d<bd){bd=d;best=e;}
+
+function buildCar(m){
+  if(car){scene.remove(car);}
+  doors=[];headlights=[];
+  const p=bodyParams(m),L=m.L,W=m.W,H=m.H;
+  car=new THREE.Group();
+  const baseY=0.12; /* dessus du podium */
+  const y0=baseY+p.clearance;           /* bas de caisse */
+  const beltY=baseY+p.belt;             /* ligne de vitres */
+  const noseY=baseY+p.belt*0.88;
+  const tailY=baseY+p.belt*0.98;
+
+  /* Caisse */
+  const bodyPts=[
+    [-L/2+0.06,y0+0.10],[-L/2,y0+0.34,1],[-L/2+0.10,tailY-0.10,1],
+    [-L/2+0.55,tailY,1],[L/2-0.85,noseY+0.05,1],[L/2-0.18,noseY-0.08,1],
+    [L/2,y0+0.38,1],[L/2-0.05,y0+0.10,1]
+  ];
+  car.add(profileMesh(bodyPts,W,0.09,paintMat));
+
+  /* Habitacle vitré */
+  const cx=p.cabinX,cl=p.cabinL,roofY=baseY+H-0.03;
+  const slopeBack=(m.body==="suv"||m.body==="xm"||m.body==="evsuv")?0.38:0.72;
+  const cabinPts=[
+    [cx-cl/2,beltY-0.06],[cx-cl/2+0.12,roofY-0.16,1],[cx-cl/2+0.42,roofY,1],
+    [cx+cl/2-0.55,roofY,1],[cx+cl/2,beltY-0.06,1]
+  ];
+  if(m.body==="suvcoupe"||m.body==="ev"||m.body==="gt")
+    cabinPts[1]=[cx-cl/2+slopeBack,roofY-0.20,1];
+  car.add(profileMesh(cabinPts,W*0.84,0.07,glassMat));
+  /* Toit peint */
+  const roof=roundedBox(cl*0.62,0.055,W*0.78,0.025,paintMat);
+  roof.position.set(cx-0.05,roofY+0.01,0);car.add(roof);
+  if(p.rails)for(const s of[-1,1]){
+    const rail=roundedBox(cl*0.7,0.045,0.05,0.02,chromeMat);
+    rail.position.set(cx,roofY+0.07,s*W*0.34);car.add(rail);
+  }
+
+  /* Intérieur simplifié */
+  const dash=roundedBox(0.42,0.20,W*0.72,0.05,seatMat);
+  dash.position.set(cx+cl/2-0.45,beltY+0.02,0);car.add(dash);
+  const screen=roundedBox(0.04,0.24,0.62,0.015,new THREE.MeshStandardMaterial({color:0x0e2238,emissive:0x1c69d4,emissiveIntensity:0.5}));
+  screen.position.set(cx+cl/2-0.62,beltY+0.16,0);screen.rotation.z=-0.18;car.add(screen);
+  const wheelT=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.028,10,28),seatMat);
+  wheelT.position.set(cx+cl/2-0.78,beltY+0.10,-W*0.20);wheelT.rotation.y=Math.PI/2;wheelT.rotation.x=0.25;car.add(wheelT);
+  for(const sx of[cx+0.25,cx-0.75])for(const sz of[-W*0.20,W*0.20]){
+    const seat=roundedBox(0.55,0.16,0.52,0.06,seatMat);seat.position.set(sx,beltY-0.28,sz);car.add(seat);
+    const back=roundedBox(0.16,0.62,0.52,0.06,seatMat);back.position.set(sx-0.30,beltY+0.02,sz);back.rotation.z=0.16;car.add(back);
+  }
+
+  /* Roues + passages de roue */
+  const wx=p.wheelbase/2;
+  for(const sx of[wx,-wx])for(const sz of[-1,1]){
+    const arch=new THREE.Mesh(new THREE.CircleGeometry(p.wheelR*1.14,32),blackMat);
+    arch.position.set(sx,baseY+p.wheelR,sz*(W/2+0.005));
+    if(sz<0)arch.rotation.y=Math.PI;
+    car.add(arch);
+    const w=buildWheel(p.wheelR);
+    w.position.set(sx,baseY+p.wheelR,sz*(W/2-p.wheelR*0.30));
+    car.add(w);
+  }
+
+  /* Face avant : double haricot stylisé (sans logo), phares, prise d'air */
+  for(const s of[-1,1]){
+    const kidney=roundedBox(0.07,p.suv?0.34:0.28,0.30,0.06,blackMat);
+    kidney.position.set(L/2-0.01,baseY+p.belt*0.58,s*0.21);car.add(kidney);
+    const frame=roundedBox(0.05,(p.suv?0.34:0.28)+0.07,0.37,0.07,chromeMat);
+    frame.position.set(L/2-0.035,baseY+p.belt*0.58,s*0.21);car.add(frame);
+    const hl=roundedBox(0.08,0.13,0.52,0.04,headMat);
+    hl.position.set(L/2-0.03,baseY+p.belt*0.80,s*(W/2-0.38));hl.rotation.y=s*-0.16;car.add(hl);
+    const spot=new THREE.SpotLight(0xcfe6ff,0,16,0.42,0.5,1.2);
+    spot.position.set(L/2,baseY+p.belt*0.8,s*(W/2-0.38));
+    spot.target.position.set(L/2+9,0,s*(W/2-0.2));
+    car.add(spot);car.add(spot.target);headlights.push(spot);
+  }
+  const intake=roundedBox(0.08,0.20,W*0.72,0.05,blackMat);
+  intake.position.set(L/2-0.02,y0+0.16,0);car.add(intake);
+
+  /* Arrière : bandeau lumineux, échappements ou diffuseur */
+  const tail=roundedBox(0.07,0.11,W*0.80,0.04,tailMat);
+  tail.position.set(-L/2+0.02,baseY+p.belt*0.82,0);car.add(tail);
+  const diffuser=roundedBox(0.10,0.18,W*0.78,0.04,blackMat);
+  diffuser.position.set(-L/2+0.03,y0+0.14,0);car.add(diffuser);
+  if(!p.ev)for(const s of[-1,1])for(const o of[-0.11,0.11]){
+    const ex=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.16,16),chromeMat);
+    ex.rotation.z=Math.PI/2;ex.position.set(-L/2-0.02,y0+0.17,s*(W/2-0.32)+o);car.add(ex);
+  }
+  if(p.spoiler){
+    const sp=roundedBox(0.34,0.045,W*0.80,0.02,blackMat);
+    sp.position.set(-L/2+0.16,tailY+0.13,0);sp.rotation.z=0.10;car.add(sp);
+    for(const s of[-1,1]){
+      const leg=roundedBox(0.20,0.13,0.045,0.02,blackMat);
+      leg.position.set(-L/2+0.20,tailY+0.05,s*W*0.30);car.add(leg);
     }
   }
-  if(best) return {x:best.x,y:best.y};
-  return {x:Math.round(p.x*4)/4,y:Math.round(p.y*4)/4};
+  /* Rétroviseurs, poignées, bas de caisse */
+  for(const s of[-1,1]){
+    const mir=roundedBox(0.20,0.11,0.09,0.04,paintMat);
+    mir.position.set(cx+cl/2-0.28,beltY+0.14,s*(W/2+0.07));car.add(mir);
+    const skirt=roundedBox(p.wheelbase*0.92,0.10,0.05,0.03,blackMat);
+    skirt.position.set(0,y0+0.05,s*(W/2-0.01));car.add(skirt);
+  }
+  /* Portes ouvrantes (panneaux latéraux sur charnière avant) */
+  const doorCount=(m.body==="sedan"||p.suv||m.body==="ev")?2:1;
+  for(const s of[-1,1])for(let i=0;i<doorCount;i++){
+    const dl=doorCount===1?1.25:1.02;
+    const hingeX=cx+cl/2-0.55-i*(dl+0.06);
+    const pivot=new THREE.Group();pivot.position.set(hingeX,0,s*(W/2+0.012));
+    const panel=roundedBox(dl,beltY-y0-0.14,0.035,0.03,paintMat);
+    panel.position.set(-dl/2,(beltY+y0)/2-0.02,0);pivot.add(panel);
+    const handle=roundedBox(0.24,0.035,0.03,0.015,chromeMat);
+    handle.position.set(-dl+0.24,beltY-0.16,s*0.03);pivot.add(handle);
+    pivot.userData.side=s;car.add(pivot);doors.push(pivot);
+  }
+  scene.add(car);
+  applyLights();applyDoors(true);
 }
 
-/* ---------- Outils ---------- */
-const TOOLS=[
-  {id:"select",ic:"👆",nom:"Sélection"},
-  {id:"wall",ic:"🧱",nom:"Mur"},
-  {id:"window",ic:"🪟",nom:"Fenêtre"},
-  {id:"door",ic:"🚪",nom:"Porte"},
-  {id:"furniture",ic:"🛋️",nom:"Meubles"},
-  {id:"base",ic:"⬜",nom:"Base"},
-  {id:"project",ic:"📁",nom:"Projet"},
-];
-function majOutils(){
-  $("#tools").innerHTML=TOOLS.map(t=>
-    `<button type="button" class="tool ${tool===t.id?"active":""}" data-tool="${t.id}">
-       <span class="ic">${t.ic}</span>${t.nom}</button>`).join("");
+function applyLights(){
+  headMat.emissiveIntensity=lightsOn?2.4:0.25;
+  tailMat.emissiveIntensity=lightsOn?1.6:0.55;
+  headlights.forEach(s=>s.intensity=lightsOn?260:0);
+  document.getElementById("btnLights").classList.toggle("active",lightsOn);
 }
-$("#tools").addEventListener("click",e=>{
-  const b=e.target.closest("[data-tool]"); if(!b) return;
-  setTool(b.dataset.tool);
-});
-function setTool(t){
-  tool=t; wallStart=null; selection=null;
-  if(t!=="furniture") pendingFurniture=null;
-  if(view!=="plan") setView("plan");
-  majOutils(); majPanneau(); majHint(); dessinerPlan();
-}
-function majHint(){
-  const h=$("#hint");
-  let txt="";
-  if(view==="3d") txt="Vue 3D : glisse pour tourner, pince ou molette pour zoomer. Pour modifier, reviens en Plan.";
-  else if(tool==="wall") txt=wallStart
-    ? "Touche le point d'arrivée du mur — la longueur s'affiche en direct."
-    : "Touche le point de départ du mur sur le plan.";
-  else if(tool==="window") txt="Touche un mur pour y poser une fenêtre.";
-  else if(tool==="door") txt="Touche un mur pour y poser une porte.";
-  else if(tool==="furniture") txt=pendingFurniture
-    ? "Touche le plan pour poser : "+FURNITURE[pendingFurniture].nom
-    : "Choisis un meuble dans le panneau, puis touche le plan pour le poser.";
-  else if(tool==="base") txt="Règle la taille et la couleur de la base dans le panneau.";
-  else if(tool==="project") txt="Sauvegarde, export et exemples dans le panneau.";
-  else txt="Touche un élément pour le sélectionner et le déplacer. Glisse le fond pour déplacer la vue.";
-  h.textContent=txt;
-  $("#finishWall").classList.toggle("hidden",!(view==="plan"&&tool==="wall"&&wallStart));
-}
-$("#finishWall").addEventListener("click",()=>{ wallStart=null; majHint(); dessinerPlan(); });
-
-/* ---------- Panneau propriétés ---------- */
-function champRange(id,label,val,min,max,step,unite){
-  return `<div class="field"><label>${label}<output id="out-${id}">${fmt(val)}</output></label>
-    <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
-}
-function selObj(){
-  if(!selection) return null;
-  if(selection.kind==="wall") return wallById(selection.id);
-  if(selection.kind==="opening") return state.openings.find(o=>o.id===selection.id);
-  return state.furniture.find(f=>f.id===selection.id);
-}
-function statsHTML(){
-  const surf=state.base.w*state.base.d;
-  const murs=state.walls.reduce((s,w)=>s+wallLen(w),0);
-  return `<h3>Le projet</h3><div class="stats">
-    <div class="stat"><b>${surf.toFixed(0)} m²</b><span>Surface de la base</span></div>
-    <div class="stat"><b>${fmt(murs)}</b><span>Longueur de murs</span></div>
-    <div class="stat"><b>${state.walls.length}</b><span>Murs</span></div>
-    <div class="stat"><b>${state.furniture.length}</b><span>Meubles</span></div></div>`;
-}
-function majPanneau(){
-  const p=$("#panel");
-  if(view==="3d"){
-    p.innerHTML=`<h2>🏠 Vue 3D</h2>
-      <p>C'est juste pour regarder ta maison. Pour modifier, reviens en <b>Plan</b>.</p>
-      <button class="btn ${state.roof?"primary":""}" id="pRoof" type="button">${state.roof?"☑":"☐"} Toit</button>
-      <button class="btn" id="pPhoto" type="button">📸 Télécharger une photo</button>
-      ${statsHTML()}`;
-    $("#pRoof").onclick=()=>{ pushHistory(); state.roof=!state.roof; apresChangement(); };
-    $("#pPhoto").onclick=photo3D;
-    return;
-  }
-  const o=selObj();
-  if(selection&&o){
-    if(selection.kind==="wall"){
-      p.innerHTML=`<h2>🧱 Mur — ${fmt(wallLen(o))}</h2>
-        <p>Glisse le mur pour le déplacer, ou ses extrémités (points orange) pour changer sa longueur.</p>
-        ${champRange("pH","Hauteur du mur",o.h,1,4,0.05)}
-        <h3>Couleur</h3><div class="swatches">${WALL_COLORS.map(c=>
-          `<button type="button" class="swatch ${o.coul===c?"active":""}" data-coul="${c}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>
-        <div class="row2">
-          <button class="btn" id="pAddWin" type="button">+ Fenêtre</button>
-          <button class="btn" id="pAddDoor" type="button">+ Porte</button>
-        </div>
-        <button class="btn danger" id="pDel" type="button">🗑 Supprimer ce mur</button>`;
-      brancherRange("pH",v=>{o.h=v;});
-      p.querySelectorAll("[data-coul]").forEach(b=>b.onclick=()=>{pushHistory();o.coul=b.dataset.coul;apresChangement();});
-      $("#pAddWin").onclick=()=>ajouterOuverture(o,"fenetre");
-      $("#pAddDoor").onclick=()=>ajouterOuverture(o,"porte");
-      $("#pDel").onclick=supprimerSelection;
-      return;
-    }
-    if(selection.kind==="opening"){
-      const w=wallById(o.wallId), L=w?wallLen(w):1;
-      p.innerHTML=`<h2>${o.type==="fenetre"?"🪟 Fenêtre":"🚪 Porte"}</h2>
-        <p>Glisse-la le long du mur pour la déplacer.</p>
-        ${champRange("pW","Largeur",o.width,0.4,3,0.05)}
-        ${champRange("pH","Hauteur",o.height,0.4,2.6,0.05)}
-        ${o.type==="fenetre"?champRange("pS","Hauteur du bas (appui)",o.sill,0,1.8,0.05):""}
-        ${champRange("pO","Position sur le mur",o.offset,0,Math.max(0.1,L),0.05)}
-        <button class="btn danger" id="pDel" type="button">🗑 Supprimer</button>`;
-      brancherRange("pW",v=>{o.width=v;clampOuverture(o);});
-      brancherRange("pH",v=>{o.height=v;});
-      if(o.type==="fenetre") brancherRange("pS",v=>{o.sill=v;});
-      brancherRange("pO",v=>{o.offset=v;clampOuverture(o);});
-      $("#pDel").onclick=supprimerSelection;
-      return;
-    }
-    const def=FURNITURE[o.kind];
-    p.innerHTML=`<h2>${def.ic} ${def.nom}</h2>
-      <p>Dimensions : ${fmt(def.w)} × ${fmt(def.d)}. Glisse-le pour le déplacer.</p>
-      <div class="row2">
-        <button class="btn" id="pRotL" type="button">↺ Pivoter</button>
-        <button class="btn" id="pRotR" type="button">Pivoter ↻</button>
-      </div>
-      <button class="btn" id="pDup" type="button">⧉ Dupliquer</button>
-      <button class="btn danger" id="pDel" type="button">🗑 Supprimer</button>`;
-    $("#pRotL").onclick=()=>{pushHistory();o.rot=(o.rot+345)%360;apresChangement();};
-    $("#pRotR").onclick=()=>{pushHistory();o.rot=(o.rot+15)%360;apresChangement();};
-    $("#pDup").onclick=()=>{pushHistory();const c={...o,id:newId(),x:o.x+0.6,y:o.y+0.6};state.furniture.push(c);selection={kind:"furniture",id:c.id};apresChangement();};
-    $("#pDel").onclick=supprimerSelection;
-    return;
-  }
-  if(tool==="wall"){
-    p.innerHTML=`<h2>🧱 Tracer un mur</h2>
-      <p>1. Touche le point de départ sur le plan.<br>
-         2. Touche le point d'arrivée : la longueur s'affiche en direct.<br>
-         3. Continue pour enchaîner les murs, puis « Terminer le mur ».</p>
-      <p>Les murs s'accrochent à la grille (0,25 m) et aux extrémités des autres murs.</p>
-      ${champRange("pWallH","Hauteur des nouveaux murs",state.wallHeight,1,4,0.05)}
-      ${statsHTML()}`;
-    brancherRange("pWallH",v=>{state.wallHeight=v;});
-    return;
-  }
-  if(tool==="window"||tool==="door"){
-    p.innerHTML=`<h2>${tool==="window"?"🪟 Fenêtre":"🚪 Porte"}</h2>
-      <p>Touche un mur sur le plan : ${tool==="window"?"la fenêtre":"la porte"} se pose à cet endroit.
-      Ensuite, règle sa largeur et sa hauteur ici.</p>${statsHTML()}`;
-    return;
-  }
-  if(tool==="furniture"){
-    p.innerHTML=`<h2>🛋️ Meubles</h2><p>Choisis un meuble, puis touche le plan pour le poser.</p>
-      <div class="catalog">${Object.entries(FURNITURE).map(([k,d])=>
-        `<button type="button" data-meuble="${k}" class="${pendingFurniture===k?"active":""}">
-           <span class="ic">${d.ic}</span>${d.nom}<br><small>${fmt(d.w)} × ${fmt(d.d)}</small></button>`).join("")}</div>`;
-    p.querySelectorAll("[data-meuble]").forEach(b=>b.onclick=()=>{
-      pendingFurniture=b.dataset.meuble; majPanneau(); majHint();
-    });
-    return;
-  }
-  if(tool==="base"){
-    p.innerHTML=`<h2>⬜ La base (le terrain)</h2>
-      ${champRange("pBW","Largeur de la base",state.base.w,4,40,0.5)}
-      ${champRange("pBD","Profondeur de la base",state.base.d,4,40,0.5)}
-      <h3>Sol</h3><div class="swatches">${BASE_COLORS.map(c=>
-        `<button type="button" class="swatch ${state.base.coul===c.coul?"active":""}" data-base="${c.coul}" title="${c.nom}" aria-label="${c.nom}" style="background:${c.coul}"></button>`).join("")}</div>
-      ${champRange("pWallH","Hauteur des murs (nouveaux)",state.wallHeight,1,4,0.05)}
-      <button class="btn ${state.roof?"primary":""}" id="pRoof" type="button">${state.roof?"☑":"☐"} Toit en vue 3D</button>
-      ${statsHTML()}`;
-    brancherRange("pBW",v=>{state.base.w=v;});
-    brancherRange("pBD",v=>{state.base.d=v;});
-    brancherRange("pWallH",v=>{state.wallHeight=v;});
-    p.querySelectorAll("[data-base]").forEach(b=>b.onclick=()=>{pushHistory();state.base.coul=b.dataset.base;apresChangement();});
-    $("#pRoof").onclick=()=>{pushHistory();state.roof=!state.roof;apresChangement();};
-    return;
-  }
-  if(tool==="project"){
-    p.innerHTML=`<h2>📁 Projet</h2>
-      <p>Ton projet est sauvegardé automatiquement dans ce navigateur.</p>
-      <button class="btn" id="pExport" type="button">⬇ Exporter en JSON</button>
-      <button class="btn" id="pImport" type="button">⬆ Importer un JSON</button>
-      <input type="file" id="pFile" accept=".json,application/json" class="hidden">
-      <h3>Recommencer</h3>
-      <button class="btn" id="pExemple" type="button">🏠 Maison d'exemple</button>
-      <button class="btn danger" id="pVide" type="button">🗑 Tout effacer (terrain vide)</button>
-      ${statsHTML()}`;
-    $("#pExport").onclick=exporterJSON;
-    $("#pImport").onclick=()=>$("#pFile").click();
-    $("#pFile").onchange=importerJSON;
-    $("#pExemple").onclick=()=>{pushHistory();state=maisonExemple();selection=null;wallStart=null;apresChangement();fitView();};
-    $("#pVide").onclick=()=>{if(confirm("Tout effacer et partir d'un terrain vide ?")){pushHistory();state=projetVide();selection=null;wallStart=null;apresChangement();fitView();}};
-    return;
-  }
-  p.innerHTML=`<h2>📐 Plan de ta maison</h2>
-    <p>Tu modifies tout ici, en plan. Choisis un outil à gauche : <b>Mur</b> pour tracer,
-    <b>Fenêtre / Porte</b> pour les poser sur les murs, <b>Meubles</b> pour meubler,
-    <b>Base</b> pour le terrain. Ensuite, bouton <b>3D</b> en haut pour voir le résultat.</p>
-    ${statsHTML()}`;
-}
-let rangeHistoryPushed=false;
-function brancherRange(id,apply){
-  const el=document.getElementById(id); if(!el) return;
-  el.addEventListener("pointerdown",()=>{rangeHistoryPushed=false;});
-  el.addEventListener("input",()=>{
-    if(!rangeHistoryPushed){pushHistory();rangeHistoryPushed=true;}
-    const v=parseFloat(el.value);
-    apply(v);
-    const out=document.getElementById("out-"+id); if(out) out.textContent=fmt(v);
-    sauvegarder(); dessinerPlan();
-    if(view==="3d") construire3D();
-  });
-  el.addEventListener("change",()=>{rangeHistoryPushed=false; majPanneau();});
-}
-function clampOuverture(o){
-  const w=wallById(o.wallId); if(!w) return;
-  const L=wallLen(w);
-  o.width=clamp(o.width,0.3,Math.max(0.3,L-0.1));
-  o.offset=clamp(o.offset,o.width/2,Math.max(o.width/2,L-o.width/2));
-}
-function ajouterOuverture(w,type){
-  pushHistory();
-  const o={id:newId(),wallId:w.id,type,offset:wallLen(w)/2,
-           width:type==="fenetre"?1.4:0.9,height:type==="fenetre"?1.2:2.1,
-           sill:type==="fenetre"?0.9:0};
-  clampOuverture(o);
-  state.openings.push(o);
-  selection={kind:"opening",id:o.id};
-  apresChangement();
-}
-function supprimerSelection(){
-  if(!selection) return;
-  pushHistory();
-  if(selection.kind==="wall"){
-    state.openings=state.openings.filter(o=>o.wallId!==selection.id);
-    state.walls=state.walls.filter(w=>w.id!==selection.id);
-  }else if(selection.kind==="opening"){
-    state.openings=state.openings.filter(o=>o.id!==selection.id);
-  }else{
-    state.furniture=state.furniture.filter(f=>f.id!==selection.id);
-  }
-  selection=null; apresChangement();
-}
-function exporterJSON(){
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob); a.download="homeforge3d-maison.json"; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
-function importerJSON(e){
-  const f=e.target.files[0]; if(!f) return;
-  f.text().then(t=>{
-    try{
-      const data=JSON.parse(t);
-      if(!data.base||!Array.isArray(data.walls)) throw new Error("format");
-      pushHistory(); state=data; selection=null; wallStart=null;
-      uid=1+Math.max(0,...state.walls.map(w=>w.id),...state.openings.map(o=>o.id),...state.furniture.map(m=>m.id));
-      apresChangement(); fitView();
-    }catch(err){ alert("Ce fichier n'est pas un projet HomeForge 3D valide."); }
-  });
+function applyDoors(instant){
+  if(instant)doorAnim=doorsOpen?1:0;
+  doors.forEach(d=>d.rotation.y=d.userData.side*doorAnim*0.85);
+  document.getElementById("btnDoors").classList.toggle("active",doorsOpen);
 }
 
-/* ---------- Plan 2D ---------- */
-const canvas=$("#planCanvas"), ctx=canvas.getContext("2d");
-let cam={scale:42,ox:0,oy:0}; // px par mètre, origine écran du point (0,0)
-function resizeCanvas(){
-  const r=$("#stage").getBoundingClientRect(), dpr=window.devicePixelRatio||1;
-  canvas.width=Math.max(1,Math.round(r.width*dpr));
-  canvas.height=Math.max(1,Math.round(r.height*dpr));
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  dessinerPlan();
-  if(renderer) resize3D();
-}
-function fitView(){
-  const r=$("#stage").getBoundingClientRect();
-  if(r.width<10) return;
-  cam.scale=clamp(Math.min(r.width/(state.base.w+2),r.height/(state.base.d+2)),8,140);
-  cam.ox=r.width/2; cam.oy=r.height/2;
-  dessinerPlan();
-}
-const toScreen=p=>({x:cam.ox+p.x*cam.scale,y:cam.oy+p.y*cam.scale});
-const toPlan=(x,y)=>({x:(x-cam.ox)/cam.scale,y:(y-cam.oy)/cam.scale});
-
-function dessinerPlan(){
-  if(view!=="plan") return;
-  const r=$("#stage").getBoundingClientRect();
-  ctx.clearRect(0,0,r.width,r.height);
-  ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,r.width,r.height);
-  const b=state.base;
-  const c1=toScreen({x:-b.w/2,y:-b.d/2}), c2=toScreen({x:b.w/2,y:b.d/2});
-  // Base
-  ctx.fillStyle=b.coul;
-  ctx.beginPath(); ctx.roundRect(c1.x,c1.y,c2.x-c1.x,c2.y-c1.y,6); ctx.fill();
-  ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1.5; ctx.stroke();
-  // Grille 1 m
-  ctx.lineWidth=1;
-  for(let gx=Math.ceil(-b.w/2);gx<=b.w/2;gx++){
-    const s=toScreen({x:gx,y:0});
-    ctx.strokeStyle=gx===0?"rgba(255,255,255,.35)":"rgba(255,255,255,.14)";
-    ctx.beginPath(); ctx.moveTo(s.x,c1.y); ctx.lineTo(s.x,c2.y); ctx.stroke();
-  }
-  for(let gy=Math.ceil(-b.d/2);gy<=b.d/2;gy++){
-    const s=toScreen({x:0,y:gy});
-    ctx.strokeStyle=gy===0?"rgba(255,255,255,.35)":"rgba(255,255,255,.14)";
-    ctx.beginPath(); ctx.moveTo(c1.x,s.y); ctx.lineTo(c2.x,s.y); ctx.stroke();
-  }
-  // Meubles (sous les murs)
-  for(const f of state.furniture) dessinerMeuble(f);
-  // Murs
-  for(const w of state.walls) dessinerMur(w);
-  // Ouvertures
-  for(const o of state.openings) dessinerOuverture(o);
-  // Mur en cours de tracé
-  if(tool==="wall"&&wallStart&&mousePlan){
-    const end=snapPoint(mousePlan);
-    const a=toScreen(wallStart), c=toScreen(end);
-    ctx.strokeStyle="#f59e0b"; ctx.lineWidth=Math.max(4,0.18*cam.scale);
-    ctx.setLineDash([8,6]); ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke();
-    ctx.setLineDash([]);
-    const L=Math.hypot(end.x-wallStart.x,end.y-wallStart.y);
-    etiquette((a.x+c.x)/2,(a.y+c.y)/2-16,fmt(L));
-    point(a.x,a.y,"#f59e0b");
-  }
-  if(tool==="wall"&&wallStart&&!mousePlan){
-    const a=toScreen(wallStart); point(a.x,a.y,"#f59e0b");
-  }
-  // Cotes de la base
-  etiquette((c1.x+c2.x)/2,c1.y-14,fmt(b.w));
-  etiquette(c1.x-8,(c1.y+c2.y)/2,fmt(b.d),true);
-}
-function point(x,y,coul){
-  ctx.fillStyle=coul; ctx.strokeStyle="#0b1220"; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fill(); ctx.stroke();
-}
-function etiquette(x,y,txt,vertical){
-  ctx.save();
-  ctx.translate(x,y); if(vertical) ctx.rotate(-Math.PI/2);
-  ctx.font="700 12.5px system-ui,sans-serif";
-  const w=ctx.measureText(txt).width+14;
-  ctx.fillStyle="rgba(10,16,30,.9)";
-  ctx.beginPath(); ctx.roundRect(-w/2,-11,w,22,11); ctx.fill();
-  ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText(txt,0,0.5);
-  ctx.restore();
-}
-function dessinerMur(w){
-  const a=toScreen({x:w.x1,y:w.y1}), c=toScreen({x:w.x2,y:w.y2});
-  const sel=selection&&selection.kind==="wall"&&selection.id===w.id;
-  ctx.lineCap="round";
-  ctx.strokeStyle="rgba(10,16,30,.55)";
-  ctx.lineWidth=Math.max(7,0.24*cam.scale);
-  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke();
-  ctx.strokeStyle=sel?"#f59e0b":"#f8f5ee";
-  ctx.lineWidth=Math.max(5,0.18*cam.scale);
-  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke();
-  const L=wallLen(w);
-  if(L*cam.scale>46) etiquette((a.x+c.x)/2,(a.y+c.y)/2,fmt(L));
-  if(sel){ point(a.x,a.y,"#f59e0b"); point(c.x,c.y,"#f59e0b"); }
-}
-function dessinerOuverture(o){
-  const w=wallById(o.wallId); if(!w) return;
-  const L=wallLen(w), dx=(w.x2-w.x1)/L, dy=(w.y2-w.y1)/L;
-  const p1={x:w.x1+dx*(o.offset-o.width/2),y:w.y1+dy*(o.offset-o.width/2)};
-  const p2={x:w.x1+dx*(o.offset+o.width/2),y:w.y1+dy*(o.offset+o.width/2)};
-  const a=toScreen(p1), c=toScreen(p2);
-  const sel=selection&&selection.kind==="opening"&&selection.id===o.id;
-  ctx.lineCap="butt";
-  ctx.strokeStyle=o.type==="fenetre"?"#38bdf8":"#b08968";
-  ctx.lineWidth=Math.max(6,0.22*cam.scale);
-  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke();
-  if(o.type==="fenetre"){
-    ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke();
-  }else{
-    // Battant de porte
-    const ang=Math.atan2(c.y-a.y,c.x-a.x)+Math.PI/2;
-    const len=o.width*cam.scale;
-    ctx.strokeStyle="#8a5a33"; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(a.x,a.y);
-    ctx.lineTo(a.x+Math.cos(ang)*len,a.y+Math.sin(ang)*len); ctx.stroke();
-    ctx.strokeStyle="rgba(138,90,51,.5)"; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.arc(a.x,a.y,len,ang,ang-Math.PI/2,true); ctx.stroke();
-  }
-  if(sel) etiquette((a.x+c.x)/2,(a.y+c.y)/2-18,(o.type==="fenetre"?"Fenêtre ":"Porte ")+fmt(o.width));
-}
-function dessinerMeuble(f){
-  const def=FURNITURE[f.kind]; if(!def) return;
-  const c=toScreen(f);
-  const sel=selection&&selection.kind==="furniture"&&selection.id===f.id;
-  ctx.save();
-  ctx.translate(c.x,c.y); ctx.rotate(f.rot*Math.PI/180);
-  const w=def.w*cam.scale, d=def.d*cam.scale;
-  ctx.fillStyle=def.coul;
-  ctx.strokeStyle=sel?"#f59e0b":"rgba(10,16,30,.6)";
-  ctx.lineWidth=sel?3:1.5;
-  ctx.beginPath(); ctx.roundRect(-w/2,-d/2,w,d,Math.min(8,d/3)); ctx.fill(); ctx.stroke();
-  ctx.fillStyle="rgba(255,255,255,.9)";
-  ctx.font=`${clamp(Math.min(w,d)*0.55,11,26)}px system-ui,sans-serif`;
-  ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText(def.ic,0,1);
-  ctx.restore();
-}
-
-/* ---------- Interactions plan ---------- */
-const pointers=new Map();
-let drag=null; // {type, ...} déplacement en cours
-let pinch=null;
-let downInfo=null;
-
-function posEvent(e){
-  const r=canvas.getBoundingClientRect();
-  return {x:e.clientX-r.left,y:e.clientY-r.top};
-}
-canvas.addEventListener("pointerdown",e=>{
-  try{canvas.setPointerCapture(e.pointerId);}catch(err){}
-  const pos=posEvent(e);
-  pointers.set(e.pointerId,pos);
-  if(pointers.size===2){
-    const [p1,p2]=[...pointers.values()];
-    pinch={dist:Math.hypot(p1.x-p2.x,p1.y-p2.y),scale:cam.scale,
-           mid:{x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2},ox:cam.ox,oy:cam.oy};
-    drag=null; downInfo=null;
+/* Caméra orbitale maison (tactile + souris + molette) */
+let theta=0.75,phi=1.08,dist=10.5,target=new THREE.Vector3(0,0.75,0);
+let camGoal=null,spin=true,inside=false;
+function placeCamera(){
+  if(inside){
+    camera.position.set(currentModel.L*0.12,1.25,-currentModel.W*0.20);
+    camera.lookAt(currentModel.L*0.12+6,1.05,-currentModel.W*0.20);
     return;
   }
-  const p=toPlan(pos.x,pos.y);
-  mousePlan=p;
-  downInfo={pos,p,moved:false};
-  if(tool==="wall"){
-    const s=snapPoint(p);
-    if(!wallStart){ wallStart=s; majHint(); dessinerPlan(); }
-    else{
-      const L=Math.hypot(s.x-wallStart.x,s.y-wallStart.y);
-      if(L>=0.3){
-        pushHistory();
-        const w={id:newId(),x1:wallStart.x,y1:wallStart.y,x2:s.x,y2:s.y,
-                 h:state.wallHeight,coul:"#f2ede4"};
-        state.walls.push(w);
-        selection={kind:"wall",id:w.id};
-        wallStart=s; // on enchaîne le mur suivant
-        apresChangement();
-      }
-    }
-    return;
-  }
-  if(tool==="window"||tool==="door"){
-    const hit=murLePlusProche(p,0.6);
-    if(hit){
-      pushHistory();
-      const type=tool==="window"?"fenetre":"porte";
-      const o={id:newId(),wallId:hit.wall.id,type,offset:hit.offset,
-               width:type==="fenetre"?1.4:0.9,height:type==="fenetre"?1.2:2.1,
-               sill:type==="fenetre"?0.9:0};
-      clampOuverture(o);
-      state.openings.push(o);
-      selection={kind:"opening",id:o.id};
-      tool="select"; majOutils();
-      apresChangement();
-    }
-    return;
-  }
-  if(tool==="furniture"&&pendingFurniture){
-    pushHistory();
-    const s=snapPoint(p);
-    const f={id:newId(),kind:pendingFurniture,x:s.x,y:s.y,rot:0};
-    state.furniture.push(f);
-    selection={kind:"furniture",id:f.id};
-    tool="select"; pendingFurniture=null; majOutils();
-    apresChangement();
-    return;
-  }
-  // Outil sélection : on cherche ce qu'on attrape
-  drag=attraper(p,pos);
-});
-canvas.addEventListener("pointermove",e=>{
-  const pos=posEvent(e);
-  if(pointers.has(e.pointerId)) pointers.set(e.pointerId,pos);
-  if(pinch&&pointers.size===2){
-    const [p1,p2]=[...pointers.values()];
-    const dist=Math.hypot(p1.x-p2.x,p1.y-p2.y);
-    const mid={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2};
-    const newScale=clamp(pinch.scale*dist/Math.max(1,pinch.dist),8,220);
-    const planMid=toPlan(pinch.mid.x,pinch.mid.y);
-    cam.scale=newScale;
-    cam.ox=mid.x-planMid.x*cam.scale;
-    cam.oy=mid.y-planMid.y*cam.scale;
-    dessinerPlan();
-    return;
-  }
-  const p=toPlan(pos.x,pos.y);
-  mousePlan=p;
-  if(downInfo&&Math.hypot(pos.x-downInfo.pos.x,pos.y-downInfo.pos.y)>5) downInfo.moved=true;
-  if(drag) deplacerDrag(p,pos);
-  else if(tool==="wall"&&wallStart) dessinerPlan();
-});
-function finPointer(e){
-  pointers.delete(e.pointerId);
-  if(pointers.size<2) pinch=null;
-  if(drag){
-    if(drag.changed){ sauvegarder(); majPanneau(); }
-    drag=null;
-  }else if(downInfo&&!downInfo.moved&&tool==="select"&&view==="plan"){
-    // Tap simple dans le vide : désélectionner
-    if(!attraper(downInfo.p,downInfo.pos,true)){
-      selection=null; majPanneau(); dessinerPlan();
-    }
-  }
-  downInfo=null;
-}
-canvas.addEventListener("pointerup",finPointer);
-canvas.addEventListener("pointercancel",finPointer);
-canvas.addEventListener("wheel",e=>{
-  e.preventDefault();
-  const pos=posEvent(e);
-  zoomer(e.deltaY<0?1.12:1/1.12,pos);
-},{passive:false});
-canvas.addEventListener("contextmenu",e=>{
-  e.preventDefault();
-  if(wallStart){ wallStart=null; majHint(); dessinerPlan(); }
-});
-function zoomer(facteur,centre){
-  const r=$("#stage").getBoundingClientRect();
-  centre=centre||{x:r.width/2,y:r.height/2};
-  const avant=toPlan(centre.x,centre.y);
-  cam.scale=clamp(cam.scale*facteur,8,220);
-  cam.ox=centre.x-avant.x*cam.scale;
-  cam.oy=centre.y-avant.y*cam.scale;
-  dessinerPlan();
-}
-$("#zoomIn").onclick=()=>zoomer(1.25);
-$("#zoomOut").onclick=()=>zoomer(1/1.25);
-$("#zoomFit").onclick=fitView;
-
-function murLePlusProche(p,maxDist){
-  let best=null;
-  for(const w of state.walls){
-    const pr=projSurMur(w,p);
-    if(pr.dist<=maxDist&&(!best||pr.dist<best.dist))
-      best={wall:w,dist:pr.dist,offset:pr.offset};
-  }
-  return best;
-}
-function attraper(p,pos,testOnly){
-  // 1. Extrémités du mur sélectionné
-  if(selection&&selection.kind==="wall"){
-    const w=wallById(selection.id);
-    if(w) for(const bout of ["1","2"]){
-      const e=bout==="1"?{x:w.x1,y:w.y1}:{x:w.x2,y:w.y2};
-      if(Math.hypot(p.x-e.x,p.y-e.y)<14/cam.scale+0.08)
-        return testOnly?true:{type:"wallEnd",wall:w,bout,changed:false,historyDone:false};
-    }
-  }
-  // 2. Meubles (au-dessus)
-  for(let i=state.furniture.length-1;i>=0;i--){
-    const f=state.furniture[i], def=FURNITURE[f.kind];
-    const dx=p.x-f.x, dy=p.y-f.y, a=-f.rot*Math.PI/180;
-    const lx=dx*Math.cos(a)-dy*Math.sin(a), ly=dx*Math.sin(a)+dy*Math.cos(a);
-    if(Math.abs(lx)<=def.w/2+0.06&&Math.abs(ly)<=def.d/2+0.06){
-      if(testOnly) return true;
-      selection={kind:"furniture",id:f.id}; majPanneau(); dessinerPlan();
-      return {type:"furniture",f,dx:p.x-f.x,dy:p.y-f.y,changed:false,historyDone:false};
-    }
-  }
-  // 3. Ouvertures
-  for(const o of state.openings){
-    const w=wallById(o.wallId); if(!w) continue;
-    const pr=projSurMur(w,p);
-    if(pr.dist<0.3&&Math.abs(pr.offset-o.offset)<=o.width/2+0.1){
-      if(testOnly) return true;
-      selection={kind:"opening",id:o.id}; majPanneau(); dessinerPlan();
-      return {type:"opening",o,wall:w,changed:false,historyDone:false};
-    }
-  }
-  // 4. Murs
-  const hit=murLePlusProche(p,Math.max(0.22,14/cam.scale));
-  if(hit){
-    if(testOnly) return true;
-    const w=hit.wall;
-    selection={kind:"wall",id:w.id}; majPanneau(); dessinerPlan();
-    return {type:"wall",wall:w,start:p,orig:{x1:w.x1,y1:w.y1,x2:w.x2,y2:w.y2},
-            changed:false,historyDone:false};
-  }
-  // 5. Fond : déplacer la vue
-  if(testOnly) return false;
-  return {type:"pan",startPos:pos,ox:cam.ox,oy:cam.oy,changed:false};
-}
-function deplacerDrag(p,pos){
-  if(drag.type==="pan"){
-    cam.ox=drag.ox+(pos.x-drag.startPos.x);
-    cam.oy=drag.oy+(pos.y-drag.startPos.y);
-    dessinerPlan(); return;
-  }
-  if(!drag.historyDone){ pushHistory(); drag.historyDone=true; }
-  drag.changed=true;
-  if(drag.type==="furniture"){
-    const s=snapPoint({x:p.x-drag.dx,y:p.y-drag.dy});
-    drag.f.x=s.x; drag.f.y=s.y;
-  }else if(drag.type==="opening"){
-    const pr=projSurMur(drag.wall,p);
-    drag.o.offset=pr.offset; clampOuverture(drag.o);
-  }else if(drag.type==="wall"){
-    const dx=Math.round((p.x-drag.start.x)*4)/4, dy=Math.round((p.y-drag.start.y)*4)/4;
-    drag.wall.x1=drag.orig.x1+dx; drag.wall.y1=drag.orig.y1+dy;
-    drag.wall.x2=drag.orig.x2+dx; drag.wall.y2=drag.orig.y2+dy;
-  }else if(drag.type==="wallEnd"){
-    const s=snapPoint(p), w=drag.wall;
-    if(drag.bout==="1"){ w.x1=s.x; w.y1=s.y; } else { w.x2=s.x; w.y2=s.y; }
-    for(const o of state.openings) if(o.wallId===w.id) clampOuverture(o);
-  }
-  dessinerPlan();
-}
-document.addEventListener("keydown",e=>{
-  if(e.target.tagName==="INPUT") return;
-  if(e.key==="Escape"){ wallStart=null; selection=null; majHint(); majPanneau(); dessinerPlan(); }
-  if((e.key==="Delete"||e.key==="Backspace")&&selection) supprimerSelection();
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); }
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){ e.preventDefault(); redo(); }
-});
-$("#btnUndo").onclick=undo;
-$("#btnRedo").onclick=redo;
-
-/* ---------- Vue 3D (visualisation uniquement) ---------- */
-let renderer=null, scene=null, camera=null;
-let orbit={theta:0.7,phi:0.95,dist:22,cx:0,cy:0,cz:0};
-function setView(v){
-  view=v;
-  $("#btnPlan").classList.toggle("active",v==="plan");
-  $("#btn3d").classList.toggle("active",v==="3d");
-  canvas.classList.toggle("hidden",v!=="plan");
-  $("#view3d").classList.toggle("hidden",v!=="3d");
-  $("#tools").style.visibility=v==="plan"?"visible":"hidden";
-  if(v==="3d"){ init3D(); construire3D(); }
-  else dessinerPlan();
-  majPanneau(); majHint();
-}
-$("#btnPlan").onclick=()=>setView("plan");
-$("#btn3d").onclick=()=>setView("3d");
-
-function init3D(){
-  if(renderer) { resize3D(); return; }
-  if(typeof THREE==="undefined"){
-    $("#view3d").innerHTML="<p style='padding:24px;color:#e8eef9'>La librairie 3D n'a pas pu se charger (connexion internet nécessaire). Le plan reste utilisable.</p>";
-    return;
-  }
-  renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  $("#view3d").appendChild(renderer.domElement);
-  scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x87b5d9);
-  scene.fog=new THREE.Fog(0x87b5d9,45,110);
-  camera=new THREE.PerspectiveCamera(46,1,0.1,300);
-  const soleil=new THREE.DirectionalLight(0xfff2dd,2.6);
-  soleil.position.set(14,20,8);
-  soleil.castShadow=true;
-  soleil.shadow.mapSize.set(2048,2048);
-  soleil.shadow.camera.left=-16; soleil.shadow.camera.right=16;
-  soleil.shadow.camera.top=16; soleil.shadow.camera.bottom=-16;
-  scene.add(soleil);
-  scene.add(new THREE.HemisphereLight(0xcfe8ff,0x6b7a5a,1.05));
-  resize3D();
-  brancherOrbit(renderer.domElement);
-}
-function resize3D(){
-  if(!renderer) return;
-  const r=$("#stage").getBoundingClientRect();
-  renderer.setSize(Math.max(1,r.width),Math.max(1,r.height));
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-  camera.aspect=r.width/Math.max(1,r.height);
-  camera.updateProjectionMatrix();
-  rendre3D();
-}
-function rendre3D(){
-  if(!renderer||view!=="3d") return;
-  const sp=Math.sin(orbit.phi), cp=Math.cos(orbit.phi);
+  phi=Math.max(0.12,Math.min(1.52,phi));
+  dist=Math.max(4.2,Math.min(20,dist));
   camera.position.set(
-    orbit.cx+orbit.dist*sp*Math.sin(orbit.theta),
-    orbit.cy+orbit.dist*cp,
-    orbit.cz+orbit.dist*sp*Math.cos(orbit.theta));
-  camera.lookAt(orbit.cx,orbit.cy,orbit.cz);
+    target.x+dist*Math.sin(phi)*Math.cos(theta),
+    target.y+dist*Math.cos(phi),
+    target.z+dist*Math.sin(phi)*Math.sin(theta));
+  camera.lookAt(target);
+}
+const pointers=new Map();let pinchD=0;
+canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);camGoal=null;});
+canvas.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId))return;
+  const prev=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size===1&&!inside){
+    theta-=(e.clientX-prev[0])*0.007;
+    phi-=(e.clientY-prev[1])*0.005;
+  }else if(pointers.size===2){
+    const pts=[...pointers.values()];
+    const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
+    if(pinchD>0)dist*=pinchD/d;
+    pinchD=d;
+  }
+});
+const endPointer=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchD=0;};
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("wheel",e=>{e.preventDefault();dist*=e.deltaY>0?1.09:0.92;},{passive:false});
+
+const VIEWS=[
+ ["3/4 avant",0.75,1.08,10.5],["Avant",0,1.25,10],["Profil",Math.PI/2,1.32,10.5],
+ ["Arrière",Math.PI,1.18,10],["Dessus",0.75,0.16,12],["Intérieur",null,null,null]
+];
+const viewsEl=document.getElementById("views");
+VIEWS.forEach(([label,t,p,d])=>{
+  const b=document.createElement("button");b.className="btn";b.textContent=label;
+  b.onclick=()=>{
+    if(t===null){inside=true;}
+    else{inside=false;camGoal={theta:t,phi:p,dist:d};}
+  };
+  viewsEl.appendChild(b);
+});
+
+/* Interface */
+const modelsEl=document.getElementById("models"),specEl=document.getElementById("spec");
+function showSpec(m){
+  specEl.innerHTML="<h2>"+m.name+"</h2><div class='sub'>"+m.sub+"</div>"+
+   "<div class='row'><span>Puissance</span><b>"+m.power+"</b></div>"+
+   "<div class='row'><span>0 à 100 km/h</span><b>"+m.accel+"</b></div>"+
+   "<div class='row'><span>Vitesse max</span><b>"+m.vmax+"</b></div>"+
+   "<div class='row'><span>Moteur</span><b>"+m.engine+"</b></div>"+
+   "<div class='row'><span>Info</span><b>"+m.extra+"</b></div>";
+}
+MODELS.forEach(m=>{
+  const b=document.createElement("button");
+  b.className="chip"+(m===currentModel?" active":"");b.textContent=m.name.replace("BMW ","");
+  b.onclick=()=>{
+    currentModel=m;inside=false;
+    [...modelsEl.children].forEach(c=>c.classList.remove("active"));
+    b.classList.add("active");buildCar(m);showSpec(m);
+  };
+  modelsEl.appendChild(b);
+});
+function swatches(elId,items,apply){
+  const el=document.getElementById(elId);
+  items.forEach((it,i)=>{
+    const b=document.createElement("button");
+    b.className="sw"+(i===(elId==="glassColors"?1:0)?" active":"");
+    b.style.background=it[1];b.title=it[0];b.setAttribute("aria-label",it[0]);
+    b.onclick=()=>{[...el.children].forEach(c=>c.classList.remove("active"));b.classList.add("active");apply(it);};
+    el.appendChild(b);
+  });
+}
+swatches("colors",COLORS,it=>paintMat.color.set(it[1]));
+swatches("wheelColors",WHEEL_COLORS,it=>wheelMat.color.set(it[1]));
+swatches("glassColors",GLASS,it=>{glassMat.color.set(it[1]);glassMat.opacity=it[2];});
+
+document.getElementById("btnLights").onclick=()=>{lightsOn=!lightsOn;applyLights();};
+document.getElementById("btnDoors").onclick=()=>{doorsOpen=!doorsOpen;applyDoors(false);};
+const btnSpin=document.getElementById("btnSpin");
+btnSpin.onclick=()=>{spin=!spin;btnSpin.classList.toggle("active",spin);};
+document.getElementById("btnPhoto").onclick=()=>{
+  renderer.render(scene,camera);
+  const a=document.createElement("a");
+  a.download=currentModel.name.replace(/\s+/g,"-")+".png";
+  a.href=canvas.toDataURL("image/png");a.click();
+};
+
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+}
+addEventListener("resize",resize);resize();
+
+buildCar(currentModel);showSpec(currentModel);
+let last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-last)/1000,0.05);last=now;
+  if(spin&&pointers.size===0&&!inside&&!camGoal)theta+=dt*0.25;
+  if(camGoal){
+    const k=1-Math.pow(0.0018,dt);
+    let dTheta=camGoal.theta-theta;
+    dTheta=Math.atan2(Math.sin(dTheta),Math.cos(dTheta));
+    theta+=dTheta*k;phi+=(camGoal.phi-phi)*k;dist+=(camGoal.dist-dist)*k;
+    if(Math.abs(dTheta)<0.01&&Math.abs(camGoal.phi-phi)<0.01)camGoal=null;
+  }
+  const goal=doorsOpen?1:0;
+  if(doorAnim!==goal){
+    doorAnim+=Math.sign(goal-doorAnim)*Math.min(Math.abs(goal-doorAnim),dt*2.2);
+    applyDoors(false);
+  }
+  placeCamera();
   renderer.render(scene,camera);
 }
-function brancherOrbit(el){
-  el.style.touchAction="none";
-  const pts=new Map(); let last=null, pinchD=null;
-  el.addEventListener("pointerdown",e=>{
-    try{el.setPointerCapture(e.pointerId);}catch(err){}
-    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    last={x:e.clientX,y:e.clientY};
-    if(pts.size===2){
-      const [a,b]=[...pts.values()];
-      pinchD={d:Math.hypot(a.x-b.x,a.y-b.y),dist:orbit.dist};
-    }
-  });
-  el.addEventListener("pointermove",e=>{
-    if(!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===2&&pinchD){
-      const [a,b]=[...pts.values()];
-      orbit.dist=clamp(pinchD.dist*pinchD.d/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),6,60);
-    }else if(last){
-      orbit.theta-=(e.clientX-last.x)*0.008;
-      orbit.phi=clamp(orbit.phi-(e.clientY-last.y)*0.008,0.15,1.45);
-      last={x:e.clientX,y:e.clientY};
-    }
-    rendre3D();
-  });
-  const fin=e=>{ pts.delete(e.pointerId); if(pts.size<2)pinchD=null; last=null; };
-  el.addEventListener("pointerup",fin);
-  el.addEventListener("pointercancel",fin);
-  el.addEventListener("wheel",e=>{
-    e.preventDefault();
-    orbit.dist=clamp(orbit.dist*(e.deltaY<0?0.9:1.1),6,60);
-    rendre3D();
-  },{passive:false});
-}
-const matCache={};
-function mat(coul,rough){
-  const k=coul+"|"+(rough||0.9);
-  if(!matCache[k]) matCache[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(coul),roughness:rough||0.9,metalness:0.02});
-  return matCache[k];
-}
-let groupeMaison=null;
-function boite(w,h,d,coul,x,y,z,rotY,parent){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(coul));
-  m.position.set(x,y,z); if(rotY) m.rotation.y=rotY;
-  m.castShadow=true; m.receiveShadow=true;
-  (parent||groupeMaison).add(m);
-  return m;
-}
-function construire3D(){
-  if(!renderer) return;
-  if(groupeMaison){
-    scene.remove(groupeMaison);
-    groupeMaison.traverse(o=>{ if(o.geometry) o.geometry.dispose(); });
-  }
-  groupeMaison=new THREE.Group();
-  scene.add(groupeMaison);
-  const b=state.base;
-  // Terrain + dalle
-  const terrain=new THREE.Mesh(new THREE.CircleGeometry(60,40),mat("#6f9a55",1));
-  terrain.rotation.x=-Math.PI/2; terrain.position.y=-0.16; terrain.receiveShadow=true;
-  groupeMaison.add(terrain);
-  boite(b.w,0.3,b.d,b.coul,0,-0.15,0);
-  boite(b.w-0.4,0.06,b.d-0.4,"#d8c3a5",0,0.03,0); // sol intérieur bois clair
-  // Murs avec ouvertures
-  for(const w of state.walls) mur3D(w);
-  // Meubles
-  for(const f of state.furniture) meuble3D(f);
-  // Toit
-  if(state.roof&&state.walls.length) toit3D();
-  rendre3D();
-}
-function mur3D(w){
-  const L=wallLen(w); if(L<0.05) return;
-  const ang=Math.atan2(w.y2-w.y1,w.x2-w.x1);
-  const g=new THREE.Group();
-  g.position.set(w.x1,0,w.y1);
-  g.rotation.y=-ang;
-  groupeMaison.add(g);
-  const ep=0.18, H=w.h;
-  const ops=state.openings.filter(o=>o.wallId===w.id)
-    .map(o=>({o,debut:o.offset-o.width/2,fin:o.offset+o.width/2}))
-    .sort((a,b)=>a.debut-b.debut);
-  // Segments pleins entre ouvertures
-  let curseur=0;
-  const segment=(debut,fin,y0,y1)=>{
-    if(fin-debut<0.01||y1-y0<0.01) return;
-    boite(fin-debut,y1-y0,ep,w.coul,(debut+fin)/2,(y0+y1)/2,0,0,g);
-  };
-  for(const {o,debut,fin} of ops){
-    segment(curseur,debut,0,H);
-    const bas=o.type==="fenetre"?o.sill:0;
-    const haut=Math.min(H,bas+o.height);
-    segment(debut,fin,0,bas);          // appui sous fenêtre
-    segment(debut,fin,haut,H);         // linteau
-    if(o.type==="fenetre"){
-      const vitre=new THREE.Mesh(
-        new THREE.BoxGeometry(o.width,haut-bas,0.04),
-        new THREE.MeshStandardMaterial({color:0x9fd4ef,transparent:true,opacity:0.45,roughness:0.15,metalness:0.1}));
-      vitre.position.set(o.offset,(bas+haut)/2,0);
-      g.add(vitre);
-      boite(o.width+0.08,0.07,ep+0.06,"#ffffff",o.offset,haut,0,0,g);
-      boite(o.width+0.08,0.07,ep+0.06,"#ffffff",o.offset,bas,0,0,g);
-      boite(0.06,haut-bas,ep+0.04,"#ffffff",debut+0.03,(bas+haut)/2,0,0,g);
-      boite(0.06,haut-bas,ep+0.04,"#ffffff",fin-0.03,(bas+haut)/2,0,0,g);
-      boite(0.05,haut-bas,0.06,"#ffffff",o.offset,(bas+haut)/2,0,0,g);
-    }else{
-      boite(o.width-0.04,haut-0.02,0.06,"#8a5a33",o.offset,haut/2,0,0,g);
-      const poignee=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,10),mat("#d9b45b",0.35));
-      poignee.position.set(fin-0.14,1.02,0.09); g.add(poignee);
-    }
-    curseur=Math.max(curseur,fin);
-  }
-  segment(curseur,L,0,H);
-}
-function meuble3D(f){
-  const def=FURNITURE[f.kind]; if(!def) return;
-  const g=new THREE.Group();
-  g.position.set(f.x,0,f.y);
-  g.rotation.y=-f.rot*Math.PI/180;
-  groupeMaison.add(g);
-  boite(def.w,def.h,def.d,def.coul,0,def.h/2,0,0,g);
-  if(f.kind==="canape"){
-    boite(def.w,0.45,0.22,"#66779c",0,def.h+0.1,-def.d/2+0.11,0,g);
-    boite(0.22,0.3,def.d,"#66779c",-def.w/2+0.11,def.h+0.05,0,0,g);
-    boite(0.22,0.3,def.d,"#66779c",def.w/2-0.11,def.h+0.05,0,0,g);
-  }else if(f.kind==="lit"){
-    boite(def.w-0.1,0.18,def.d*0.55,"#a8c3e8",0,def.h+0.08,def.d*0.18,0,g);
-    boite(def.w*0.7,0.14,0.4,"#ffffff",0,def.h+0.07,-def.d/2+0.3,0,g);
-    boite(def.w,0.8,0.1,"#9c6644",0,0.65,-def.d/2+0.05,0,g);
-  }else if(f.kind==="tv"){
-    boite(1.3,0.75,0.05,"#111827",0,def.h+0.45,0,0,g);
-  }else if(f.kind==="cuisine"){
-    boite(def.w,0.05,def.d+0.04,"#e8e3d8",0,def.h+0.02,0,0,g);
-    boite(0.6,0.03,0.5,"#22262b",-def.w/2+0.45,def.h+0.06,0,0,g);
-  }else if(f.kind==="plante"){
-    const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.15,0.35,14),mat("#b56545"));
-    pot.position.y=0.18; pot.castShadow=true; g.add(pot);
-    const feuillage=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,12),mat("#3f7a3a",1));
-    feuillage.position.y=0.95; feuillage.castShadow=true; g.add(feuillage);
-  }else if(f.kind==="baignoire"){
-    boite(def.w-0.2,0.12,def.d-0.2,"#bfe3f2",0,def.h-0.04,0,0,g);
-  }else if(f.kind==="table"||f.kind==="bureau"){
-    boite(def.w+0.06,0.05,def.d+0.06,"#8a5a33",0,def.h+0.02,0,0,g);
-  }
-}
-function toit3D(){
-  // Boîte englobante des murs
-  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9,maxH=0;
-  for(const w of state.walls){
-    minX=Math.min(minX,w.x1,w.x2); maxX=Math.max(maxX,w.x1,w.x2);
-    minY=Math.min(minY,w.y1,w.y2); maxY=Math.max(maxY,w.y1,w.y2);
-    maxH=Math.max(maxH,w.h);
-  }
-  const marge=0.45;
-  const W=(maxX-minX)+marge*2, D=(maxY-minY)+marge*2;
-  const cx=(minX+maxX)/2, cz=(minY+maxY)/2;
-  const hauteur=clamp(Math.min(W,D)*0.32,0.9,2.6);
-  const forme=new THREE.Shape();
-  forme.moveTo(-D/2,0); forme.lineTo(D/2,0); forme.lineTo(0,hauteur); forme.closePath();
-  const geo=new THREE.ExtrudeGeometry(forme,{depth:W,bevelEnabled:false});
-  const toit=new THREE.Mesh(geo,mat("#a44a3f",0.95));
-  toit.rotation.y=Math.PI/2;
-  toit.position.set(cx+W/2,maxH,cz);
-  toit.castShadow=true; toit.receiveShadow=true;
-  groupeMaison.add(toit);
-  // Faîtage
-  boite(W,0.12,0.24,"#7e362c",cx,maxH+hauteur,cz);
-}
-function photo3D(){
-  if(!renderer) return;
-  rendre3D();
-  const a=document.createElement("a");
-  a.href=renderer.domElement.toDataURL("image/png");
-  a.download="homeforge3d-maison.png"; a.click();
-}
-
-/* ---------- Démarrage ---------- */
-window.addEventListener("resize",resizeCanvas);
-majOutils();
-majUndoBtns();
-resizeCanvas();
-fitView();
-majPanneau();
-majHint();
-dessinerPlan();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>

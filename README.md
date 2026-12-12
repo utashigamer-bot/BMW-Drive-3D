@@ -1,85 +1,77 @@
-# HomeForge 3D 🏠
+# BMW Drive 3D 🚗
 
-Un logiciel pour **concevoir une maison** directement dans le navigateur, comme les pros :
-tu **dessines le plan** (vu du dessus), puis tu **regardes le résultat en 3D**.
+Un visualiseur de voitures 3D dans le navigateur, façon configurateur de salon automobile :
+tu choisis ton modèle **BMW M**, tu changes les couleurs, et tu tournes autour de la voiture
+pour la regarder sous tous les angles.
 
-> **Le principe : on modifie en Plan, on regarde en 3D.**
-> En ouvrant le logiciel, tu arrives directement sur le plan de ta maison.
+> ⚠️ **Projet de fan, non affilié à BMW.** Les modèles 3D sont **stylisés et non officiels**
+> (aucun fichier ni logo BMW n'est utilisé). Les noms de modèles et les caractéristiques
+> sont donnés à titre d'information, d'après les données publiques du constructeur pour des
+> versions récentes ; ils peuvent varier selon l'année, le marché et les options.
 
-Projet créé par Léo-Paul, avec l'aide de Jarvis.
+## Les modèles
+
+| Modèle | Carrosserie | Puissance | 0 à 100 km/h | Vitesse max |
+|---|---|---|---|---|
+| BMW M2 (G87) | Coupé | 480 ch | 4,0 s | 250 km/h (285 pack M Driver) |
+| BMW M3 (G80) | Berline | 480 ch | 4,2 s | 250 km/h |
+| BMW M4 (G82) | Coupé | 480 ch | 4,2 s | 250 km/h |
+| BMW M4 Competition M xDrive (G82) | Coupé | 530 ch | 3,5 s | 250 km/h (290 pack M Driver) |
+| BMW M5 (G90) | Berline hybride | 727 ch | 3,5 s | 250 km/h (305 pack M Driver) |
+| BMW M8 Competition (F92) | Coupé | 625 ch | 3,2 s | 250 km/h (305 pack M Driver) |
+| BMW X5 M Competition (F95) | SUV | 625 ch | 3,9 s | 250 km/h (285 pack M Driver) |
+| BMW X6 M Competition (F96) | SUV coupé | 625 ch | 3,9 s | 250 km/h (285 pack M Driver) |
+| BMW XM Label (G09) | SUV hybride | 748 ch | 3,8 s | 250 km/h (290 pack M Driver) |
+| BMW i4 M50 | Gran Coupé électrique | 544 ch | 3,9 s | 225 km/h |
+| BMW iX M60 | SUV électrique | 619 ch | 3,8 s | 250 km/h |
+
+Chaque modèle a sa propre silhouette 3D (coupé, berline, SUV, SUV coupé, électrique)
+et sa fiche technique affichée dans l'application.
 
 ## Fonctionnalités
 
-### 📐 Vue Plan (pour modifier)
-- **Tracer des murs** : touche le point de départ, puis le point d'arrivée.
-  La longueur s'affiche **en direct, en mètres**, et les murs s'enchaînent.
-- **Accrochage intelligent** : les murs s'accrochent à la grille (0,25 m)
-  et aux extrémités des autres murs, pour des coins parfaits.
-- **Hauteur des murs** réglable (pour chaque mur ou pour les nouveaux).
-- **Fenêtres et portes** : touche un mur pour les poser, puis règle leur
-  **largeur, hauteur et position**. Glisse-les le long du mur pour les déplacer.
-- **12 meubles** à poser et déplacer : canapé, table, chaise, lit, armoire,
-  bureau, meuble TV, cuisine, frigo, baignoire, lavabo, plante.
-  Pivoter, dupliquer, supprimer en un tap.
-- **La base (le terrain)** : largeur, profondeur et sol au choix
-  (herbe, béton, bois, carrelage, sable, ardoise).
-- **Grille 1 carreau = 1 mètre**, cotes affichées sur chaque mur et sur la base.
-- **Annuler / refaire**, suppression de l'élément sélectionné.
-- **Sauvegarde automatique** dans le navigateur : tu retrouves ta maison à la prochaine visite.
-- **Export / import JSON** pour garder ou partager ton plan.
-
-### 🏠 Vue 3D (pour regarder)
-- La maison en 3D avec de **vrais trous** pour les fenêtres (vitres) et les portes,
-  les meubles, les ombres et un **toit à deux pentes** qu'on peut afficher ou cacher.
-- Tourne autour avec le doigt ou la souris, zoome en pinçant ou avec la molette.
-- **Photo PNG** de ta maison à télécharger.
-
-Fonctionne sur **PC et mobile** (iPhone inclus, tout est tactile).
+- 🏎️ **11 modèles M** à choisir en un tap, fiche technique à l'écran
+- 🎨 **12 couleurs de carrosserie** métallisées, **4 couleurs de jantes**, **3 teintes de vitres**
+- 🔄 **Rotation libre** tactile ou souris, zoom pincement/molette, rotation automatique
+- 📷 **Vues prédéfinies** : 3/4 avant, avant, profil, arrière, dessus, intérieur
+- 💡 **Phares allumables** avec vrais faisceaux lumineux
+- 🚪 **Portes ouvrantes** animées
+- 📸 **Photo PNG** du rendu à télécharger
+- 🏁 Studio propre : podium, anneau lumineux, ombres, reflets
 
 ## Comment lancer
 
-### Option 1 : GitHub Pages (le plus simple)
-1. Sur GitHub, ouvre les **Settings** du dépôt.
-2. Clique sur **Pages** dans le menu de gauche.
-3. Dans « Build and deployment », choisis la branche **main** et le dossier **/ (root)**, puis **Save**.
-4. Attends une minute, puis ouvre l'adresse indiquée
-   (du type `https://utashigamer-bot.github.io/Home-forge-3D/`).
+### Option 1 : GitHub Pages (recommandé)
+
+1. Va dans l'onglet **Settings** du dépôt
+2. Clique sur **Pages** dans le menu de gauche
+3. Dans **Branch**, choisis `main` puis clique sur **Save**
+4. Après une minute, le site est en ligne à l'adresse indiquée par GitHub
 
 ### Option 2 : en local
-Télécharge le fichier `index.html` et ouvre-le avec ton navigateur (double-clic).
-Il faut une connexion internet, car la librairie 3D (Three.js) est chargée depuis un CDN.
 
-## Comment utiliser
+Télécharge `index.html` et ouvre-le dans ton navigateur. C'est tout :
+un seul fichier, aucune installation (connexion internet requise pour la librairie 3D).
 
-1. **Tu arrives sur le Plan** avec une maison d'exemple. Le bouton **Plan / 3D** en haut
-   permet de basculer à tout moment.
-2. **Tracer un mur** : outil **🧱 Mur**, touche le départ, touche l'arrivée.
-   Recommence pour enchaîner, puis **« ✓ Terminer le mur »**.
-3. **Fenêtre / porte** : outil **🪟 Fenêtre** ou **🚪 Porte**, puis touche le mur
-   à l'endroit voulu. Règle la taille avec les curseurs du panneau.
-4. **Meubles** : outil **🛋️ Meubles**, choisis un meuble, touche le plan pour le poser.
-   Ensuite glisse-le pour le déplacer, ou touche-le pour le pivoter / dupliquer / supprimer.
-5. **Base et hauteur** : outil **⬜ Base** pour la taille du terrain, le sol,
-   la hauteur des murs et le toit.
-6. **Sélection** : outil **👆 Sélection**, touche un élément pour le déplacer
-   ou changer ses réglages. Les points orange aux bouts d'un mur permettent
-   de changer sa longueur. Glisse le fond pour déplacer la vue, pince pour zoomer.
-7. **Voir en 3D** : bouton **🏠 3D** en haut. Glisse pour tourner autour de la maison.
-8. **Projet** : outil **📁 Projet** pour exporter/importer ton plan en JSON,
-   recharger la maison d'exemple ou tout effacer.
+## Mode d'emploi
 
-Astuce : la grille fait **1 carreau = 1 mètre**, parfait pour vérifier les dimensions.
+1. **Choisis un modèle** dans la barre en haut (M2, M4 Competition, XM…)
+2. **Glisse** sur l'écran pour tourner autour, **pince** ou **molette** pour zoomer
+3. **Change la couleur** de la carrosserie, des jantes et des vitres en bas
+4. Essaie les **vues** toutes prêtes, dont la vue **Intérieur**
+5. Allume les **phares**, ouvre les **portes**, puis prends une **photo PNG**
 
 ## Technique
 
-- Un seul fichier `index.html` : HTML + CSS + JavaScript, aucune installation.
-- Plan 2D dessiné en canvas, rendu 3D avec [Three.js](https://threejs.org/) via CDN.
-- Sauvegarde locale (`localStorage`), export/import JSON.
+- Un seul fichier `index.html` autonome
+- [Three.js](https://threejs.org/) (CDN) pour la 3D, voitures construites en code
+  (profils extrudés, matériaux physiques, ombres douces)
+- Interface en français, pensée pour mobile et PC
 
 ## Idées d'améliorations
 
-- Pièces reconnues automatiquement avec leur surface (salon, chambre…)
-- Étage supplémentaire et escalier
-- Couleurs de peinture par pièce, textures de sol
-- Mode « visite » à hauteur d'yeux dans la maison
-- Partage du plan par un simple lien
+- [ ] Plus de modèles (M3 Touring, M5 Touring, i5 M60, X3 M…)
+- [ ] Choix du décor (ville de nuit, montagne, circuit)
+- [ ] Intérieur plus détaillé avec choix de sellerie
+- [ ] Mode « conduite » : la voiture roule sur une route
+- [ ] Comparateur de deux modèles côte à côte
