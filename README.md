@@ -255,3 +255,5 @@ En jeu, tu as aussi :
 - [ ] Intérieur plus détaillé avec choix de sellerie
 - [x] Mode « conduite » : la voiture roule en ville (fait !)
 - [ ] Comparateur de deux modèles côte à côte
+
+- Conduite arcade renforcée : freinage très puissant, direction franche à toutes les vitesses, feux arrière rouges (stop renforcé au freinage), phares sans faisceau visible, optimisations de fluidité (minimap 15 i/s, pools réduits, qualité adaptative plus réactive).
