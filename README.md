@@ -136,22 +136,38 @@ En jeu, tu as aussi :
 - 🗺️ **Minimap** en haut à gauche : routes, bâtiments et ta position en direct
 - 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
   champ de vision qui s'élargit avec la vitesse et le turbo
-- 🌤️ **Graphismes** : ciel dégradé, soleil, nuages, skyline lointaine et
-  collines, 8 styles de façades (tours vitrées, pierre, brique…) avec
-  fenêtres à taille réelle, rez-de-chaussée commerçants, marquages routiers
-  complets (voies, passages piétons, lignes d'arrêt, stationnement),
-  brouillard de distance et ombres qui suivent la voiture. Côté technique,
-  comme dans un vrai jeu : **fusion des géométries statiques** par matériau,
-  **instancing** (arbres, lampadaires, feux, voitures garées…), textures
-  générées par canvas et partagées, **grille spatiale** pour les collisions
-  et **qualité adaptative** : si ton appareil rame, la résolution baisse
-  automatiquement pour rester fluide
+- 🌤️ **Graphismes poussés** : heure dorée cinématographique (soleil chaud
+  rasant, longues ombres douces, ciel dégradé, brouillard léger),
+  **post-traitement** comme dans un vrai jeu — bloom sur le soleil, les
+  phares, les enseignes et les feux, antialiasing FXAA, étalonnage
+  (vignette, saturation, teinte chaude) et tone mapping ACES. Matériaux
+  PBR : tours vitrées réfléchissantes, asphalte fissuré avec reflets,
+  trottoirs en relief, mer et fontaines animées avec reflets, vitrines
+  lumineuses, enseignes qui brillent, nuages qui dérivent, oiseaux
+  lointains. Sur la voiture : reflets d'environnement renforcés, **feux
+  stop qui s'illuminent au freinage**, **fumée de pneus et traces au sol**
+  en drift / frein à main / burnout turbo. Le visualiseur profite du même
+  soin (podium et sol très réfléchissants, anneau lumineux).
+  Côté technique, comme dans un vrai jeu : **fusion des géométries
+  statiques** par matériau, **instancing** (arbres, lampadaires, feux,
+  voitures garées…), textures générées par canvas et partagées, **grille
+  spatiale** pour les collisions et **qualité adaptative en 4 paliers** :
+  si le FPS chute, le jeu coupe d'abord le bloom, puis réduit les ombres
+  et la résolution, et remonte tout seul quand ça va mieux — pensé pour
+  rester fluide sur iPhone 11 comme sur PC modeste.
+  ⚠️ Honnêtement : ce n'est pas GTA 5 (un jeu de 100 Go fait par des
+  centaines de personnes, impossible dans un fichier web sur téléphone),
+  mais c'est le maximum de ce que le navigateur et ton appareil permettent
+  sans ramer
 
 ## Technique
 
 - Un seul fichier `index.html` autonome
 - [Three.js](https://threejs.org/) (CDN, modules ES) pour la 3D : GLTFLoader +
-  décodeur Meshopt pour les vrais modèles GLB, matériaux physiques, ombres douces ;
+  décodeur Meshopt pour les vrais modèles GLB, matériaux physiques PBR,
+  ombres douces, environnement PMREM, post-traitement (EffectComposer,
+  UnrealBloom, FXAA, étalonnage maison) avec repli en rendu direct si un
+  module CDN échoue ;
   voitures stylisées construites en code en secours
 - Ville procédurale déterministe (plan généré en données, puis rendu) :
   ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/
