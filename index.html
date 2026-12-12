@@ -100,6 +100,29 @@
     .btn,.chip{min-height:40px}
   }
   @media(max-width:640px){#spec{top:auto;bottom:216px;max-width:205px;padding:9px 11px}#spec h2{font-size:16px}#models{top:78px}}
+  /* HUD jeu en fenêtre étroite / portrait : rien ne se chevauche,
+     boutons empilés proprement à droite, minimap lisible. */
+  @media(max-width:760px){
+    #minimap{width:96px;height:96px;top:10px;left:10px}
+    #hud .top{padding:10px 10px 10px 116px;gap:6px}
+    #hudModel{font-size:13.5px;line-height:1.25;max-width:34vw}
+    #hud .btns{max-width:56vw;gap:5px}
+    #hud .btn{padding:6px 8px;font-size:11.5px}
+    #speedo{top:152px;right:12px;bottom:auto}
+    #speedVal{font-size:38px}
+    #rpmBar,#boostWrap{width:104px}
+    #hints{display:none}
+    #touch{padding:0 8px calc(12px + env(safe-area-inset-bottom))}
+    #touch .side{gap:7px}
+    .tbtn{width:54px;height:54px;font-size:21px}
+    .tbtn.pedal{width:60px;height:80px;font-size:14px}
+    .tbtn.small{width:47px;height:47px;font-size:9.5px}
+  }
+  @media(max-width:520px){
+    /* Moteur/Phares tactiles = doublons des boutons du haut : on les
+       retire pour que Gaz/Frein/Turbo/Frein à main tiennent à l'écran. */
+    #tEngine,#tLights{display:none}
+  }
   #settings{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(4,7,12,.68);padding:18px;backdrop-filter:blur(6px)}
   #settings[hidden]{display:none}
   #settings .box{width:min(520px,100%);max-height:92vh;overflow-y:auto;background:rgba(15,21,34,.97);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
@@ -125,7 +148,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-3</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-4</span></p>
 </header>
 <nav id="models" aria-label="Modèles"></nav>
 <section id="spec" aria-live="polite"></section>
@@ -185,7 +208,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-3. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-4. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -212,7 +235,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-3";
+var APP_VERSION="2026.12.12-4";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -1003,26 +1026,35 @@ function physicsStep(st,input,dt,params,colliders){
       st.z=Math.max(-lim,Math.min(lim,st.z));
       hit=true;vf*=0.35;vr*=0.35;st.yawRate*=0.4;
     }
-    if(colliders&&colliders.length!==undefined||colliders&&colliders.grid){
+    if(colliders&&(colliders.grid||colliders.length!==undefined)){
       const off=P.carLength*0.32,rad=P.carWidth*0.52;
       for(const sgn of[1,-1]){
         const cx=st.x+fx*off*sgn,cz=st.z+fz*off*sgn;
         let boxes;
         if(colliders.grid){
+          /* La grille spatiale stocke des INDICES dans colliders.list,
+             pas les boîtes elles-mêmes. Les lire comme des boîtes donnait
+             des coordonnées NaN, donc une position NaN dès le spawn :
+             caméra NaN, écran bleu uni (bug corrigé en 2026.12.12-4). */
           boxes=[];
           const cs=colliders.cell,reach=rad+2;
           const gx0=Math.floor((cx-reach)/cs),gx1=Math.floor((cx+reach)/cs);
           const gz0=Math.floor((cz-reach)/cs),gz1=Math.floor((cz+reach)/cs);
           for(let gx=gx0;gx<=gx1;gx++)for(let gz=gz0;gz<=gz1;gz++){
             const cell=colliders.grid.get(gx+','+gz);
-            if(cell)for(const b of cell)boxes.push(b);
+            if(cell)for(const idx of cell){
+              const b=colliders.list[idx];
+              if(b)boxes.push(b);
+            }
           }
         }else boxes=colliders;
         for(const b of boxes){
+          if(!b||!Number.isFinite(b.minX)||!Number.isFinite(b.maxX)||
+             !Number.isFinite(b.minZ)||!Number.isFinite(b.maxZ))continue;
           const nx=Math.max(b.minX,Math.min(b.maxX,cx));
           const nz=Math.max(b.minZ,Math.min(b.maxZ,cz));
           let dx=cx-nx,dz=cz-nz,d2=dx*dx+dz*dz;
-          if(d2>=rad*rad)continue;
+          if(!(d2<rad*rad))continue; /* exclut aussi NaN */
           hit=true;
           let d=Math.sqrt(d2);
           if(d<1e-6){
@@ -2788,7 +2820,7 @@ function buildMinimapBase(){
   minimapBase.width=minimapBase.height=320;
   const g=minimapBase.getContext('2d');
   const sc=320/CITY_SIZE;
-  g.fillStyle='#39434d';g.fillRect(0,0,320,320);          /* îlots */
+  g.fillStyle='#4c5a4e';g.fillRect(0,0,320,320);          /* îlots */
   if(cityPlan)for(const b of cityPlan.blocks){
     g.fillStyle=b.kind==='park'?'#4a7a42':b.kind==='plaza'?'#a08c66'
       :b.kind==='parking'?'#4c5258':'#59634f';
@@ -2811,7 +2843,7 @@ function buildMinimapBase(){
     g.beginPath();g.moveTo(0,p[1]);g.lineTo(320,p[1]);g.stroke();
   }
   g.setLineDash([]);
-  g.fillStyle='#c8cfd6';                                   /* bâtiments */
+  g.fillStyle='rgba(205,212,220,.5)';                      /* bâtiments */
   if(cityPlan)for(const b of cityPlan.buildings){
     if(b.tier)continue;
     const p=worldToMap(b.x-b.w/2,b.z-b.d/2,320);
@@ -2829,7 +2861,7 @@ function drawMinimap(){
   g.fillStyle='rgba(28,105,212,.35)';
   g.beginPath();g.moveTo(0,0);g.arc(0,0,30,-0.5,0.5);g.closePath();g.fill();
   g.fillStyle='#e22739';g.strokeStyle='#fff';g.lineWidth=2.4;
-  g.beginPath();g.moveTo(11,0);g.lineTo(-7,-7);g.lineTo(-3.5,0);g.lineTo(-7,7);
+  g.beginPath();g.moveTo(15,0);g.lineTo(-9,-9);g.lineTo(-4.5,0);g.lineTo(-9,9);
   g.closePath();g.fill();g.stroke();
   g.restore();
   g.fillStyle='rgba(255,255,255,.92)';g.font='bold 15px system-ui';
@@ -3096,6 +3128,12 @@ function updateGame(dt){
     engineOn:engRunning,
     steer:(input.left?1:0)-(input.right?1:0)
   },dt,driveParams,colliderIndex||colliders);
+  /* Garde-fou : une position non finie (NaN) rendrait la caméra NaN et
+     l'écran bleu uni. On respawn proprement plutôt que de rester bloqué. */
+  if(!Number.isFinite(st.x)||!Number.isFinite(st.z)||
+     !Number.isFinite(st.heading)||!Number.isFinite(phys.vf)){
+    resetDrive();drawMinimap();return;
+  }
   if(phys.hit&&!prevHit&&Math.abs(phys.vf)>2.5)
     thud(0.14+Math.abs(phys.vf)*0.016);
   prevHit=phys.hit;
