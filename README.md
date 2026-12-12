@@ -126,10 +126,27 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 
 En jeu, tu as aussi :
 
-- 🔊 **Son moteur synthétisé** (aucun fichier audio) : le régime monte dans
-  chaque rapport de la boîte 8 vitesses, on entend les passages de rapport ;
-  les modèles électriques ont un sifflement aigu et doux. Rapport et régime
-  sont affichés à côté du compteur
+- 🔊 **Sons synthétisés à fond, différents pour chaque véhicule** (aucun
+  fichier audio, aucun enregistrement : tout est généré en direct par
+  WebAudio, inspiré du moteur réel de chaque modèle). **M2** : 6 cylindres
+  S58 compact et rageur. **M3 / M4** : même S58 avec **boîte manuelle
+  6 rapports** (les autres thermiques ont 8 rapports). **M4 Competition** :
+  le plus agressif, pops d'échappement à la décélération. **M5** : V8
+  hybride, grondement grave + sifflement électrique léger. **M8** : V8
+  grave et noble. **X5 M** : V8 de SUV très grave et massif. **X6 M** :
+  V8 de SUV coupé plus sportif. **XM** : V8 hybride rechargeable très
+  grave, assistance électrique plus présente. **i4 M50** : sifflement
+  électrique aigu et futuriste. **iX M60** : électrique plus grave et
+  spatial. Pour tous : démarreur au spawn (signal « prêt » doux pour les
+  électriques), ralenti vivant, admission et échappement séparés,
+  sifflement turbo qui monte avec la charge, décharge turbo et pops au
+  passage de rapport et quand on relâche l'accélérateur, crissement de
+  pneus en drift proportionnel au glissement, vent et bruit de roulement
+  qui montent avec la vitesse, souffle du boost, choc contre les
+  bâtiments selon la violence, et mixage avec compresseur pour ne jamais
+  saturer. Touche `M` ou bouton 🔊 pour couper le son ; rapport et régime
+  sont affichés à côté du compteur. ⚠️ Ce sont des sons **synthétisés**,
+  pas de vrais enregistrements de moteurs BMW
 - 🔥 **Turbo** : `Shift` donne un gros coup de puissance (accélération et
   vitesse max relevées, flammes aux échappements, champ de vision élargi).
   La jauge se vide en ~3,5 s et se recharge en ~7 s
@@ -173,6 +190,9 @@ En jeu, tu as aussi :
   ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/
   lampadaires pour seulement ~75 draw calls grâce à la fusion de géométries
   et à l'instancing
+- Sons 100 % synthèse WebAudio (harmoniques, bruits filtrés, pops,
+  turbo, pneus, vent) avec un profil sonore par véhicule et compresseur
+  de mixage ; aucun fichier audio externe
 - Interface en français, pensée pour mobile et PC
 
 ## Idées d'améliorations

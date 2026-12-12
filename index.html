@@ -799,15 +799,20 @@ function physicsStep(st,input,dt,params,colliders){
    retombe au passage du suivant — c'est ce qui donne le son moteur.
    Électrique : un seul rapport, régime = fraction de la vitesse max. */
 const GEAR_TOPS=[0.11,0.19,0.29,0.41,0.55,0.70,0.86,1.02];
-function gearForSpeed(vf,vmax,electric){
-  if(vf<-0.4)return{gear:'R',rpm:Math.min(1,Math.abs(vf)/11)};
+const GEAR_TOPS_6=[0.145,0.24,0.37,0.53,0.72,1.02];
+function gearForSpeed(vf,vmax,electric,profile){
+  if(vf<-0.4)return{gear:'R',rpm:Math.min(1,0.16+Math.abs(vf)/13)};
   if(electric)return{gear:'D',rpm:Math.min(1,Math.abs(vf)/vmax)};
   const f=Math.abs(vf)/vmax;
-  if(f<0.008)return{gear:'N',rpm:0.12};
-  let g=0;while(g<7&&f>GEAR_TOPS[g])g++;
-  const lo=g===0?0:GEAR_TOPS[g-1]*0.82,hi=GEAR_TOPS[g];
+  if(f<0.008)return{gear:'N',rpm:0.11};
+  const base=(profile&&profile.gears===6)?GEAR_TOPS_6:GEAR_TOPS;
+  const scale=(profile&&profile.gearScale)||1;
+  const tops=base.map((v,i)=>i===base.length-1?v:v*scale);
+  let g=0;while(g<tops.length-1&&f>tops[g])g++;
+  const lo=g===0?0:tops[g-1]*0.80,hi=tops[g];
   const t=Math.max(0,Math.min(1,(f-lo)/(hi-lo)));
-  return{gear:String(g+1),rpm:0.30+0.70*t};
+  const rpm=g===0?0.15+0.85*t:0.34+0.66*t;
+  return{gear:String(g+1),rpm};
 }
 /* ================= Ville downtown (plan pur, testable) =================
    Ville originale inspirée de l'ambiance d'un centre-ville type GTA
@@ -1806,6 +1811,7 @@ function setupDriveCar(){
   document.getElementById('hudModel').textContent=currentModel.name;
   document.getElementById('hudSub').textContent=
     (REAL[currentModel.id]?REAL[currentModel.id].label+' · par '+REAL[currentModel.id].credit+' (CC BY 4.0)':'Version stylisée')
+    +' · 🔊 '+soundProfileFor(currentModel.id).label
     +(found<4?' · roues non animées sur ce modèle ('+found+'/4)':'');
 }
 function resetDrive(){
@@ -1833,102 +1839,338 @@ function placeCar(dt,phys){
     if(w.front)w.steer.rotation.y=st.steer;
   });
 }
-/* ================= Son moteur (synthèse WebAudio, aucun fichier) =================
-   Thermique : fondamental + harmoniques + bruit d'échappement, régime piloté
-   par la boîte 8 rapports. Électrique : sifflement aigu et doux. */
+/* ================= Sons (synthèse WebAudio, aucun fichier) =================
+   Signature sonore propre à chaque véhicule, inspirée de son moteur réel :
+   6 cylindres en ligne biturbo (S58) pour M2/M3/M4/M4 Competition, V8
+   biturbo pour M8/X5 M/X6 M, V8 hybride pour M5/XM (grondement + sifflement
+   électrique léger), et deux caractères électriques différents pour i4/iX.
+   Tout est synthétisé en direct : harmoniques, admission, échappement,
+   turbo, pops à la décélération, pneus, vent, roulement, démarreur.
+   Aucun échantillon, aucun enregistrement BMW. */
+// === AUDIO TESTABLE START ===
+const SOUND_PROFILES={
+  m2:{kind:'six',label:'6 cyl. S58 compact et rageur',cyl:6,idle:820,redline:7200,
+    gears:8,gearScale:0.96,aggression:0.86,turbo:0.74,bright:0.84,deep:0.62,
+    pop:0.78,exhaust:0.95,intake:0.58,volume:0.97},
+  m3:{kind:'six',label:'6 cyl. S58, boîte manuelle 6',cyl:6,idle:800,redline:7200,
+    gears:6,gearScale:1.0,aggression:0.74,turbo:0.66,bright:0.72,deep:0.66,
+    pop:0.55,exhaust:0.85,intake:0.52,volume:0.94},
+  m4:{kind:'six',label:'6 cyl. S58, boîte manuelle 6',cyl:6,idle:815,redline:7200,
+    gears:6,gearScale:0.99,aggression:0.78,turbo:0.68,bright:0.76,deep:0.64,
+    pop:0.60,exhaust:0.88,intake:0.54,volume:0.95},
+  m4c:{kind:'six',label:'6 cyl. S58 Competition, le plus rageur',cyl:6,idle:850,
+    redline:7200,gears:8,gearScale:0.94,aggression:1.0,turbo:0.88,bright:0.96,
+    deep:0.68,pop:1.0,exhaust:1.05,intake:0.66,volume:1.04},
+  m5:{kind:'hybrid',label:'V8 hybride : grondement + électrique',cyl:8,idle:760,
+    redline:7200,gears:8,gearScale:0.97,aggression:0.88,turbo:0.72,bright:0.70,
+    deep:0.96,pop:0.66,exhaust:0.95,intake:0.50,electricAssist:0.38,volume:1.02},
+  m8:{kind:'v8',label:'V8 biturbo grave et noble',cyl:8,idle:750,redline:7200,
+    gears:8,gearScale:0.98,aggression:0.94,turbo:0.70,bright:0.78,deep:1.0,
+    pop:0.82,exhaust:1.0,intake:0.52,volume:1.03},
+  x5m:{kind:'v8',label:'V8 de SUV, très grave et massif',cyl:8,idle:730,redline:7200,
+    gears:8,gearScale:1.02,aggression:0.80,turbo:0.64,bright:0.60,deep:1.08,
+    pop:0.50,exhaust:0.92,intake:0.46,volume:1.03},
+  x6m:{kind:'v8',label:'V8 de SUV coupé, plus sportif',cyl:8,idle:740,redline:7200,
+    gears:8,gearScale:1.0,aggression:0.86,turbo:0.68,bright:0.68,deep:1.04,
+    pop:0.62,exhaust:0.96,intake:0.50,volume:1.02},
+  xm:{kind:'hybrid',label:'V8 hybride rechargeable, très grave',cyl:8,idle:720,
+    redline:7200,gears:8,gearScale:1.03,aggression:0.90,turbo:0.66,bright:0.64,
+    deep:1.10,pop:0.70,exhaust:0.98,intake:0.48,electricAssist:0.52,volume:1.05},
+  i4:{kind:'ev',label:'Électrique aigu et futuriste',cyl:0,idle:0,redline:0,
+    gears:1,gearScale:1,aggression:0.72,turbo:0,bright:0.92,deep:0.34,
+    pop:0,exhaust:0,intake:0,evBase:165,evSweep:1500,volume:0.82},
+  ix:{kind:'ev',label:'Électrique grave et spatial',cyl:0,idle:0,redline:0,
+    gears:1,gearScale:1,aggression:0.80,turbo:0,bright:0.62,deep:0.82,
+    pop:0,exhaust:0,intake:0,evBase:98,evSweep:1050,volume:0.88}
+};
+function soundProfileFor(id){return SOUND_PROFILES[id]||SOUND_PROFILES.m4c;}
+function clamp01(v){return Math.max(0,Math.min(1,isFinite(v)?v:0));}
+/* Paramètres sonores purs (testables en Node) : fréquences et gains finis
+   pour chaque profil, à partir du régime, de la charge et de la conduite. */
+function soundParamsFor(p,st){
+  const rpm=clamp01(st.rpm),load=clamp01(st.load),
+    speed=clamp01(st.speedFrac),slip=clamp01(st.slip||0);
+  const boosting=!!st.boosting,braking=!!st.braking;
+  const out={electric:p.kind==='ev',freqs:[],gains:[],
+    windGain:0.15*Math.pow(speed,2.2),
+    roadGain:0.075*Math.pow(speed,1.35),
+    tireGain:Math.min(0.30,slip*0.30)*(0.35+0.65*speed),
+    tireFreq:820+slip*620+speed*180,
+    brakeGain:braking&&speed>0.04&&speed<0.75?0.012:0,
+    brakeFreq:2900+p.bright*700,
+    turboFreq:0,turboGain:0,intakeGain:0,exhaustGain:0,exhaustFreq:0,
+    assistFreq:0,assistGain:0,filterFreq:2400,engineGain:0.2};
+  if(out.electric){
+    const f=p.evBase+speed*p.evSweep+load*190+(boosting?300:0);
+    out.freqs=[f*0.5,f,f*2.01,f*3.02,f*4.71];
+    const base=(0.050+load*0.135+(boosting?0.055:0))*p.volume;
+    out.gains=[base*(0.7+p.deep),base,base*0.55*p.bright,
+      base*0.30*p.bright,base*0.13*p.bright];
+    out.filterFreq=1800+speed*3200+p.bright*900;
+    out.engineGain=0.55;
+    out.intakeGain=0.010+speed*0.035+(boosting?0.07:0);
+    return out;
+  }
+  const actualRpm=p.idle+rpm*(p.redline-p.idle);
+  const pulse=actualRpm/60*p.cyl/2; /* allumages par seconde (4 temps) */
+  out.actualRpm=actualRpm;out.pulse=pulse;
+  const ratios=p.cyl===8?[0.5,1,1.5,2,3,4]:[0.5,1,2,3,4,5];
+  out.freqs=ratios.map(r=>pulse*r);
+  const drive=(0.16+load*0.30+p.aggression*0.05)*p.volume;
+  const shape=p.cyl===8
+    ?[1.15*p.deep,0.95,0.62*p.deep,0.52,0.30*p.bright,0.16*p.bright]
+    :[0.78*p.deep,1.0,0.72,0.46*p.bright,0.27*p.bright,0.15*p.bright];
+  out.gains=shape.map((g,i)=>drive*g*(i<2?1:0.45+rpm*0.75));
+  out.filterFreq=Math.min(6800,430+rpm*(1900+p.bright*2300)
+    +load*(520+p.aggression*760)+(boosting?650:0));
+  out.engineGain=0.34+load*0.30+(boosting?0.07:0);
+  out.exhaustGain=(0.020+rpm*0.085+load*0.085+(boosting?0.10:0))*p.exhaust;
+  out.exhaustFreq=300+rpm*900+p.bright*260+(boosting?650:0);
+  out.intakeGain=(0.006+load*load*0.075*(0.4+rpm))*p.intake
+    +(boosting?0.045:0);
+  out.turboFreq=1350+(rpm*0.55+load*0.45)*3700+(boosting?950:0);
+  out.turboGain=p.turbo*(Math.pow(load,1.6)*(0.012+rpm*0.105)
+    +(boosting?0.115:0));
+  if(p.electricAssist){
+    out.assistFreq=420+speed*1750+load*260+(boosting?320:0);
+    out.assistGain=p.electricAssist*(0.020+load*0.055+(boosting?0.04:0));
+  }
+  return out;
+}
+// === AUDIO TESTABLE END ===
 let audioCtx=null,audioNodes=null,soundOn=true,lastGear=null;
+const audioState={prevLoad:0,prevBoosting:false,prevRpm:0,loadSmooth:0,
+  popCooldownUntil:0,lastUpdate:0,lastBurble:0};
 function initAudio(){
   if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)return;
   try{
     audioCtx=new AC();
+    /* Mixage : tout passe par un compresseur/limiteur doux, puis la sortie.
+       Ça évite la saturation quand moteur + turbo + pneus jouent ensemble. */
     const master=audioCtx.createGain();master.gain.value=0;
     const comp=audioCtx.createDynamicsCompressor();
+    comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=9;
+    comp.attack.value=0.003;comp.release.value=0.18;
     master.connect(comp);comp.connect(audioCtx.destination);
+    /* Chaîne moteur : harmoniques -> filtre -> saturation douce -> volume */
     const filter=audioCtx.createBiquadFilter();
-    filter.type='lowpass';filter.frequency.value=900;filter.Q.value=2.2;
+    filter.type='lowpass';filter.frequency.value=900;filter.Q.value=1.6;
     const shaper=audioCtx.createWaveShaper();
-    const curve=new Float32Array(256);
-    for(let i=0;i<256;i++){const x=i/128-1;curve[i]=Math.tanh(2.2*x);}
-    shaper.curve=curve;
+    const curve=new Float32Array(512);
+    for(let i=0;i<512;i++){const x=i/256-1;curve[i]=Math.tanh(2.4*x);}
+    shaper.curve=curve;shaper.oversample='2x';
     const engGain=audioCtx.createGain();engGain.gain.value=0;
     filter.connect(shaper);shaper.connect(engGain);engGain.connect(master);
-    const mkOsc=(type,freq)=>{
+    const mkOsc=(type,freq,dest)=>{
       const o=audioCtx.createOscillator();o.type=type;o.frequency.value=freq;
       const g=audioCtx.createGain();g.gain.value=0;
-      o.connect(g);g.connect(filter);o.start();return{o,g};
+      o.connect(g);g.connect(dest||filter);o.start();return{o,g};
     };
-    const osc1=mkOsc('sawtooth',60);      /* fondamental */
-    const osc2=mkOsc('square',30);        /* sous-octave */
-    const osc3=mkOsc('sawtooth',90);      /* harmonique 1.5 */
-    const evOsc=mkOsc('sine',400);        /* sifflement électrique */
-    /* Bruit d'échappement / souffle turbo */
-    const noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
-    const data=noiseBuf.getChannelData(0);
-    let lp=0;
-    for(let i=0;i<data.length;i++){const w=Math.random()*2-1;lp=(lp+0.06*w)/1.06;data[i]=lp*3.2;}
-    const noise=audioCtx.createBufferSource();noise.buffer=noiseBuf;noise.loop=true;
-    const noiseFilter=audioCtx.createBiquadFilter();
-    noiseFilter.type='bandpass';noiseFilter.frequency.value=420;noiseFilter.Q.value=0.7;
-    const noiseGain=audioCtx.createGain();noiseGain.gain.value=0;
-    noise.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);
-    noise.start();
-    audioNodes={master,filter,engGain,osc1,osc2,osc3,evOsc,noiseFilter,noiseGain};
-  }catch(e){console.warn('Audio indisponible',e);audioCtx=null;}
+    /* 6 harmoniques moteur (sous-octave, fondamental, harmoniques hautes) */
+    const oscTypes=['sine','sawtooth','sawtooth','square','sawtooth','triangle'];
+    const oscs=oscTypes.map((tp,i)=>mkOsc(tp,55*(i+1)));
+    /* Sifflement électrique / assistance hybride + sifflement turbo */
+    const assistOsc=mkOsc('sine',600,master);
+    const turboOsc=mkOsc('sine',2200,master);
+    const brakeOsc=mkOsc('sine',3200,master);
+    /* Bruits : blanc (admission, vent, pneus) et grave filtré (échappement,
+       roulement), générés une fois, bouclés, partagés par tous les sons. */
+    const mkNoise=(brown)=>{
+      const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+      const data=buf.getChannelData(0);let lp=0;
+      for(let i=0;i<data.length;i++){
+        const w=Math.random()*2-1;
+        if(brown){lp=(lp+0.045*w)/1.045;data[i]=lp*3.4;}
+        else data[i]=w*0.72;
+      }
+      const src=audioCtx.createBufferSource();
+      src.buffer=buf;src.loop=true;src.start();
+      return{src,buf};
+    };
+    const white=mkNoise(false),brown=mkNoise(true);
+    const mkNoisePath=(src,type,freq,q,dest)=>{
+      const f=audioCtx.createBiquadFilter();
+      f.type=type;f.frequency.value=freq;f.Q.value=q;
+      const g=audioCtx.createGain();g.gain.value=0;
+      src.connect(f);f.connect(g);g.connect(dest||master);
+      return{f,g};
+    };
+    const intake=mkNoisePath(white.src,'bandpass',1500,0.65);
+    const exhaust=mkNoisePath(brown.src,'bandpass',420,0.8,shaper);
+    const wind=mkNoisePath(white.src,'lowpass',650,0.4);
+    const road=mkNoisePath(brown.src,'lowpass',240,0.5);
+    const tire1=mkNoisePath(white.src,'bandpass',1050,9);
+    const tire2=mkNoisePath(white.src,'bandpass',1650,11);
+    audioNodes={master,comp,filter,shaper,engGain,oscs,assistOsc,turboOsc,
+      brakeOsc,intake,exhaust,wind,road,tire1,tire2,
+      whiteBuf:white.buf,brownBuf:brown.buf};
+  }catch(e){console.warn('Audio indisponible',e);audioCtx=null;audioNodes=null;}
 }
-function updateAudio(rpm,load,boosting,electric,speedFrac){
+/* Petit bruit ponctuel (pop, souffle, choc) : source jetable, aucun fichier. */
+function noiseBurst(o){
+  if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
+  const t=audioCtx.currentTime+(o.delay||0);
+  const src=audioCtx.createBufferSource();
+  src.buffer=o.brown?audioNodes.brownBuf:audioNodes.whiteBuf;
+  src.playbackRate.value=0.85+Math.random()*0.35;
+  const f=audioCtx.createBiquadFilter();
+  f.type=o.type||'bandpass';f.Q.value=o.q||0.9;
+  f.frequency.setValueAtTime(o.f0||900,t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40,o.f1||220),t+o.dur);
+  const g=audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,o.gain),t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+o.dur);
+  src.connect(f);f.connect(g);g.connect(audioNodes.master);
+  src.start(t,Math.random()*1.4);src.stop(t+o.dur+0.03);
+}
+function thump(o){
+  if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
+  const t=audioCtx.currentTime+(o.delay||0);
+  const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+  osc.type=o.type||'sine';
+  osc.frequency.setValueAtTime(o.f0,t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(30,o.f1),t+o.dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,o.gain),t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+o.dur);
+  osc.connect(g);g.connect(audioNodes.master);
+  osc.start(t);osc.stop(t+o.dur+0.03);
+}
+/* Pop d'échappement : claquement grave + souffle court. */
+function popSound(intensity,delay){
+  noiseBurst({dur:0.10+Math.random()*0.07,f0:1150,f1:190,type:'lowpass',
+    q:0.7,gain:0.20*intensity,delay:delay||0,brown:true});
+  thump({f0:150,f1:52,dur:0.13,gain:0.16*intensity,delay:delay||0});
+}
+/* Décharge turbo quand on relâche ou qu'on change de rapport. */
+function blowOff(p){
+  if(!p.turbo)return;
+  noiseBurst({dur:0.30,f0:3400,f1:750,type:'bandpass',q:2.4,
+    gain:0.10*p.turbo+0.02});
+}
+function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   if(!audioCtx||!audioNodes)return;
+  extra=extra||{};
+  const p=soundProfileFor(currentModel.id);
   const t=audioCtx.currentTime,n=audioNodes;
-  const set=(param,v,tc)=>param.setTargetAtTime(v,t,tc||0.05);
-  set(n.master.gain,soundOn&&gameMode?0.85:0,0.08);
-  if(electric){
-    const f=260+speedFrac*1500+(boosting?260:0);
-    set(n.evOsc.o.frequency,f,0.06);
-    set(n.evOsc.g.gain,0.05+load*0.10+(boosting?0.05:0));
-    set(n.osc1.g.gain,0);set(n.osc2.g.gain,0);set(n.osc3.g.gain,0);
-    set(n.filter.frequency,2600);
-    set(n.noiseGain.gain,0.012+speedFrac*0.05+(boosting?0.10:0));
-    set(n.noiseFilter.frequency,900+speedFrac*1600+(boosting?900:0));
-  }else{
-    const f=52+rpm*235; /* ~52 Hz au ralenti, ~287 Hz au rupteur */
-    set(n.osc1.o.frequency,f,0.035);
-    set(n.osc2.o.frequency,f/2,0.035);
-    set(n.osc3.o.frequency,f*1.5,0.035);
-    set(n.evOsc.g.gain,0);
-    set(n.osc1.g.gain,0.30+load*0.35);
-    set(n.osc2.g.gain,0.34+load*0.30);
-    set(n.osc3.g.gain,0.10+rpm*0.16);
-    set(n.filter.frequency,650+rpm*2600+load*900+(boosting?700:0),0.06);
-    set(n.noiseGain.gain,0.03+rpm*0.10+load*0.08+(boosting?0.16:0));
-    set(n.noiseFilter.frequency,380+rpm*950+(boosting?800:0),0.06);
+  const dt=audioState.lastUpdate?Math.min(0.1,t-audioState.lastUpdate):0.016;
+  audioState.lastUpdate=t;
+  /* Charge lissée : le moteur répond vite mais sans claquements de gain. */
+  const targetLoad=clamp01(load);
+  const rate=targetLoad>audioState.loadSmooth?9:5.5;
+  audioState.loadSmooth+=(targetLoad-audioState.loadSmooth)
+    *(1-Math.exp(-dt*rate));
+  const loadS=audioState.loadSmooth;
+  /* Ralenti vivant : micro-variation du régime quand on ne touche à rien. */
+  const idleWobble=(!electric&&rpm<0.2&&targetLoad<0.3)
+    ?Math.sin(t*23)*0.004+Math.sin(t*7.3)*0.003:0;
+  const params=soundParamsFor(p,{rpm:clamp01(rpm+idleWobble),load:loadS,
+    boosting,speedFrac,slip:extra.slip||0,braking:extra.braking});
+  const set=(param,v,tc)=>param.setTargetAtTime(v,t,tc||0.045);
+  set(n.master.gain,soundOn&&gameMode?0.82:0,0.07);
+  n.oscs.forEach((osc,i)=>{
+    set(osc.o.frequency,Math.max(24,params.freqs[i]||55),0.03);
+    set(osc.g.gain,params.gains[i]||0,0.04);
+  });
+  set(n.filter.frequency,params.filterFreq,0.055);
+  set(n.engGain.gain,params.engineGain,0.05);
+  set(n.assistOsc.o.frequency,Math.max(60,params.assistFreq||440),0.05);
+  set(n.assistOsc.g.gain,params.assistGain,0.05);
+  set(n.turboOsc.o.frequency,Math.max(300,params.turboFreq||1800),0.04);
+  set(n.turboOsc.g.gain,params.turboGain,0.05);
+  set(n.intake.g.gain,params.intakeGain,0.06);
+  set(n.intake.f.frequency,950+rpm*1900+(boosting?700:0),0.06);
+  set(n.exhaust.g.gain,params.exhaustGain,0.05);
+  set(n.exhaust.f.frequency,params.exhaustFreq||420,0.05);
+  set(n.wind.g.gain,params.windGain,0.09);
+  set(n.wind.f.frequency,420+clamp01(speedFrac)*950,0.09);
+  set(n.road.g.gain,params.roadGain,0.08);
+  set(n.tire1.g.gain,params.tireGain*0.75,0.035);
+  set(n.tire1.f.frequency,params.tireFreq,0.035);
+  set(n.tire2.g.gain,params.tireGain*0.45,0.035);
+  set(n.tire2.f.frequency,params.tireFreq*1.53,0.035);
+  set(n.brakeOsc.o.frequency,params.brakeFreq,0.08);
+  set(n.brakeOsc.g.gain,params.brakeGain,0.08);
+  /* Pops à la décélération : on relâche à haut régime, ça crépite. */
+  if(!electric&&soundOn&&gameMode){
+    const lifted=audioState.prevLoad>0.62&&targetLoad<0.28&&rpm>0.46;
+    if(lifted&&t>audioState.popCooldownUntil){
+      const count=2+Math.round(Math.random()*3*p.pop);
+      for(let i=0;i<count;i++)
+        popSound((0.45+Math.random()*0.6)*p.pop,i*(0.055+Math.random()*0.075));
+      blowOff(p);
+      audioState.popCooldownUntil=t+0.75;
+    }else if(targetLoad<0.25&&rpm>0.55&&t-audioState.lastBurble>0.14){
+      /* Burble léger en roue libre à haut régime. */
+      audioState.lastBurble=t;
+      if(Math.random()<0.38*p.pop)popSound(0.22+Math.random()*0.25,0);
+    }
   }
-  set(n.engGain.gain,0.16+load*0.14+(boosting?0.05:0));
+  /* Souffle du boost au moment où le turbo s'enclenche. */
+  if(boosting&&!audioState.prevBoosting&&soundOn&&gameMode){
+    noiseBurst({dur:0.42,f0:750,f1:3300,type:'bandpass',q:1.5,
+      gain:electric?0.07:0.13});
+    thump({f0:82,f1:150,dur:0.34,gain:0.10,type:'triangle'});
+  }
+  audioState.prevLoad=targetLoad;
+  audioState.prevBoosting=!!boosting;
+  audioState.prevRpm=rpm;
 }
+/* Passage de rapport : coupure d'injection, pop, décharge turbo. */
 function shiftBlip(up){
-  if(!audioCtx||!audioNodes||!soundOn)return;
+  if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
+  const p=soundProfileFor(currentModel.id);
+  if(p.kind==='ev')return;
   const t=audioCtx.currentTime,n=audioNodes;
-  /* petite coupure d'injection au passage de rapport, comme une vraie boîte */
   n.engGain.gain.cancelScheduledValues(t);
-  n.engGain.gain.setTargetAtTime(0.05,t,0.012);
-  n.engGain.gain.setTargetAtTime(0.26,t+0.09,0.05);
-  if(!up)return;
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type='triangle';o.frequency.setValueAtTime(1500,t);
-  o.frequency.exponentialRampToValueAtTime(700,t+0.09);
-  g.gain.setValueAtTime(0.05,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.1);
-  o.connect(g);g.connect(n.master);o.start(t);o.stop(t+0.11);
+  n.engGain.gain.setTargetAtTime(0.06,t,0.010);
+  n.engGain.gain.setTargetAtTime(0.42,t+0.085,0.045);
+  if(up){
+    popSound(0.55*p.pop+0.15,0.015);
+    if(Math.random()<0.55*p.pop)popSound(0.4*p.pop,0.085);
+    blowOff(p);
+  }else{
+    /* Rétrogradage : petit coup de gaz de synchro + pop léger. */
+    thump({f0:105,f1:235,dur:0.16,gain:0.10,type:'sawtooth'});
+    popSound(0.35*p.pop,0.10);
+  }
 }
-function thud(strength){
+/* Démarreur au spawn : démarreur qui tourne, moteur qui prend, coup de gaz.
+   Électrique : petit signal « prêt » doux, comme une vraie EV. */
+function starterSound(){
   if(!audioCtx||!audioNodes||!soundOn)return;
-  const t=audioCtx.currentTime;
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type='sine';o.frequency.setValueAtTime(95,t);
-  o.frequency.exponentialRampToValueAtTime(42,t+0.16);
-  g.gain.setValueAtTime(Math.min(0.5,strength),t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
-  o.connect(g);g.connect(audioNodes.master);o.start(t);o.stop(t+0.22);
+  const p=soundProfileFor(currentModel.id);
+  if(p.kind==='ev'){
+    thump({f0:660,f1:660,dur:0.16,gain:0.045});
+    thump({f0:990,f1:990,dur:0.24,gain:0.04,delay:0.14});
+    noiseBurst({dur:0.5,f0:500,f1:1900,type:'bandpass',q:2,gain:0.025,
+      delay:0.05});
+    return;
+  }
+  for(let i=0;i<5;i++){
+    thump({f0:64,f1:48,dur:0.09,gain:0.13,delay:i*0.105,type:'square'});
+    noiseBurst({dur:0.07,f0:900,f1:350,type:'bandpass',q:1.2,gain:0.05,
+      delay:i*0.105});
+  }
+  const t0=0.55;
+  thump({f0:p.cyl===8?58:72,f1:p.cyl===8?150:205,dur:0.55,
+    gain:0.20*p.volume,delay:t0,type:'sawtooth'});
+  noiseBurst({dur:0.65,f0:420,f1:1500,type:'bandpass',q:0.8,
+    gain:0.11*p.exhaust,delay:t0,brown:true});
+  popSound(0.4*p.pop,t0+0.42);
+}
+/* Choc contre un bâtiment, proportionnel à la violence. */
+function thud(strength){
+  if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
+  const s=Math.min(0.65,Math.max(0.05,strength));
+  thump({f0:98,f1:38,dur:0.24,gain:s});
+  noiseBurst({dur:0.20,f0:1500,f1:160,type:'lowpass',q:0.6,
+    gain:s*0.75,brown:true});
+  noiseBurst({dur:0.09,f0:2600,f1:900,type:'bandpass',q:3,
+    gain:s*0.22});
 }
 
 /* ================= Minimap (haut à gauche) ================= */
@@ -2091,6 +2333,7 @@ function enterDrive(){
   camera.fov=55;camera.far=1900;camera.updateProjectionMatrix();
   setupDriveCar();
   resetDrive();
+  starterSound();
 }
 function exitDrive(){
   if(!gameMode)return;
@@ -2180,7 +2423,8 @@ function updateGame(dt){
     gas:input.gas,brake:input.brake,hand:input.hand,boost:input.boost,
     steer:(input.left?1:0)-(input.right?1:0)
   },dt,driveParams,colliderIndex||colliders);
-  if(phys.hit&&!prevHit&&Math.abs(phys.vf)>3)thud(0.12+Math.abs(phys.vf)*0.012);
+  if(phys.hit&&!prevHit&&Math.abs(phys.vf)>2.5)
+    thud(0.14+Math.abs(phys.vf)*0.016);
   prevHit=phys.hit;
   /* Amortisseurs : plongée, roulis, petits rebonds */
   const k=1-Math.exp(-dt*7);
@@ -2228,13 +2472,18 @@ function updateGame(dt){
   }
   /* Rapport, régime, son moteur */
   const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
-  const gb=gearForSpeed(phys.vf,driveParams.vmax,electric);
+  const gb=gearForSpeed(phys.vf,driveParams.vmax,electric,
+    soundProfileFor(currentModel.id));
   const load=input.gas||phys.boosting?1:(input.brake?0.25:0.12);
   const rpmShow=input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55);
   if(lastGear!==null&&gb.gear!==lastGear&&/^\d$/.test(gb.gear)&&/^\d$/.test(lastGear))
     shiftBlip(Number(gb.gear)>Number(lastGear));
   lastGear=gb.gear;
-  updateAudio(rpmShow,load,phys.boosting,electric,Math.min(1,speedFrac));
+  const slip=Math.max(0,Math.min(1,(Math.abs(phys.vr)-2.0)/8.5))
+    +((input.hand&&Math.abs(phys.vf)>7)?0.35:0)
+    +((phys.boosting&&Math.abs(phys.vf)<16&&input.gas)?0.30:0);
+  updateAudio(rpmShow,load,phys.boosting,electric,Math.min(1,speedFrac),
+    {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2});
   if(gb.gear!==shownGear){shownGear=gb.gear;gearVal.textContent=gb.gear;}
   rpmFill.style.width=Math.round(rpmShow*100)+'%';
   boostFill.style.width=Math.round(st.boost*100)+'%';
