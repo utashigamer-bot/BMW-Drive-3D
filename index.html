@@ -188,7 +188,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-10</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-11</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -226,7 +226,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> arrête-toi à une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
   <div id="gamePrompt" hidden></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
   <div id="pauseOverlay" hidden><h2>⏸ Pause</h2><p>Appuie sur P ou clique pour reprendre la route.</p><button id="btnResume">▶ Reprendre</button></div>
@@ -258,7 +258,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-10. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-11. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -294,7 +294,7 @@
       <button class="btn" data-realclutch="non">Embrayage réaliste : Non</button>
       <button class="btn" data-realclutch="oui">Embrayage réaliste : Oui</button>
     </div>
-    <p class="note">En boîte manuelle (N) : point de patinage, démarrage progressif, moteur qui broute sur un rapport trop haut et qui peut <b>caler</b> si tu relâches l'embrayage trop vite sans gaz. Redémarrage avec R (point mort ou embrayage appuyé). Désactivé : conduite simple et tolérante. Sans effet en automatique.</p>
+    <p class="note">En boîte manuelle (N) : point de patinage, démarrage progressif, moteur qui broute sur un rapport trop haut et qui <b>cale</b> si tu relâches trop vite sans gaz, si tu démarres en 2e sans gaz ni patinage soigné (en 4e et plus, départ impossible), si tu freines jusqu'à l'arrêt en prise sans embrayer, et la boîte refuse les rapports gaz à fond. Redémarrage avec R (point mort ou embrayage appuyé). Désactivé : conduite simple et tolérante. Sans effet en automatique.</p>
     <h3>Reflets et son</h3>
     <div class="settingRow"><label for="reflectionRange">✨ Reflets</label><input id="reflectionRange" type="range" min="0" max="100" step="1" value="100"><output id="reflectionValue">100 %</output></div>
     <div class="settingRow"><label for="volumeRange">🔊 Volume</label><input id="volumeRange" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue">80 %</output></div>
@@ -311,7 +311,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-10";
+var APP_VERSION="2026.12.12-11";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -365,9 +365,9 @@ const CARROS="https://cdn.jsdelivr.net/gh/pedrosoandre/carros@e51f72746a6adf8483
 const CARROS_RAW="https://raw.githubusercontent.com/pedrosoandre/carros/e51f72746a6adf84836aef63aebc2a3c4968bf05/assets/";
 const REAL={
  m2:{file:"bmw-m2.glb",label:"BMW M2 (exact)",credit:"Manuel Contento",src:"https://sketchfab.com/3d-models/none-394feedd0a0742c595917c7b0f6edcad",paint:/MAT_LIVERY/,glass:/MAT_GLASS/,rim:/MAT_RIM/},
- m3:{file:"bmw-m3.glb",label:"BMW M3 Competition Touring G81",credit:"Black Snow",src:"https://sketchfab.com/3d-models/e2a4d608b2034e639c7eb6a2ef8dbfa1",paint:/Coloured_(gloss|matte)/,glass:/Glass_(Dark|Saphir)/,rim:/Wheel1A_Rim/},
- m4:{file:"bmw-g82-m4.glb",label:"BMW M4 G82 (exact)",credit:"vecarz",src:"https://sketchfab.com/3d-models/none-bdea1df6c22e4efd9b01a52034789fd7",paint:/PaintTNR/,glass:/Window_Material1/,rim:/rim_B/},
- m4c:{urls:["https://cdn.jsdelivr.net/gh/lukaizj/car-mod-saas@2a4cbf3b06769d7dff84bfdd3d1f445ef672be1a/public/models/bmw-m4.web.glb","https://raw.githubusercontent.com/lukaizj/car-mod-saas/2a4cbf3b06769d7dff84bfdd3d1f445ef672be1a/public/models/bmw-m4.web.glb"],label:"BMW M4 Competition (exact)",credit:"SRT Performance",src:"https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b",paint:/Meshesbody/,glass:/Mesheswindows/,rim:/m8rim/},
+ m3:{file:"bmw-m3.glb",label:"BMW M3 Competition Touring G81",credit:"Black Snow",src:"https://sketchfab.com/3d-models/e2a4d608b2034e639c7eb6a2ef8dbfa1",paint:/^m3g81law$/,glass:/Glass_(Dark|Saphir)/,rim:/Wheel1A_Rim/},
+ m4:{file:"bmw-g82-m4.glb",label:"BMW M4 G82 (exact)",credit:"vecarz",src:"https://sketchfab.com/3d-models/none-bdea1df6c22e4efd9b01a52034789fd7",paint:/PaintTNR|Coloured_Material_008/,glass:/Window_Material1/,rim:/rim_B/},
+ m4c:{urls:["https://cdn.jsdelivr.net/gh/lukaizj/car-mod-saas@2a4cbf3b06769d7dff84bfdd3d1f445ef672be1a/public/models/bmw-m4.web.glb","https://raw.githubusercontent.com/lukaizj/car-mod-saas/2a4cbf3b06769d7dff84bfdd3d1f445ef672be1a/public/models/bmw-m4.web.glb"],label:"BMW M4 Competition (exact)",credit:"SRT Performance",src:"https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b",paint:/Meshesbody|Mesheszx1/,glass:/Mesheswindows/,rim:/m8rim/},
  m5:{urls:["https://cdn.jsdelivr.net/gh/5krm/m5cs@450c7c1915d5f1cdfc5bf300383c7fb8e6b9da13/public/models/bmw-m5-cs/scene.min.glb","https://raw.githubusercontent.com/5krm/m5cs/450c7c1915d5f1cdfc5bf300383c7fb8e6b9da13/public/models/bmw-m5-cs/scene.min.glb"],label:"BMW M5 CS F90",credit:"fvrenbld",paint:/Bodyshell|Bonnet|Boot|DoorColor/,glass:/Window/,rim:/Hub/},
  m8:{file:"bmw-m6.glb",label:"BMW M6 Gran Coupé (le plus proche)",credit:"Black Snow",src:"https://sketchfab.com/3d-models/none-f132152d91dd41bda8ae806ad6e4a5d2",paint:/f06d_(body|pink)/,glass:/quati_glass/,rim:/flanje_wheel/},
  x5m:{file:"bmw-x5.glb",label:"BMW X5 M Competition 2020 (exact)",credit:"David_Holiday",src:"https://sketchfab.com/3d-models/9b211d525797457e988c903f67d0b753",paint:/Color_M08|Marina_Bay_Blue|paint1Mtl/,glass:/^Windows$|HeadLights_Glass/,rim:/Rims1|CSB_Rim/},
@@ -958,6 +958,70 @@ function identifyRealLights(outer,m,mats){
   mats.lightInfo=counts;
   return counts;
 }
+/* Peinture M3/M4 « cabossée » (2026.12.12-11) : diagnostic sur les
+   vrais GLB. Ce n'était pas la tôle, mais nos matériaux :
+   - M3 : la vraie peinture carrosserie (matériau « m3g81law » :
+     portes, capot, ailes, boucliers) n'était PAS recolorée et
+     restait turquoise d'origine, pendant que les éléments noirs
+     brillants (toit, diffuseur, calandre) devenaient bleus :
+     patchwork deux tons. Corrigé par le regex ci-dessus.
+   - M4 : peinture métal 0,58 / rugosité 0,27 sur géométrie facettée
+     (normales quantifiées) = reflets en miroir brisé, impression de
+     bosses partout. M4 Competition : rugosité 0, effet miroir total,
+     et seul le toit prenait la couleur choisie, carrosserie blanche.
+   Correction ciblée M3/M4/M4C : peinture unifiée (métal bas,
+   rugosité douce, vernis), normales des panneaux recalculées en
+   douceur, reflets d'environnement modérés. Les autres modèles,
+   validés par Léo-Paul, ne sont pas touchés. */
+function normalizePaint(outer,m,mats){
+  if(!['m3','m4','m4c'].includes(m.id))return;
+  const paintMats=new Set(mats.paint);
+  outer.traverse(o=>{
+    if(!o.isMesh||!o.geometry)return;
+    /* M4 : le matériau « Coloured » sert aussi aux ceintures et à
+       un bout de vitre : on leur donne un clone pour ne pas les
+       teinter à la couleur carrosserie. */
+    if(m.id==='m4'&&/SeatBelt|Window/i.test(o.name||'')){
+      const cloneOne=mt=>paintMats.has(mt)?mt.clone():mt;
+      o.material=Array.isArray(o.material)?o.material.map(cloneOne)
+        :cloneOne(o.material);
+      return;
+    }
+    const list=Array.isArray(o.material)?o.material:[o.material];
+    const isPaint=list.some(mt=>paintMats.has(mt));
+    if(!isPaint)return;
+    /* Panneaux de carrosserie : normales lissées. On ne recalcule
+       que les géométries indexées (sommets partagés) pour ne pas
+       créer de facettes sur les pièces non indexées. */
+    if(m.id!=='m4c'&&o.geometry.index&&o.geometry.attributes.position&&
+       !o.geometry.attributes.skinIndex){
+      try{o.geometry.computeVertexNormals();}catch(e){}
+    }
+  });
+  for(const mt of mats.paint){
+    if(!mt.isMeshStandardMaterial)continue;
+    mt.metalness=0.18;
+    mt.roughness=0.34;
+    if('clearcoat' in mt){mt.clearcoat=0.55;mt.clearcoatRoughness=0.28;}
+    if(mt.normalScale)mt.normalScale.set(0.35,0.35);
+    mt.envMapIntensity=0.42;
+    mt.flatShading=false;
+    mt.needsUpdate=true;
+  }
+  /* Éléments noirs brillants M3 (toit, diffuseur, calandre) : ils
+     gardent leur noir d'origine, juste moins miroir. */
+  if(m.id==='m3')outer.traverse(o=>{
+    if(!o.isMesh)return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
+      if(mt&&/Coloured_(gloss|matte)/.test(mt.name||'')&&
+         mt.isMeshStandardMaterial){
+        mt.metalness=Math.min(mt.metalness||0,0.35);
+        mt.roughness=Math.max(mt.roughness||0,0.32);
+        mt.envMapIntensity=0.35;
+      }
+    });
+  });
+}
 async function loadReal(m){
   const cfg=REAL[m.id];if(!cfg)return null;
   if(realCache[m.id])return realCache[m.id];
@@ -981,6 +1045,7 @@ async function loadReal(m){
             mt.envMapIntensity=/paint|body|glass|window|chrome|rim/i.test(mt.name)?0.55:0.35;
         });
       }});
+      normalizePaint(outer,m,mats);
       /* faisceaux de phares (les portes du modèle détaillé ne s'ouvrent pas) */
       const spots=[];
       for(const sd of[-1,1]){
@@ -1104,6 +1169,14 @@ function manualShift(st,dir,clutch,maxGear,opts){
   /* Embrayage réaliste : rétrograder sur un rapport incompatible
      avec la vitesse (régime qui exploserait) ou passer la marche
      arrière en roulant en avant = refus + grincement, pas de casse. */
+  /* Embrayage réaliste strict : passer un rapport gaz à fond sans
+     lever le pied = la boîte refuse et grince. Il faut relâcher
+     le gaz pendant le changement, comme en vrai. */
+  if(opts&&opts.realistic&&target!==before&&(opts.gas||0)>0.78&&
+     Math.abs(opts.vf||0)>2){
+    st.shiftRefused=true;st.shiftRefusedGas=true;return false;
+  }
+  st.shiftRefusedGas=false;
   if(opts&&opts.realistic&&dir<0&&target!==before){
     const vf=opts.vf||0,vmax=opts.vmax||69.4;
     if(target===-1&&vf>2){st.shiftRefused=true;return false;}
@@ -1143,6 +1216,19 @@ function fuelPowerFactor(fuel){
   if(fuel<=0)return 0;
   if(fuel>=3)return 1;
   return 0.35+0.65*(fuel/3);
+}
+/* Zone jaune de ravitaillement (2026.12.12-11) : le plein ne démarre
+   que voiture arrêtée DANS un rectangle jaune peint au sol à côté
+   d'une pompe, comme une vraie station. Fonction pure testable. */
+function refuelZoneAt(plan,x,z){
+  if(!plan||!plan.stations)return null;
+  for(const stn of plan.stations){
+    for(const zn of (stn.zones||[])){
+      if(Math.abs(x-zn.x)<=zn.w/2&&Math.abs(z-zn.z)<=zn.d/2)
+        return{station:stn,zone:zn};
+    }
+  }
+  return null;
 }
 /* Frein moteur : rétrograder ralentit comme en vrai, plus fort sur
    les rapports courts. Embrayage appuyé ou point mort : presque rien. */
@@ -1366,25 +1452,43 @@ function physicsStep(st,input,dt,params,colliders){
        coups y reste assez longtemps pour démarrer en douceur. */
     if(realisticClutch&&st.manualGear!==0&&
        clutchEngage>0.18&&clutchEngage<0.88)st.biteTime+=h;
-    else if(clutchEngage<0.10||st.manualGear===0)st.biteTime=0;
+    /* Le temps de patinage s'accumule pendant la tentative de
+       démarrage (petits coups d'embrayage) ; il ne se réinitialise
+       qu'au point mort ou une fois lancé. */
+    else if(st.manualGear===0||Math.abs(vf)>5)st.biteTime=0;
     if(realisticClutch&&engineOn&&st.manualGear!==0){
       const gearNow=st.manualGear;
       const topNow=gearNow>0?P.vmax*gearTopFrac(gearNow,maxGear):6.5;
       const ratioNow=Math.abs(vf)/Math.max(topNow,1);
       /* Rapport trop haut à basse vitesse : le moteur broute, puis
          cale si on insiste sans embrayer ni rétrograder. */
-      const luggingNow=engageFactor>0.7&&Math.abs(vf)>0.5&&
-        ((gearNow>=4&&ratioNow<0.16)||(gearNow===3&&ratioNow<0.13)||
-         (gearNow===2&&ratioNow<0.075));
+      const luggingNow=brakeRaw<0.05&&engageFactor>0.7&&Math.abs(vf)>0.5&&
+        ((gearNow>=4&&ratioNow<0.20)||(gearNow===3&&ratioNow<0.16)||
+         (gearNow===2&&ratioNow<0.10));
       if(luggingNow)st.lugTimer+=h*(gasRaw>0.05?1.15:1.5);
       else st.lugTimer=Math.max(0,st.lugTimer-h*2.2);
       lugging=st.lugTimer>0.12;
+      /* Embrayage réaliste STRICT (2026.12.12-11) : l'effet doit se
+         sentir vraiment. Démarrer en 8e (ou 4e et +) = calage direct,
+         impossible même gaz à fond. En 3e : très compliqué. En 2e :
+         faisable seulement avec du gaz ET un patinage soigné (temps
+         au point de friction). En 1ère : relâcher d'un coup sans gaz
+         cale toujours. Et freiner jusqu'à l'arrêt en prise sans
+         embrayer = calage, comme en vrai. */
+      if(Math.abs(vf)>3.2)st.wasMoving=true;
+      else if(Math.abs(vf)<0.3&&(clutch||gearNow===0))st.wasMoving=false;
       const stallStart=st.startGrace<=0&&engageFactor>0.82&&Math.abs(vf)<0.85&&
         gasRaw<0.16&&st.biteTime<0.52&&(gearNow===1||gearNow===-1);
-      const stallHighGear=engageFactor>0.85&&gearNow>=2&&
-        Math.abs(vf)<2.0&&gasRaw<0.55;
-      if(stallStart||stallHighGear||st.lugTimer>0.9){
-        st.stalled=true;st.lugTimer=0;
+      const stallGear2=!st.wasMoving&&clutchEngage>0.90&&gearNow===2&&Math.abs(vf)<2.2&&
+        (gasRaw<0.42||st.biteTime<0.55);
+      const stallGear3=!st.wasMoving&&clutchEngage>0.88&&gearNow===3&&Math.abs(vf)<2.8&&
+        (gasRaw<0.72||st.biteTime<0.95);
+      const stallGearHigh=!st.wasMoving&&engageFactor>0.55&&gearNow>=4&&Math.abs(vf)<3.5;
+      const stallStopInGear=st.wasMoving&&st.startGrace<=0&&
+        clutchEngage>0.85&&Math.abs(vf)<0.75&&gearNow!==0;
+      if(stallStart||stallGear2||stallGear3||stallGearHigh||
+         stallStopInGear||st.lugTimer>0.9){
+        st.stalled=true;st.lugTimer=0;st.wasMoving=false;
       }
     }else st.lugTimer=Math.max(0,st.lugTimer-h*2.2);
 
@@ -1413,7 +1517,11 @@ function physicsStep(st,input,dt,params,colliders){
           const ratio=Math.max(0,vf)/Math.max(top,1);
           const torque=[1.25,1.12,1.0,0.9,0.82,0.75,0.69,0.64][gear-1]||0.64;
           const taper=vf<top?Math.max(0.10,1-0.72*Math.pow(ratio,2.2)):0;
-          aLong+=gas*P.accel*torque*taper*engageFactor;
+          /* Rapport long à basse vitesse : presque pas de couple au
+             démarrage (la 8e ne peut pas lancer la voiture). */
+          const launch=realisticClutch&&vf<9
+            ?[1,0.72,0.42,0.22,0.13,0.09,0.06,0.04][gear-1]||0.04:1;
+          aLong+=gas*P.accel*torque*taper*engageFactor*launch;
           /* Ralenti au point de patinage : la voiture avance doucement
              toute seule en 1ère si on relâche progressivement. */
           if(realisticClutch&&gear===1&&gasRaw<0.05&&vf<2.6)
@@ -1834,11 +1942,16 @@ function planCity(seed){
     }
     if(kind==='station'){
       const names=['PLEIN MAX','CARBU +','ESSENCE 24','PLEIN +'];
+      const pumps=[[cx-10,cz+4],[cx-10,cz+14],[cx+10,cz+4],[cx+10,cz+14]];
       const stn={x:cx,z:cz,w:bw,d:bd,
         name:names[plan.stations.length%names.length],
+        prices:['1,79','1,86','1,72','1,82'][plan.stations.length%4],
         shop:{x:cx,z:z0+12,w:36,d:15},
         canopy:{x:cx,z:cz+9,w:38,d:22},
-        pumps:[[cx-10,cz+4],[cx-10,cz+14],[cx+10,cz+4],[cx+10,cz+14]]};
+        pumps,
+        /* zones jaunes au sol, une à côté de chaque pompe : c'est là
+           qu'il faut se garer pour que le plein démarre */
+        zones:pumps.map(pm=>({x:pm[0]+(pm[0]<cx?-4.4:4.4),z:pm[1],w:5.4,d:7.6}))};
       plan.stations.push(stn);
       addCollider(stn.shop.x,stn.shop.z,stn.shop.w,stn.shop.d,true);
       for(const pm of stn.pumps)addCollider(pm[0],pm[1],1.5,2.6,false);
@@ -2148,7 +2261,7 @@ function canvasTexture(w,h,draw){
   return t;
 }
 let cityPlan=null,colliderIndex=null,waterMat=null,fountainMat=null,cloudMeshRef=null,birdGroup=null;
-/* Références pour le mode nuit / météo (2026.12.12-10) */
+/* Références pour le mode nuit / météo (2026.12.12-11) */
 let skyMatRef=null,sunSpriteRef=null,moonSpriteRef=null,starsRef=null;
 let lampHeadMatRef=null,facadeMatsRef=[],storefrontMatRef=null;
 let signGlowMats=[],houseWinMatRef=null,roadMatsRef=null,cloudMatRef=null;
@@ -2840,61 +2953,164 @@ function buildCity(){
       addBox(i%3===0?hedgeMat:fenceMat,f.x,0.66,f.z,f.w,0.95,f.d);
     });
   }
-  /* ---- Stations-service : parvis, auvent, pompes, boutique, enseigne.
-     Tout est fusionné (batchAdd) ; les enseignes et bandeaux sont
-     émissifs pour rester lisibles la nuit. ---- */
+  /* ---- Stations-service détaillées (2026.12.12-11) : vraies pompes
+     (corps, écran prix, clavier, pistolet, tuyau), zone JAUNE au sol
+     où se garer pour le plein, auvent éclairé, boutique, prix fictifs.
+     Tout est fusionné (batchAdd) : quelques centaines de boîtes et
+     tubes basse résolution = aucun draw call en plus par pompe. ---- */
   {
     const canopyMat=new THREE.MeshStandardMaterial({color:0xe8edf2,roughness:0.55,metalness:0.15});
     const bandMat=new THREE.MeshStandardMaterial({color:0x1c69d4,roughness:0.5,
       emissive:0x1c69d4,emissiveIntensity:0.55});
-    const pumpMat=new THREE.MeshStandardMaterial({color:0xd8dde3,roughness:0.45,metalness:0.3});
-    const pumpScreenMat=new THREE.MeshStandardMaterial({color:0x10202e,roughness:0.3,
-      emissive:0x7fd4ff,emissiveIntensity:0.9});
+    const pumpMat=new THREE.MeshStandardMaterial({color:0xe9edf1,roughness:0.42,metalness:0.25});
+    const pumpDarkMat=new THREE.MeshStandardMaterial({color:0x22282f,roughness:0.55,metalness:0.3});
+    const hoseMat=new THREE.MeshStandardMaterial({color:0x14171b,roughness:0.85});
+    const nozzleMat=new THREE.MeshStandardMaterial({color:0x2e7d32,roughness:0.5,metalness:0.2});
+    const yellowMat=new THREE.MeshStandardMaterial({color:0xf5c518,roughness:0.7,
+      emissive:0xf5c518,emissiveIntensity:0.18});
+    const yellowFillMat=new THREE.MeshStandardMaterial({color:0xf5c518,roughness:0.85,
+      transparent:true,opacity:0.20,emissive:0xf5c518,emissiveIntensity:0.10,
+      depthWrite:false});
     const shopMat=new THREE.MeshStandardMaterial({color:0xcfd6dd,roughness:0.8});
     const shopGlassMat=new THREE.MeshStandardMaterial({color:0x1d3448,roughness:0.38,
       metalness:0.15,envMapIntensity:0.25,emissive:0xffd9a0,emissiveIntensity:0.05});
-    stationGlowMats.push(bandMat,pumpScreenMat,shopGlassMat);
+    const canopyLightMat=new THREE.MeshStandardMaterial({color:0xfff6e0,
+      emissive:0xffe9bb,emissiveIntensity:0.55,roughness:0.4});
+    stationGlowMats.push(bandMat,shopGlassMat,canopyLightMat,yellowMat);
+    /* Écran de pompe partagé : prix fictif, litres, euros. */
+    const pumpScreenTex=price=>canvasTexture(256,320,(g,w,h)=>{
+      g.fillStyle='#0a1622';g.fillRect(0,0,w,h);
+      g.fillStyle='#123a6e';g.fillRect(0,0,w,54);
+      g.fillStyle='#ffffff';g.textAlign='center';
+      g.font='900 34px system-ui,sans-serif';g.fillText('⛽ CARBURANT',w/2,38);
+      g.fillStyle='#7fd4ff';g.font='800 30px system-ui,sans-serif';
+      g.fillText('PRIX / LITRE',w/2,102);
+      g.fillStyle='#ffd23e';g.font='900 74px system-ui,sans-serif';
+      g.fillText(price+' €',w/2,176);
+      g.fillStyle='#9fd8ff';g.font='700 27px system-ui,sans-serif';
+      g.fillText('Sans plomb 95',w/2,224);
+      g.fillText('Gazole · Électrique',w/2,260);
+      g.fillStyle='#37c978';g.font='900 30px system-ui,sans-serif';
+      g.fillText('ZONE JAUNE →',w/2,302);
+    });
+    /* Marquage au sol de la zone jaune : fond translucide, bordures
+       épaisses, coins et texte PLEIN peint. */
+    const zoneTex=canvasTexture(256,360,(g,w,h)=>{
+      g.clearRect(0,0,w,h);
+      g.fillStyle='rgba(245,197,24,0.20)';g.fillRect(0,0,w,h);
+      g.strokeStyle='#f5c518';g.lineWidth=16;g.strokeRect(8,8,w-16,h-16);
+      g.fillStyle='rgba(245,197,24,0.92)';g.textAlign='center';
+      g.save();g.translate(w/2,h/2);g.rotate(-Math.PI/2);
+      g.font='900 64px system-ui,sans-serif';g.fillText('⛽ PLEIN',0,22);
+      g.restore();
+    });
+    const zoneMat=new THREE.MeshStandardMaterial({map:zoneTex,transparent:true,
+      roughness:0.85,emissive:0xf5c518,emissiveMap:zoneTex,
+      emissiveIntensity:0.22,depthWrite:false,
+      polygonOffset:true,polygonOffsetFactor:-2});
+    stationGlowMats.push(zoneMat);
     for(const stn of (cityPlan.stations||[])){
       /* parvis béton clair par-dessus la dalle */
       addBox(pavingMat,stn.x,0.195,stn.z,stn.w-3,0.04,stn.d-3,8);
-      /* boutique + vitrine + bandeau */
+      /* boutique + vitrine + bandeau + porte + enseigne prix */
       addBox(shopMat,stn.shop.x,0.18+2.6,stn.shop.z,stn.shop.w,5.2,stn.shop.d);
       addBox(shopGlassMat,stn.shop.x,0.18+1.9,stn.shop.z+stn.shop.d/2+0.08,
         stn.shop.w-4,3.4,0.16);
       for(let mx=-3;mx<=3;mx++)
         addBox(trimMat,stn.shop.x+mx*4.6,0.18+1.9,stn.shop.z+stn.shop.d/2+0.18,0.22,3.4,0.10);
       addBox(bandMat,stn.shop.x,0.18+5.55,stn.shop.z,stn.shop.w+0.6,0.8,stn.shop.d+0.6);
-      /* auvent : dalle + bandeau bleu émissif + 4 piliers */
+      addBox(pumpDarkMat,stn.shop.x+8,0.18+1.45,stn.shop.z+stn.shop.d/2+0.12,2.2,2.9,0.14);
+      const shopTex=canvasTexture(1024,128,(g,w,h)=>{
+        g.fillStyle='#123a6e';g.fillRect(0,0,w,h);
+        g.fillStyle='#ffffff';g.textAlign='center';
+        g.font='900 72px system-ui,sans-serif';
+        g.fillText(stn.name+'  ·  BOUTIQUE  ·  '+stn.prices+' €/L',w/2,86);
+      });
+      const shopSignMat=new THREE.MeshStandardMaterial({map:shopTex,roughness:0.55,
+        emissive:0xffffff,emissiveMap:shopTex,emissiveIntensity:0.5});
+      stationGlowMats.push(shopSignMat);
+      batchAdd(shopSignMat,new THREE.PlaneGeometry(30,3.75),
+        mat4(stn.shop.x,0.18+4.35,stn.shop.z+stn.shop.d/2+0.22,0));
+      /* auvent : dalle, bandeau bleu, piliers, plafonniers éclairés */
       addBox(canopyMat,stn.canopy.x,6.1,stn.canopy.z,stn.canopy.w,0.55,stn.canopy.d);
       addBox(bandMat,stn.canopy.x,5.72,stn.canopy.z,stn.canopy.w+0.35,0.42,stn.canopy.d+0.35);
       for(const px of[-1,1])for(const pz of[-1,1])
         addBox(trimMat,stn.canopy.x+px*(stn.canopy.w/2-1.6),3.0,
           stn.canopy.z+pz*(stn.canopy.d/2-1.6),0.55,5.8,0.55);
-      /* îlots + pompes (écran émissif, tuyau suggéré) */
-      for(const pm of stn.pumps){
-        addBox(curbMat,pm[0],0.30,pm[1],2.4,0.24,3.6);
-        addBox(pumpMat,pm[0],1.05,pm[1],0.95,1.5,1.7);
-        addBox(pumpScreenMat,pm[0]-0.52,1.35,pm[1],0.10,0.55,0.9);
-        addBox(pumpScreenMat,pm[0]+0.52,1.35,pm[1],0.10,0.55,0.9);
-        addBox(bandMat,pm[0],1.92,pm[1],1.0,0.24,1.75);
+      for(const lx of[-12,0,12])for(const lz of[-5,5])
+        addBox(canopyLightMat,stn.canopy.x+lx,5.78,stn.canopy.z+lz,3.6,0.10,1.1);
+      /* zones jaunes au sol, une par pompe */
+      for(const zn of (stn.zones||[])){
+        const zg=new THREE.PlaneGeometry(zn.w,zn.d);
+        zg.rotateX(-Math.PI/2);
+        batchAdd(zoneMat,zg,mat4(zn.x,0.235,zn.z,0));
+        /* bordures physiques fines aux coins pour la lisibilité nuit */
+        for(const cx2 of[-1,1])for(const cz2 of[-1,1])
+          addBox(yellowMat,zn.x+cx2*(zn.w/2-0.35),0.245,zn.z+cz2*(zn.d/2-0.35),
+            0.7,0.03,0.7);
       }
-      /* mât enseigne fictive au coin, visible de loin, émissif la nuit */
+      /* îlots + pompes détaillées des deux côtés */
+      const screenTex=pumpScreenTex(stn.prices);
+      const screenMat=new THREE.MeshStandardMaterial({map:screenTex,roughness:0.35,
+        emissive:0xffffff,emissiveMap:screenTex,emissiveIntensity:0.75});
+      stationGlowMats.push(screenMat);
+      for(const pm of stn.pumps){
+        addBox(curbMat,pm[0],0.30,pm[1],2.6,0.24,3.9);
+        addBox(yellowMat,pm[0],0.435,pm[1],2.65,0.035,3.95);
+        /* corps, casquette, socle */
+        addBox(pumpMat,pm[0],1.12,pm[1],1.05,1.72,1.85);
+        addBox(bandMat,pm[0],2.08,pm[1],1.12,0.22,1.92);
+        addBox(pumpDarkMat,pm[0],0.34,pm[1],1.12,0.20,1.92);
+        for(const sd of[-1,1]){
+          const fx=pm[0]+sd*0.545;
+          /* écran prix + clavier + lecteur */
+          const sg=new THREE.PlaneGeometry(1.15,1.44);
+          batchAdd(screenMat,sg,mat4(fx,1.42,pm[1],sd>0?Math.PI/2:-Math.PI/2));
+          addBox(pumpDarkMat,fx,0.72,pm[1]-0.38,0.07,0.42,0.55);
+          for(let by=0;by<3;by++)for(let bz=0;bz<3;bz++)
+            addBox(trimMat,fx+sd*0.045,0.60+by*0.13,pm[1]-0.55+bz*0.17,
+              0.035,0.075,0.11);
+          addBox(nozzleMat,fx,0.98,pm[1]+0.42,0.07,0.30,0.20);
+          /* pistolet dans son holster, côté zone jaune */
+          const hx=pm[0]+sd*0.62,hz=pm[1]+0.72;
+          addBox(pumpDarkMat,hx,1.18,hz,0.20,0.72,0.30);
+          const ng=new THREE.BoxGeometry(0.13,0.52,0.20);
+          ng.rotateZ(sd*0.28);
+          batchAdd(nozzleMat,ng,mat4(hx+sd*0.10,1.42,hz,0));
+          const tg=new THREE.BoxGeometry(0.34,0.10,0.12);
+          tg.rotateZ(sd*-0.5);
+          batchAdd(pumpDarkMat,tg,mat4(hx+sd*0.22,1.62,hz,0));
+          /* tuyau : courbe basse résolution de la pompe au pistolet */
+          const curve=new THREE.CatmullRomCurve3([
+            new THREE.Vector3(pm[0]+sd*0.45,1.95,pm[1]+0.55),
+            new THREE.Vector3(pm[0]+sd*0.95,1.55,pm[1]+0.95),
+            new THREE.Vector3(pm[0]+sd*0.98,0.85,pm[1]+0.98),
+            new THREE.Vector3(hx+sd*0.08,1.22,hz)]);
+          batchAdd(hoseMat,new THREE.TubeGeometry(curve,10,0.045,5,false));
+        }
+        /* arceaux de protection aux coins de l'îlot */
+        for(const ax of[-1,1])for(const az of[-1,1])
+          addBox(yellowMat,pm[0]+ax*1.05,0.62,pm[1]+az*1.65,0.16,0.85,0.16);
+      }
+      /* mât enseigne prix au coin, visible de loin, émissif la nuit */
       const sx=stn.x-stn.w/2+4,sz=stn.z+stn.d/2-4;
       addBox(trimMat,sx,4.4,sz,0.42,8.8,0.42);
-      const signTex=canvasTexture(512,192,(g,w,h)=>{
+      const signTex=canvasTexture(512,256,(g,w,h)=>{
         g.fillStyle='#123a6e';g.fillRect(0,0,w,h);
         g.strokeStyle='#7db6ff';g.lineWidth=8;g.strokeRect(8,8,w-16,h-16);
         g.fillStyle='#ffffff';g.textAlign='center';
-        g.font='900 74px system-ui,sans-serif';
-        g.fillText(stn.name,w/2,92);
-        g.font='800 44px system-ui,sans-serif';g.fillStyle='#ffd23e';
-        g.fillText('⛽ 24 h',w/2,152);
+        g.font='900 70px system-ui,sans-serif';
+        g.fillText(stn.name,w/2,82);
+        g.fillStyle='#ffd23e';g.font='900 76px system-ui,sans-serif';
+        g.fillText(stn.prices+' €/L',w/2,168);
+        g.fillStyle='#ffffff';g.font='800 42px system-ui,sans-serif';
+        g.fillText('⛽ 24 h · ZONE JAUNE',w/2,226);
       });
       const signMat=new THREE.MeshStandardMaterial({map:signTex,roughness:0.55,
         emissive:0xffffff,emissiveMap:signTex,emissiveIntensity:0.45,
         side:THREE.DoubleSide});
       stationGlowMats.push(signMat);
-      batchAdd(signMat,new THREE.PlaneGeometry(9,3.4),mat4(sx,8.2,sz,Math.PI/4));
+      batchAdd(signMat,new THREE.PlaneGeometry(9,4.5),mat4(sx,8.2,sz,Math.PI/4));
     }
   }
   flushBatches(true);
@@ -4088,12 +4304,14 @@ function shiftGear(dir){
   if(!gameMode||!manualMode||!driveState)return false;
   const ok=manualShift(driveState,dir,input.boost,driveParams.gearCount||8,
     {realistic:SETTINGS.realisticClutch,vf:driveState.vf||0,
-     vmax:driveParams.vmax});
+     vmax:driveParams.vmax,gas:input.gas?1:0});
   if(ok){initAudio();shiftBlip(dir>0);lastGear=null;drawDashboard();}
   else if(driveState.shiftRefused){
     initAudio();
     noiseBurst({dur:0.22,f0:2400,f1:900,type:'bandpass',q:6,gain:0.10});
-    showPrompt('⚙️ Rapport incompatible avec la vitesse : la boîte refuse',2.6);
+    showPrompt(driveState.shiftRefusedGas
+      ?'⚙️ Lève le pied du gaz pour passer le rapport !'
+      :'⚙️ Rapport incompatible avec la vitesse : la boîte refuse',2.6);
   }else if(SETTINGS.realisticClutch&&!input.boost){
     showPrompt('⚙️ Embrayage d’abord (Shift maintenu) pour changer de rapport',2.2);
   }
@@ -4590,12 +4808,13 @@ function updateFuel(dt,phys,rpmShow){
       noiseBurst({dur:0.4,f0:380,f1:60,type:'lowpass',q:0.7,gain:0.12,brown:true});
     }
   }
-  /* Ravitaillement : arrêté sous l'auvent, la jauge remonte.
-     Pas de touche à chercher, c'est automatique. */
+  /* Ravitaillement : arrêté DANS la zone jaune à côté d'une pompe,
+     la jauge remonte. Hors zone, pas de plein : message clair. */
   const near=nearestStation(driveState);
+  const inZone=refuelZoneAt(cityPlan,driveState.x,driveState.z);
   const stopped=Math.abs(phys.vf)<0.6;
   refueling=false;
-  if(near&&near.dist<17&&stopped){
+  if(inZone&&stopped){
     refueling=true;
     const wasFull=fuelLevel>=99.5;
     if(!wasFull){
@@ -4610,9 +4829,14 @@ function updateFuel(dt,phys,rpmShow){
     if(fuelLevel>22)reserveWarned=false;
   }else{
     fullBeepDone=fuelLevel>=99.5;
-    if(near&&near.dist<24&&!stopped&&promptTimer<=0)
-      showPrompt(icon+' Station '+near.station.name+
-        ' : arrête-toi sous l’auvent pour faire le plein',2.4);
+    if(near&&near.dist<26&&promptTimer<=0){
+      if(stopped)
+        showPrompt(icon+' Mal garé : place-toi dans la zone jaune'+
+          ' à côté d’une pompe pour faire le plein',2.8);
+      else
+        showPrompt(icon+' Station '+near.station.name+
+          ' : gare-toi dans une zone jaune à côté d’une pompe',2.4);
+    }
   }
   dashState.fuel=fuelLevel;dashState.electric=electric;
   if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}

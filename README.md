@@ -235,8 +235,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-10`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-10`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-11`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-11`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
@@ -254,24 +254,33 @@ En jeu, tu as aussi :
   Le turbo `Shift` ne s'applique qu'en automatique. Voyants MANUEL et
   EMBRAYAGE au combiné. Sur mobile : boutons Auto/Manuel, Embrayage et
   Rapport +/−.
-  **Embrayage réaliste** (version 2026.12.12-10, dans
+  **Embrayage réaliste strict** (version 2026.12.12-11, dans
   **⚙️ Réglages → Conduite**, désactivé par défaut) : point de
   patinage avec démarrage progressif (la voiture avance doucement au
   ralenti en 1ère si tu relâches par petits coups), régime qui chute
   au point de friction, moteur qui **broute** sur un rapport trop haut
   à basse vitesse puis **cale** si tu insistes, et **calage** si tu
-  relâches l'embrayage d'un coup sans gaz au démarrage. Message
+  relâches l'embrayage d'un coup sans gaz au démarrage, si tu
+  démarres en **2e sans gaz ni patinage soigné** (en 2e avec gaz et
+  patinage en douceur, ça passe ; en **4e et plus, départ
+  impossible, calage direct** même gaz à fond), si tu **freines
+  jusqu'à l'arrêt en prise sans embrayer**, et la boîte **refuse
+  les rapports gaz à fond** (lève le pied pour changer). Message
   « Moteur calé », redémarrage avec `R` au point mort ou embrayage
   appuyé. Rétrograder sur un rapport incompatible avec la vitesse est
   refusé avec un grincement. Désactivé : conduite simple et
   tolérante, aucun calage. Sans effet en automatique
-- ⛽ **Stations-service et jauge d'essence** (version 2026.12.12-10) :
-  4 stations réparties dans la ville (icône orange ⛽ sur la minimap,
-  enseignes fictives, auvent, pompes, boutique). La jauge est dans le
+- ⛽ **Stations-service détaillées et jauge d'essence**
+  (version 2026.12.12-11) : 4 stations réparties dans la ville
+  (icône orange ⛽ sur la minimap, enseignes et **prix fictifs
+  affichés**, auvent éclairé la nuit, **vraies pompes** avec écran
+  prix, clavier, pistolet et tuyau, boutique). La jauge est dans le
   combiné en bas à droite ; la consommation dépend de ta conduite
   (gaz, régime, turbo, gaz à l'embrayage), avertissement en réserve,
-  moteur qui tousse puis cale à sec. **Arrête-toi sous l'auvent** :
-  le plein se fait tout seul et la jauge remonte. Électriques
+  moteur qui tousse puis cale à sec. **Gare-toi dans la zone jaune
+  peinte au sol à côté d'une pompe** et arrête-toi : le plein se
+  fait tout seul et la jauge remonte. Mal garé = message clair,
+  pas de plein. Électriques
   (i4/iX) : c'est la charge
   batterie 🔋, rechargée à la station. Respawn `T` = dépannage
   (un fond d'essence)
@@ -291,6 +300,11 @@ En jeu, tu as aussi :
   courts, régime qui monte et son cohérent ; embrayage appuyé ou
   point mort = roue libre. En automatique, frein moteur léger
   quand tu relâches l'accélérateur
+- 🎨 **Peinture M3/M4 corrigée** (version 2026.12.12-11) : les
+  modèles paraissaient cabossés à cause des matériaux (vraie
+  peinture M3 non recolorée, reflets miroir sur géométrie facettée
+  M4) ; peinture unifiée et reflets doux, carrosserie propre dans
+  le menu comme en jeu
 - 🌤️ **Graphismes allégés et lisibles** : jour clair et neutre, aucun
   post-traitement (rendu direct uniquement), pas de vignette gênante, reflets
   sobres, façades à échelle réaliste (fenêtres plus petites), routes
