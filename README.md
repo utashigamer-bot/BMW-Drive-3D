@@ -57,6 +57,13 @@ réutilisation et redistribution autorisées avec attribution. Merci aux auteurs
 Les fichiers GLB sont chargés depuis des CDN publics (jsDelivr / GitHub) qui
 redistribuent ces modèles sous la même licence, notamment la bibliothèque
 [carros](https://github.com/pedrosoandre/carros) (modèles CC BY uniquement).
+**Voitures garées** : citadine, berline, SUV familial, van et utilitaire
+léger du **Car Kit de [Kenney](https://kenney.nl/assets/car-kit)**, licence
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domaine
+public, attribution non requise mais donnée ici par merci). Modèles légers
+(~170-240 Ko) instanciés par type avec teintes variées ; repli sur des
+voitures simples construites en code si le chargement échoue.
+
 Modifications : mise à l'échelle, recentrage, teinte de carrosserie/jantes/vitres,
 éclairage de studio, roues mises sur pivots pour le mode jeu (détection
 géométrique et découpage des meshes de roues fusionnés, sans changer l'aspect). Les portes des modèles détaillés ne s'ouvrent pas ; la couleur
@@ -162,14 +169,21 @@ En jeu, tu as aussi :
   vitesse max relevées, flammes aux échappements, champ de vision élargi).
   La jauge se vide en ~3,5 s et se recharge en ~7 s
 - 🗺️ **Minimap** en haut à gauche : routes, bâtiments et ta position en direct
-- 🛞 **Physique des pneus** : modèle de pneu type Pacejka simplifié avec
-  cercle de friction par essieu (accélérer/freiner et tourner se partagent
-  la même adhérence), transfert de masse au freinage, à l'accélération et
-  en virage, angle de dérive, patinage au démarrage et au turbo, dérapage
-  au frein à main, sous-virage quand on arrive trop vite. Chaque véhicule
-  a ses réglages : un SUV est plus lourd et plus haut, une électrique a
-  le couple immédiat et un centre de gravité bas. Une aide douce (façon
-  ESP) garde la conduite fun et contrôlable au clavier et au tactile
+- 🛞 **Physique des pneus refaite (v2)** : modèle bicyclette dynamique +
+  **Magic Formula de Pacejka complète** (B-C-D-E, rigidité de dérive par
+  essieu, pic d'adhérence puis décrochage progressif), **cercle de
+  friction** par essieu (accélérer/freiner et tourner se partagent la même
+  adhérence), **transfert de charge** longitudinal et latéral avec
+  sensibilité à la charge, **longueur de relaxation** du pneu, direction
+  limitée par l'adhérence disponible avec retour au centre, intégration à
+  pas fixe 240 Hz indépendante du FPS. **Immobilité totale à l'arrêt**
+  (zone morte statique, maintien de frein, aucun creep), arrêt franc au
+  freinage, accroche nette en virage à vitesse normale, décrochage
+  seulement aux limites (trop de gaz, turbo, frein à main) et récupérable.
+  Chaque véhicule a ses réglages : un SUV est plus lourd et plus haut, une
+  électrique a le couple immédiat et un centre de gravité bas. Une aide
+  douce (façon ESP) garde la conduite fun et contrôlable au clavier et au
+  tactile, sans forcer la trajectoire
 - ⚙️ **Menu Réglages** (bouton dans le visualiseur et en jeu) : qualité
   graphique **Auto / Très faible / Faible / Moyen / Haut / Ultra**
   (résolution, ombres, bloom/FXAA, distance d'affichage), **reflets
@@ -218,8 +232,15 @@ En jeu, tu as aussi :
   ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/
   lampadaires pour seulement ~75 draw calls grâce à la fusion de géométries
   et à l'instancing
-- Physique des pneus : modèle bicyclette + courbe de Pacejka simplifiée,
-  cercle de friction, transfert de masse, sous-pas à 240 Hz
+- Physique des pneus : modèle bicyclette dynamique + Magic Formula de
+  Pacejka (B-C-D-E), cercle de friction par essieu, transfert de charge
+  longitudinal/latéral, longueur de relaxation, pas fixe 240 Hz —
+  références : Pacejka *Tyre and Vehicle Dynamics*, Gillespie
+  *Fundamentals of Vehicle Dynamics*, Milliken & Milliken
+  *Race Car Vehicle Dynamics*. Testée en Node : immobilité parfaite à
+  l'arrêt (déplacement 0,0000 m en 10 s), 0-100 en ~3,2 s (coupé),
+  freinage 100→0 en ~35 m, virage à 50 km/h à ~0,98 g sans glisse
+  parasite, drift au frein à main contrôlé et récupérable
 - Sons 100 % synthèse WebAudio grave (impulsions d'échappement,
   harmoniques basses, bruits filtrés, pops, souffle turbo, pneus, vent)
   avec un profil sonore par véhicule et compresseur de mixage ; aucun
