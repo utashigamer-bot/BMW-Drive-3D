@@ -151,6 +151,20 @@ En jeu, tu as aussi :
   vitesse max relevées, flammes aux échappements, champ de vision élargi).
   La jauge se vide en ~3,5 s et se recharge en ~7 s
 - 🗺️ **Minimap** en haut à gauche : routes, bâtiments et ta position en direct
+- 🛞 **Physique des pneus** : modèle de pneu type Pacejka simplifié avec
+  cercle de friction par essieu (accélérer/freiner et tourner se partagent
+  la même adhérence), transfert de masse au freinage, à l'accélération et
+  en virage, angle de dérive, patinage au démarrage et au turbo, dérapage
+  au frein à main, sous-virage quand on arrive trop vite. Chaque véhicule
+  a ses réglages : un SUV est plus lourd et plus haut, une électrique a
+  le couple immédiat et un centre de gravité bas. Une aide douce (façon
+  ESP) garde la conduite fun et contrôlable au clavier et au tactile
+- ⚙️ **Menu Réglages** (bouton dans le visualiseur et en jeu) : qualité
+  graphique **Auto / Très faible / Faible / Moyen / Haut / Ultra**
+  (résolution, ombres, bloom/FXAA, distance d'affichage), **reflets
+  réglables en %** (0 à 100 %) et **volume en %**. Tes choix sont
+  sauvegardés sur l'appareil ; en Auto, la qualité s'adapte toute seule
+  au FPS
 - 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
   champ de vision qui s'élargit avec la vitesse et le turbo
 - 🌤️ **Graphismes poussés** : heure dorée cinématographique (soleil chaud
@@ -167,8 +181,11 @@ En jeu, tu as aussi :
   soin (podium et sol très réfléchissants, anneau lumineux).
   Côté technique, comme dans un vrai jeu : **fusion des géométries
   statiques** par matériau, **instancing** (arbres, lampadaires, feux,
-  voitures garées…), textures générées par canvas et partagées, **grille
-  spatiale** pour les collisions et **qualité adaptative en 4 paliers** :
+  voitures garées…), textures canvas détaillées et partagées (façades avec stores et
+  salissures, asphalte avec traces de pneus et fissures, trottoirs,
+  herbe, toits, parkings avec taches d'huile, écorce, feuillage, bois,
+  pierre, métal — avec relief), **grille spatiale** pour les collisions
+  et **qualité adaptative** (mode Auto du menu Réglages) :
   si le FPS chute, le jeu coupe d'abord le bloom, puis réduit les ombres
   et la résolution, et remonte tout seul quand ça va mieux — pensé pour
   rester fluide sur iPhone 11 comme sur PC modeste.
@@ -190,6 +207,8 @@ En jeu, tu as aussi :
   ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/
   lampadaires pour seulement ~75 draw calls grâce à la fusion de géométries
   et à l'instancing
+- Physique des pneus : modèle bicyclette + courbe de Pacejka simplifiée,
+  cercle de friction, transfert de masse, sous-pas à 240 Hz
 - Sons 100 % synthèse WebAudio (harmoniques, bruits filtrés, pops,
   turbo, pneus, vent) avec un profil sonore par véhicule et compresseur
   de mixage ; aucun fichier audio externe
