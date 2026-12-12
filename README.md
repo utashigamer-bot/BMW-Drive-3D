@@ -195,12 +195,19 @@ En jeu, tu as aussi :
   sont affichés à côté du compteur. ⚠️ Ce sont des sons **synthétisés**,
   pas de vrais enregistrements de moteurs BMW (ceux-là sont protégés)
 - 🔑 **Touche `R` : démarrer / éteindre le moteur** (bouton 🔑 **Moteur**
-  sur mobile). Au spawn, le moteur démarre tout seul (démarreur +
-  explosion initiale, surtout sur M4). Éteint : plus de son
-  moteur, plus d'accélération ni de turbo, la voiture roule en roue libre
-  et s'arrête ; le compteur affiche « 🔴 Moteur éteint — R pour
-  démarrer ». En réappuyant sur `R`, le démarreur tourne puis le moteur
-  prend (signal « prêt » pour les électriques)
+  maintenu aussi, sur PC comme au tactile). Au spawn, le moteur démarre
+  tout seul (démarreur + explosion initiale, surtout sur M4). Moteur
+  allumé : un appui éteint, maintenir ne fait rien de plus. Moteur
+  éteint : **appui court = démarrage normal** ; **maintenir `R` = le
+  démarreur continue, le régime et le bruit montent** (jauge à l'écran,
+  zone rouge après 2,2 s, grincement de démarreur qui force) ;
+  **relâcher avant 2,8 s = démarrage réussi**, retombée au ralenti ;
+  **maintenir 2,8 s ou plus = grincement puis moteur coupé**
+  (« Démarreur forcé trop longtemps — moteur éteint, R pour
+  redémarrer »), sans casse définitive. Éteint : plus de son moteur,
+  plus d'accélération ni de turbo, la voiture roule en roue libre et
+  s'arrête. Électriques : signal « prêt », le maintien ne change rien
+  (version 2026.12.12-14)
 - 🔥 **Turbo** : `Shift` donne un coup de pouce net mais raisonnable
   (+32 % d'accélération, vitesse max +12 %, flammes aux échappements,
   champ de vision légèrement élargi). La jauge se vide en ~5 s et se
@@ -242,8 +249,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-13`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-13`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-14`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-14`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux

@@ -172,6 +172,15 @@
   #gamePrompt{pointer-events:none;position:absolute;left:50%;bottom:196px;transform:translateX(-50%);z-index:13;max-width:min(560px,92vw);background:rgba(10,16,28,.82);border:1px solid rgba(255,210,110,.65);color:#fff7e0;border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:800;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.45)}
   #gamePrompt[hidden]{display:none}
   @media(max-width:760px){#gamePrompt{bottom:238px;font-size:12.5px;padding:8px 13px}}
+  /* Jauge de maintien du démarreur (R / bouton Moteur maintenu) :
+     elle se remplit, la zone rouge = relâche avant, sinon coupure. */
+  #starterHold{pointer-events:none;position:absolute;left:50%;bottom:252px;transform:translateX(-50%);z-index:13;width:min(320px,76vw);background:rgba(10,16,28,.82);border:1px solid rgba(255,210,110,.65);border-radius:14px;padding:8px 12px 10px;color:#fff7e0;font-size:12.5px;font-weight:800;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+  #starterHold[hidden]{display:none}
+  #starterHoldBar{height:12px;margin-top:6px;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.35);background:linear-gradient(90deg,rgba(255,255,255,.16) 0 78.6%,rgba(226,39,57,.55) 78.6% 100%)}
+  #starterHoldFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#37c978,#ffd23e)}
+  #starterHold.danger{border-color:#ff8a94;color:#ffe1e4}
+  #starterHold.danger #starterHoldFill{background:linear-gradient(90deg,#ff8a1e,#e22739)}
+  @media(max-width:760px){#starterHold{bottom:292px;font-size:11.5px}}
   /* Essuie-glaces sous la pluie : deux balais discrets en bas d'écran */
   #wipers{pointer-events:none;position:absolute;left:0;right:0;bottom:-6px;height:120px;z-index:11;display:none;overflow:hidden}
   #wipers.on{display:block}
@@ -188,7 +197,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-13</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-14</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -226,8 +235,9 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
   <div id="gamePrompt" hidden></div>
+  <div id="starterHold" hidden><span>🔑 Démarreur — relâche avant le rouge !</span><div id="starterHoldBar"><div id="starterHoldFill"></div></div></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
   <div id="pauseOverlay" hidden><h2>⏸ Pause</h2><p>Appuie sur P ou clique pour reprendre la route.</p><button id="btnResume">▶ Reprendre</button></div>
   <div id="speedo" aria-label="Combiné d'instruments">
@@ -258,7 +268,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-13. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-14. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -311,7 +321,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-13";
+var APP_VERSION="2026.12.12-14";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2265,6 +2275,7 @@ let gameMode=false,pendingDrive=false,loadState='loading';
 let cityGroup=null,colliders=[],driveWheels=[],driveState=null,driveParams=null;
 let viewerY=0,groundY=0,camMode=0,camHeading=0,susp={pitch:0,roll:0};
 let engineOn=true,engineCranking=false,engineTimer=null;
+let starterButtonDown=false,starterHoldState=null; /* maintien R / bouton Moteur */
 let manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
 const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false,lookBack:false};
 let paused=false;
@@ -3694,6 +3705,23 @@ function starterPlanFor(id,p){
     deep:p.deep||0.7,popCount:comp?2:isM4?1:0,
     popGain:(comp?0.55:0.4)*(p.pop||0.5)};
 }
+/* Démarreur maintenu (pur, testable) : plus on maintient R (ou le
+   bouton Moteur), plus le régime et le bruit montent ; à partir de
+   2,2 s le démarreur commence à forcer (grincement), et à 2,8 s
+   maintenues le moteur se coupe. Relâcher avant = démarrage réussi. */
+const STARTER_HOLD_RAMP_START=0.45,STARTER_HOLD_WARN=2.2,STARTER_HOLD_MAX=2.8;
+function starterHoldPlan(holdSec,plan){
+  const hold=Number.isFinite(holdSec)?Math.max(0,holdSec):0;
+  const intensity=Math.max(0,Math.min(1,
+    (hold-STARTER_HOLD_RAMP_START)/(STARTER_HOLD_MAX-STARTER_HOLD_RAMP_START)));
+  const grind=Math.max(0,Math.min(1,
+    (hold-STARTER_HOLD_WARN)/(STARTER_HOLD_MAX-STARTER_HOLD_WARN)));
+  const flare=plan&&Number.isFinite(plan.flareRpm)?plan.flareRpm:1800;
+  return{hold,intensity,grind,forced:hold>=STARTER_HOLD_MAX,
+    progress:Math.min(1,hold/STARTER_HOLD_MAX),
+    rpm:plan&&plan.electric?0:Math.round(flare+(4800-flare)*intensity),
+    gainMul:1+0.85*intensity};
+}
 // === AUDIO TESTABLE END ===
 let audioCtx=null,audioNodes=null,soundOn=true,lastGear=null;
 const audioState={prevLoad:0,prevBoosting:false,prevRpm:0,loadSmooth:0,starterUntil:0,
@@ -3919,10 +3947,90 @@ function shiftBlip(up){
    Tout passe par le master : réglage volume et touche M respectés.
    Synthèse WebAudio, pas un enregistrement BMW. Les voix du démarrage
    sont suivies pour pouvoir les couper si on éteint/sort pendant. */
-let starterVoices=[];
+let starterVoices=[],starterHoldVoice=null;
+function stopStarterHoldVoice(){
+  if(!starterHoldVoice)return;
+  const v=starterHoldVoice;starterHoldVoice=null;
+  if(audioCtx){
+    const t=audioCtx.currentTime;
+    try{v.gain.gain.setTargetAtTime(0.0001,t,0.045);
+      v.noiseGain.gain.setTargetAtTime(0.0001,t,0.045);
+      v.grindGain.gain.setTargetAtTime(0.0001,t,0.03);}catch(_){}
+  }
+  v.sources.forEach(src=>{try{src.stop(audioCtx?audioCtx.currentTime+0.22:0);}catch(_){}});
+}
 function stopStarterSound(){
   starterVoices.forEach(v=>{try{v.stop();}catch(_){}});
   starterVoices=[];audioState.starterUntil=0;
+  stopStarterHoldVoice();
+}
+/* Voix continue du démarreur maintenu : grondement grave dont le
+   régime et le volume montent tant qu'on maintient, grincement de
+   démarreur qui force après 2,2 s. Tout passe par le master
+   (volume + touche M respectés, compresseur anti-saturation). */
+function startStarterHoldVoice(plan,p){
+  if(!audioCtx||!audioNodes||!soundOn||starterHoldVoice)return;
+  const t=audioCtx.currentTime,n=audioNodes,sources=[];
+  const filter=audioCtx.createBiquadFilter();
+  filter.type='lowpass';filter.Q.value=0.8;filter.frequency.value=800;
+  const gain=audioCtx.createGain();gain.gain.value=0.0001;
+  filter.connect(gain);gain.connect(n.master);
+  const oscs=[[1,'triangle',0.9],[2,'sine',0.65],[3,'sine',0.30],[4,'sine',0.16]]
+    .map(h=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=h[1];g.gain.value=h[2];
+      o.connect(g);g.connect(filter);o.start(t);sources.push(o);
+      return{o,mult:h[0]};
+    });
+  const noise=audioCtx.createBufferSource();
+  noise.buffer=n.brownBuf;noise.loop=true;noise.playbackRate.value=0.9;
+  const noiseF=audioCtx.createBiquadFilter();
+  noiseF.type='lowpass';noiseF.frequency.value=320;noiseF.Q.value=0.6;
+  const noiseGain=audioCtx.createGain();noiseGain.gain.value=0.0001;
+  noise.connect(noiseF);noiseF.connect(noiseGain);noiseGain.connect(n.master);
+  noise.start(t);sources.push(noise);
+  const grindSrc=audioCtx.createBufferSource();
+  grindSrc.buffer=n.whiteBuf;grindSrc.loop=true;
+  const grindF=audioCtx.createBiquadFilter();
+  grindF.type='bandpass';grindF.frequency.value=1700;grindF.Q.value=6;
+  const grindGain=audioCtx.createGain();grindGain.gain.value=0.0001;
+  grindSrc.connect(grindF);grindF.connect(grindGain);grindGain.connect(n.master);
+  grindSrc.start(t);sources.push(grindSrc);
+  starterHoldVoice={plan,p,oscs,filter,gain,noiseGain,grindF,grindGain,sources};
+}
+function updateStarterHoldVoice(holdSec){
+  const v=starterHoldVoice;
+  if(!v||!audioCtx)return;
+  const hp=starterHoldPlan(holdSec,v.plan),t=audioCtx.currentTime;
+  const pulse=Math.max(24,hp.rpm/60*(v.p.cyl||6)/2);
+  v.oscs.forEach(h=>h.o.frequency.setTargetAtTime(pulse*h.mult,t,0.06));
+  v.filter.frequency.setTargetAtTime(700+1100*hp.intensity,t,0.07);
+  v.gain.gain.setTargetAtTime(
+    (0.10+0.20*hp.intensity)*Math.min(1.15,v.plan.gain||1),t,0.07);
+  v.noiseGain.gain.setTargetAtTime(0.035+0.085*hp.intensity,t,0.07);
+  v.grindGain.gain.setTargetAtTime(0.055*hp.grind*hp.grind,t,0.05);
+  v.grindF.frequency.setTargetAtTime(
+    1500+750*hp.grind+Math.sin(t*31)*140*hp.grind,t,0.05);
+}
+/* Relâchement avant le seuil : retombée du régime au ralenti. */
+function starterSettleSound(intensity,plan,p){
+  if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
+  const hp=starterHoldPlan(
+    STARTER_HOLD_RAMP_START+intensity*(STARTER_HOLD_MAX-STARTER_HOLD_RAMP_START),plan);
+  thump({f0:Math.max(60,hp.rpm/60*(p.cyl||6)/2),f1:52,dur:0.42,
+    gain:0.16+0.14*intensity,type:'triangle'});
+  noiseBurst({dur:0.5,f0:340+500*intensity,f1:90,type:'lowpass',q:0.6,
+    gain:0.10+0.08*intensity,brown:true});
+  if(intensity>0.35)popSound(0.45,0.16);
+  if(intensity>0.65)popSound(0.55,0.30);
+}
+/* Maintien trop long : grincement franc puis coupure du moteur. */
+function starterGrindSound(){
+  if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
+  noiseBurst({dur:0.55,f0:2300,f1:650,type:'bandpass',q:5,gain:0.15});
+  noiseBurst({dur:0.45,f0:900,f1:140,type:'bandpass',q:2.5,gain:0.10,delay:0.05});
+  noiseBurst({dur:0.5,f0:420,f1:60,type:'lowpass',q:0.7,gain:0.14,brown:true,delay:0.08});
+  thump({f0:125,f1:33,dur:0.5,gain:0.17});
 }
 function starterSound(){
   if(!audioCtx||!audioNodes||!soundOn)return;
@@ -4211,6 +4319,7 @@ function enterDrive(){
   resetDrive();
   applyEnvironment(0,true);
   engineOn=true;engineCranking=false;manualMode=false;freeYaw=0;freePitch=0.34;
+  cancelStarterHold();starterButtonDown=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   updateEngineHud();updateManualHud();
   starterSound(); /* ralenti coupé pendant le démarrage, pas de double son */
@@ -4219,6 +4328,7 @@ function exitDrive(){
   if(!gameMode)return;
   paused=false;document.getElementById('pauseOverlay').hidden=true;
   gameMode=false;
+  cancelStarterHold();starterButtonDown=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   stopStarterSound();
   engineCranking=false;engineOn=true;
@@ -4303,7 +4413,7 @@ addEventListener('keydown',e=>{
     e.preventDefault();return;
   }
   if(k==='n'){if(!e.repeat)toggleManual();return;}
-  if(k==='r'){if(!e.repeat)toggleEngine(e.shiftKey);return;} /* R = moteur */
+  if(k==='r'){if(!e.repeat)pressEngineButton(e.shiftKey);return;} /* R = moteur (maintenir = démarreur) */
   if(k==='t'){if(!e.repeat)resetDrive();return;}   /* T = respawn */
   if(k==='c'){if(!e.repeat)camMode=(camMode+1)%6;return;}
   if(k>='1'&&k<='6'){camMode=Number(k)-1;return;}
@@ -4316,6 +4426,7 @@ addEventListener('keydown',e=>{
   if(action){input[action]=true;initAudio();e.preventDefault();}
 });
 addEventListener('keyup',e=>{
+  if(e.key.toLowerCase()==='r')releaseEngineButton();
   const action=KEYMAP[e.key.toLowerCase()];
   if(action)input[action]=false;
 });
@@ -4326,6 +4437,7 @@ function togglePause(force){
   document.getElementById('pauseOverlay').hidden=!paused;
   document.getElementById('btnPause').textContent=paused?'▶ Reprendre (P)':'⏸ Pause (P)';
   if(paused){
+    releaseEngineButton();
     Object.keys(input).forEach(k=>input[k]=false);
     if(audioCtx&&audioNodes)
       audioNodes.master.gain.setTargetAtTime(0,audioCtx.currentTime,0.05);
@@ -4442,27 +4554,82 @@ const endFreeDrag=e=>{if(freeDrag&&e.pointerId===freeDrag.id)freeDrag=null;};
 canvas.addEventListener('pointerup',endFreeDrag);
 canvas.addEventListener('pointercancel',endFreeDrag);
 /* Touche R / bouton Moteur : démarrer ou éteindre le moteur.
-   Au spawn le moteur est déjà démarré ; R l'éteint (roue libre, plus
-   d'accélération ni de turbo) et le redémarre avec le démarreur. */
+   Au spawn le moteur est déjà démarré. Moteur allumé : un appui
+   éteint tout de suite, maintenir ne fait rien de plus.
+   Moteur éteint (thermique) : appui court = démarrage normal ;
+   maintenir = le démarreur continue, le régime et le bruit montent
+   (jauge à l'écran, zone rouge après 2,2 s) ; relâcher avant 2,8 s
+   = démarrage réussi, retombée au ralenti ; maintenir 2,8 s ou plus
+   = grincement puis moteur coupé, sans casse : on peut redémarrer.
+   Électriques : appui = signal « prêt », le maintien ne change rien. */
 const btnEngine=document.getElementById('btnEngine');
 const engineStateEl=document.getElementById('engineState');
+const starterHoldEl=document.getElementById('starterHold');
+const starterHoldFill=document.getElementById('starterHoldFill');
 function updateEngineHud(){
   engineStateEl.textContent=engineCranking?'Démarrage…'
     :(engineOn?'Moteur allumé':'Moteur éteint');
   if(typeof drawDashboard==='function')drawDashboard();
-  btnEngine.textContent=engineOn||engineCranking
-    ?'🔑 Éteindre (R)':'🔑 Démarrer (R)';
+  btnEngine.textContent=starterHoldState?'🔑 Démarreur… relâche !'
+    :(engineOn||engineCranking?'🔑 Éteindre (R)':'🔑 Démarrer (R)');
   btnEngine.classList.toggle('off',!engineOn&&!engineCranking);
 }
-function toggleEngine(shiftHeld){
-  if(!gameMode)return;
+function setStarterGauge(holdSec,visible){
+  starterHoldEl.hidden=!visible;
+  if(!visible)return;
+  const hp=starterHoldPlan(holdSec,null);
+  starterHoldFill.style.width=(hp.progress*100).toFixed(1)+'%';
+  starterHoldEl.classList.toggle('danger',holdSec>=STARTER_HOLD_WARN);
+}
+function cancelStarterHold(){
+  if(starterHoldState&&starterHoldState.timer)
+    clearInterval(starterHoldState.timer);
+  starterHoldState=null;
+  setStarterGauge(0,false);
+}
+function finishEngineStart(){
+  engineTimer=null;engineCranking=false;engineOn=true;
+  /* Grâce après démarrage : le temps d'appuyer sur l'embrayage
+     sans re-caler immédiatement si on était en prise. */
+  if(driveState){driveState.startGrace=1.2;driveState.biteTime=0;
+    if(input.boost)driveState.clutchEngage=0;}
+  lastGear=null;
+  updateEngineHud();
+}
+function forceStarterOff(){
+  cancelStarterHold();
+  if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+  engineOn=false;engineCranking=false;lastGear=null;
+  stopStarterSound();
+  starterGrindSound();
+  updateEngineHud();
+  showPrompt('🔑 Démarreur forcé trop longtemps — moteur éteint, R pour redémarrer',5);
+}
+function tickStarterHold(){
+  const st=starterHoldState;
+  if(!st)return;
+  const hold=(performance.now()-st.startedAt)/1000;
+  if(hold>=STARTER_HOLD_MAX){forceStarterOff();return;}
+  setStarterGauge(hold,true);
+  if(hold>=0.5){
+    startStarterHoldVoice(st.plan,st.profile);
+    updateStarterHoldVoice(hold);
+  }
+  dashState.rpm=starterHoldPlan(hold,st.plan).rpm/8000;
+  drawDashboard();
+}
+function pressEngineButton(shiftHeld){
+  if(!gameMode||starterButtonDown)return;
+  starterButtonDown=true;
   initAudio();
   if(engineOn||engineCranking){
+    /* Moteur allumé (ou démarrage au spawn) : appui = coupure,
+       maintenir ensuite ne redémarre pas, il faut relâcher. */
+    cancelStarterHold();
     engineOn=false;engineCranking=false;
     if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
     stopStarterSound();
     lastGear=null;
-    /* Coupure moteur : dernier souffle grave qui retombe. */
     noiseBurst({dur:0.35,f0:420,f1:70,type:'lowpass',q:0.7,gain:0.12,
       brown:true});
     thump({f0:88,f1:36,dur:0.30,gain:0.13});
@@ -4480,25 +4647,67 @@ function toggleEngine(shiftHeld){
     return;
   }
   if(driveState){driveState.stalled=false;driveState.lugTimer=0;}
+  const profile=soundProfileFor(currentModel.id);
+  const plan=starterPlanFor(currentModel.id,profile);
   engineCranking=true;
-  updateEngineHud();
   starterSound();
-  engineTimer=setTimeout(()=>{
-    engineTimer=null;engineCranking=false;engineOn=true;
-    /* Grâce après démarrage : le temps d'appuyer sur l'embrayage
-       sans re-caler immédiatement si on était en prise. */
-    if(driveState){driveState.startGrace=1.2;driveState.biteTime=0;
-      if(input.boost)driveState.clutchEngage=0;}
-    lastGear=null;
+  if(plan.electric){
     updateEngineHud();
-  },Math.round(starterPlanFor(currentModel.id,
-    soundProfileFor(currentModel.id)).engineOnAt*1000));
+    engineTimer=setTimeout(finishEngineStart,
+      Math.round(plan.engineOnAt*1000));
+    return;
+  }
+  starterHoldState={startedAt:performance.now(),plan,profile,timer:null};
+  starterHoldState.timer=setInterval(tickStarterHold,40);
+  setStarterGauge(0,true);
+  updateEngineHud();
 }
-btnEngine.onclick=()=>toggleEngine(false);
-document.getElementById('tEngine').addEventListener('click',e=>{
-  e.preventDefault();toggleEngine();
+function releaseEngineButton(){
+  if(!starterButtonDown)return;
+  starterButtonDown=false;
+  const st=starterHoldState;
+  if(!st)return;
+  const hold=(performance.now()-st.startedAt)/1000;
+  cancelStarterHold();
+  if(hold>=STARTER_HOLD_MAX){forceStarterOff();return;}
+  stopStarterHoldVoice();
+  if(hold<st.plan.engineOnAt){
+    /* Appui court : le démarrage normal se termine tout seul. */
+    engineTimer=setTimeout(finishEngineStart,
+      Math.max(30,Math.round((st.plan.engineOnAt-hold)*1000)));
+    updateEngineHud();
+  }else{
+    /* Relâché à temps après un maintien : retombée au ralenti. */
+    starterSettleSound(starterHoldPlan(hold,st.plan).intensity,
+      st.plan,st.profile);
+    finishEngineStart();
+  }
+}
+/* Boutons moteur (haut + tactile) : appui maintenu = démarreur,
+   comme la touche R. Le clic clavier (Entrée/Espace, detail 0)
+   reste un appui court. */
+function bindEngineButton(el){
+  el.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+    pressEngineButton(false);
+  });
+  const release=e=>{e.preventDefault();releaseEngineButton();};
+  el.addEventListener('pointerup',release);
+  el.addEventListener('pointercancel',release);
+  el.addEventListener('lostpointercapture',release);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('click',e=>{
+    if(e.detail===0){pressEngineButton(false);
+      setTimeout(releaseEngineButton,140);}
+  });
+}
+bindEngineButton(btnEngine);
+bindEngineButton(document.getElementById('tEngine'));
+addEventListener('blur',()=>{
+  Object.keys(input).forEach(k=>input[k]=false);
+  releaseEngineButton();
 });
-addEventListener('blur',()=>Object.keys(input).forEach(k=>input[k]=false));
 /* Boutons tactiles */
 function bindTouch(id,action){
   const el=document.getElementById(id);
@@ -4542,7 +4751,7 @@ function drawDashboard(){
   g.strokeStyle='rgba(90,160,255,.35)';g.lineWidth=2;
   g.beginPath();g.moveTo(60,14);g.lineTo(W-60,14);g.stroke();
   const A0=Math.PI*0.75,A1=Math.PI*2.25; /* balayage 270° */
-  function dial(cx,cy,r,max,step,labelStep,value,arcColor,redFrom,unit){
+  function dial(cx,cy,r,max,step,labelStep,value,arcColor,redFrom,unit,showValue){
     g.save();g.globalAlpha=dim;
     g.fillStyle='rgba(255,255,255,.045)';
     g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();
@@ -4555,7 +4764,7 @@ function drawDashboard(){
         A0+(A1-A0)*redFrom/max,A1);g.stroke();
     }
     /* arc de valeur */
-    if(on&&value>0){
+    if(showValue&&value>0){
       g.strokeStyle=arcColor;g.lineWidth=7;g.lineCap='round';
       g.beginPath();g.arc(cx,cy,r-9,A0,
         A0+(A1-A0)*Math.min(1,value/max));g.stroke();g.lineCap='butt';
@@ -4578,8 +4787,8 @@ function drawDashboard(){
       }
     }
     /* aiguille */
-    const va=A0+(A1-A0)*(on?Math.min(1,value/max):0);
-    g.strokeStyle=on?'#ff4657':'rgba(255,255,255,.35)';
+    const va=A0+(A1-A0)*(showValue?Math.min(1,value/max):0);
+    g.strokeStyle=showValue?'#ff4657':'rgba(255,255,255,.35)';
     g.lineWidth=5;g.lineCap='round';
     g.beginPath();
     g.moveTo(cx-Math.cos(va)*16,cy-Math.sin(va)*16);
@@ -4591,8 +4800,8 @@ function drawDashboard(){
     g.fillText(unit,cx,cy+r-34);
     g.restore();
   }
-  dial(148,158,124,320,20,40,dashState.kmh,'#3d9bff',null,'km/h');
-  dial(488,158,124,8,0.5,1,dashState.rpm*8,'#ffb02e',6.5,'x1000 tr/min');
+  dial(148,158,124,320,20,40,dashState.kmh,'#3d9bff',null,'km/h',on);
+  dial(488,158,124,8,0.5,1,dashState.rpm*8,'#ffb02e',6.5,'x1000 tr/min',on||crank);
   /* centre : vitesse numérique + rapport + turbo */
   g.textAlign='center';g.textBaseline='middle';
   if(on){
@@ -5068,7 +5277,10 @@ function updateGame(dt){
   const gb=gearForSpeed(phys.vf,driveParams.vmax,electric,
     soundProfileFor(currentModel.id));
   const load=!engRunning?0:(input.gas||phys.boosting?1:(input.brake?0.25:0.12));
-  const rpmShow=!engRunning?0
+  const rpmShow=starterHoldState
+    ?starterHoldPlan((performance.now()-starterHoldState.startedAt)/1000,
+        starterHoldState.plan).rpm/8000
+    :!engRunning?0
     :manualMode?phys.rpm
     :(input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55));
   const gearNow=manualMode?phys.gear:gb.gear;
