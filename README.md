@@ -127,6 +127,7 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Frein à main (dérive) | `Espace` | bouton **Frein à main** |
 | **Turbo** 🔥 (boost + flammes) | `Shift` | bouton **🔥 Turbo** |
 | **Démarrer / éteindre le moteur** 🔑 | `E` ou bouton 🔑 | bouton 🔑 **Moteur** |
+| **Phares** 💡 (allumés par défaut en jeu) | `L` ou bouton 💡 | bouton 💡 **Phares** |
 | Couper le son | `M` ou bouton 🔊 | bouton 🔊 |
 | Changer de caméra | `C` ou bouton 📷 | bouton 📷 |
 | Respawn | `R` ou bouton ↺ | bouton ↺ |

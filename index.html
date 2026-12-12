@@ -46,7 +46,7 @@
   body.game #hud{display:block}
   #hud .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 14px 192px;background:linear-gradient(180deg,rgba(5,10,18,.45),transparent)}
   #minimap{position:absolute;top:14px;left:16px;width:160px;height:160px;border-radius:14px;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 4px 18px rgba(0,0,0,.45);background:#20262e}
-  #vignette{position:absolute;inset:0;pointer-events:none;opacity:.55;background:radial-gradient(ellipse at center,transparent 58%,rgba(4,8,16,.5) 100%);transition:opacity .25s}
+  #vignette{position:absolute;inset:0;pointer-events:none;opacity:.30;background:radial-gradient(ellipse at center,transparent 62%,rgba(4,8,16,.34) 100%);transition:opacity .25s}
   #gearRow{font-size:15px;font-weight:800;color:#dbe7f5}
   #gearRow b{font-size:22px;color:#fff}
   #engineState{margin-top:6px;font-size:13px;font-weight:800;color:#7dff9a}
@@ -147,13 +147,14 @@
     <div class="btns">
       <button class="btn" id="btnSettingsGame">⚙️ Réglages</button>
       <button class="btn" id="btnEngine">🔑 Moteur (E)</button>
+      <button class="btn active" id="btnLightsGame">💡 Phares (L)</button>
       <button class="btn" id="btnSound">🔊 Son</button>
       <button class="btn" id="btnCam">📷 Caméra</button>
       <button class="btn" id="btnRespawn">↺ Respawn</button>
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> : conduire &nbsp;·&nbsp; <b>Shift</b> : turbo 🔥 &nbsp;·&nbsp; <b>Espace</b> : frein à main<br><b>R</b> : respawn &nbsp;·&nbsp; <b>C</b> : caméra &nbsp;·&nbsp; <b>E</b> : démarrer / éteindre le moteur &nbsp;·&nbsp; <b>M</b> : son &nbsp;·&nbsp; <b>Échap</b> : retour au visualiseur</div>
+  <div id="hints"><b>ZQSD / flèches</b> : conduire &nbsp;·&nbsp; <b>Shift</b> : turbo 🔥 &nbsp;·&nbsp; <b>Espace</b> : frein à main<br><b>R</b> : respawn &nbsp;·&nbsp; <b>C</b> : caméra &nbsp;·&nbsp; <b>E</b> : démarrer / éteindre le moteur &nbsp;·&nbsp; <b>L</b> : phares &nbsp;·&nbsp; <b>M</b> : son &nbsp;·&nbsp; <b>Échap</b> : retour au visualiseur</div>
   <div id="speedo"><span id="speedVal">0</span> <span class="unit">km/h</span>
     <div id="gearRow">Rapport <b id="gearVal">N</b></div>
     <div id="rpmBar"><div id="rpmFill"></div></div>
@@ -167,6 +168,7 @@
     </div>
     <div class="side">
       <button class="tbtn small" id="tEngine">🔑<br>Moteur</button>
+      <button class="tbtn small" id="tLights">💡<br>Phares</button>
       <button class="tbtn small" id="tBoost">🔥<br>Turbo</button>
       <button class="tbtn small" id="tHand">Frein<br>à main</button>
       <button class="tbtn pedal" id="tBrake">Frein</button>
@@ -265,14 +267,14 @@ const canvas=document.getElementById("scene");
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 if('outputColorSpace' in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0b0e14);
 scene.fog=new THREE.Fog(0x0b0e14,18,42);
 const camera=new THREE.PerspectiveCamera(42,1,0.1,900);
 
-const hemi=new THREE.HemisphereLight(0xcfe2ff,0x2a241c,0.95);scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xd8ecff,0x554a38,1.15);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1dc,2.9);
 sun.position.set(6,9,4);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
@@ -309,8 +311,8 @@ const fill=new THREE.PointLight(0xffe0b8,18,30);fill.position.set(0,4,7);scene.a
    le bloom, puis le FXAA/étalonnage, puis les ombres et la résolution. */
 let composer=null,bloomPass=null,fxaaPass=null,gradePass=null;
 const GradeShader={
-  uniforms:{tDiffuse:{value:null},vignette:{value:0.18},
-    saturation:{value:1.04},contrast:{value:1.02},warm:{value:0.018}},
+  uniforms:{tDiffuse:{value:null},vignette:{value:0.10},
+    saturation:{value:1.06},contrast:{value:1.0},warm:{value:0.014}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:[
     'uniform sampler2D tDiffuse;uniform float vignette,saturation,contrast,warm;',
@@ -410,12 +412,29 @@ function profileMesh(pts,width,bevel,mat){
   const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m;
 }
 
-let car=null,doors=[],headlights=[],currentModel=MODELS[3],reflection=null,reflPaint=[],procWheels=[];
+let car=null,doors=[],headlights=[],headlightBeams=[],currentModel=MODELS[3],reflection=null,reflPaint=[],procWheels=[];
 let lightsOn=false,doorsOpen=false,doorAnim=0;
 let curPaint=COLORS[0][1],curWheel=WHEEL_COLORS[0][1],curGlass=GLASS[1];
 let realMats={paint:[],glass:[],rim:[],tail:[],head:[]},realLoaded=false;
 const realCache={},chargementEl=document.getElementById("chargement");
 
+/* Phare complet : SpotLight puissant (portée 45 m, éclaire vraiment la
+   route) + cône de faisceau visible en additif. Avant = +X local. */
+function makeHeadlight(parent,x,y,z){
+  const spot=new THREE.SpotLight(0xd8ecff,0,45,0.46,0.65,1.0);
+  spot.position.set(x,y,z);
+  spot.target.position.set(x+24,-0.4,z*1.15);
+  parent.add(spot);parent.add(spot.target);
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(2.3,19,20,1,true),
+    new THREE.MeshBasicMaterial({color:0xbfe0ff,transparent:true,opacity:0.055,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  beam.rotation.z=Math.PI/2; /* pointe du cône vers le phare (-X), base devant */
+  beam.position.set(x+9.5,y-0.35,z);
+  beam.castShadow=false;beam.receiveShadow=false;beam.visible=false;
+  beam.userData.isBeam=true;
+  parent.add(beam);
+  return{spot,beam};
+}
 function bodyParams(m){
   const t=m.body,suv=(t==="suv"||t==="suvcoupe"||t==="xm"||t==="evsuv");
   return{
@@ -461,7 +480,7 @@ function buildWheel(r){
 
 function buildProcedural(m){
   if(car){scene.remove(car);}
-  doors=[];headlights=[];procWheels=[];
+  doors=[];headlights=[];headlightBeams=[];procWheels=[];
   const p=bodyParams(m),L=m.L,W=m.W,H=m.H;
   car=new THREE.Group();
   const baseY=0.12; /* dessus du podium */
@@ -530,10 +549,8 @@ function buildProcedural(m){
     frame.position.set(L/2-0.035,baseY+p.belt*0.58,s*0.21);car.add(frame);
     const hl=roundedBox(0.08,0.13,0.52,0.04,headMat);
     hl.position.set(L/2-0.03,baseY+p.belt*0.80,s*(W/2-0.38));hl.rotation.y=s*-0.16;car.add(hl);
-    const spot=new THREE.SpotLight(0xcfe6ff,0,16,0.42,0.5,1.2);
-    spot.position.set(L/2,baseY+p.belt*0.8,s*(W/2-0.38));
-    spot.target.position.set(L/2+9,0,s*(W/2-0.2));
-    car.add(spot);car.add(spot.target);headlights.push(spot);
+    const hl2=makeHeadlight(car,L/2,baseY+p.belt*0.8,s*(W/2-0.38));
+    headlights.push(hl2.spot);headlightBeams.push(hl2.beam);
   }
   const intake=roundedBox(0.08,0.20,W*0.72,0.05,blackMat);
   intake.position.set(L/2-0.02,y0+0.16,0);car.add(intake);
@@ -640,6 +657,7 @@ function makeReflection(){
       o.castShadow=false;o.receiveShadow=false;
     }
     if(o.isLight)o.intensity=0;
+    if(o.userData&&o.userData.isBeam)o.visible=false;
   });
   reflection.scale.y=-1;reflection.position.y=0.24;
   scene.add(reflection);
@@ -710,14 +728,12 @@ async function loadReal(m){
         });
       }});
       /* faisceaux de phares (les portes du modèle détaillé ne s'ouvrent pas) */
-      const spots=[];
+      const spots=[],beams=[];
       for(const sd of[-1,1]){
-        const spot=new THREE.SpotLight(0xcfe6ff,0,16,0.42,0.5,1.2);
-        spot.position.set(m.L/2,0.75,sd*(m.W/2-0.38));
-        spot.target.position.set(m.L/2+9,-0.6,sd*(m.W/2-0.2));
-        outer.add(spot);outer.add(spot.target);spots.push(spot);
+        const hl=makeHeadlight(outer,m.L/2,0.75,sd*(m.W/2-0.38));
+        spots.push(hl.spot);beams.push(hl.beam);
       }
-      const entry={group:outer,mats,spots};
+      const entry={group:outer,mats,spots,beams};
       realCache[m.id]=entry;return entry;
     }catch(e){lastErr=e;console.warn("Modèle 3D non chargé:",url,e);}
   }
@@ -732,7 +748,7 @@ function buildCar(m){
   loadReal(m).then(entry=>{
     if(currentModel!==m||!entry)return;
     if(car)scene.remove(car);
-    car=entry.group;doors=[];headlights=entry.spots;realMats=entry.mats;realLoaded=true;
+    car=entry.group;doors=[];headlights=entry.spots;headlightBeams=entry.beams||[];realMats=entry.mats;realLoaded=true;
     loadState='real';
     scene.add(car);makeReflection();applyRealColors();applyLights();applyReflectionSettings();
     chargementEl.hidden=true;
@@ -751,9 +767,12 @@ function buildCar(m){
 function applyLights(){
   headMat.emissiveIntensity=lightsOn?2.4:0.25;
   tailMat.emissiveIntensity=lightsOn?1.6:0.55;
-  headlights.forEach(s=>s.intensity=lightsOn?420:0);
+  headlights.forEach(s=>s.intensity=lightsOn?900:0);
+  headlightBeams.forEach(b=>b.visible=lightsOn);
   realMats.head.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xcfe6ff);mt.emissiveIntensity=lightsOn?3.2:0.4;}});
   document.getElementById("btnLights").classList.toggle("active",lightsOn);
+  const bg=document.getElementById("btnLightsGame");
+  if(bg)bg.classList.toggle("active",lightsOn);
 }
 /* Feux arrière / stop : s'illuminent fort au freinage (bloom) */
 let brakeGlow=0;
@@ -798,7 +817,7 @@ function pacejka(alpha,muFz,cornerStiffness){
 }
 function physicsStep(st,input,dt,params,colliders){
   const P=Object.assign({mass:1850,cgHeight:0.52,frontWeight:0.52,
-    track:1.62,mu:1.38,cornerFront:132000,cornerRear:150000,driveFront:0.42,
+    track:1.62,mu:1.78,cornerFront:132000,cornerRear:150000,driveFront:0.42,
     brakeFront:0.66,izFactor:1.08,wheelbase:2.9,wheelRadius:0.36,
     accel:10.5,vmax:58,mapLimit:424},params);
   const L=P.wheelbase,a=L*(1-P.frontWeight),b=L*P.frontWeight;
@@ -833,14 +852,14 @@ function physicsStep(st,input,dt,params,colliders){
     const steerRate=Math.abs(steerTarget)>Math.abs(st.steer)?7.5:9.5;
     st.steer+=Math.max(-steerRate*h,Math.min(steerRate*h,steerTarget-st.steer));
     /* ---- Turbo (Shift) : jauge ~3,5 s, recharge ~7 s, Vmax +35 % ---- */
-    boosting=!!input.boost&&engineOn&&st.boost>0&&vf>-1;
+    boosting=!!input.boost&&engineOn&&!input.brake&&st.boost>0&&vf>-1;
     if(boosting)st.boost=Math.max(0,st.boost-h/3.5);
     else st.boost=Math.min(1,st.boost+h/7);
     const vmaxEff=boosting?P.vmax*1.35:P.vmax;
     /* ---- Zone morte statique : à l'arrêt sans gaz, immobilité totale.
        Le frein tient la voiture ; après un arrêt au frein, petit délai
        avant que la marche arrière ne s'engage (arrêt franc, pas de creep). */
-    const wantDrive=(input.gas&&engineOn)||boosting;
+    const wantDrive=(input.gas&&engineOn&&!input.brake)||boosting;
     if(speed<0.45&&Math.abs(st.yawRate)<0.25&&!wantDrive){
       if(input.brake&&engineOn){
         st.brakeHold-=h;
@@ -851,7 +870,7 @@ function physicsStep(st,input,dt,params,colliders){
     }else if(speed>=0.45)st.brakeHold=0;
     /* ---- Demande longitudinale (force, N) ---- */
     let FxDem=0,braking=false,reverse=false;
-    if(input.gas&&engineOn){
+    if(input.gas&&engineOn&&!input.brake){
       if(vf<-0.4){FxDem+=m*17;braking=true;}
       else FxDem+=m*P.accel*(boosting?1.85:1)*
         Math.pow(Math.max(0,1-vf/vmaxEff),0.55);
@@ -859,15 +878,16 @@ function physicsStep(st,input,dt,params,colliders){
     if(boosting&&!input.brake&&vf>=0)
       FxDem+=m*P.accel*0.8*Math.pow(Math.max(0,1-vf/vmaxEff),0.55);
     if(input.brake){
-      if(vf>0.4){FxDem-=m*19;braking=true;}
-      else if(engineOn&&st.brakeHold<=-0.35){FxDem-=m*P.accel*0.36;reverse=true;}
-      else if(engineOn&&speed>=0.45){FxDem-=m*19;braking=true;}
+      if(vf>0.4){FxDem-=m*32;braking=true;}
+      else if(engineOn&&!input.gas&&st.brakeHold<=-0.35){FxDem-=m*P.accel*0.36;reverse=true;}
+      else if(engineOn&&speed>=0.45){FxDem-=m*32;braking=true;}
     }
     /* Résistances : aéro quadratique, roulement et frein moteur en tanh
        (aucun saut en sign() -> pas d'oscillation autour de zéro). */
     FxDem-=m*(0.00042*vf*Math.abs(vf)+0.11*Math.tanh(vf/0.35));
     if(!input.gas&&!boosting)
-      FxDem-=m*(engineOn?0.85:0.30)*Math.tanh(vf/1.6);
+      FxDem-=m*(engineOn?1.15:0.30)*Math.tanh(vf/1.6);
+    if(input.brake&&vf>0.4)FxDem-=m*2.4*Math.tanh(vf/2.0); /* frein moteur + régénération */
     if(!boosting&&vf>P.vmax)FxDem-=m*(vf-P.vmax)*0.9;
     if(vf<-8)FxDem+=m*(-8-vf)*2.2;
     /* ---- Charges verticales : transfert longitudinal + latéral ---- */
@@ -912,9 +932,11 @@ function physicsStep(st,input,dt,params,colliders){
        latéral d'abord, longitudinal plafonné par ce qui reste, puis
        latéral réduit si le longitudinal sature (trop de gaz = ça pousse). */
     const capF=muF*FzF,capR=muR*FzR;
-    const capFxF=capF*Math.sqrt(Math.max(0.02,1-Math.pow(
+    /* Au freinage, le longitudinal a la priorité (ABS arcade) : on freine
+       fort même en virage, le latéral prend ce qui reste. */
+    const capFxF=braking?capF*0.99:capF*Math.sqrt(Math.max(0.02,1-Math.pow(
       Math.min(1,Math.abs(FyF)/Math.max(capF,1)),2)));
-    const capFxR=capR*Math.sqrt(Math.max(0.02,1-Math.pow(
+    const capFxR=braking?capR*0.99:capR*Math.sqrt(Math.max(0.02,1-Math.pow(
       Math.min(1,Math.abs(FyR)/Math.max(capR,1)),2)));
     const FxFd=FxF,FxRd=FxR;
     FxF=Math.max(-capFxF,Math.min(capFxF,FxF));
@@ -2240,9 +2262,9 @@ function buildCity(){
   const sky=new THREE.Mesh(new THREE.SphereGeometry(1300,24,14),
     new THREE.ShaderMaterial({
       side:THREE.BackSide,depthWrite:false,fog:false,
-      uniforms:{top:{value:new THREE.Color(0x2f6cb8)},
-        mid:{value:new THREE.Color(0x9cc4e6)},
-        bot:{value:new THREE.Color(0xf6e3c2)}},
+      uniforms:{top:{value:new THREE.Color(0x4a90d4)},
+        mid:{value:new THREE.Color(0xc2e2f6)},
+        bot:{value:new THREE.Color(0xfff0d2)}},
       vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
       fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;'+
         'void main(){float t=normalize(vP).y;vec3 c=t>0.18?mix(mid,top,smoothstep(0.18,0.65,t)):mix(bot,mid,smoothstep(-0.05,0.18,t));'+
@@ -2342,7 +2364,7 @@ function setupDriveCar(){
     cgHeight:suv?0.72:(ev?0.46:0.52),
     frontWeight:suv?0.54:(ev?0.50:0.52),
     track:currentModel.W*0.86,
-    mu:suv?1.28:1.38,
+    mu:suv?1.65:1.78,
     cornerFront:suv?112000:132000,
     cornerRear:suv?128000:150000,
     driveFront:ev?0.50:(suv?0.46:0.42),
@@ -2895,11 +2917,12 @@ function enterDrive(){
   if(reflection)reflection.visible=false;
   cityGroup.visible=true;
   doorsOpen=false;applyDoors(true);
-  scene.background=new THREE.Color(0x9cc4e6);
-  scene.fog=new THREE.Fog(0xd9e4ea,240,QUALITY_TIERS[qualityIdx].fogFar);
-  hemi.intensity=0.85;hemi.color.setHex(0xbdd6f2);hemi.groundColor.setHex(0x4a4234);
-  sun.color.setHex(0xfff0d8);sun.intensity=2.55;
-  renderer.toneMappingExposure=1.02;
+  scene.background=new THREE.Color(0xc2e2f6);
+  scene.fog=new THREE.Fog(0xe6eef2,260,QUALITY_TIERS[qualityIdx].fogFar);
+  hemi.intensity=1.30;hemi.color.setHex(0xd6ebff);hemi.groundColor.setHex(0x6b5f49);
+  sun.color.setHex(0xfff3de);sun.intensity=3.15;
+  renderer.toneMappingExposure=1.30;
+  lightsOn=true;applyLights(); /* phares allumés par défaut en jeu (touche L) */
   initAudio();ensureFlames();ensureSmoke();
   const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
   flameMats.forEach((mt,i)=>mt.color.set(electric?(i%2?0xd8f4ff:0x2ea8ff):(i%2?0xffe9a8:0xff8a1e)));
@@ -2924,9 +2947,9 @@ function exitDrive(){
   if(cityGroup)cityGroup.visible=false;
   scene.background=new THREE.Color(0x0b0e14);
   scene.fog=new THREE.Fog(0x0b0e14,18,42);
-  hemi.intensity=0.95;hemi.color.setHex(0xcfe2ff);hemi.groundColor.setHex(0x2a241c);
-  sun.color.setHex(0xfff1dc);sun.intensity=2.9;
-  renderer.toneMappingExposure=1.22;
+  hemi.intensity=1.15;hemi.color.setHex(0xd8ecff);hemi.groundColor.setHex(0x554a38);
+  sun.color.setHex(0xfff1dc);sun.intensity=3.0;
+  renderer.toneMappingExposure=1.24;
   applyBrakeLights(false,1);
   sun.position.set(6,9,4);sun.target.position.set(0,0,0);
   Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});
@@ -2958,10 +2981,12 @@ addEventListener('keydown',e=>{
   if(!gameMode)return;
   const k=e.key.toLowerCase();
   if(k==='escape'){if(!settingsEl.hidden){closeSettings();return;}exitDrive();return;}
-  if(k==='r'){resetDrive();return;}
-  if(k==='c'){camMode=(camMode+1)%3;return;}
-  if(k==='m'){toggleSound();return;}
+  if(!settingsEl.hidden)return; /* réglages ouverts : pas de conduite derrière */
+  if(k==='r'){if(!e.repeat)resetDrive();return;}
+  if(k==='c'){if(!e.repeat)camMode=(camMode+1)%3;return;}
+  if(k==='m'){if(!e.repeat)toggleSound();return;}
   if(k==='e'){if(!e.repeat)toggleEngine();return;}
+  if(k==='l'){if(!e.repeat)toggleLights();return;}
   const action=KEYMAP[k];
   if(action){input[action]=true;initAudio();e.preventDefault();}
 });
@@ -3031,10 +3056,11 @@ function bindTouch(id,action){
   const el=document.getElementById(id);
   const on=e=>{e.preventDefault();input[action]=true;el.classList.add('on');initAudio();};
   const off=e=>{e.preventDefault();input[action]=false;el.classList.remove('on');};
-  el.addEventListener('pointerdown',on);
+  el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId);}catch(_){}on(e);});
   el.addEventListener('pointerup',off);
   el.addEventListener('pointerleave',off);
   el.addEventListener('pointercancel',off);
+  el.addEventListener('lostpointercapture',off);
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 bindTouch('tGas','gas');bindTouch('tBrake','brake');
@@ -3089,7 +3115,7 @@ function updateGame(dt){
   if(Math.abs(camFov-camera.fov)>0.05){
     camera.fov=camFov;camera.updateProjectionMatrix();
   }
-  vignetteEl.style.opacity=phys.boosting?1:0.55;
+  vignetteEl.style.opacity=phys.boosting?0.65:0.30;
   /* Flammes de turbo aux échappements */
   if(flameGroup){
     flameGroup.visible=phys.boosting;
@@ -3250,7 +3276,10 @@ swatches("colors",COLORS,it=>{curPaint=it[1];paintMat.color.set(it[1]);reflPaint
 swatches("wheelColors",WHEEL_COLORS,it=>{curWheel=it[1];wheelMat.color.set(it[1]);applyRealColors();});
 swatches("glassColors",GLASS,it=>{curGlass=it;glassMat.color.set(it[1]);glassMat.opacity=it[2];applyRealColors();});
 
-document.getElementById("btnLights").onclick=()=>{lightsOn=!lightsOn;applyLights();};
+function toggleLights(){lightsOn=!lightsOn;applyLights();}
+document.getElementById("btnLights").onclick=toggleLights;
+document.getElementById("btnLightsGame").onclick=toggleLights;
+document.getElementById("tLights").addEventListener("click",e=>{e.preventDefault();toggleLights();});
 document.getElementById("btnDoors").onclick=()=>{doorsOpen=!doorsOpen;applyDoors(false);};
 const btnSpin=document.getElementById("btnSpin");
 btnSpin.onclick=()=>{spin=!spin;btnSpin.classList.toggle("active",spin);};
@@ -3317,7 +3346,7 @@ function applyQuality(idx){
     if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
   }
   if(gameMode){
-    scene.fog=new THREE.Fog(0xd9e4ea,Math.min(240,q.fogFar*0.24),q.fogFar);
+    scene.fog=new THREE.Fog(0xe6eef2,Math.min(260,q.fogFar*0.24),q.fogFar);
     camera.far=Math.max(900,q.fogFar+500);camera.updateProjectionMatrix();
     const e=q.shadowExtent;
     Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e});
