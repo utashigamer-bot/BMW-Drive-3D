@@ -93,7 +93,7 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   qui décroissent vers les bords, parc, place avec fontaine et obélisque,
   parkings, front de mer au sud, feux de circulation fonctionnels, voitures
   garées, enseignes de commerces fictives — et tu roules librement, avec
-  compteur de vitesse, caméra de poursuite (4 vues), collisions qui glissent le long des murs et dérive
+  compteur de vitesse, caméra de poursuite (6 vues dont verrouillée proche et libre souris), quartiers résidentiels avec maisons et jardins où l'on peut entrer, boîte manuelle à embrayage, collisions qui glissent le long des murs et dérive
   au frein à main. Ville **originale construite en code**, inspirée de
   l'ambiance d'un centre-ville type GTA : aucun asset, aucune texture et
   aucune carte de GTA/Rockstar n'est copiée.
@@ -132,16 +132,19 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Freiner / marche arrière | `S` / `↓` | bouton **Frein** |
 | Tourner | `Q` `D` / `A` `D` / `←` `→` | boutons **◀ ▶** |
 | Frein à main (dérive) | `Espace` | bouton **Frein à main** |
-| **Turbo** 🔥 (boost + flammes) | `Shift` | bouton **🔥 Turbo** |
-| **Démarrer / éteindre le moteur** 🔑 | `E` ou bouton 🔑 | bouton 🔑 **Moteur** |
+| **Turbo** 🔥 (boost + flammes, auto seulement) | `Shift` | bouton **🔥 Turbo** |
+| **Auto / Manuel** ⚙️ | `N` ou bouton ⚙️ | bouton **Auto/Manuel** |
+| **Embrayage** (manuel, maintenir) | `Shift` | bouton **Embrayage** |
+| **Rapport supérieur / inférieur** (manuel) | `Shift+E` / `Shift+A` (embrayage appuyé) | boutons **Rapport + / −** (embrayage maintenu) |
+| **Démarrer / éteindre le moteur** 🔑 | `R` ou bouton 🔑 | bouton 🔑 **Moteur** |
 | **Phares** 💡 (allumés par défaut en jeu) | `L` ou bouton 💡 | bouton 💡 **Phares** |
 | Couper le son | `M` ou bouton 🔊 | bouton 🔊 |
-| Changer de caméra (loin / proche / capot / haute) | `C`, `1` `2` `3` `4` ou bouton 📷 | bouton 📷 |
+| Changer de caméra (loin / proche / capot / haute / **verrouillée proche** / **libre souris**) | `C`, `1` à `6` ou bouton 📷 ; vue libre : glisser la souris | bouton 📷 ; vue libre : glisser le doigt |
 | Regarder derrière (maintenir) | `B` | — |
 | Klaxon 📯 | `H` | bouton 📯 **Klaxon** |
 | Pause ⏸ | `P` ou bouton ⏸ | bouton ⏸ |
 | Plein écran | `F` | — |
-| Respawn | `R` ou bouton ↺ | bouton ↺ |
+| Respawn | `T` ou bouton ↺ | bouton ↺ |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
 En jeu, tu as aussi :
@@ -171,11 +174,11 @@ En jeu, tu as aussi :
   saturer. Touche `M` ou bouton 🔊 pour couper le son ; rapport et régime
   sont affichés à côté du compteur. ⚠️ Ce sont des sons **synthétisés**,
   pas de vrais enregistrements de moteurs BMW (ceux-là sont protégés)
-- 🔑 **Touche `E` : démarrer / éteindre le moteur** (bouton 🔑 **Moteur**
+- 🔑 **Touche `R` : démarrer / éteindre le moteur** (bouton 🔑 **Moteur**
   sur mobile). Au spawn, le moteur est déjà démarré. Éteint : plus de son
   moteur, plus d'accélération ni de turbo, la voiture roule en roue libre
-  et s'arrête ; le compteur affiche « 🔴 Moteur éteint — E pour
-  démarrer ». En réappuyant sur `E`, le démarreur tourne puis le moteur
+  et s'arrête ; le compteur affiche « 🔴 Moteur éteint — R pour
+  démarrer ». En réappuyant sur `R`, le démarreur tourne puis le moteur
   prend (signal « prêt » pour les électriques)
 - 🔥 **Turbo** : `Shift` donne un coup de pouce net mais raisonnable
   (+32 % d'accélération, vitesse max +12 %, flammes aux échappements,
@@ -195,7 +198,7 @@ En jeu, tu as aussi :
   douce, adhérence unique, frein moteur léger (roue libre 100→87 km/h
   en 5 s), vitesse max égale à celle de la fiche, drift au frein à
   main contrôlable et récupérable, marche arrière limitée à ~20 km/h.
-  Version 2026.12.12-6 : **adhérence latérale relevée et virages plus
+  Version 2026.12.12-7 : **adhérence latérale relevée et virages plus
   francs** (cap gagné en 1 s plein braquage en simulation : ~41° à
   50 km/h, ~36° à 100, ~32° à 150, presque sans crabe), et **feux
   stop** : la petite partie rouge d'origine des feux arrière s'allume
@@ -217,13 +220,25 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-6`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-6`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-7`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-7`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
-- 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
-  champ de vision qui s'élargit avec la vitesse et le turbo
+- 📷 **6 caméras** (`C` ou `1` à `6`) : loin, proche, capot, haute,
+  **verrouillée proche** (collée à la voiture, distance fixe, elle ne
+  s'éloigne pas quand tu accélères) et **libre** (glisse la souris ou le
+  doigt pour regarder devant, les côtés et derrière en conduisant)
+- 🏡 **Quartiers résidentiels** sur les côtés de la map : maisons avec
+  toits en pente, jardins clôturés et **portails ouverts sur des allées —
+  tu peux entrer en voiture** dans les jardins (murs et clôtures solides)
+- ⚙️ **Boîte manuelle** (`N` pour basculer auto/manuel) : en manuel,
+  **`Shift` = embrayage** (maintenu, le gaz fait monter le régime dans le
+  vide avec un long bruit, la voiture n'avance pas), **`Shift+E`** rapport
+  supérieur, **`Shift+A`** rapport inférieur, uniquement embrayage appuyé.
+  Le turbo `Shift` ne s'applique qu'en automatique. Voyants MANUEL et
+  EMBRAYAGE au combiné. Sur mobile : boutons Auto/Manuel, Embrayage et
+  Rapport +/−
 - 🌤️ **Graphismes allégés et lisibles** : jour clair et neutre, aucun
   post-traitement (rendu direct uniquement), pas de vignette gênante, reflets
   sobres, façades à échelle réaliste (fenêtres plus petites), routes

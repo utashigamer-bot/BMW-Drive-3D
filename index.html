@@ -64,7 +64,7 @@
   #hudSub{display:none} /* crédits : visualiseur seulement, HUD jeu épuré */
   #hud .btns{display:flex;gap:6px;pointer-events:auto;position:relative;z-index:12;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 390px)}
   #hud .btn{padding:7px 10px;font-size:12.5px;white-space:nowrap}
-  @media(max-width:1180px){#btnSound,#btnCam,#btnRespawn{display:none}#hud .btns{max-width:calc(100vw - 230px)}}
+  @media(max-width:1180px){#btnSound,#btnCam,#btnRespawn,#btnManual{display:none}#hud .btns{max-width:calc(100vw - 230px)}}
   #hud .btn{background:rgba(10,16,28,.72)}
   /* Combiné d'instruments bas-droite : cadrans + numérique + voyants */
   #speedo{pointer-events:none;position:absolute;right:16px;bottom:14px;width:318px;height:179px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.5))}
@@ -73,6 +73,9 @@
   #hints{pointer-events:none;position:absolute;left:16px;bottom:16px;max-width:min(520px,calc(100vw - 260px));font-size:12px;color:#e6eef8;background:rgba(10,16,28,.48);border-radius:10px;padding:7px 10px;line-height:1.45}
   #touch{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:0 14px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
   #touch .side{display:flex;gap:12px;align-items:flex-end}
+  #touch .side.wrap{flex-wrap:wrap;max-width:46vw}
+  .tbtn.gear{width:52px;height:52px;font-size:10px;line-height:1.2}
+  .tbtn.active{background:rgba(255,138,30,.85)}
   .tbtn{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(10,16,28,.5);color:#fff;font-size:26px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
   .tbtn.on{background:rgba(28,105,212,.8)}
   .tbtn.pedal{width:76px;height:96px;border-radius:18px;font-size:15px}
@@ -153,7 +156,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-6</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-7</span></p>
 </header>
 <nav id="models" aria-label="Modèles"></nav>
 <section id="spec" aria-live="polite"></section>
@@ -180,16 +183,17 @@
     <div><div id="hudModel"></div><div id="hudSub"></div></div>
     <div class="btns">
       <button class="btn" id="btnSettingsGame">⚙️ Réglages</button>
-      <button class="btn" id="btnEngine">🔑 Moteur (E)</button>
+      <button class="btn" id="btnEngine">🔑 Moteur (R)</button>
+      <button class="btn" id="btnManual">⚙️ Auto (N)</button>
       <button class="btn active" id="btnLightsGame">💡 Phares (L)</button>
       <button class="btn" id="btnSound">🔊 Son</button>
       <button class="btn" id="btnCam">📷 Caméra (C)</button>
       <button class="btn" id="btnPause">⏸ Pause (P)</button>
-      <button class="btn" id="btnRespawn">↺ Respawn</button>
+      <button class="btn" id="btnRespawn">↺ Respawn (T)</button>
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo · <b>Espace</b> frein à main (drift) · <b>C</b>/<b>1-4</b> caméras · <b>B</b> regarder derrière · <b>H</b> klaxon · <b>E</b> moteur · <b>L</b> phares · <b>R</b> respawn · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
   <div id="pauseOverlay" hidden><h2>⏸ Pause</h2><p>Appuie sur P ou clique pour reprendre la route.</p><button id="btnResume">▶ Reprendre</button></div>
   <div id="speedo" aria-label="Combiné d'instruments">
     <canvas id="dash" width="636" height="358"></canvas>
@@ -197,9 +201,13 @@
     <div id="engineState" class="srOnly">Moteur allumé</div>
   </div>
   <div id="touch">
-    <div class="side">
+    <div class="side wrap">
       <button class="tbtn" id="tLeft" aria-label="Tourner à gauche">◀</button>
       <button class="tbtn" id="tRight" aria-label="Tourner à droite">▶</button>
+      <button class="tbtn gear" id="tManual">Auto<br>(N)</button>
+      <button class="tbtn gear" id="tClutch">Embrayage</button>
+      <button class="tbtn gear" id="tGearDown">Rapport<br>−</button>
+      <button class="tbtn gear" id="tGearUp">Rapport<br>+</button>
     </div>
     <div class="side">
       <button class="tbtn small" id="tEngine">🔑<br>Moteur</button>
@@ -215,7 +223,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-6. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-7. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -242,7 +250,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-6";
+var APP_VERSION="2026.12.12-7";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -996,7 +1004,7 @@ function applyDoors(instant){
 
 /* ================= Mode jeu : conduite en ville ================= */
 // === TESTABLE START ===
-/* Conduite arcade refaite (2026.12.12-6), inspirée des jeux de voiture
+/* Conduite arcade refaite (2026.12.12-7), inspirée des jeux de voiture
    arcade : modèle "bicyclette" simplifié + adhérence latérale séparée.
    Principes retenus après audit de l'ancienne version :
    - braquage PROGRESSIF : la demande de direction monte en ~0,2 s et
@@ -1018,10 +1026,24 @@ function applyDoors(instant){
    st={x,z,heading,vx,vz,vf,vr,steer,steerInput,wheelAngle,yawRate,boost,drift}
    input={gas,brake,hand,boost,engineOn,steer:-1..1 (1=gauche)}
    Les variables slip/longSlip/latSlip/muUse sont conservées pour les sons. */
+/* Boîte manuelle (2026.12.12-7) : rapports -1 (R), 0 (N), 1..max.
+   Changement de rapport UNIQUEMENT embrayage appuyé (Shift). */
+function manualShift(st,dir,clutch,maxGear){
+  if(!clutch)return false;
+  if(st.manualGear===undefined)st.manualGear=1;
+  const before=st.manualGear;
+  st.manualGear=Math.max(-1,Math.min(maxGear||8,before+(dir>0?1:-1)));
+  return st.manualGear!==before;
+}
+function gearTopFrac(gear,maxGear){
+  const base=(maxGear===6)?[0.24,0.38,0.54,0.72,0.90,1.12]
+    :[0.20,0.31,0.43,0.56,0.70,0.84,0.96,1.12];
+  return base[Math.max(0,Math.min(base.length-1,gear-1))];
+}
 function physicsStep(st,input,dt,params,colliders){
   const P=Object.assign({wheelbase:2.9,wheelRadius:0.36,accel:10.5,
     vmax:69.4,brakeDecel:15.8,latAccel:22,yawScale:1,mapLimit:424,
-    carLength:4.8,carWidth:1.92},params||{});
+    carLength:4.8,carWidth:1.92,gearCount:8},params||{});
   dt=Math.min(Math.max(dt,0),0.05);
   if(st.boost===undefined)st.boost=1;
   if(st.yawRate===undefined)st.yawRate=0;
@@ -1031,6 +1053,8 @@ function physicsStep(st,input,dt,params,colliders){
   if(st.drift===undefined)st.drift=0;
   if(st.contactTimer===undefined)st.contactTimer=0;
   if(st.axSmooth===undefined){st.axSmooth=0;st.aySmooth=0;}
+  if(st.manualGear===undefined)st.manualGear=1;
+  if(st.manualRpm===undefined)st.manualRpm=0.11;
   let vf,vr;
   if(st.vf===undefined||st.vr===undefined){
     const fx0=Math.cos(st.heading),fz0=-Math.sin(st.heading);
@@ -1038,6 +1062,10 @@ function physicsStep(st,input,dt,params,colliders){
     vf=st.vx*fx0+st.vz*fz0;vr=st.vx*rx0+st.vz*rz0;
   }else{vf=st.vf;vr=st.vr;}
   const engineOn=input.engineOn!==false;
+  const manual=!!input.manual;
+  const clutch=manual&&!!input.clutch;
+  const maxGear=Math.max(1,P.gearCount||8);
+  st.manualGear=Math.max(-1,Math.min(maxGear,st.manualGear));
   const gasRaw=engineOn?Math.max(0,Math.min(1,input.gas||0)):0;
   const brakeRaw=Math.max(0,Math.min(1,input.brake||0));
   const hand=!!input.hand;
@@ -1060,32 +1088,68 @@ function physicsStep(st,input,dt,params,colliders){
     st.drift+=(driftTarget-st.drift)*(1-Math.exp(-h*(driftTarget>st.drift?7:3.2)));
 
     /* --- Turbo : coup de pouce net, pas de fusée --- */
-    boosting=engineOn&&!!input.boost&&gasRaw>0.1&&st.boost>0.01&&vf>1;
+    boosting=!manual&&engineOn&&!!input.boost&&gasRaw>0.1&&st.boost>0.01&&vf>1;
     if(boosting)st.boost=Math.max(0,st.boost-h/5);
     else st.boost=Math.min(1,st.boost+h/8);
     const vmaxEff=P.vmax*(boosting?1.12:1);
 
     /* --- Longitudinal --- */
     let aLong=0;
-    if(gas>0.02&&brakeRaw<0.05){
-      const frac=Math.max(0,vf)/vmaxEff;
-      const taper=vf<vmaxEff?Math.max(0.12,1-0.62*Math.pow(frac,1.6)):0;
-      aLong+=gas*P.accel*taper*(boosting?1.35:1);
-      if(vf<12)longSlip=Math.max(longSlip,Math.max(0,(gas*P.accel*(boosting?1.35:1)-8.5)/7));
-    }
-    if(brakeRaw>0){
-      if(vf>0.25){aLong-=brake*P.brakeDecel;st.brakeHold=0;}
-      else if(engineOn){
-        /* Petit délai avant marche arrière : pas de départ surprise. */
-        st.brakeHold+=h;
-        if(st.brakeHold>0.35&&vf>-6.5)aLong-=brake*4.4;
+    if(manual){
+      /* Manuel : embrayage ou point mort = aucune traction, le régime
+         monte dans le vide au gaz (long bruit, voiture immobile).
+         Rapport engagé sans embrayage : couple selon le rapport,
+         rupteur à la vitesse max du rapport. */
+      const gear=st.manualGear;
+      if(engineOn&&!clutch&&gear!==0&&gas>0.02&&brakeRaw<0.05){
+        if(gear>0){
+          const top=P.vmax*gearTopFrac(gear,maxGear);
+          const ratio=Math.max(0,vf)/Math.max(top,1);
+          const torque=[1.25,1.12,1.0,0.9,0.82,0.75,0.69,0.64][gear-1]||0.64;
+          const taper=vf<top?Math.max(0.10,1-0.72*Math.pow(ratio,2.2)):0;
+          aLong+=gas*P.accel*torque*taper;
+          if(vf<12&&gear===1)longSlip=Math.max(longSlip,Math.max(0,(gas*P.accel*torque-8.5)/7));
+          if(vf>top)aLong-=(vf-top)*1.6; /* rupteur */
+        }else{ /* marche arrière au gaz, rapport R */
+          if(vf>-6.5)aLong-=gas*4.6*(1-Math.abs(Math.min(0,vf))/8);
+        }
       }
-    }else st.brakeHold=0;
+      if(brakeRaw>0){ /* en manuel, le frein ne fait que freiner */
+        if(Math.abs(vf)>0.25)aLong-=Math.sign(vf)*brake*P.brakeDecel;
+        st.brakeHold=0;
+      }
+      /* Régime manuel : à vide (embrayage/N) il suit le gaz jusqu'au
+         rupteur ; en prise il suit la vitesse dans le rapport. */
+      let rpmTarget=0.11;
+      if(engineOn){
+        if(clutch||gear===0)rpmTarget=0.11+gasRaw*0.89;
+        else if(gear>0){
+          const top=P.vmax*gearTopFrac(gear,maxGear);
+          rpmTarget=Math.max(0.13,Math.min(1,0.16+0.84*Math.abs(vf)/Math.max(top,1)));
+          if(gasRaw<0.05)rpmTarget=Math.max(0.12,rpmTarget*0.82);
+        }else rpmTarget=Math.max(0.14,Math.min(0.85,0.16+Math.abs(vf)/9+gasRaw*0.25));
+      }
+      st.manualRpm+=(rpmTarget-st.manualRpm)*(1-Math.exp(-h*(rpmTarget>st.manualRpm?5.5:3.2)));
+    }else{
+      if(gas>0.02&&brakeRaw<0.05){
+        const frac=Math.max(0,vf)/vmaxEff;
+        const taper=vf<vmaxEff?Math.max(0.12,1-0.62*Math.pow(frac,1.6)):0;
+        aLong+=gas*P.accel*taper*(boosting?1.35:1);
+        if(vf<12)longSlip=Math.max(longSlip,Math.max(0,(gas*P.accel*(boosting?1.35:1)-8.5)/7));
+      }
+      if(brakeRaw>0){
+        if(vf>0.25){aLong-=brake*P.brakeDecel;st.brakeHold=0;}
+        else if(engineOn){
+          st.brakeHold+=h;
+          if(st.brakeHold>0.35&&vf>-6.5)aLong-=brake*4.4;
+        }
+      }else st.brakeHold=0;
+    }
     if(hand&&Math.abs(vf)>0.2)aLong-=Math.sign(vf)*5.2;
     /* Résistances + frein moteur léger (roue libre longue). */
     aLong-=0.00018*vf*Math.abs(vf);
     aLong-=0.15*Math.tanh(vf/0.4);
-    if(gasRaw<0.05&&brakeRaw<0.05)aLong-=(engineOn?0.38:0.16)*Math.tanh(vf/3);
+    if(gasRaw<0.05&&brakeRaw<0.05)aLong-=((manual?(clutch||st.manualGear===0?0.05:0.85):engineOn?0.38:0.16))*Math.tanh(vf/3);
     if(vf>vmaxEff)aLong-=(vf-vmaxEff)*1.2;
     if(vf<-6.5)aLong+=(-6.5-vf)*2;
     ax=aLong;
@@ -1093,7 +1157,7 @@ function physicsStep(st,input,dt,params,colliders){
 
     /* --- Lacet : courbe de rotation selon la vitesse ---
        ~53°/s à 50 km/h, ~48°/s à 100, ~40°/s à 150 (relevé en
-       2026.12.12-6 : Léo-Paul trouvait la voiture limitée en virage).
+       2026.12.12-7 : Léo-Paul trouvait la voiture limitée en virage).
        En drift, +22 % seulement pour garder la récupération facile. */
     const speedAbs=Math.abs(vf);
     const yawMax=(1.09/(1+speedAbs/78))*P.yawScale*(1+0.22*st.drift);
@@ -1141,11 +1205,11 @@ function physicsStep(st,input,dt,params,colliders){
     }
 
     /* --- Immobilité parfaite --- */
-    if(Math.abs(vf)<0.22&&Math.abs(vr)<0.22&&gasRaw<0.05&&
-       (brakeRaw>0.05||!engineOn||Math.abs(vf)<0.08)){
+    if(Math.abs(vf)<0.22&&Math.abs(vr)<0.22&&(gasRaw<0.05||clutch||(manual&&st.manualGear===0))&&
+       (brakeRaw>0.05||!engineOn||Math.abs(vf)<0.08||clutch||(manual&&st.manualGear===0))){
       if(brakeRaw<0.05||st.brakeHold<=0.35||!engineOn){vf=0;vr=0;st.yawRate=0;}
     }
-    if(Math.abs(vf)<0.03&&gasRaw<0.05&&brakeRaw<0.05)vf=0;
+    if(Math.abs(vf)<0.03&&(gasRaw<0.05||clutch||(manual&&st.manualGear===0))&&brakeRaw<0.05)vf=0;
 
     /* --- Position monde --- */
     const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
@@ -1251,7 +1315,9 @@ function physicsStep(st,input,dt,params,colliders){
     loadFront:Math.max(0.3,Math.min(0.72,0.52-ax*0.012)),
     alphaFront:st.steer-Math.atan2(vr,Math.abs(vf)+2),
     alphaRear:-Math.atan2(vr,Math.abs(vf)+2),
-    ax,ay,engineOn};
+    ax,ay,engineOn,manual,clutch,
+    gear:manual?(st.manualGear<0?'R':st.manualGear===0?'N':String(st.manualGear)):null,
+    rpm:manual?st.manualRpm:null};
 }
 const GEAR_TOPS=[0.20,0.31,0.43,0.56,0.70,0.84,0.96,1.12];
 const GEAR_TOPS_6=[0.24,0.38,0.54,0.72,0.90,1.12];
@@ -1276,7 +1342,7 @@ function gearForSpeed(vf,vmax,electric,profile){
    de 28 m, avenues de 22 m (4 voies + stationnement), rues de 14 m,
    rocade périphérique. Le plan est généré en données pures (aucun THREE)
    pour pouvoir être testé en Node ; buildCity() ne fait que le rendre. */
-const CITY_SIZE=880,CITY_HALF=440,MAP_LIMIT=424;
+const CITY_SIZE=880,CITY_HALF=440,MAP_LIMIT=438; /* rocade + portails résidentiels accessibles */
 const CITY_ROADS=[
   {p:-440,w:20,kind:'ring'},{p:-330,w:22,kind:'avenue'},
   {p:-220,w:14,kind:'street'},{p:-110,w:22,kind:'avenue'},
@@ -1295,7 +1361,8 @@ function mulberry32(seed){
 function planCity(seed){
   const rand=mulberry32(seed||20261212);
   const plan={roads:CITY_ROADS,blocks:[],buildings:[],colliders:[],
-    parked:[],trees:[],palms:[],lamps:[],traffic:[],signs:[],benches:[]};
+    parked:[],trees:[],palms:[],lamps:[],traffic:[],signs:[],benches:[],
+    houses:[],fences:[],driveways:[]};
   const addCollider=(x,z,w,d,building)=>{
     plan.colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,
       building:!!building});
@@ -1311,6 +1378,11 @@ function planCity(seed){
     if(i===5&&j===5)kind='park';            /* parc (165,165) */
     else if(i===3&&j===4)kind='plaza';      /* place centrale (-55,55) */
     else if((i===6&&j===1)||(i===1&&j===6))kind='parking';
+    /* Quartiers résidentiels sur les côtés de la map (2026.12.12-7) :
+       maisons avec jardins clôturés et portails ouverts sur allées,
+       dans lesquels on peut entrer en voiture. */
+    else if((i===0&&(j===2||j===5))||(i===7&&(j===2||j===5))||
+            (j===0&&(i===2||i===5))||(j===7&&(i===2||i===5)))kind='residential';
     plan.blocks.push({x0,x1,z0,z1,cx,cz,kind,dist});
     if(kind==='park'||kind==='plaza'){
       const n=kind==='park'?46:16;
@@ -1329,6 +1401,60 @@ function planCity(seed){
       for(let px=x0+9;px<x1-6;px+=11)for(let pz=z0+10;pz<z1-6;pz+=17)
         if(rand()<0.55)plan.parked.push({x:px,z:pz,rot:Math.PI/2,
           col:Math.floor(rand()*10)});
+      continue;
+    }
+    if(kind==='residential'){
+      /* 8 maisons autour de l'îlot, façade vers la rue, jardin clôturé
+         avec portail ouvert (4,4 m) sur une allée : on peut entrer,
+         les murs de la maison et les clôtures restent solides. */
+      const houseCols=[0xe8dcc8,0xd9c6ae,0xc8d2dc,0xe3cdbd,0xd6dec9,0xead9c2];
+      const roofCols=[0x8a4a3a,0x5a5f68,0x7a3f34,0x4c5560,0x96604a];
+      const addFence=(x,z,w,d)=>{
+        plan.fences.push({x,z,w,d});addCollider(x,z,w,d,false);};
+      const addHouse=(hx,hz,face)=>{
+        const horiz=(face==='N'||face==='S');
+        const w=horiz?11.5:9.5,d=horiz?9.5:11.5,h=5.6+rand()*1.4;
+        const dir=face==='N'?[0,-1]:face==='S'?[0,1]:face==='W'?[-1,0]:[1,0];
+        const gateX=hx+dir[0]*(horiz?13.5:13.5),gateZ=hz+dir[1]*13.5;
+        plan.houses.push({x:hx,z:hz,w,d,h,face,
+          col:houseCols[Math.floor(rand()*houseCols.length)],
+          roof:roofCols[Math.floor(rand()*roofCols.length)],
+          gateX,gateZ});
+        addCollider(hx,hz,w,d,true); /* murs de la maison : solides */
+        /* allée du portail jusqu'à la façade */
+        const dw=horiz?4.4:14,dd=horiz?14:4.4;
+        plan.driveways.push({x:hx+dir[0]*7,z:hz+dir[1]*7,w:dw,d:dd});
+        /* clôture du jardin : rectangle 26 x 27, portail ouvert devant */
+        const pw=horiz?26:27,pd=horiz?27:26;
+        const pcx=hx-dir[0]*0.5,pcz=hz-dir[1]*0.5;
+        const fx0=pcx-pw/2,fx1=pcx+pw/2,fz0=pcz-pd/2,fz1=pcz+pd/2,gap=2.2;
+        /* côtés latéraux + fond : pleins */
+        if(horiz){
+          addFence(fx0,pcz,0.28,pd);addFence(fx1,pcz,0.28,pd);
+          addFence(pcx,face==='N'?fz1:fz0,pw,0.28);
+          const fz=face==='N'?fz0:fz1;
+          const seg=(pw/2-gap);
+          addFence(fx0+seg/2,fz,seg,0.28);addFence(fx1-seg/2,fz,seg,0.28);
+        }else{
+          addFence(pcx,fz0,pw,0.28);addFence(pcx,fz1,pw,0.28);
+          addFence(face==='W'?fx1:fx0,pcz,0.28,pd);
+          const fx=face==='W'?fx0:fx1;
+          const seg=(pd/2-gap);
+          addFence(fx,fz0+seg/2,0.28,seg);addFence(fx,fz1-seg/2,0.28,seg);
+        }
+      };
+      for(const ox of[-27,0,27]){
+        addHouse(cx+ox,z0+14,'N');
+        addHouse(cx+ox,z1-14,'S');
+      }
+      addHouse(x0+14,cz,'W');
+      addHouse(x1-14,cz,'E');
+      /* cœur d'îlot vert : arbres + bancs, accessible par les jardins */
+      for(let t=0;t<14;t++)
+        plan.trees.push([cx+(rand()-0.5)*34,cz+(rand()-0.5)*34]);
+      for(let t=0;t<4;t++)
+        plan.benches.push([cx+(rand()-0.5)*26,cz+(rand()-0.5)*26,
+          Math.floor(rand()*4)*Math.PI/2]);
       continue;
     }
     /* Bâtiments : tours au centre, hauteur qui décroît vers les bords */
@@ -1379,6 +1505,7 @@ function planCity(seed){
           ?{x:off,z:t,rot:Math.PI/2,col:Math.floor(rand()*10)}
           :{x:t,z:off,rot:0,col:Math.floor(rand()*10)};
         if(Math.hypot(car.x-7,car.z-180)<16)continue; /* pas sur le spawn */
+        if(plan.houses.some(hh=>Math.hypot(car.x-hh.gateX,car.z-hh.gateZ)<9))continue; /* portails libres */
         plan.parked.push(car);
         addCollider(car.x,car.z,axis==='ns'?2.1:4.9,axis==='ns'?4.9:2.1,false);
       }
@@ -1392,6 +1519,7 @@ function planCity(seed){
         if(CITY_ROADS.some(r=>Math.abs(t-r.p)<r.w/2+6))continue;
         const px=axis==='ns'?off:t,pz=axis==='ns'?t:off;
         if(Math.abs(px)>432||Math.abs(pz)>432)continue;
+        if(plan.houses.some(hh=>Math.hypot(px-hh.gateX,pz-hh.gateZ)<5))continue;
         const slot=Math.round((t+424)/23)+(sd>0?1:0)+(axis==='ew'?1:0);
         if(road.kind==='boulevard'||road.kind==='avenue'){
           if(slot%2===0)plan.lamps.push([px,pz]);else plan.trees.push([px,pz]);
@@ -1609,6 +1737,7 @@ let gameMode=false,pendingDrive=false,loadState='loading';
 let cityGroup=null,colliders=[],driveWheels=[],driveState=null,driveParams=null;
 let viewerY=0,groundY=0,camMode=0,camHeading=0,susp={pitch:0,roll:0};
 let engineOn=true,engineCranking=false,engineTimer=null;
+let manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
 const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false,lookBack:false};
 let paused=false;
 const camLook={x:0,y:1,z:0};
@@ -2052,7 +2181,7 @@ function buildCity(){
   cityGroup.add(water);
   addBox(plazaMat,0,0.09,452,900,0.18,14,8); /* promenade du front de mer */
   for(const b of cityPlan.blocks){
-    const mat=b.kind==='park'?grassMat:b.kind==='plaza'?plazaMat
+    const mat=(b.kind==='park'||b.kind==='residential')?grassMat:b.kind==='plaza'?plazaMat
       :b.kind==='parking'?parkingMat:pavingMat;
     const tile=b.kind==='parking'?22:8;
     /* dalle surélevée : trottoir + îlot, bordure visible */
@@ -2242,6 +2371,66 @@ function buildCity(){
       const ob=new THREE.CylinderGeometry(0.4,1.5,17,4);
       batchAdd(stoneMat,ob,mat4(b.cx-24,10.5,b.cz-24,Math.PI/4));
     }
+  }
+
+  /* ---- Maisons résidentielles : murs, toit en pente, fenêtres, porte,
+     garage, allée, clôture de jardin avec portail ouvert (fusionné) ---- */
+  {
+    const wallMats={},roofMats={};
+    const wallMat=c=>wallMats[c]||(wallMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.9}));
+    const roofMatH=c=>roofMats[c]||(roofMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.95,flatShading:true}));
+    const winMat=new THREE.MeshStandardMaterial({color:0x22384a,roughness:0.25,metalness:0.2,envMapIntensity:0.4});
+    const doorMat=new THREE.MeshStandardMaterial({color:0x5a3d28,roughness:0.8});
+    const garageMat=new THREE.MeshStandardMaterial({color:0xb8bec5,roughness:0.7,metalness:0.25});
+    const fenceMat=new THREE.MeshStandardMaterial({color:0x9a7a56,roughness:0.95});
+    const prism=(w,d,h)=>{
+      /* toit à deux pentes, faîte le long du grand côté */
+      const hw=w/2,hd=d/2,alongX=w>=d;
+      const A=[-hw,0,-hd],B=[hw,0,-hd],C=[hw,0,hd],D=[-hw,0,hd];
+      const R1=alongX?[-hw,h,0]:[0,h,-hd],R2=alongX?[hw,h,0]:[0,h,hd];
+      const tris=alongX?[A,B,R2,A,R2,R1, C,D,R1,C,R1,R2, B,C,R2, D,A,R1]
+                       :[B,C,R2,B,R2,R1, D,A,R1,D,R1,R2, C,D,R2, A,B,R1];
+      const pos=[],uv=[];
+      tris.forEach(v=>{pos.push(v[0],v[1],v[2]);uv.push(0,0);});
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      geo.setIndex(tris.map((_,i)=>i));
+      geo.computeVertexNormals();
+      return geo;
+    };
+    for(const hh of (cityPlan.houses||[])){
+      const horiz=(hh.face==='N'||hh.face==='S');
+      const dir=hh.face==='N'?[0,-1]:hh.face==='S'?[0,1]:hh.face==='W'?[-1,0]:[1,0];
+      addBox(wallMat(hh.col),hh.x,0.18+hh.h/2,hh.z,hh.w,hh.h,hh.d);
+      batchAdd(roofMatH(hh.roof),prism(hh.w+1.1,hh.d+1.1,2.3),mat4(hh.x,0.18+hh.h,hh.z));
+      addBox(trimMat,hh.x+hh.w*0.28,0.18+hh.h+1.7,hh.z,0.7,1.8,0.7); /* cheminée */
+      /* façade : porte, garage, fenêtres (avant + côtés) */
+      const fx=hh.x+dir[0]*((horiz?hh.d:hh.w)/2+0.07);
+      const fz=hh.z+dir[1]*((horiz?hh.d:hh.w)/2+0.07);
+      const lat=horiz?[1,0]:[0,1];
+      const panel=(off,y,w2,h2,mat)=>{
+        addBox(mat,fx+lat[0]*off,y,fz+lat[1]*off,
+          horiz?w2:0.14,h2,horiz?0.14:w2);};
+      panel(-2.6,1.35,1.15,2.35,doorMat);
+      panel(2.4,1.25,2.7,2.15,garageMat);
+      panel(-3.4,3.9,1.5,1.25,winMat);panel(0,3.9,1.7,1.25,winMat);
+      panel(3.4,3.9,1.5,1.25,winMat);panel(-0.2,1.7,1.4,1.2,winMat);
+      for(const sd of[-1,1]){ /* fenêtres latérales */
+        const sx=hh.x+(horiz?sd*(hh.w/2+0.07):0),sz=hh.z+(horiz?0:sd*(hh.d/2+0.07));
+        addBox(winMat,sx,2.6,sz,horiz?0.14:1.5,1.25,horiz?1.5:0.14);
+        addBox(winMat,sx,4.3,sz,horiz?0.14:1.3,1.1,horiz?1.3:0.14);
+      }
+      /* piliers du portail ouvert */
+      const gx=hh.gateX,gz=hh.gateZ;
+      for(const sd of[-1,1])
+        addBox(trimMat,gx+lat[0]*sd*2.35,0.85,gz+lat[1]*sd*2.35,0.42,1.35,0.42);
+    }
+    for(const dv of (cityPlan.driveways||[]))
+      addBox(concreteMat,dv.x,0.21,dv.z,dv.w,0.07,dv.d,6);
+    (cityPlan.fences||[]).forEach((f,i)=>{
+      addBox(i%3===0?hedgeMat:fenceMat,f.x,0.66,f.z,f.w,0.95,f.d);
+    });
   }
   flushBatches(true);
   /* Toits : clim, antennes, châteaux d'eau en instancing */
@@ -2573,6 +2762,7 @@ function setupDriveCar(){
       ?driveWheels.reduce((a,w)=>a+w.radius,0)/driveWheels.length:0.36,
     carLength:currentModel.L,
     carWidth:currentModel.W,
+    gearCount:soundProfileFor(currentModel.id).gears||8,
     mapLimit:MAP_LIMIT
   };
   const found=driveWheels.filter(w=>w.found).length;
@@ -2581,7 +2771,7 @@ function setupDriveCar(){
 }
 function resetDrive(){
   /* Spawn sur le boulevard central, cap au nord, downtown devant */
-  driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0};
+  driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11};
   lastGear=null;
   camHeading=Math.PI/2;susp={pitch:0,roll:0};
   placeCar(0,null);
@@ -2983,7 +3173,7 @@ function buildMinimapBase(){
   const sc=320/CITY_SIZE;
   g.fillStyle='#4c5a4e';g.fillRect(0,0,320,320);          /* îlots */
   if(cityPlan)for(const b of cityPlan.blocks){
-    g.fillStyle=b.kind==='park'?'#4a7a42':b.kind==='plaza'?'#a08c66'
+    g.fillStyle=(b.kind==='park'||b.kind==='residential')?'#4a7a42':b.kind==='plaza'?'#a08c66'
       :b.kind==='parking'?'#4c5258':'#59634f';
     const p=worldToMap(b.x0,b.z0,320);
     g.fillRect(p[0],p[1],(b.x1-b.x0)*sc,(b.z1-b.z0)*sc);
@@ -3004,6 +3194,11 @@ function buildMinimapBase(){
     g.beginPath();g.moveTo(0,p[1]);g.lineTo(320,p[1]);g.stroke();
   }
   g.setLineDash([]);
+  g.fillStyle='rgba(232,220,200,.85)';                     /* maisons */
+  if(cityPlan&&cityPlan.houses)for(const hh of cityPlan.houses){
+    const p=worldToMap(hh.x-hh.w/2,hh.z-hh.d/2,320);
+    g.fillRect(p[0],p[1],Math.max(1.5,hh.w*sc),Math.max(1.5,hh.d*sc));
+  }
   g.fillStyle='rgba(205,212,220,.5)';                      /* bâtiments */
   if(cityPlan)for(const b of cityPlan.buildings){
     if(b.tier)continue;
@@ -3165,9 +3360,9 @@ function enterDrive(){
   camera.fov=58;camera.near=0.05;camera.far=1900;camera.updateProjectionMatrix();
   setupDriveCar();
   resetDrive();
-  engineOn=true;engineCranking=false;
+  engineOn=true;engineCranking=false;manualMode=false;freeYaw=0;freePitch=0.34;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
-  updateEngineHud();
+  updateEngineHud();updateManualHud();
   starterSound();
 }
 function exitDrive(){
@@ -3214,7 +3409,7 @@ btnDrive.onclick=()=>{
 };
 document.getElementById('btnExit').onclick=exitDrive;
 document.getElementById('btnRespawn').onclick=()=>{if(gameMode)resetDrive();};
-document.getElementById('btnCam').onclick=()=>{camMode=(camMode+1)%4;};
+document.getElementById('btnCam').onclick=()=>{camMode=(camMode+1)%6;};
 /* Clavier : ZQSD, WASD et flèches */
 const KEYMAP={arrowup:'gas',z:'gas',w:'gas',arrowdown:'brake',s:'brake',
   arrowleft:'left',q:'left',a:'left',arrowright:'right',d:'right', ' ' :'hand',
@@ -3223,17 +3418,25 @@ addEventListener('keydown',e=>{
   if(!gameMode)return;
   const k=e.key.toLowerCase();
   if(k==='escape'){if(!settingsEl.hidden){closeSettings();return;}exitDrive();return;}
-  if(!settingsEl.hidden)return; /* réglages ouverts : pas de conduite derrière */
+  if(!settingsEl.hidden)return;
   if(k==='p'){if(!e.repeat)togglePause();return;}
   if(paused)return;
-  if(k==='r'){if(!e.repeat)resetDrive();return;}
-  if(k==='c'){if(!e.repeat)camMode=(camMode+1)%4;return;}
-  if(k>='1'&&k<='4'){camMode=Number(k)-1;return;}
+  /* Manuel : Shift = embrayage. Shift+E rapport +, Shift+A rapport −.
+     Sans embrayage, E/A ne changent pas de rapport. */
+  if(manualMode&&e.shiftKey&&(k==='e'||k==='a')){
+    if(!e.repeat)shiftGear(k==='e'?1:-1);
+    e.preventDefault();return;
+  }
+  if(k==='n'){if(!e.repeat)toggleManual();return;}
+  if(k==='r'){if(!e.repeat)toggleEngine();return;} /* R = moteur */
+  if(k==='t'){if(!e.repeat)resetDrive();return;}   /* T = respawn */
+  if(k==='c'){if(!e.repeat)camMode=(camMode+1)%6;return;}
+  if(k>='1'&&k<='6'){camMode=Number(k)-1;return;}
   if(k==='h'){if(!e.repeat)honk();return;}
   if(k==='f'){if(!e.repeat)toggleFullscreen();return;}
   if(k==='m'){if(!e.repeat)toggleSound();return;}
-  if(k==='e'){if(!e.repeat)toggleEngine();return;}
   if(k==='l'){if(!e.repeat)toggleLights();return;}
+  /* E seul ne fait plus rien (moteur passé sur R) */
   const action=KEYMAP[k];
   if(action){input[action]=true;initAudio();e.preventDefault();}
 });
@@ -3290,8 +3493,64 @@ function toggleSound(){
   if(soundOn)initAudio();
 }
 btnSound.onclick=toggleSound;
-/* Touche E / bouton Moteur : démarrer ou éteindre le moteur.
-   Au spawn le moteur est déjà démarré ; E l'éteint (roue libre, plus
+/* Mode manuel (N) : Shift devient l'embrayage (le turbo Shift ne
+   s'applique qu'en automatique), Shift+E / Shift+A changent de rapport
+   uniquement embrayage appuyé. */
+function updateManualHud(){
+  const b=document.getElementById('btnManual');
+  if(b){b.textContent=manualMode?'⚙️ Manuel (N)':'⚙️ Auto (N)';
+    b.classList.toggle('active',manualMode);}
+  const tm=document.getElementById('tManual');
+  if(tm){tm.innerHTML=manualMode?'Manuel<br>(N)':'Auto<br>(N)';
+    tm.classList.toggle('active',manualMode);}
+  const tb=document.getElementById('tBoost');
+  if(tb)tb.innerHTML=manualMode?'Embrayage<br>(Shift)':'🔥<br>Turbo';
+  if(typeof drawDashboard==='function')drawDashboard();
+}
+function toggleManual(){
+  if(!gameMode)return;
+  manualMode=!manualMode;
+  if(manualMode&&driveState){
+    /* on reprend le rapport que l'auto avait engagé */
+    const gb=gearForSpeed(driveState.vf||0,driveParams.vmax,
+      currentModel.body==='ev'||currentModel.body==='evsuv',
+      soundProfileFor(currentModel.id));
+    driveState.manualGear=gb.gear==='R'?-1:gb.gear==='N'||gb.gear==='D'?1
+      :Math.min(driveParams.gearCount||8,Number(gb.gear)||1);
+  }
+  updateManualHud();
+}
+function shiftGear(dir){
+  if(!gameMode||!manualMode||!driveState)return false;
+  const ok=manualShift(driveState,dir,input.boost,driveParams.gearCount||8);
+  if(ok){initAudio();shiftBlip(dir>0);lastGear=null;drawDashboard();}
+  return ok;
+}
+document.getElementById('btnManual').onclick=toggleManual;
+document.getElementById('tManual').addEventListener('click',e=>{
+  e.preventDefault();toggleManual();});
+document.getElementById('tGearUp').addEventListener('click',e=>{
+  e.preventDefault();shiftGear(1);});
+document.getElementById('tGearDown').addEventListener('click',e=>{
+  e.preventDefault();shiftGear(-1);});
+/* Vue libre (caméra 6) : glisser souris/tactile pour orbiter autour
+   de la voiture en conduisant, angle maintenu. */
+canvas.addEventListener('pointerdown',e=>{
+  if(!gameMode||camMode!==5)return;
+  freeDrag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!freeDrag||e.pointerId!==freeDrag.id)return;
+  freeYaw-=(e.clientX-freeDrag.x)*0.0052;
+  freePitch=Math.max(0.07,Math.min(1.15,freePitch+(e.clientY-freeDrag.y)*0.004));
+  freeDrag.x=e.clientX;freeDrag.y=e.clientY;
+});
+const endFreeDrag=e=>{if(freeDrag&&e.pointerId===freeDrag.id)freeDrag=null;};
+canvas.addEventListener('pointerup',endFreeDrag);
+canvas.addEventListener('pointercancel',endFreeDrag);
+/* Touche R / bouton Moteur : démarrer ou éteindre le moteur.
+   Au spawn le moteur est déjà démarré ; R l'éteint (roue libre, plus
    d'accélération ni de turbo) et le redémarre avec le démarreur. */
 const btnEngine=document.getElementById('btnEngine');
 const engineStateEl=document.getElementById('engineState');
@@ -3300,7 +3559,7 @@ function updateEngineHud(){
     :(engineOn?'Moteur allumé':'Moteur éteint');
   if(typeof drawDashboard==='function')drawDashboard();
   btnEngine.textContent=engineOn||engineCranking
-    ?'🔑 Éteindre (E)':'🔑 Démarrer (E)';
+    ?'🔑 Éteindre (R)':'🔑 Démarrer (R)';
   btnEngine.classList.toggle('off',!engineOn&&!engineCranking);
 }
 function toggleEngine(){
@@ -3346,7 +3605,7 @@ function bindTouch(id,action){
 }
 bindTouch('tGas','gas');bindTouch('tBrake','brake');
 bindTouch('tLeft','left');bindTouch('tRight','right');
-bindTouch('tHand','hand');bindTouch('tBoost','boost');
+bindTouch('tHand','hand');bindTouch('tBoost','boost');bindTouch('tClutch','boost');
 
 /* ===== Combiné d'instruments (bas-droite, style sobre, sans logo) =====
    Cadran vitesse + km/h numérique au centre, compte-tours, rapport,
@@ -3361,7 +3620,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
 }
 const dashEl=document.getElementById('dash');
 const dashCtx=dashEl.getContext('2d');
-const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false};
+const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,clutch:false};
 function drawDashboard(){
   const g=dashCtx,W=636,H=358;
   const on=engineOn&&!engineCranking,crank=engineCranking;
@@ -3460,13 +3719,14 @@ function drawDashboard(){
   /* voyants fonctionnels */
   const blink=crank&&(Math.floor(performance.now()/280)%2===0);
   const lamps=[
-    ['MOTEUR',on?'#37c978':(blink?'#ffd98a':'#e22739'),on||crank||true],
+    ['MOTEUR',on?'#37c978':(blink?'#ffd98a':'#e22739'),true],
     ['PHARES','#7db6ff',on&&lightsOn],
-    ['TURBO','#ffb02e',on&&dashState.boosting],
-    ['FREIN À MAIN','#ff4657',on&&dashState.hand]
+    [dashState.manual?'MANUEL':'AUTO','#ffb02e',on&&dashState.manual],
+    ['EMBRAYAGE','#ffd23e',on&&dashState.clutch],
+    ['FREIN MAIN','#ff4657',on&&dashState.hand]
   ];
   lamps.forEach((lamp,i)=>{
-    const x=92+i*151,y=318;
+    const x=72+i*126,y=318;
     const lit=lamp[2];
     g.save();g.globalAlpha=lit?1:0.22;
     g.fillStyle=lit?lamp[1]:'rgba(255,255,255,.10)';
@@ -3474,8 +3734,8 @@ function drawDashboard(){
     if(lit){g.shadowColor=lamp[1];g.shadowBlur=12;
       g.beginPath();g.arc(x-52,y,8,0,Math.PI*2);g.fill();g.shadowBlur=0;}
     g.fillStyle=lit?'#fff':'rgba(219,231,245,.7)';
-    g.font='800 16px system-ui';g.textAlign='left';
-    g.fillText(lamp[0],x-36,y+1);
+    g.font='800 14px system-ui';g.textAlign='left';
+    g.fillText(lamp[0],x-34,y+1);
     g.restore();
   });
   g.textAlign='center';
@@ -3489,7 +3749,9 @@ function updateGame(dt){
   const st=driveState;
   const engRunning=engineOn&&!engineCranking;
   const phys=physicsStep(st,{
-    gas:input.gas,brake:input.brake,hand:input.hand,boost:input.boost,
+    gas:input.gas,brake:input.brake,hand:input.hand,
+    boost:!manualMode&&input.boost,manual:manualMode,
+    clutch:manualMode&&input.boost,
     engineOn:engRunning,
     steer:(input.left?1:0)-(input.right?1:0)
   },dt,driveParams,colliderIndex||colliders);
@@ -3516,16 +3778,30 @@ function updateGame(dt){
      elle suit derrière la voiture, regarde légèrement dans le sens
      du drift, recule et élargit le champ de vision avec la vitesse
      et le turbo, comme dans les jeux de voiture arcade.
-     Vues : 1 loin, 2 proche, 3 capot, 4 haute (l'intérieur du modèle bouche la vue, vérifié). B = derrière. */
+     Vues : 1 loin, 2 proche, 3 capot, 4 haute, 5 verrouillée proche
+     (distance fixe), 6 libre souris/tactile. B = derrière. */
   const speedFrac=Math.min(1.35,Math.abs(phys.vf)/driveParams.vmax);
   const slipAngle=Math.atan2(phys.vr,Math.abs(phys.vf)+2);
   camHeading=smoothAngle(camHeading,st.heading-slipAngle*0.35,
-    camMode>=2?14:4.6,dt);
+    camMode===4?12:camMode>=2?14:4.6,dt);
   const cfx=Math.cos(camHeading),cfz=-Math.sin(camHeading);
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
   const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
   let camTX,camTY,camTZ,lookTX,lookTY,lookTZ;
-  if(camMode===2){ /* capot */
+  if(camMode===4){ /* verrouillée proche : distance FIXE collée à la
+       voiture, aucun recul ni FOV dynamique quand on accélère */
+    const distL=5.4,hL=1.75;
+    camera.position.set(st.x-cfx*distL,hL,st.z-cfz*distL);
+    camLook.x=st.x+cfx*5;camLook.y=1.0;camLook.z=st.z+cfz*5;
+    camera.lookAt(camLook.x,camLook.y,camLook.z);
+  }else if(camMode===5){ /* libre : orbite souris/tactile autour de la voiture */
+    const ang=st.heading+freeYaw+(input.lookBack?Math.PI:0);
+    const afx=Math.cos(ang),afz=-Math.sin(ang);
+    const distF=9.5*Math.cos(freePitch);
+    camera.position.set(st.x-afx*distF,1.0+9.5*Math.sin(freePitch),st.z-afz*distF);
+    camLook.x=st.x+afx*3;camLook.y=1.0;camLook.z=st.z+afz*3;
+    camera.lookAt(camLook.x,camLook.y,camLook.z);
+  }else if(camMode===2){ /* capot */
     camTX=st.x+fx*0.55;camTY=currentModel.H*0.78+0.12;camTZ=st.z+fz*0.55;
     const dir=input.lookBack?-1:1;
     lookTX=st.x+fx*16*dir;lookTY=currentModel.H*0.55;lookTZ=st.z+fz*16*dir;
@@ -3549,7 +3825,7 @@ function updateGame(dt){
     camLook.z+=(lookTZ-camLook.z)*lBlend;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
   }
-  const fovTarget=(camMode>=2?66:58)+Math.min(speedFrac,1)*9+(phys.boosting?5:0);
+  const fovTarget=(camMode===4||camMode===5)?58:(camMode>=2?66:58)+Math.min(speedFrac,1)*9+(phys.boosting?5:0);
   camFov+=(fovTarget-camFov)*(1-Math.exp(-dt*3.5));
   if(Math.abs(camFov-camera.fov)>0.05){
     camera.fov=camFov;camera.updateProjectionMatrix();
@@ -3572,18 +3848,21 @@ function updateGame(dt){
     soundProfileFor(currentModel.id));
   const load=!engRunning?0:(input.gas||phys.boosting?1:(input.brake?0.25:0.12));
   const rpmShow=!engRunning?0
+    :manualMode?phys.rpm
     :(input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55));
-  if(engRunning&&lastGear!==null&&gb.gear!==lastGear
+  const gearNow=manualMode?phys.gear:gb.gear;
+  if(!manualMode&&engRunning&&lastGear!==null&&gb.gear!==lastGear
       &&/^\d$/.test(gb.gear)&&/^\d$/.test(lastGear))
     shiftBlip(Number(gb.gear)>Number(lastGear));
-  lastGear=engRunning?gb.gear:null;
+  lastGear=engRunning?gearNow:null;
   const slip=Math.max(phys.slip||0,
     Math.max(0,Math.min(1,(Math.abs(phys.vr)-2.0)/8.5)))
     +((input.hand&&Math.abs(phys.vf)>7)?0.30:0);
   updateAudio(rpmShow,load,phys.boosting,electric,Math.min(1,speedFrac),
     {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
      engineOn:engRunning});
-  const gearShown=engRunning?gb.gear:'';dashState.gear=gearShown;
+  const gearShown=engRunning?gearNow:'';dashState.gear=gearShown;
+  dashState.manual=manualMode;dashState.clutch=!!phys.clutch;
   if(gearShown!==shownGear){shownGear=gearShown;gearVal.textContent=gearShown;}
   dashState.rpm=rpmShow;dashState.boost=st.boost;
   dashState.boosting=phys.boosting;dashState.hand=!!input.hand;
