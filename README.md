@@ -227,15 +227,16 @@ En jeu, tu as aussi :
   conduite fun et prévisible au clavier comme au tactile
 - ⚙️ **Menu Réglages** (bouton dans le visualiseur et en jeu) : qualité
   graphique **Auto / Très faible / Faible / Moyen / Haut / Ultra**
-  (résolution, ombres, distance d'affichage), **reflets
-  réglables en %** et **volume en %**. Tes choix sont
+  (résolution, ombres, distance d'affichage), **heure Jour / Nuit /
+  Auto**, **météo Auto ou Manuel (soleil, nuageux, pluie,
+  brouillard, neige)**, **reflets réglables en %** et **volume en %**. Tes choix sont
   sauvegardés sur l'appareil ; en Auto, on démarre léger et la qualité
   monte seulement si le FPS suit (jamais jusqu'en Ultra tout seul).
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-8`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-8`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-9`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-9`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
@@ -253,6 +254,36 @@ En jeu, tu as aussi :
   Le turbo `Shift` ne s'applique qu'en automatique. Voyants MANUEL et
   EMBRAYAGE au combiné. Sur mobile : boutons Auto/Manuel, Embrayage et
   Rapport +/−
+- ⛽ **Stations-service et jauge d'essence** (version 2026.12.12-9) :
+  4 stations réparties dans la ville (icône orange ⛽ sur la minimap,
+  enseignes fictives, auvent, pompes, boutique). La jauge est dans le
+  combiné en bas à droite ; la consommation dépend de ta conduite
+  (gaz, régime, turbo, gaz à l'embrayage), avertissement en réserve,
+  moteur qui tousse puis cale à sec. **Arrête-toi sous l'auvent** :
+  le plein se fait tout seul, la jauge remonte, et les dégâts se
+  réparent en même temps. Électriques (i4/iX) : c'est la charge
+  batterie 🔋, rechargée à la station. Respawn `T` = dépannage
+  (réparé + un fond d'essence)
+- 🌙 **Mode nuit** : dans **⚙️ Réglages → Heure** : **Jour**, **Nuit**
+  ou **Auto** (cycle jour/nuit tout seul). La nuit, les phares
+  éclairent vraiment la route, les lampadaires, fenêtres, vitrines
+  et enseignes s'allument, ciel étoilé et lune, combiné lisible
+- 🌦️ **Météo réglable** : dans **⚙️ Réglages → Météo** : **Auto**
+  (elle change toute seule de temps en temps, avec un petit message)
+  ou **Manuel** puis **Soleil / Nuageux / Pluie / Brouillard /
+  Neige**. Pluie : gouttes, route mouillée qui reflète, essuie-glaces,
+  adhérence réduite (freinage plus long, virages plus glissants).
+  Neige : flocons et adhérence encore plus faible. Brouillard :
+  visibilité réduite. Tes choix sont sauvegardés sur l'appareil
+- 💥 **Dégâts visuels légers** : les gros chocs laissent des marques
+  (rayures avant/arrière/côtés, vitre fissurée, rétros repliés quand
+  ils sont identifiables sur le modèle), sans déformer ni détruire
+  les modèles 3D. Réparation à la station ou au respawn `T`
+- 🛑 **Frein moteur au rétrogradage** : en manuel, rétrograder
+  ralentit la voiture comme en vrai, plus fort sur les rapports
+  courts, régime qui monte et son cohérent ; embrayage appuyé ou
+  point mort = roue libre. En automatique, frein moteur léger
+  quand tu relâches l'accélérateur
 - 🌤️ **Graphismes allégés et lisibles** : jour clair et neutre, aucun
   post-traitement (rendu direct uniquement), pas de vignette gênante, reflets
   sobres, façades à échelle réaliste (fenêtres plus petites), routes

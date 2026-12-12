@@ -168,13 +168,27 @@
   #pauseOverlay p{margin:0;color:#dbe7f5;font-size:14px}
   #pauseOverlay button{background:#1c69d4;border:1px solid #7db6ff;color:#fff;border-radius:12px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer}
   #diagClose{position:absolute;top:6px;right:8px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 7px}
+  /* Message contextuel en jeu : essence, station, panne, dégâts */
+  #gamePrompt{pointer-events:none;position:absolute;left:50%;bottom:196px;transform:translateX(-50%);z-index:13;max-width:min(560px,92vw);background:rgba(10,16,28,.82);border:1px solid rgba(255,210,110,.65);color:#fff7e0;border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:800;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+  #gamePrompt[hidden]{display:none}
+  @media(max-width:760px){#gamePrompt{bottom:238px;font-size:12.5px;padding:8px 13px}}
+  /* Essuie-glaces sous la pluie : deux balais discrets en bas d'écran */
+  #wipers{pointer-events:none;position:absolute;left:0;right:0;bottom:-6px;height:120px;z-index:11;display:none;overflow:hidden}
+  #wipers.on{display:block}
+  #wipers span{position:absolute;bottom:-70px;width:9px;height:150px;border-radius:99px;background:linear-gradient(180deg,rgba(20,24,30,.15),rgba(20,24,30,.78));transform-origin:50% 100%}
+  #wipers span:first-child{left:31%;animation:wipe 1.15s ease-in-out infinite alternate}
+  #wipers span:last-child{right:31%;animation:wipe 1.15s ease-in-out infinite alternate-reverse}
+  @keyframes wipe{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+  .choiceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .choiceGrid .btn{min-height:42px}
+  @media(max-width:560px){.choiceGrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-8</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-9</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -212,7 +226,9 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> arrête-toi à une station pour faire le plein et réparer · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="gamePrompt" hidden></div>
+  <div id="wipers" aria-hidden="true"><span></span><span></span></div>
   <div id="pauseOverlay" hidden><h2>⏸ Pause</h2><p>Appuie sur P ou clique pour reprendre la route.</p><button id="btnResume">▶ Reprendre</button></div>
   <div id="speedo" aria-label="Combiné d'instruments">
     <canvas id="dash" width="636" height="358"></canvas>
@@ -242,7 +258,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-8. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-9. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -253,6 +269,26 @@
       <button class="btn" data-quality="ultra">Ultra</button>
     </div>
     <p class="note">Auto adapte la qualité tout seul pour rester fluide. Ultra = résolution et ombres au maximum, toujours en rendu direct simple. Au redémarrage, le jeu repart en Auto pour éviter tout écran blanc.</p>
+    <h3>Heure</h3>
+    <div class="choiceGrid" id="timeChoices">
+      <button class="btn" data-time="jour">☀️ Jour</button>
+      <button class="btn" data-time="nuit">🌙 Nuit</button>
+      <button class="btn" data-time="auto">🔄 Auto (cycle)</button>
+    </div>
+    <p class="note">La nuit : phares qui éclairent la route, lampadaires et fenêtres allumés, ciel étoilé. Auto fait défiler jour et nuit tout seul.</p>
+    <h3>Météo</h3>
+    <div class="choiceGrid" id="weatherModeChoices">
+      <button class="btn" data-weathermode="auto">🔄 Auto</button>
+      <button class="btn" data-weathermode="manuel">🎛️ Manuel</button>
+    </div>
+    <div class="choiceGrid" id="weatherChoices" style="margin-top:8px">
+      <button class="btn" data-weather="soleil">☀️ Soleil</button>
+      <button class="btn" data-weather="nuageux">☁️ Nuageux</button>
+      <button class="btn" data-weather="pluie">🌧️ Pluie</button>
+      <button class="btn" data-weather="brouillard">🌫️ Brouillard</button>
+      <button class="btn" data-weather="neige">❄️ Neige</button>
+    </div>
+    <p class="note">Auto : la météo change toute seule de temps en temps. Manuel : choisis-la ci-dessus. Pluie et neige réduisent l'adhérence, le brouillard réduit la visibilité.</p>
     <h3>Reflets et son</h3>
     <div class="settingRow"><label for="reflectionRange">✨ Reflets</label><input id="reflectionRange" type="range" min="0" max="100" step="1" value="100"><output id="reflectionValue">100 %</output></div>
     <div class="settingRow"><label for="volumeRange">🔊 Volume</label><input id="volumeRange" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue">80 %</output></div>
@@ -269,7 +305,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-8";
+var APP_VERSION="2026.12.12-9";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -346,7 +382,7 @@ const GLASS=[["Clair","#9fc6dd",0.35],["Fumé","#2b3a46",0.72],["Noir","#0d1218"
    repart en Auto et reflets sobres. Et même en v2, on ne démarre
    JAMAIS en Ultra depuis le stockage : Ultra ne s'applique que s'il
    est re-choisi dans la session, le démarrage est toujours sûr. */
-const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberReflections:1,settingsV:2};
+const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberReflections:1,settingsV:2,timeMode:'auto',weatherMode:'auto',weather:'soleil'};
   try{
     const raw2=localStorage.getItem('bmwDrive3dSettingsV2');
     const raw1=localStorage.getItem('bmwDrive3dSettings');
@@ -359,6 +395,10 @@ const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberRefle
         /* v.quality==='ultra' volontairement ignoré au démarrage */
         if(Number.isFinite(v.reflections))
           d.reflections=Math.max(0,Math.min(70,v.reflections));
+        if(['jour','nuit','auto'].includes(v.timeMode))d.timeMode=v.timeMode;
+        if(['auto','manuel'].includes(v.weatherMode))d.weatherMode=v.weatherMode;
+        if(['soleil','nuageux','pluie','brouillard','neige'].includes(v.weather))
+          d.weather=v.weather;
       }
     }
     localStorage.setItem('bmwDrive3dSettingsV2',JSON.stringify(d));
@@ -975,7 +1015,7 @@ function applyLights(){
   headMat.emissiveIntensity=lightsOn?1.7:0.22;
   tailMat.color.setHex(0x8f0a14);tailMat.emissive.setHex(0xd80f22);
   tailMat.emissiveIntensity=lightsOn?0.75:0.30;
-  headlights.forEach(s=>s.intensity=lightsOn?650:0);
+  headlights.forEach(s=>s.intensity=lightsOn?(650+420*(typeof envNight!=='undefined'?envNight:0)):0);
   realMats.head.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xdcecff);mt.emissiveIntensity=lightsOn?1.65:0.28;}});
   realMats.tail.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xd80f22);mt.emissiveIntensity=lightsOn?0.75:0.30;}});
   document.getElementById("btnLights").classList.toggle("active",lightsOn);
@@ -1059,6 +1099,54 @@ function gearTopFrac(gear,maxGear){
     :[0.20,0.31,0.43,0.56,0.70,0.84,0.96,1.12];
   return base[Math.max(0,Math.min(base.length-1,gear-1))];
 }
+
+/* ===== Essence, frein moteur, météo, dégâts (2026.12.12-9) =====
+   Fonctions pures testables en Node. Jauge en % (100 = plein) :
+   consommation douce pour rester fun — un plein dure longtemps en
+   conduite normale, fond de gaz + turbo vide plus vite, le ralenti
+   et l'embrayage au gaz consomment aussi. Électriques : même jauge,
+   c'est la charge batterie, rechargée à la station. */
+function fuelConsumptionRate(o){
+  if(!o||!o.engineOn)return 0;
+  const gas=Math.max(0,Math.min(1,o.gas||0));
+  const rpm=Math.max(0,Math.min(1,o.rpm||0));
+  const speed=Math.max(0,Math.min(1.3,o.speedFrac||0));
+  let rate=0.008;                              /* ralenti */
+  rate+=gas*(0.028+0.085*rpm);                 /* charge + régime */
+  rate+=speed*0.016*gas;                       /* vitesse soutenue */
+  if(o.boosting)rate+=0.075;                   /* turbo : ça boit */
+  if(o.clutch&&gas>0.05)rate+=0.030*gas;       /* gaz dans le vide */
+  if(o.electric)rate*=0.72;                    /* batterie plus économe */
+  return rate;                                 /* % par seconde */
+}
+function fuelPowerFactor(fuel){
+  /* Sous 3 % le moteur tousse, à 0 il cale. */
+  if(fuel<=0)return 0;
+  if(fuel>=3)return 1;
+  return 0.35+0.65*(fuel/3);
+}
+/* Frein moteur : rétrograder ralentit comme en vrai, plus fort sur
+   les rapports courts. Embrayage appuyé ou point mort : presque rien. */
+function engineBrakingDecel(o){
+  if(!o||!o.engineOn)return 0.16;
+  if(o.manual){
+    if(o.clutch||o.gear===0)return 0.05;
+    if(o.gear<0)return 0.4;
+    const maxGear=o.maxGear||8;
+    return 0.65+(maxGear-o.gear)*0.38;  /* 1ère ~3,3 m/s², 8e ~0,65 */
+  }
+  return 0.55; /* auto : frein moteur léger au relâchement */
+}
+function weatherGrip(weather){
+  return {soleil:1,nuageux:0.98,pluie:0.72,brouillard:0.95,neige:0.55}[weather]||1;
+}
+/* Dégât d'un choc selon la vitesse d'impact (m/s) : petit raclage =
+   rien, gros choc = marque nette mais jamais voiture détruite. */
+function damageFromImpact(impactSpeed){
+  const v=Math.abs(impactSpeed||0);
+  if(v<3.5)return 0;
+  return Math.min(0.45,(v-3.5)/38);
+}
 /* Physique des pneus (2026.12.12-8) : contact au sol PAR ROUE.
    Chaque pneu échantillonne la hauteur réelle du sol sous lui
    (route, intersection, trottoir surélevé de 0,18 m, allée, pelouse,
@@ -1083,6 +1171,12 @@ function surfaceAt(x,z,plan){
     return{h:0.06,surface:'road',grip:SURFACE_GRIP.road};
   if(z>445&&z<460&&Math.abs(x)<450)
     return{h:0.18,surface:'plaza',grip:SURFACE_GRIP.plaza}; /* promenade */
+  if(plan&&plan.stations){
+    for(const stn of plan.stations){
+      if(Math.abs(x-stn.x)<=stn.w/2&&Math.abs(z-stn.z)<=stn.d/2)
+        return{h:0.18,surface:'parking',grip:SURFACE_GRIP.parking};
+    }
+  }
   if(plan&&plan.blocks){
     for(const b of plan.blocks){
       if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;
@@ -1180,11 +1274,13 @@ function physicsStep(st,input,dt,params,colliders){
     vf=st.vx*fx0+st.vz*fz0;vr=st.vx*rx0+st.vz*rz0;
   }else{vf=st.vf;vr=st.vr;}
   const engineOn=input.engineOn!==false;
+  const powerFactor=input.powerFactor===undefined?1
+    :Math.max(0,Math.min(1,input.powerFactor));
   const manual=!!input.manual;
   const clutch=manual&&!!input.clutch;
   const maxGear=Math.max(1,P.gearCount||8);
   st.manualGear=Math.max(-1,Math.min(maxGear,st.manualGear));
-  const gasRaw=engineOn?Math.max(0,Math.min(1,input.gas||0)):0;
+  const gasRaw=engineOn?Math.max(0,Math.min(1,input.gas||0))*powerFactor:0;
   const brakeRaw=Math.max(0,Math.min(1,input.brake||0));
   const hand=!!input.hand;
   const steerRaw=Math.max(-1,Math.min(1,input.steer||0));
@@ -1199,7 +1295,7 @@ function physicsStep(st,input,dt,params,colliders){
   }
   if(!st.wheelAngles)st.wheelAngles=[st.wheelAngle||0,st.wheelAngle||0,
     st.wheelAngle||0,st.wheelAngle||0];
-  const surfGrip=tire.grip;
+  const surfGrip=tire.grip*(P.weatherGrip===undefined?1:P.weatherGrip);
   const accelFactor=0.45+0.55*surfGrip;   /* pelouse : ça patine plus */
   const brakeFactor=0.35+0.65*surfGrip;   /* pelouse : freinage plus long */
   let curbDrag=0;
@@ -1268,7 +1364,7 @@ function physicsStep(st,input,dt,params,colliders){
         else if(gear>0){
           const top=P.vmax*gearTopFrac(gear,maxGear);
           rpmTarget=Math.max(0.13,Math.min(1,0.16+0.84*Math.abs(vf)/Math.max(top,1)));
-          if(gasRaw<0.05)rpmTarget=Math.max(0.12,rpmTarget*0.82);
+          if(gasRaw<0.05)rpmTarget=Math.max(0.12,rpmTarget*0.94); /* frein moteur : régime tenu */
         }else rpmTarget=Math.max(0.14,Math.min(0.85,0.16+Math.abs(vf)/9+gasRaw*0.25));
       }
       st.manualRpm+=(rpmTarget-st.manualRpm)*(1-Math.exp(-h*(rpmTarget>st.manualRpm?5.5:3.2)));
@@ -1299,7 +1395,13 @@ function physicsStep(st,input,dt,params,colliders){
     /* Résistances + frein moteur léger (roue libre longue). */
     aLong-=0.00018*vf*Math.abs(vf);
     aLong-=0.15*Math.tanh(vf/0.4);
-    if(gasRaw<0.05&&brakeRaw<0.05)aLong-=((manual?(clutch||st.manualGear===0?0.05:0.85):engineOn?0.38:0.16))*Math.tanh(vf/3);
+    /* Frein moteur : en manuel rapport engagé, rétrograder ralentit
+       franchement (plus fort sur les rapports courts, régime qui
+       monte avec la vitesse dans le rapport) ; embrayage/N = roue
+       libre ; en auto, frein moteur léger au relâchement. */
+    if(gasRaw<0.05&&brakeRaw<0.05&&vf>0.2)
+      aLong-=engineBrakingDecel({engineOn,manual,clutch,
+        gear:st.manualGear,maxGear})*Math.tanh(vf/3);
     if(vf>vmaxEff)aLong-=(vf-vmaxEff)*1.2;
     if(vf<-6.5)aLong+=(-6.5-vf)*2;
     ax=aLong;
@@ -1539,7 +1641,7 @@ function planCity(seed){
   const rand=mulberry32(seed||20261212);
   const plan={roads:CITY_ROADS,blocks:[],buildings:[],colliders:[],
     parked:[],trees:[],palms:[],lamps:[],traffic:[],signs:[],benches:[],
-    houses:[],fences:[],driveways:[]};
+    houses:[],fences:[],driveways:[],stations:[]};
   const addCollider=(x,z,w,d,building)=>{
     plan.colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,
       building:!!building});
@@ -1560,6 +1662,10 @@ function planCity(seed){
        dans lesquels on peut entrer en voiture. */
     else if((i===0&&(j===2||j===5))||(i===7&&(j===2||j===5))||
             (j===0&&(i===2||i===5))||(j===7&&(i===2||i===5)))kind='residential';
+    /* Stations-service (2026.12.12-9) : 4 îlots répartis dans la ville,
+       parvis ouvert de tous côtés, pompes sous auvent, boutique. */
+    else if((i===2&&j===4)||(i===5&&j===2)||(i===4&&j===6)||(i===1&&j===1))
+      kind='station';
     plan.blocks.push({x0,x1,z0,z1,cx,cz,kind,dist});
     if(kind==='park'||kind==='plaza'){
       const n=kind==='park'?46:16;
@@ -1634,6 +1740,24 @@ function planCity(seed){
           Math.floor(rand()*4)*Math.PI/2]);
       continue;
     }
+    if(kind==='station'){
+      const names=['PLEIN MAX','CARBU +','ESSENCE 24','PLEIN +'];
+      const stn={x:cx,z:cz,w:bw,d:bd,
+        name:names[plan.stations.length%names.length],
+        shop:{x:cx,z:z0+12,w:36,d:15},
+        canopy:{x:cx,z:cz+9,w:38,d:22},
+        pumps:[[cx-10,cz+4],[cx-10,cz+14],[cx+10,cz+4],[cx+10,cz+14]]};
+      plan.stations.push(stn);
+      addCollider(stn.shop.x,stn.shop.z,stn.shop.w,stn.shop.d,true);
+      for(const pm of stn.pumps)addCollider(pm[0],pm[1],1.5,2.6,false);
+      for(const px of[-1,1])for(const pz of[-1,1])
+        addCollider(cx+px*(stn.canopy.w/2-1.6),stn.canopy.z+pz*(stn.canopy.d/2-1.6),
+          0.7,0.7,false);
+      addCollider(x0+4,z1-4,0.8,0.8,false); /* mât enseigne */
+      for(let t=0;t<6;t++) /* quelques arbres en bordure, hors parvis */
+        plan.trees.push([x0+4+rand()*(bw-8),z0+3.5]);
+      continue;
+    }
     /* Bâtiments : tours au centre, hauteur qui décroît vers les bords */
     const downtown=dist<205,mid=dist<335;
     const lots=downtown?[[cx,cz,bw,bd]]
@@ -1683,6 +1807,8 @@ function planCity(seed){
           :{x:t,z:off,rot:0,col:Math.floor(rand()*10)};
         if(Math.hypot(car.x-7,car.z-180)<16)continue; /* pas sur le spawn */
         if(plan.houses.some(hh=>Math.hypot(car.x-hh.gateX,car.z-hh.gateZ)<9))continue; /* portails libres */
+        if(plan.stations.some(stn=>Math.abs(car.x-stn.x)<stn.w/2+8&&
+           Math.abs(car.z-stn.z)<stn.d/2+8))continue; /* entrées de station libres */
         plan.parked.push(car);
         addCollider(car.x,car.z,axis==='ns'?2.1:4.9,axis==='ns'?4.9:2.1,false);
       }
@@ -1697,6 +1823,8 @@ function planCity(seed){
         const px=axis==='ns'?off:t,pz=axis==='ns'?t:off;
         if(Math.abs(px)>432||Math.abs(pz)>432)continue;
         if(plan.houses.some(hh=>Math.hypot(px-hh.gateX,pz-hh.gateZ)<5))continue;
+        if(plan.stations.some(stn=>Math.abs(px-stn.x)<stn.w/2+4&&
+           Math.abs(pz-stn.z)<stn.d/2+4))continue;
         const slot=Math.round((t+424)/23)+(sd>0?1:0)+(axis==='ew'?1:0);
         if(road.kind==='boulevard'||road.kind==='avenue'){
           if(slot%2===0)plan.lamps.push([px,pz]);else plan.trees.push([px,pz]);
@@ -1928,6 +2056,11 @@ function canvasTexture(w,h,draw){
   return t;
 }
 let cityPlan=null,colliderIndex=null,waterMat=null,fountainMat=null,cloudMeshRef=null,birdGroup=null;
+/* Références pour le mode nuit / météo (2026.12.12-9) */
+let skyMatRef=null,sunSpriteRef=null,moonSpriteRef=null,starsRef=null;
+let lampHeadMatRef=null,facadeMatsRef=[],storefrontMatRef=null;
+let signGlowMats=[],houseWinMatRef=null,roadMatsRef=null,cloudMatRef=null;
+const stationGlowMats=[];
 let trafficLampMesh=null,trafficData=[],trafficPhase=-1;
 function updateTrafficLights(nowSec){
   if(!trafficLampMesh)return;
@@ -2203,8 +2336,10 @@ function buildCity(){
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;
     return new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:0.6,
       roughness:i<3?0.55:0.85,metalness:i<3?0.08:0.02,roughnessMap:tex,
-      envMapIntensity:i<3?0.22:0.16});
+      envMapIntensity:i<3?0.22:0.16,
+      emissive:0xffc98a,emissiveMap:tex,emissiveIntensity:0});
   });
+  facadeMatsRef=facadeMats;
   const storefrontTex=canvasTexture(512,160,(g,w,h)=>{
     g.fillStyle='#3a3f46';g.fillRect(0,0,w,h);
     const awnings=['#8a4a42','#4a6478','#5a7263','#9a7a4a','#5d5a6e','#4f6e6e'];
@@ -2233,6 +2368,7 @@ function buildCity(){
   });
   storefrontTex.wrapS=storefrontTex.wrapT=THREE.RepeatWrapping;storefrontTex.anisotropy=4;
   const storefrontMat=new THREE.MeshStandardMaterial({map:storefrontTex,roughness:0.45,metalness:0.08,envMapIntensity:0.3,emissive:0xffffff,emissiveMap:storefrontTex,emissiveIntensity:0.05});
+  storefrontMatRef=storefrontMat;
   const groundTex=(base,cols,tileDraw)=>canvasTexture(512,512,(g,w,h)=>{
     g.fillStyle=base;g.fillRect(0,0,w,h);
     speckle(g,w,h,6500,cols,0.22);
@@ -2359,7 +2495,7 @@ function buildCity(){
   addBox(plazaMat,0,0.09,452,900,0.18,14,8); /* promenade du front de mer */
   for(const b of cityPlan.blocks){
     const mat=(b.kind==='park'||b.kind==='residential')?grassMat:b.kind==='plaza'?plazaMat
-      :b.kind==='parking'?parkingMat:pavingMat;
+      :(b.kind==='parking'||b.kind==='station')?parkingMat:pavingMat;
     const tile=b.kind==='parking'?22:8;
     /* dalle surélevée : trottoir + îlot, bordure visible */
     const top=scaleUV(new THREE.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),
@@ -2430,6 +2566,7 @@ function buildCity(){
     ring:new THREE.MeshStandardMaterial({map:roadTexture(20,4,false),roughness:0.88,envMapIntensity:0.18})
   };
   Object.values(roadMats).forEach(mt=>{mt.bumpMap=mt.map;mt.bumpScale=0.3;mt.roughnessMap=mt.map;});
+  roadMatsRef=roadMats;
   for(const road of CITY_ROADS){
     for(const axis of['ns','ew']){
       const mesh=new THREE.Mesh(new THREE.PlaneGeometry(road.w,CITY_SIZE),
@@ -2515,6 +2652,7 @@ function buildCity(){
       });
       signMats[s.text]=new THREE.MeshStandardMaterial({map:tex,roughness:0.6,
         emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.35,side:THREE.DoubleSide});
+      signGlowMats.push(signMats[s.text]);
     }
     const geo=new THREE.PlaneGeometry(10,1.9);
     batchAdd(signMats[s.text],geo,mat4(s.x,6.4,s.z,s.rotY));
@@ -2556,7 +2694,8 @@ function buildCity(){
     const wallMats={},roofMats={};
     const wallMat=c=>wallMats[c]||(wallMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.9}));
     const roofMatH=c=>roofMats[c]||(roofMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.95,flatShading:true}));
-    const winMat=new THREE.MeshStandardMaterial({color:0x22384a,roughness:0.25,metalness:0.2,envMapIntensity:0.4});
+    const winMat=new THREE.MeshStandardMaterial({color:0x22384a,roughness:0.25,metalness:0.2,envMapIntensity:0.4,emissive:0xffc98a,emissiveIntensity:0});
+    houseWinMatRef=winMat;
     const doorMat=new THREE.MeshStandardMaterial({color:0x5a3d28,roughness:0.8});
     const garageMat=new THREE.MeshStandardMaterial({color:0xb8bec5,roughness:0.7,metalness:0.25});
     const fenceMat=new THREE.MeshStandardMaterial({color:0x9a7a56,roughness:0.95});
@@ -2608,6 +2747,63 @@ function buildCity(){
     (cityPlan.fences||[]).forEach((f,i)=>{
       addBox(i%3===0?hedgeMat:fenceMat,f.x,0.66,f.z,f.w,0.95,f.d);
     });
+  }
+  /* ---- Stations-service : parvis, auvent, pompes, boutique, enseigne.
+     Tout est fusionné (batchAdd) ; les enseignes et bandeaux sont
+     émissifs pour rester lisibles la nuit. ---- */
+  {
+    const canopyMat=new THREE.MeshStandardMaterial({color:0xe8edf2,roughness:0.55,metalness:0.15});
+    const bandMat=new THREE.MeshStandardMaterial({color:0x1c69d4,roughness:0.5,
+      emissive:0x1c69d4,emissiveIntensity:0.55});
+    const pumpMat=new THREE.MeshStandardMaterial({color:0xd8dde3,roughness:0.45,metalness:0.3});
+    const pumpScreenMat=new THREE.MeshStandardMaterial({color:0x10202e,roughness:0.3,
+      emissive:0x7fd4ff,emissiveIntensity:0.9});
+    const shopMat=new THREE.MeshStandardMaterial({color:0xcfd6dd,roughness:0.8});
+    const shopGlassMat=new THREE.MeshStandardMaterial({color:0x1d3448,roughness:0.38,
+      metalness:0.15,envMapIntensity:0.25,emissive:0xffd9a0,emissiveIntensity:0.05});
+    stationGlowMats.push(bandMat,pumpScreenMat,shopGlassMat);
+    for(const stn of (cityPlan.stations||[])){
+      /* parvis béton clair par-dessus la dalle */
+      addBox(pavingMat,stn.x,0.195,stn.z,stn.w-3,0.04,stn.d-3,8);
+      /* boutique + vitrine + bandeau */
+      addBox(shopMat,stn.shop.x,0.18+2.6,stn.shop.z,stn.shop.w,5.2,stn.shop.d);
+      addBox(shopGlassMat,stn.shop.x,0.18+1.9,stn.shop.z+stn.shop.d/2+0.08,
+        stn.shop.w-4,3.4,0.16);
+      for(let mx=-3;mx<=3;mx++)
+        addBox(trimMat,stn.shop.x+mx*4.6,0.18+1.9,stn.shop.z+stn.shop.d/2+0.18,0.22,3.4,0.10);
+      addBox(bandMat,stn.shop.x,0.18+5.55,stn.shop.z,stn.shop.w+0.6,0.8,stn.shop.d+0.6);
+      /* auvent : dalle + bandeau bleu émissif + 4 piliers */
+      addBox(canopyMat,stn.canopy.x,6.1,stn.canopy.z,stn.canopy.w,0.55,stn.canopy.d);
+      addBox(bandMat,stn.canopy.x,5.72,stn.canopy.z,stn.canopy.w+0.35,0.42,stn.canopy.d+0.35);
+      for(const px of[-1,1])for(const pz of[-1,1])
+        addBox(trimMat,stn.canopy.x+px*(stn.canopy.w/2-1.6),3.0,
+          stn.canopy.z+pz*(stn.canopy.d/2-1.6),0.55,5.8,0.55);
+      /* îlots + pompes (écran émissif, tuyau suggéré) */
+      for(const pm of stn.pumps){
+        addBox(curbMat,pm[0],0.30,pm[1],2.4,0.24,3.6);
+        addBox(pumpMat,pm[0],1.05,pm[1],0.95,1.5,1.7);
+        addBox(pumpScreenMat,pm[0]-0.52,1.35,pm[1],0.10,0.55,0.9);
+        addBox(pumpScreenMat,pm[0]+0.52,1.35,pm[1],0.10,0.55,0.9);
+        addBox(bandMat,pm[0],1.92,pm[1],1.0,0.24,1.75);
+      }
+      /* mât enseigne fictive au coin, visible de loin, émissif la nuit */
+      const sx=stn.x-stn.w/2+4,sz=stn.z+stn.d/2-4;
+      addBox(trimMat,sx,4.4,sz,0.42,8.8,0.42);
+      const signTex=canvasTexture(512,192,(g,w,h)=>{
+        g.fillStyle='#123a6e';g.fillRect(0,0,w,h);
+        g.strokeStyle='#7db6ff';g.lineWidth=8;g.strokeRect(8,8,w-16,h-16);
+        g.fillStyle='#ffffff';g.textAlign='center';
+        g.font='900 74px system-ui,sans-serif';
+        g.fillText(stn.name,w/2,92);
+        g.font='800 44px system-ui,sans-serif';g.fillStyle='#ffd23e';
+        g.fillText('⛽ 24 h',w/2,152);
+      });
+      const signMat=new THREE.MeshStandardMaterial({map:signTex,roughness:0.55,
+        emissive:0xffffff,emissiveMap:signTex,emissiveIntensity:0.45,
+        side:THREE.DoubleSide});
+      stationGlowMats.push(signMat);
+      batchAdd(signMat,new THREE.PlaneGeometry(9,3.4),mat4(sx,8.2,sz,Math.PI/4));
+    }
   }
   flushBatches(true);
   /* Toits : clim, antennes, châteaux d'eau en instancing */
@@ -2748,8 +2944,9 @@ function buildCity(){
     cityPlan.lamps,(p)=>{const d=lampDir(p);
       dummy.position.set(p[0]+d[0]*1.15,7.35,p[1]+d[1]*1.15);
       dummy.rotation.set(0,d[0]!==0?0:Math.PI/2,0);dummy.scale.set(1,1,1);});
-  const lampHeads=addInstanced(new THREE.SphereGeometry(0.24,8,6),
-    new THREE.MeshStandardMaterial({color:0xfff2cc,emissive:0xffdf9e,emissiveIntensity:2.6}),
+  const lampHeadMat=new THREE.MeshStandardMaterial({color:0xfff2cc,emissive:0xffdf9e,emissiveIntensity:0.35});
+  lampHeadMatRef=lampHeadMat;
+  const lampHeads=addInstanced(new THREE.SphereGeometry(0.24,8,6),lampHeadMat,
     cityPlan.lamps,(p)=>{const d=lampDir(p);
       dummy.position.set(p[0]+d[0]*2.3,7.25,p[1]+d[1]*2.3);
       dummy.rotation.set(0,0,0);dummy.scale.set(1.4,0.7,0.8);},false);
@@ -2845,6 +3042,7 @@ function buildCity(){
         'void main(){float t=normalize(vP).y;vec3 c=t>0.18?mix(mid,top,smoothstep(0.18,0.65,t)):mix(bot,mid,smoothstep(-0.05,0.18,t));'+
         'gl_FragColor=vec4(c,1.0);}'
     }));
+  skyMatRef=sky.material;
   cityGroup.add(sky);
   const sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({
     map:canvasTexture(128,128,(g)=>{
@@ -2856,9 +3054,41 @@ function buildCity(){
     }),transparent:true,depthWrite:false,fog:false}));
   sunSprite.scale.set(130,130,1);sunSprite.position.set(880,470,440);
   sunSprite.material.color=new THREE.Color(1,0.98,0.92);sunSprite.material.opacity=0.75;
+  sunSpriteRef=sunSprite;
   cityGroup.add(sunSprite);
+  /* Lune + étoiles (mode nuit) : sprites/points quasi gratuits */
+  const moonSprite=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:canvasTexture(128,128,(g)=>{
+      g.fillStyle='rgba(238,244,255,1)';
+      g.beginPath();g.arc(64,64,34,0,7);g.fill();
+      g.fillStyle='rgba(190,205,230,.55)';
+      for(const[cx,cy,r]of[[50,52,8],[76,74,6],[62,86,5],[84,46,4]]){
+        g.beginPath();g.arc(cx,cy,r,0,7);g.fill();}
+      const grad=g.createRadialGradient(64,64,30,64,64,64);
+      grad.addColorStop(0,'rgba(210,228,255,.35)');
+      grad.addColorStop(1,'rgba(210,228,255,0)');
+      g.fillStyle=grad;g.fillRect(0,0,128,128);
+    }),transparent:true,depthWrite:false,fog:false,opacity:0}));
+  moonSprite.scale.set(90,90,1);moonSprite.position.set(-820,560,-520);
+  moonSpriteRef=moonSprite;cityGroup.add(moonSprite);
+  {
+    const starPos=new Float32Array(700*3);
+    for(let i=0;i<700;i++){
+      const a=rand()*Math.PI*2,e=0.12+rand()*1.25,r=1180;
+      starPos[i*3]=Math.cos(a)*Math.cos(e)*r;
+      starPos[i*3+1]=Math.sin(e)*r;
+      starPos[i*3+2]=Math.sin(a)*Math.cos(e)*r;
+    }
+    const starGeo=new THREE.BufferGeometry();
+    starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
+    starsRef=new THREE.Points(starGeo,new THREE.PointsMaterial({
+      color:0xdceaff,size:2.1,sizeAttenuation:false,transparent:true,
+      opacity:0,depthWrite:false,fog:false}));
+    starsRef.frustumCulled=false;cityGroup.add(starsRef);
+  }
   const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,
     transparent:true,opacity:0.88,emissive:0xffffff,emissiveIntensity:0.12});
+  cloudMatRef=cloudMat;
   const clouds=[];
   for(let i=0;i<110;i++){
     const a=rand()*Math.PI*2,r=200+rand()*650;
@@ -2940,6 +3170,7 @@ function setupDriveCar(){
     carLength:currentModel.L,
     carWidth:currentModel.W,
     gearCount:soundProfileFor(currentModel.id).gears||8,
+    weatherGrip:(typeof envGrip!=='undefined'?envGrip:1),
     mapLimit:MAP_LIMIT
   };
   /* Pneus : position réelle de chaque roue (FL FR RL RR) pour le
@@ -2955,6 +3186,7 @@ function setupDriveCar(){
     ?driveWheels.map(w=>[w.steer.position.x,w.steer.position.z]):null;
   driveParams.surfacePlan=cityPlan;
   const found=driveWheels.filter(w=>w.found).length;
+  buildDamageFx();
   document.getElementById('hudModel').textContent=currentModel.name+' · v'+APP_VERSION;
   document.getElementById('hudSub').textContent='';
 }
@@ -2964,6 +3196,10 @@ function resetDrive(){
   lastGear=null;
   camHeading=Math.PI/2;susp={pitch:0,roll:0};
   driveState.bodyY=0.06;driveState.bodyVY=0;driveState.tirePitch=0;driveState.tireRoll=0;driveState.tirePrevH=null;driveState.wheelAngles=[0,0,0,0];
+  /* Respawn = dépannage : dégâts réparés, un fond d'essence si à sec */
+  damageState.front=damageState.rear=damageState.left=damageState.right=0;
+  updateDamageFx();
+  if(fuelLevel<25)fuelLevel=25;
   placeCar(0,null);
   const st=driveState;
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
@@ -3400,6 +3636,14 @@ function buildMinimapBase(){
     const p=worldToMap(hh.x-hh.w/2,hh.z-hh.d/2,320);
     g.fillRect(p[0],p[1],Math.max(1.5,hh.w*sc),Math.max(1.5,hh.d*sc));
   }
+  if(cityPlan&&cityPlan.stations)for(const stn of cityPlan.stations){
+    const p=worldToMap(stn.x,stn.z,320);                    /* stations ⛽ */
+    g.fillStyle='#ff8a1e';g.strokeStyle='#fff';g.lineWidth=1.6;
+    g.beginPath();g.arc(p[0],p[1],8.5,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle='#fff';g.font='bold 10px system-ui';
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillText('⛽',p[0],p[1]+0.5);
+  }
   g.fillStyle='rgba(205,212,220,.5)';                      /* bâtiments */
   if(cityPlan)for(const b of cityPlan.buildings){
     if(b.tier)continue;
@@ -3547,11 +3791,10 @@ function enterDrive(){
   if(reflection)reflection.visible=false;
   cityGroup.visible=true;
   doorsOpen=false;applyDoors(true);
-  scene.background=new THREE.Color(0xb9d9ec);
-  scene.fog=new THREE.Fog(0xc7dbe7,300,QUALITY_TIERS[qualityIdx].fogFar);
-  hemi.intensity=0.95;hemi.color.setHex(0xe2f0fa);hemi.groundColor.setHex(0x77705f);
-  sun.color.setHex(0xfff4e0);sun.intensity=2.35;
-  renderer.toneMappingExposure=1.0;
+  ensureWeatherFx();
+  if(fuelLevel<=0)fuelLevel=30;
+  hidePrompt();
+  applyEnvironment(0,true); /* jour/nuit + météo selon les réglages */
   lightsOn=true;applyLights(); /* phares allumés par défaut en jeu (touche L) */
   initAudio();ensureFlames();ensureSmoke();
   const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
@@ -3561,6 +3804,7 @@ function enterDrive(){
   camera.fov=58;camera.near=0.05;camera.far=1900;camera.updateProjectionMatrix();
   setupDriveCar();
   resetDrive();
+  applyEnvironment(0,true);
   engineOn=true;engineCranking=false;manualMode=false;freeYaw=0;freePitch=0.34;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   updateEngineHud();updateManualHud();
@@ -3573,6 +3817,10 @@ function exitDrive(){
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   engineCranking=false;engineOn=true;
   document.body.classList.remove('game');
+  hidePrompt();
+  document.getElementById('wipers').classList.remove('on');
+  if(weatherFx)weatherFx.visible=false;
+  envNight=0;lastLightNight=-1;
   studioGroup.visible=true;
   if(reflection)reflection.visible=true;
   if(cityGroup)cityGroup.visible=false;
@@ -3797,6 +4045,10 @@ function toggleEngine(){
     updateEngineHud();
     return;
   }
+  if(fuelLevel<=0.5){
+    showPrompt('⛽ Réservoir vide : respawne (T) pour un dépannage',4);
+    return;
+  }
   engineCranking=true;
   updateEngineHud();
   starterSound();
@@ -3841,7 +4093,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
 }
 const dashEl=document.getElementById('dash');
 const dashCtx=dashEl.getContext('2d');
-const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,clutch:false};
+const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,clutch:false,fuel:100,electric:false,damage:0};
 function drawDashboard(){
   const g=dashCtx,W=636,H=358;
   const on=engineOn&&!engineCranking,crank=engineCranking;
@@ -3927,16 +4179,33 @@ function drawDashboard(){
   /* jauge turbo */
   g.save();g.globalAlpha=on?1:0.25;
   g.fillStyle='rgba(255,255,255,.14)';
-  g.beginPath();g.roundRect(W/2-52,238,104,11,6);g.fill();
+  g.beginPath();g.roundRect(W/2-52,230,104,11,6);g.fill();
   if(on){
     const grad=g.createLinearGradient(W/2-52,0,W/2+52,0);
     grad.addColorStop(0,'#ff8a1e');grad.addColorStop(1,'#ffd23e');
     g.fillStyle=grad;
-    g.beginPath();g.roundRect(W/2-52,238,104*dashState.boost,11,6);g.fill();
+    g.beginPath();g.roundRect(W/2-52,230,104*dashState.boost,11,6);g.fill();
   }
   g.fillStyle='rgba(255,217,138,.9)';g.font='800 13px system-ui';
-  g.fillText('TURBO',W/2,264);
+  g.fillText('TURBO',W/2,254);
   g.restore();
+  /* jauge carburant / charge batterie */
+  {
+    const fuel=Math.max(0,Math.min(100,dashState.fuel));
+    const reserve=fuel<=15;
+    const blinkR=reserve&&on&&(Math.floor(performance.now()/420)%2===0);
+    g.save();g.globalAlpha=on?1:0.35;
+    g.fillStyle='rgba(255,255,255,.14)';
+    g.beginPath();g.roundRect(W/2-52,268,104,12,6);g.fill();
+    g.fillStyle=blinkR?'#ff4657':fuel<=15?'#ff8a1e':fuel<=30?'#ffd23e':'#37c978';
+    if(fuel>0){g.beginPath();
+      g.roundRect(W/2-52,268,Math.max(7,104*fuel/100),12,6);g.fill();}
+    g.fillStyle=reserve?'#ffb3ba':'rgba(219,231,245,.92)';
+    g.font='800 14px system-ui';g.textAlign='center';
+    g.fillText((dashState.electric?'🔋 ':'⛽ ')+Math.round(fuel)+' %'+
+      (reserve?' RÉSERVE':''),W/2,296);
+    g.restore();
+  }
   /* voyants fonctionnels */
   const blink=crank&&(Math.floor(performance.now()/280)%2===0);
   const lamps=[
@@ -3947,7 +4216,7 @@ function drawDashboard(){
     ['FREIN MAIN','#ff4657',on&&dashState.hand]
   ];
   lamps.forEach((lamp,i)=>{
-    const x=72+i*126,y=318;
+    const x=72+i*126,y=332;
     const lit=lamp[2];
     g.save();g.globalAlpha=lit?1:0.22;
     g.fillStyle=lit?lamp[1]:'rgba(255,255,255,.10)';
@@ -3962,18 +4231,404 @@ function drawDashboard(){
   g.textAlign='center';
 }
 
+/* ===== Environnement : nuit, météo, essence, dégâts (2026.12.12-9) ===== */
+let envNight=0,envClock=0,lastLightNight=-1;
+let currentWeather=SETTINGS.weatherMode==='manuel'?SETTINGS.weather:'soleil';
+let weatherTimer=80,rainAmt=0,snowAmt=0,envGrip=1;
+let fuelLevel=100,refueling=false,reserveWarned=false,fullBeepDone=false;
+const damageState={level:0,front:0,rear:0,left:0,right:0};
+let damageFx=null,damageMats={},mirrorMeshes=[],weatherFx=null;
+const promptEl=document.getElementById('gamePrompt');
+let promptTimer=0;
+function showPrompt(txt,secs){
+  promptEl.textContent=txt;promptEl.hidden=false;promptTimer=secs||3;
+}
+function hidePrompt(){promptEl.hidden=true;promptTimer=0;}
+const _c1=new THREE.Color(),_c2=new THREE.Color(),_c3=new THREE.Color();
+function smooth01(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+function nightTarget(){
+  if(SETTINGS.timeMode==='jour')return 0;
+  if(SETTINGS.timeMode==='nuit')return 1;
+  /* Auto : cycle de 8 minutes, jour puis nuit en douceur */
+  const t=(envClock%480)/480;
+  if(t<0.40)return 0;
+  if(t<0.52)return smooth01((t-0.40)/0.12);
+  if(t<0.88)return 1;
+  return 1-smooth01((t-0.88)/0.12);
+}
+function pickAutoWeather(){
+  const pool=['soleil','soleil','nuageux','nuageux','pluie','brouillard','neige'];
+  let w=currentWeather;
+  while(w===currentWeather)w=pool[Math.floor(Math.random()*pool.length)];
+  currentWeather=w;weatherTimer=75+Math.random()*55;
+  const labels={soleil:'☀️ Le soleil revient',nuageux:'☁️ Le ciel se couvre',
+    pluie:'🌧️ Il commence à pleuvoir',brouillard:'🌫️ Brouillard sur la ville',
+    neige:'❄️ Il neige !'};
+  if(gameMode)showPrompt(labels[w],3.5);
+}
+function ensureWeatherFx(){
+  if(weatherFx)return;
+  weatherFx=new THREE.Group();
+  /* Pluie : segments inclinés recyclés autour de la caméra */
+  const RAIN_N=320;
+  const rainPos=new Float32Array(RAIN_N*6);
+  const rainDrops=[];
+  for(let i=0;i<RAIN_N;i++)rainDrops.push({
+    x:(Math.random()-0.5)*76,y:Math.random()*42,z:(Math.random()-0.5)*76,
+    v:26+Math.random()*14});
+  const rainGeo=new THREE.BufferGeometry();
+  rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+  const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({
+    color:0xd6ecff,transparent:true,opacity:0.8}));
+  rain.frustumCulled=false;rain.visible=false;
+  weatherFx.add(rain);
+  /* Neige : points doux qui dérivent */
+  const SNOW_N=650;
+  const snowPos=new Float32Array(SNOW_N*3);
+  const snowFlakes=[];
+  for(let i=0;i<SNOW_N;i++)snowFlakes.push({
+    x:(Math.random()-0.5)*76,y:Math.random()*42,z:(Math.random()-0.5)*76,
+    v:2.2+Math.random()*2.4,ph:Math.random()*9});
+  const snowGeo=new THREE.BufferGeometry();
+  snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
+  const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({
+    color:0xffffff,size:0.16,transparent:true,opacity:0.9,depthWrite:false}));
+  snow.frustumCulled=false;snow.visible=false;
+  weatherFx.add(snow);
+  weatherFx.userData={rain,rainDrops,rainPos,snow,snowFlakes,snowPos};
+  weatherFx.visible=false;
+  scene.add(weatherFx);
+}
+function updateWeatherFx(dt){
+  if(!weatherFx)return;
+  const u=weatherFx.userData,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
+  weatherFx.visible=gameMode&&(rainAmt>0.03||snowAmt>0.03);
+  if(!weatherFx.visible)return;
+  u.rain.visible=rainAmt>0.03;
+  u.rain.material.opacity=0.82*rainAmt;
+  if(u.rain.visible){
+    u.rainDrops.forEach((d,i)=>{
+      d.y-=d.v*dt;d.x+=3.2*dt;
+      if(d.y<cy-3){d.y=cy+26+Math.random()*14;
+        d.x=cx+(Math.random()-0.5)*76;d.z=cz+(Math.random()-0.5)*76;}
+      if(d.x>cx+40)d.x-=80;
+      const o=i*6;
+      u.rainPos[o]=d.x;u.rainPos[o+1]=d.y;u.rainPos[o+2]=d.z;
+      u.rainPos[o+3]=d.x-0.13;u.rainPos[o+4]=d.y+1.15;u.rainPos[o+5]=d.z;
+    });
+    u.rain.geometry.attributes.position.needsUpdate=true;
+  }
+  u.snow.visible=snowAmt>0.03;
+  u.snow.material.opacity=0.92*snowAmt;
+  if(u.snow.visible){
+    const t=performance.now()/1000;
+    u.snowFlakes.forEach((d,i)=>{
+      d.y-=d.v*dt;d.x+=Math.sin(t*1.4+d.ph)*dt*1.6;
+      if(d.y<cy-3){d.y=cy+24+Math.random()*14;
+        d.x=cx+(Math.random()-0.5)*76;d.z=cz+(Math.random()-0.5)*76;}
+      const o=i*3;
+      u.snowPos[o]=d.x;u.snowPos[o+1]=d.y;u.snowPos[o+2]=d.z;
+    });
+    u.snow.geometry.attributes.position.needsUpdate=true;
+  }
+}
+function applyEnvironment(dt,force){
+  dt=dt||0;
+  if(gameMode)envClock+=dt;
+  const nt=nightTarget();
+  envNight+=(nt-envNight)*(force?1:(dt>0?1-Math.exp(-dt*0.22):0));
+  if(SETTINGS.weatherMode==='manuel')currentWeather=SETTINGS.weather;
+  else if(gameMode&&dt>0){weatherTimer-=dt;if(weatherTimer<=0)pickAutoWeather();}
+  const rainT=currentWeather==='pluie'?1:0;
+  const snowT=currentWeather==='neige'?1:0;
+  const wk=force?1:(dt>0?1-Math.exp(-dt*0.45):0);
+  rainAmt+=(rainT-rainAmt)*wk;
+  snowAmt+=(snowT-snowAmt)*wk;
+  const gripT=weatherGrip(currentWeather);
+  envGrip+=(gripT-envGrip)*(force?1:(dt>0?1-Math.exp(-dt*0.5):0));
+  if(driveParams)driveParams.weatherGrip=envGrip;
+  const n=envNight;
+  /* Ciel : jour clair -> nuit étoilée, teinté par la météo */
+  const top=_c1.setHex(0x7fb6dd).lerp(_c2.setHex(0x050a1c),n);
+  const mid=new THREE.Color(0xb9d9ec).lerp(new THREE.Color(0x0d1830),n);
+  const bot=new THREE.Color(0xd9e6ec).lerp(new THREE.Color(0x182740),n);
+  if(currentWeather==='nuageux'||currentWeather==='pluie'){
+    const grey=currentWeather==='pluie'?0.55:0.38;
+    top.lerp(_c3.setHex(0x5a6672),grey);mid.lerp(_c3.setHex(0x8b98a4),grey);
+    bot.lerp(_c3.setHex(0xa7b2ba),grey);
+  }
+  if(currentWeather==='brouillard'){
+    top.lerp(_c3.setHex(0xaebbc2),0.75);mid.lerp(_c3.setHex(0xc3ced2),0.85);
+    bot.lerp(_c3.setHex(0xd2dbdd),0.85);
+  }
+  if(currentWeather==='neige'){
+    top.lerp(_c3.setHex(0x9fb4c4),0.45);mid.lerp(_c3.setHex(0xd7e2ea),0.5);
+    bot.lerp(_c3.setHex(0xe8eef2),0.5);
+  }
+  if(skyMatRef){
+    skyMatRef.uniforms.top.value.copy(top);
+    skyMatRef.uniforms.mid.value.copy(mid);
+    skyMatRef.uniforms.bot.value.copy(bot);
+  }
+  if(gameMode){
+    scene.background=mid.clone();
+    const baseFar=(typeof QUALITY_TIERS!=='undefined'&&QUALITY_TIERS[qualityIdx])
+      ?QUALITY_TIERS[qualityIdx].fogFar:850;
+    let fogNear=Math.min(300,baseFar*0.35),fogFar=baseFar;
+    if(currentWeather==='brouillard'){fogNear=18;fogFar=230;}
+    else if(currentWeather==='pluie'){fogNear=70;fogFar=Math.min(baseFar,540);}
+    else if(currentWeather==='neige'){fogNear=55;fogFar=Math.min(baseFar,460);}
+    else if(currentWeather==='nuageux'){fogNear=200;fogFar=Math.min(baseFar,780);}
+    if(n>0.5&&currentWeather==='soleil')fogFar=Math.min(baseFar,760);
+    scene.fog=new THREE.Fog(mid.getHex(),fogNear,fogFar);
+    camera.far=Math.max(1600,baseFar+500);camera.updateProjectionMatrix();
+  }
+  hemi.intensity=0.95-0.62*n;
+  hemi.color.setHex(0xe2f0fa).lerp(_c3.setHex(0x8fb0e8),n);
+  hemi.groundColor.setHex(0x77705f).lerp(_c3.setHex(0x1c2432),n);
+  sun.intensity=(2.35-1.85*n)*(currentWeather==='pluie'?0.45:
+    currentWeather==='nuageux'||currentWeather==='brouillard'?0.62:
+    currentWeather==='neige'?0.78:1);
+  sun.color.setHex(0xfff4e0).lerp(_c3.setHex(0xaec8ff),n);
+  rim.intensity=1.1-0.7*n;fill.intensity=18-13*n;
+  renderer.toneMappingExposure=1.0-0.04*n;
+  if(sunSpriteRef)sunSpriteRef.material.opacity=
+    0.75*(1-n)*(currentWeather==='soleil'?1:currentWeather==='neige'?0.3:0.12);
+  if(moonSpriteRef)moonSpriteRef.material.opacity=
+    n*(currentWeather==='brouillard'?0.15:currentWeather==='pluie'?0.3:0.95);
+  if(starsRef)starsRef.material.opacity=
+    n*(currentWeather==='soleil'?0.95:currentWeather==='neige'?0.25:0.08);
+  if(lampHeadMatRef)lampHeadMatRef.emissiveIntensity=0.35+3.4*n;
+  facadeMatsRef.forEach(mt=>mt.emissiveIntensity=0.42*n);
+  if(storefrontMatRef)storefrontMatRef.emissiveIntensity=0.05+0.85*n;
+  signGlowMats.forEach(mt=>mt.emissiveIntensity=0.35+1.1*n);
+  if(houseWinMatRef)houseWinMatRef.emissiveIntensity=1.25*n;
+  stationGlowMats.forEach(mt=>{
+    if(mt.userData.baseGlow===undefined)mt.userData.baseGlow=mt.emissiveIntensity;
+    mt.emissiveIntensity=mt.userData.baseGlow*(1+1.9*n);
+  });
+  if(roadMatsRef)Object.values(roadMatsRef).forEach(mt=>{
+    mt.roughness=0.88-0.56*rainAmt+0.04*snowAmt;
+    mt.envMapIntensity=0.18+0.62*rainAmt;
+    const shade=1-0.30*rainAmt+0.16*snowAmt;
+    mt.color.setRGB(shade,shade,shade*(1+0.05*snowAmt));
+  });
+  if(cloudMatRef){
+    cloudMatRef.color.setHex(0xffffff)
+      .lerp(_c3.setHex(currentWeather==='pluie'?0x6a7682:0xb9c2ca),
+        currentWeather==='soleil'?0:0.8)
+      .lerp(_c3.setHex(0x2a3648),n*0.85);
+    cloudMatRef.opacity=currentWeather==='soleil'?0.82:0.96;
+    cloudMatRef.emissiveIntensity=0.12*(1-n);
+  }
+  if(waterMat)waterMat.color.setHex(0x9fd4ee).lerp(_c3.setHex(0x1c3a58),n);
+  document.getElementById('wipers').classList.toggle('on',
+    gameMode&&rainAmt>0.4);
+  if(Math.abs(envNight-lastLightNight)>0.05){
+    lastLightNight=envNight;applyLights();
+  }
+  updateWeatherFx(dt);
+}
+/* ---- Dégâts visuels légers : marques fines collées à la carrosserie
+   (rayures sombres, vitre fissurée), rétros repliés si identifiables.
+   Aucun bloc ajouté, les modèles GLB ne sont pas déformés. ---- */
+function buildDamageFx(){
+  if(damageFx&&damageFx.parent)damageFx.parent.remove(damageFx);
+  damageFx=new THREE.Group();damageMats={};mirrorMeshes=[];
+  const scratchTex=canvasTexture(256,128,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    const base=g.createRadialGradient(w/2,h/2,8,w/2,h/2,w*0.52);
+    base.addColorStop(0,'rgba(14,14,18,.42)');base.addColorStop(1,'rgba(14,14,18,0)');
+    g.fillStyle=base;g.fillRect(0,0,w,h);
+    for(let i=0;i<110;i++){
+      const x=Math.random()*w,y=h*0.2+Math.random()*h*0.65;
+      const len=18+Math.random()*90,a=(Math.random()-0.5)*0.7;
+      g.strokeStyle=Math.random()<0.65?'rgba(12,12,16,.95)':'rgba(225,230,236,.9)';
+      g.lineWidth=1.8+Math.random()*5.5;
+      g.beginPath();g.moveTo(x,y);
+      g.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);g.stroke();
+    }
+    for(let i=0;i<26;i++){
+      const x=Math.random()*w,y=Math.random()*h,r=6+Math.random()*26;
+      const gr=g.createRadialGradient(x,y,1,x,y,r);
+      gr.addColorStop(0,'rgba(12,12,15,.78)');gr.addColorStop(1,'rgba(15,15,18,0)');
+      g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    }
+  });
+  const crackTex=canvasTexture(256,160,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    const cx=w*0.62,cy=h*0.45;
+    g.strokeStyle='rgba(235,245,255,.92)';
+    for(let i=0;i<15;i++){
+      const a=i/15*Math.PI*2+Math.random()*0.3;
+      let x=cx,y=cy;g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);
+      for(let k=0;k<4;k++){x+=Math.cos(a)*(16+Math.random()*22);
+        y+=Math.sin(a)*(11+Math.random()*15);g.lineTo(x,y);}
+      g.stroke();
+    }
+    for(const r of[18,36,58,84]){
+      g.lineWidth=1.2;g.beginPath();
+      g.arc(cx,cy,r,Math.random()*2,Math.random()*2+3.6);g.stroke();
+    }
+  });
+  const L=currentModel.L,W=currentModel.W,H=currentModel.H;
+  const mk=(zone,geo,x,y,z,ry)=>{
+    const mat=new THREE.MeshBasicMaterial({map:scratchTex,transparent:true,
+      opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+    const mesh=new THREE.Mesh(geo,mat);
+    mesh.position.set(x,y,z);mesh.rotation.y=ry;mesh.renderOrder=3;
+    damageFx.add(mesh);damageMats[zone]=mat;
+  };
+  mk('front',new THREE.PlaneGeometry(W*0.74,0.52),L/2+0.11,0.58,0,Math.PI/2);
+  mk('rear',new THREE.PlaneGeometry(W*0.74,0.52),-L/2-0.11,0.62,0,-Math.PI/2);
+  mk('left',new THREE.PlaneGeometry(L*0.62,0.5),-L*0.02,0.62,-W/2-0.10,Math.PI);
+  mk('right',new THREE.PlaneGeometry(L*0.62,0.5),-L*0.02,0.62,W/2+0.10,0);
+  const crackMat=new THREE.MeshBasicMaterial({map:crackTex,transparent:true,
+    opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,
+    side:THREE.DoubleSide});
+  const crackGeo=new THREE.PlaneGeometry(W*0.66,H*0.36);
+  crackGeo.rotateY(Math.PI/2);
+  const crack=new THREE.Mesh(crackGeo,crackMat);
+  crack.position.set(L*0.175,H*0.90,0);crack.rotation.z=-0.72;crack.renderOrder=4;
+  damageFx.add(crack);damageMats.crack=crackMat;
+  /* Rétros identifiables par nom : ils se replient en cas de choc latéral */
+  try{
+    car.updateMatrixWorld(true);
+    const inv=new THREE.Matrix4().copy(car.matrixWorld).invert();
+    car.traverse(o=>{
+      if(!o.isMesh||!/mirror|retro|spiegel/i.test(o.name||''))return;
+      const box=new THREE.Box3().setFromObject(o);
+      const c=box.getCenter(new THREE.Vector3()).applyMatrix4(inv);
+      if(Math.abs(c.z)>W*0.34&&c.y>0.65&&Math.abs(c.x)<L*0.34)
+        mirrorMeshes.push({mesh:o,rotY:o.rotation.y,side:c.z>0?1:-1});
+    });
+  }catch(e){mirrorMeshes=[];}
+  car.add(damageFx);
+  updateDamageFx();
+}
+function updateDamageFx(){
+  damageState.level=Math.max(damageState.front,damageState.rear,
+    damageState.left,damageState.right);
+  if(!damageFx)return;
+  for(const zone of['front','rear','left','right'])
+    if(damageMats[zone])damageMats[zone].opacity=
+      Math.min(1,damageState[zone]*1.55);
+  if(damageMats.crack)damageMats.crack.opacity=
+    damageState.level>0.16?Math.min(0.95,(damageState.level-0.16)*1.7):0;
+  mirrorMeshes.forEach(mm=>{
+    const zone=mm.side>0?damageState.right:damageState.left;
+    mm.mesh.rotation.y=mm.rotY+mm.side*Math.min(1,zone*1.6)*0.85;
+  });
+}
+function addDamage(impactSpeed,zone){
+  const d=damageFromImpact(impactSpeed);
+  if(d<=0)return 0;
+  if(damageState[zone]===undefined)zone='front';
+  damageState[zone]=Math.min(1,damageState[zone]+d);
+  updateDamageFx();
+  if(d>0.10)showPrompt('💥 Choc ! Dégâts '+
+    {front:'à l’avant',rear:'à l’arrière',left:'côté gauche',right:'côté droit'}[zone]+
+    ' — réparation à la station ⛽',3.2);
+  return d;
+}
+function repairDamage(amount){
+  for(const zone of['front','rear','left','right'])
+    damageState[zone]=Math.max(0,damageState[zone]-amount);
+  updateDamageFx();
+}
+/* ---- Essence / charge + ravitaillement à la station ---- */
+function nearestStation(st){
+  if(!cityPlan||!cityPlan.stations)return null;
+  let best=null,bd=1e9;
+  for(const stn of cityPlan.stations){
+    const d=Math.hypot(st.x-stn.canopy.x,st.z-stn.canopy.z);
+    if(d<bd){bd=d;best=stn;}
+  }
+  return best?{station:best,dist:bd}:null;
+}
+function refuelBeep(){
+  initAudio();
+  if(!audioCtx||!audioNodes||!soundOn)return;
+  const t=audioCtx.currentTime;
+  [880,1318].forEach((fr,i)=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.value=fr;
+    g.gain.setValueAtTime(0.0001,t+i*0.14);
+    g.gain.exponentialRampToValueAtTime(0.07,t+i*0.14+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.14+0.22);
+    o.connect(g);g.connect(audioNodes.master);
+    o.start(t+i*0.14);o.stop(t+i*0.14+0.25);
+  });
+}
+function updateFuel(dt,phys,rpmShow){
+  const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
+  const icon=electric?'🔋':'⛽';
+  const engRunning=engineOn&&!engineCranking;
+  if(engRunning&&fuelLevel>0){
+    fuelLevel=Math.max(0,fuelLevel-fuelConsumptionRate({
+      engineOn:true,gas:input.gas?1:0,rpm:rpmShow,
+      speedFrac:Math.abs(phys.vf)/driveParams.vmax,
+      boosting:phys.boosting,clutch:!!phys.clutch,electric})*dt);
+    if(fuelLevel<=15&&!reserveWarned){
+      reserveWarned=true;
+      showPrompt(icon+' Réserve '+(electric?'de batterie':'d’essence')+
+        ' ! Va à une station (icône orange sur la carte)',4.5);
+    }
+    if(fuelLevel>22)reserveWarned=false;
+    if(fuelLevel<=0){
+      engineOn=false;engineCranking=false;lastGear=null;
+      updateEngineHud();
+      showPrompt(icon+' Panne '+(electric?'de batterie':'d’essence')+
+        ' ! Respawne (T) pour un dépannage, ou pousse jusqu’à une station',6);
+      noiseBurst({dur:0.4,f0:380,f1:60,type:'lowpass',q:0.7,gain:0.12,brown:true});
+    }
+  }
+  /* Ravitaillement : arrêté sous l'auvent, la jauge remonte et les
+     dégâts se réparent. Pas de touche à chercher, c'est automatique. */
+  const near=nearestStation(driveState);
+  const stopped=Math.abs(phys.vf)<0.6;
+  refueling=false;
+  if(near&&near.dist<17&&stopped){
+    refueling=true;
+    const wasFull=fuelLevel>=99.5;
+    if(!wasFull){
+      fuelLevel=Math.min(100,fuelLevel+11*dt);
+      showPrompt(icon+' '+(electric?'Charge':'Plein')+' en cours… '+
+        Math.round(fuelLevel)+' %',0.6);
+      if(fuelLevel>=99.5&&!fullBeepDone){fullBeepDone=true;refuelBeep();}
+    }
+    if(damageState.level>0.01){
+      repairDamage(0.14*dt);
+      if(wasFull)showPrompt('🔧 Réparation en cours…',0.6);
+    }else if(wasFull&&promptTimer<=0){
+      showPrompt(icon+' Plein fait, voiture réparée. Bonne route !',2.6);
+    }
+    if(fuelLevel>22)reserveWarned=false;
+  }else{
+    fullBeepDone=fuelLevel>=99.5;
+    if(near&&near.dist<24&&!stopped&&promptTimer<=0)
+      showPrompt(icon+' Station '+near.station.name+
+        ' : arrête-toi sous l’auvent pour faire le plein',2.4);
+  }
+  dashState.fuel=fuelLevel;dashState.electric=electric;
+  dashState.damage=damageState.level;
+  if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}
+}
+
 const speedVal=document.getElementById('speedVal');
 const gearVal=document.getElementById('gearVal');
 const vignetteEl=document.getElementById('vignette');
-let shownSpeed=-1,shownGear='',camFov=58,prevHit=false,minimapTimer=1,dashTimer=1;
+let shownSpeed=-1,shownGear='',camFov=58,prevHit=false,minimapTimer=1,dashTimer=1,prevSpeedAbs=0;
 function updateGame(dt){
   const st=driveState;
+  applyEnvironment(dt); /* nuit, météo, adhérence, essuie-glaces */
   const engRunning=engineOn&&!engineCranking;
   const phys=physicsStep(st,{
     gas:input.gas,brake:input.brake,hand:input.hand,
     boost:!manualMode&&input.boost,manual:manualMode,
     clutch:manualMode&&input.boost,
     engineOn:engRunning,
+    powerFactor:fuelPowerFactor(fuelLevel),
     steer:(input.left?1:0)-(input.right?1:0)
   },dt,driveParams,colliderIndex||colliders);
   /* Garde-fou : une position non finie (NaN) rendrait la caméra NaN et
@@ -3982,9 +4637,14 @@ function updateGame(dt){
      !Number.isFinite(st.heading)||!Number.isFinite(phys.vf)){
     resetDrive();drawMinimap();return;
   }
-  if(phys.hit&&!prevHit&&Math.abs(phys.vf)>2.5)
-    thud(0.14+Math.abs(phys.vf)*0.016);
+  if(phys.hit&&!prevHit&&prevSpeedAbs>2.5){
+    thud(0.14+prevSpeedAbs*0.016);
+    const zone=Math.abs(phys.vr)>Math.abs(phys.vf)*0.85
+      ?(phys.vr>0?'right':'left'):(phys.vf>=0?'front':'rear');
+    addDamage(prevSpeedAbs,zone);
+  }
   prevHit=phys.hit;
+  prevSpeedAbs=Math.abs(phys.vf);
   /* Amortisseurs : plongée, roulis, petits rebonds */
   const k=1-Math.exp(-dt*7);
   const pitchT=Math.max(-0.10,Math.min(0.11,
@@ -4081,6 +4741,7 @@ function updateGame(dt){
   const slip=Math.max(phys.slip||0,
     Math.max(0,Math.min(1,(Math.abs(phys.vr)-2.0)/8.5)))
     +((input.hand&&Math.abs(phys.vf)>7)?0.30:0);
+  updateFuel(dt,phys,rpmShow);
   updateAudio(rpmShow,load,phys.boosting,electric,Math.min(1,speedFrac),
     {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
      engineOn:engRunning});
@@ -4279,7 +4940,7 @@ function applyQuality(idx){
     if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
   }
   if(gameMode){
-    scene.fog=new THREE.Fog(0xc7dbe7,Math.min(300,q.fogFar*0.3),q.fogFar);
+    applyEnvironment(0); /* brouillard selon heure + météo + qualité */
     camera.far=Math.max(1600,q.fogFar+500);camera.updateProjectionMatrix();
     const e=q.shadowExtent;
     Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e});
@@ -4312,6 +4973,15 @@ function refreshSettingsUI(){
   reflectionValue.textContent=Math.round(SETTINGS.reflections)+' %';
   volumeRange.value=SETTINGS.volume;
   volumeValue.textContent=Math.round(SETTINGS.volume)+' %';
+  document.querySelectorAll('#timeChoices .btn').forEach(b=>
+    b.classList.toggle('active',b.dataset.time===SETTINGS.timeMode));
+  document.querySelectorAll('#weatherModeChoices .btn').forEach(b=>
+    b.classList.toggle('active',b.dataset.weathermode===SETTINGS.weatherMode));
+  document.querySelectorAll('#weatherChoices .btn').forEach(b=>{
+    b.classList.toggle('active',b.dataset.weather===SETTINGS.weather);
+    b.disabled=SETTINGS.weatherMode!=='manuel';
+    b.style.opacity=SETTINGS.weatherMode!=='manuel'?'0.45':'';
+  });
 }
 function openSettings(){refreshSettingsUI();settingsEl.hidden=false;}
 function closeSettings(){settingsEl.hidden=true;}
@@ -4327,6 +4997,29 @@ document.querySelectorAll('#qualityChoices .btn').forEach(b=>{
         ||(navigator.deviceMemory&&navigator.deviceMemory<=3)?3:2;
       applyQuality(qualityIdx);
     }else applyQuality(qualityIndexById(SETTINGS.quality));
+  };
+});
+document.querySelectorAll('#timeChoices .btn').forEach(b=>{
+  b.onclick=()=>{
+    SETTINGS.timeMode=b.dataset.time;saveSettings();refreshSettingsUI();
+    if(gameMode)applyEnvironment(0,true);
+  };
+});
+document.querySelectorAll('#weatherModeChoices .btn').forEach(b=>{
+  b.onclick=()=>{
+    SETTINGS.weatherMode=b.dataset.weathermode;saveSettings();refreshSettingsUI();
+    if(SETTINGS.weatherMode==='manuel')currentWeather=SETTINGS.weather;
+    else weatherTimer=Math.min(weatherTimer,20);
+    if(gameMode)applyEnvironment(0,true);
+  };
+});
+document.querySelectorAll('#weatherChoices .btn').forEach(b=>{
+  b.onclick=()=>{
+    SETTINGS.weather=b.dataset.weather;
+    SETTINGS.weatherMode='manuel';
+    currentWeather=SETTINGS.weather;
+    saveSettings();refreshSettingsUI();
+    if(gameMode)applyEnvironment(0,true);
   };
 });
 reflectionRange.addEventListener('input',()=>{
