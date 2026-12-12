@@ -81,7 +81,7 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
 - 🔄 **Rotation libre** tactile ou souris, zoom pincement/molette, rotation automatique
 - 📷 **Vues prédéfinies** : 3/4 avant, avant, profil, arrière, dessus, intérieur
 - 💡 **Phares et feux arrière d'origine allumables** (émission douce,
-  stop plus net au freinage, éclairage de la route sans faisceau visible)
+  stop rouge franc au freinage sur la petite partie rouge d'origine, éclairage de la route sans faisceau visible)
 - 🚪 **Portes ouvrantes** animées sur la version stylisée de secours
 - 📸 **Photo PNG** du rendu à télécharger
 - 🏁 Studio propre : podium, anneau lumineux, ombres, reflets sobres
@@ -181,14 +181,29 @@ En jeu, tu as aussi :
   (+32 % d'accélération, vitesse max +12 %, flammes aux échappements,
   champ de vision légèrement élargi). La jauge se vide en ~5 s et se
   recharge en ~8 s
-- 🗺️ **Minimap** en haut à gauche : routes, bâtiments et ta position en direct
+- 🎛️ **Combiné d'instruments** en bas à droite, style sobre sans logo :
+  cadran de vitesse à aiguille + **km/h numérique**, compte-tours,
+  rapport, jauge turbo et **voyants fonctionnels** (moteur, phares,
+  turbo, frein à main). **Moteur éteint = combiné éteint** : aiguilles
+  au repos, aucune indication de vitesse ni de rapport, comme un vrai
+  tableau de bord. Compact sur mobile, au-dessus des pédales tactiles
+- 🗺️ **Minimap ronde** en haut à gauche, plus petite : elle **tourne avec la voiture** (flèche fixe vers le haut), lettres **N / E / S / O** sur les côtés qui tournent avec la carte, **zoomée à faible vitesse et dézoomée quand tu accélères**
 - 🛞 **Conduite arcade simple et cohérente** : un seul modèle facile à
   comprendre — accélération franche (M4 Competition : 0-100 en ~3,4 s
   en simulation), freinage fort et stable (100→0 en ~26 m, 180→0 en
   ~83 m), direction efficace à toutes les vitesses avec diminution
   douce, adhérence unique, frein moteur léger (roue libre 100→87 km/h
   en 5 s), vitesse max égale à celle de la fiche, drift au frein à
-  main contrôlable et récupérable, marche arrière limitée à ~20 km/h,
+  main contrôlable et récupérable, marche arrière limitée à ~20 km/h.
+  Version 2026.12.12-6 : **adhérence latérale relevée et virages plus
+  francs** (cap gagné en 1 s plein braquage en simulation : ~41° à
+  50 km/h, ~36° à 100, ~32° à 150, presque sans crabe), et **feux
+  stop** : la petite partie rouge d'origine des feux arrière s'allume
+  en rouge franc dès que tu freines, même à l'arrêt (rien d'ajouté sur
+  la carrosserie ; sur les modèles où phares et feux arrière sont
+  fusionnés en un seul mesh, les triangles arrière existants sont
+  séparés des triangles avant pour les allumer séparément). Seul le
+  XM (modèle en un seul bloc texturé) n'a aucun feu identifiable,
   immobilité parfaite à l'arrêt, collisions en 2 cercles (avant +
   arrière) à la taille de la voiture. Les SUV sont un peu moins vifs,
   les électriques ont le couple immédiat. Pas un simulateur : une
@@ -202,8 +217,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-5`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-4`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-6`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-6`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux

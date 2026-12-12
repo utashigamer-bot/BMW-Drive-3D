@@ -44,8 +44,8 @@
   body.game header,body.game #models,body.game #spec,body.game #panel{display:none}
   #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
   body.game #hud{display:block}
-  #hud .top{pointer-events:none;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 14px 192px;background:linear-gradient(180deg,rgba(5,10,18,.45),transparent)}
-  #minimap{pointer-events:none;position:absolute;top:14px;left:16px;width:160px;height:160px;border-radius:14px;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 4px 18px rgba(0,0,0,.45);background:#20262e}
+  #hud .top{pointer-events:none;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 14px 164px;background:linear-gradient(180deg,rgba(5,10,18,.45),transparent)}
+  #minimap{pointer-events:none;position:absolute;top:14px;left:16px;width:132px;height:132px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 4px 18px rgba(0,0,0,.45);background:#20262e}
   #vignette{position:absolute;inset:0;pointer-events:none;opacity:.10;background:radial-gradient(ellipse at center,transparent 72%,rgba(4,8,16,.18) 100%);transition:opacity .25s}
   #gearRow{font-size:15px;font-weight:800;color:#dbe7f5}
   #gearRow b{font-size:22px;color:#fff}
@@ -66,9 +66,10 @@
   #hud .btn{padding:7px 10px;font-size:12.5px;white-space:nowrap}
   @media(max-width:1180px){#btnSound,#btnCam,#btnRespawn{display:none}#hud .btns{max-width:calc(100vw - 230px)}}
   #hud .btn{background:rgba(10,16,28,.72)}
-  #speedo{pointer-events:none;position:absolute;right:18px;bottom:16px;text-align:right;text-shadow:0 2px 10px rgba(0,0,0,.55)}
-  #speedVal{font-size:56px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
-  #speedo .unit{font-size:14px;font-weight:700;color:#dbe7f5}
+  /* Combiné d'instruments bas-droite : cadrans + numérique + voyants */
+  #speedo{pointer-events:none;position:absolute;right:16px;bottom:14px;width:318px;height:179px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.5))}
+  #dash{width:100%;height:100%;display:block}
+  .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   #hints{pointer-events:none;position:absolute;left:16px;bottom:16px;max-width:min(520px,calc(100vw - 260px));font-size:12px;color:#e6eef8;background:rgba(10,16,28,.48);border-radius:10px;padding:7px 10px;line-height:1.45}
   #touch{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:0 14px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
   #touch .side{display:flex;gap:12px;align-items:flex-end}
@@ -79,10 +80,10 @@
   @media(hover:none){
     body.game #touch{display:flex}
     #hints{display:none}
-    #speedo{bottom:auto;top:78px;right:16px}
-    #speedVal{font-size:42px}
-    #minimap{width:104px;height:104px;top:10px;left:10px}
-    #hud .top{padding:10px 10px 10px 126px}
+    /* mobile : combiné compact au-dessus des pédales tactiles */
+    #speedo{bottom:122px;right:10px;width:224px;height:126px}
+    #minimap{width:92px;height:92px;top:10px;left:10px}
+    #hud .top{padding:10px 10px 10px 112px}
     #hudSub{display:none}
     #rpmBar,#boostWrap{width:110px}
   }
@@ -103,13 +104,12 @@
   /* HUD jeu en fenêtre étroite / portrait : rien ne se chevauche,
      boutons empilés proprement à droite, minimap lisible. */
   @media(max-width:760px){
-    #minimap{width:96px;height:96px;top:10px;left:10px}
-    #hud .top{padding:10px 10px 10px 116px;gap:6px}
+    #minimap{width:84px;height:84px;top:10px;left:10px}
+    #hud .top{padding:10px 10px 10px 104px;gap:6px}
     #hudModel{font-size:13.5px;line-height:1.25;max-width:34vw}
     #hud .btns{max-width:56vw;gap:5px}
     #hud .btn{padding:6px 8px;font-size:11.5px}
-    #speedo{top:152px;right:12px;bottom:auto}
-    #speedVal{font-size:38px}
+    #speedo{bottom:112px;right:8px;width:206px;height:116px}
     #rpmBar,#boostWrap{width:104px}
     #hints{display:none}
     #touch{padding:0 8px calc(12px + env(safe-area-inset-bottom))}
@@ -153,7 +153,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-5</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-6</span></p>
 </header>
 <nav id="models" aria-label="Modèles"></nav>
 <section id="spec" aria-live="polite"></section>
@@ -191,11 +191,10 @@
   </div>
   <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo · <b>Espace</b> frein à main (drift) · <b>C</b>/<b>1-4</b> caméras · <b>B</b> regarder derrière · <b>H</b> klaxon · <b>E</b> moteur · <b>L</b> phares · <b>R</b> respawn · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
   <div id="pauseOverlay" hidden><h2>⏸ Pause</h2><p>Appuie sur P ou clique pour reprendre la route.</p><button id="btnResume">▶ Reprendre</button></div>
-  <div id="speedo"><span id="speedVal">0</span> <span class="unit">km/h</span>
-    <div id="gearRow">Rapport <b id="gearVal">N</b></div>
-    <div id="rpmBar"><div id="rpmFill"></div></div>
-    <div id="engineState">🟢 Moteur allumé (E pour éteindre)</div>
-    <div id="boostWrap"><span class="lab2">🔥 TURBO (Shift)</span><div id="boostBar"><div id="boostFill"></div></div></div>
+  <div id="speedo" aria-label="Combiné d'instruments">
+    <canvas id="dash" width="636" height="358"></canvas>
+    <span class="srOnly"><span id="speedVal">0</span> km/h, rapport <span id="gearVal">N</span></span>
+    <div id="engineState" class="srOnly">Moteur allumé</div>
   </div>
   <div id="touch">
     <div class="side">
@@ -216,7 +215,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-5. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-6. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -243,7 +242,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-5";
+var APP_VERSION="2026.12.12-6";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -750,12 +749,86 @@ function normalizeReal(group,m){
    seul mesh de feu pour ne jamais teinter le reste de la carrosserie.
    Rien n'est ajouté sur la voiture : si aucun feu n'est identifiable
    (ex. modèle en un seul mesh texturé), on ne met rien. */
+function splitMergedLightMeshes(outer,m){
+  /* Certains modèles fusionnent phares avant et feux arrière dans UN
+     seul mesh « lights » qui traverse toute la voiture : impossible
+     de l'allumer d'une seule couleur. On sépare alors ses triangles
+     EXISTANTS en trois sous-meshes (arrière / milieu / avant) selon
+     leur position, sans ajouter ni déplacer aucune géométrie. */
+  outer.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(outer.matrixWorld).invert();
+  const todo=[];
+  outer.traverse(o=>{
+    if(!o.isMesh||!o.visible||!o.geometry||o.isSkinnedMesh)return;
+    if(Array.isArray(o.material)||!o.material)return;
+    if(o.geometry.attributes.skinIndex||o.geometry.attributes.skinWeight)return;
+    if(o.geometry.morphAttributes&&Object.keys(o.geometry.morphAttributes).length)return;
+    const name=((o.name||'')+' '+(o.material.name||'')).toLowerCase();
+    if(!/light|lamp|lens|led/.test(name))return;
+    o.geometry.computeBoundingBox();
+    if(!o.geometry.boundingBox)return;
+    const box=o.geometry.boundingBox.clone().applyMatrix4(
+      new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    const size=box.getSize(new THREE.Vector3());
+    if(size.x>m.L*0.75&&size.y<0.95&&size.z<m.W*1.25)todo.push(o);
+  });
+  for(const o of todo){
+    const geo=dequantizeGeometry(o.geometry);
+    const pos=geo.attributes.position;
+    const idx=geo.index?geo.index.array:null;
+    const triCount=Math.floor((idx?idx.length:pos.count)/3);
+    const mat4=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+    const v=new THREE.Vector3();
+    const buckets=[[],[],[]]; /* arrière, milieu, avant */
+    const widths=[0,0,0];
+    for(let t=0;t<triCount;t++){
+      let cx=0,cz=0;
+      for(let k=0;k<3;k++){
+        const vi=idx?idx[t*3+k]:t*3+k;
+        v.set(pos.getX(vi),pos.getY(vi),pos.getZ(vi)).applyMatrix4(mat4);
+        cx+=v.x/3;cz+=v.z/3;
+      }
+      const b=cx<-m.L*0.34?0:(cx>m.L*0.34?2:1);
+      buckets[b].push(t);
+      widths[b]=Math.max(widths[b],Math.abs(cz)*2);
+    }
+    /* On ne sépare que si l'arrière ET l'avant sont de vrais feux
+       (assez de triangles, assez larges), pas des miettes. */
+    if(buckets[0].length<20||buckets[2].length<20||
+       widths[0]<0.45||widths[2]<0.45)continue;
+    const parent=o.parent;if(!parent)continue;
+    const suffix=[' rearlight-split',' midlight-split',' headlight-split'];
+    buckets.forEach((tris,b)=>{
+      if(!tris.length)return;
+      const g2=new THREE.BufferGeometry();
+      for(const attrName in geo.attributes){
+        const attr=geo.attributes[attrName],itemSize=attr.itemSize;
+        const arr=new Float32Array(tris.length*3*itemSize);
+        let w=0;
+        for(const t of tris)for(let k=0;k<3;k++){
+          const vi=idx?idx[t*3+k]:t*3+k;
+          for(let c=0;c<itemSize;c++)arr[w++]=attr.array[vi*itemSize+c];
+        }
+        g2.setAttribute(attrName,new THREE.BufferAttribute(arr,itemSize));
+      }
+      const mesh=new THREE.Mesh(g2,o.material);
+      mesh.name=(o.name||'lights')+suffix[b];
+      mesh.position.copy(o.position);mesh.quaternion.copy(o.quaternion);
+      mesh.scale.copy(o.scale);mesh.castShadow=o.castShadow;
+      mesh.receiveShadow=o.receiveShadow;
+      parent.add(mesh);
+    });
+    parent.remove(o);
+  }
+  outer.updateMatrixWorld(true);
+}
 function identifyRealLights(outer,m,mats){
+  splitMergedLightMeshes(outer,m);
   outer.updateMatrixWorld(true);
   const inv=new THREE.Matrix4().copy(outer.matrixWorld).invert();
   const clones={head:new Map(),tail:new Map()};
   const counts={head:0,tail:0};
-  const exclude=/tire|tyre|wheel|rim|hub|disc|caliper|calliper|arch|fender|bumper|diffuser|exhaust|grille|kidney|mirror|windshield|body|paint|door|hood|bonnet|boot|trunk|roof|seat|interior|steering|plate|spoiler|skirt|trim|chrome|badge|logo|emblem|sensor|camera|radar/;
+  const exclude=/tire|tyre|wheel|rim|hub|disc|caliper|calliper|arch|fender|bumper|diffuser|exhaust|grille|kidney|mirror|windshield|body|paint|door|hood|bonnet|boot|trunk|tailgate|roof|seat|interior|steering|plate|spoiler|skirt|trim|chrome|badge|logo|emblem|sensor|camera|radar/;
   outer.traverse(o=>{
     if(!o.isMesh||!o.visible||!o.geometry)return;
     o.geometry.computeBoundingBox();
@@ -764,7 +837,7 @@ function identifyRealLights(outer,m,mats){
       new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
     const size=box.getSize(new THREE.Vector3());
     const center=box.getCenter(new THREE.Vector3());
-    if(size.x>1.25||size.y>0.65||size.z>m.W*1.03)return;
+    if(size.x>1.25||size.y>0.65||size.z>m.W*1.18)return;
     if(center.y<0.26||center.y>m.H*0.90)return;
     const isArray=Array.isArray(o.material);
     const list=isArray?o.material:[o.material];
@@ -772,16 +845,21 @@ function identifyRealLights(outer,m,mats){
     const next=list.map(mt=>{
       if(!mt||!mt.isMeshStandardMaterial)return mt;
       const name=((o.name||'')+' '+(mt.name||'')).toLowerCase();
-      const explicitTail=/tail|rear|brake|stop|back.?light|feu.?arri/.test(name);
-      const explicitHead=/head|drl|front.?light|phare|projector/.test(name);
-      const generic=/light|lamp|lens|led|signal|indicator/.test(name);
-      if(exclude.test(name)&&!explicitTail&&!explicitHead)return mt;
-      if(/glass|window/.test(name)&&!explicitTail&&!explicitHead&&!generic)return mt;
+      /* « tailgate » (hayon) et « untitled » (contient led) ne sont pas des feux */
+      const explicitTail=/taillight|tail.?light|rear.?light|brake.?light|stop.?light|back.?light|running_rear|red.?light|rearlight|feu.?arri/.test(name);
+      const explicitHead=/headlight|head.?light|drl|front.?light|phare|projector/.test(name);
+      const generic=/(light|lamp|lens|signal|indicator)s?([^a-z]|$)|(^|[^a-z])led([^a-z]|$)/.test(name);
       const c=mt.color||new THREE.Color(0xffffff);
       const e=mt.emissive||new THREE.Color(0x000000);
       const redScore=Math.max(c.r-Math.max(c.g,c.b),e.r-Math.max(e.g,e.b));
+      if(exclude.test(name)&&!explicitTail&&!explicitHead)return mt;
+      /* un verre rouge arrière (ex. « red_glass ») est un vrai feu */
+      if(/glass|window/.test(name)&&!explicitTail&&!explicitHead&&
+         !generic&&redScore<0.25)return mt;
       const pale=Math.min(c.r,c.g,c.b)>0.42&&c.b>=c.r*0.72;
-      const atRear=center.x<-m.L*0.34,atFront=center.x>m.L*0.34;
+      /* arrière franc, ou 3e feu stop haut (plus central, nommé brake) */
+      const atRear=center.x<-m.L*0.34||
+        (explicitTail&&center.x<-m.L*0.20),atFront=center.x>m.L*0.34;
       const small=size.y<0.48&&size.x<0.85;
       let kind=null;
       if(atRear&&(explicitTail||generic||(small&&redScore>0.16)))kind='tail';
@@ -793,7 +871,7 @@ function identifyRealLights(outer,m,mats){
         clone.roughness=Math.min(clone.roughness||0.4,0.35);
         clone.envMapIntensity=0.35;
         if(clone.emissive)clone.emissive.setHex(kind==='tail'?0xd80f22:0xdcecff);
-        clone.emissiveIntensity=kind==='tail'?0.45:0.35;
+        clone.emissiveIntensity=kind==='tail'?0.30:0.35;
         clones[kind].set(mt,clone);
         mats[kind].push(clone);
       }
@@ -869,10 +947,10 @@ function buildCar(m){
 function applyLights(){
   headMat.emissiveIntensity=lightsOn?1.7:0.22;
   tailMat.color.setHex(0x8f0a14);tailMat.emissive.setHex(0xd80f22);
-  tailMat.emissiveIntensity=lightsOn?0.95:0.45;
+  tailMat.emissiveIntensity=lightsOn?0.75:0.30;
   headlights.forEach(s=>s.intensity=lightsOn?650:0);
   realMats.head.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xdcecff);mt.emissiveIntensity=lightsOn?1.65:0.28;}});
-  realMats.tail.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xd80f22);mt.emissiveIntensity=lightsOn?0.95:0.45;}});
+  realMats.tail.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xd80f22);mt.emissiveIntensity=lightsOn?0.75:0.30;}});
   document.getElementById("btnLights").classList.toggle("active",lightsOn);
   const bg=document.getElementById("btnLightsGame");
   if(bg)bg.classList.toggle("active",lightsOn);
@@ -880,11 +958,13 @@ function applyLights(){
 /* Feux arrière / stop existants : émission rouge douce, stop plus net. */
 let brakeGlow=0;
 function applyBrakeLights(braking,dt){
-  brakeGlow+=((braking?1:0)-brakeGlow)*(1-Math.exp(-dt*14));
-  tailMat.emissiveIntensity=(lightsOn?0.95:0.45)+brakeGlow*1.55;
+  brakeGlow+=((braking?1:0)-brakeGlow)*(1-Math.exp(-dt*18));
+  /* petite partie rouge d'origine : douce au repos, rouge franc et
+     bien visible dès qu'on freine (rien n'est ajouté sur la voiture) */
+  tailMat.emissiveIntensity=(lightsOn?0.75:0.30)+brakeGlow*2.4;
   realMats.tail.forEach(mt=>{
-    if(mt.emissive){mt.emissive.setHex(0xe8112d);
-      mt.emissiveIntensity=(lightsOn?0.95:0.45)+brakeGlow*1.55;}
+    if(mt.emissive){mt.emissive.setHex(0xff0018);
+      mt.emissiveIntensity=(lightsOn?0.75:0.30)+brakeGlow*2.4;}
   });
 }
 function refreshModelOptions(){
@@ -916,7 +996,7 @@ function applyDoors(instant){
 
 /* ================= Mode jeu : conduite en ville ================= */
 // === TESTABLE START ===
-/* Conduite arcade refaite (2026.12.12-5), inspirée des jeux de voiture
+/* Conduite arcade refaite (2026.12.12-6), inspirée des jeux de voiture
    arcade : modèle "bicyclette" simplifié + adhérence latérale séparée.
    Principes retenus après audit de l'ancienne version :
    - braquage PROGRESSIF : la demande de direction monte en ~0,2 s et
@@ -940,7 +1020,7 @@ function applyDoors(instant){
    Les variables slip/longSlip/latSlip/muUse sont conservées pour les sons. */
 function physicsStep(st,input,dt,params,colliders){
   const P=Object.assign({wheelbase:2.9,wheelRadius:0.36,accel:10.5,
-    vmax:69.4,brakeDecel:15.8,latAccel:15,yawScale:1,mapLimit:424,
+    vmax:69.4,brakeDecel:15.8,latAccel:22,yawScale:1,mapLimit:424,
     carLength:4.8,carWidth:1.92},params||{});
   dt=Math.min(Math.max(dt,0),0.05);
   if(st.boost===undefined)st.boost=1;
@@ -968,7 +1048,7 @@ function physicsStep(st,input,dt,params,colliders){
   for(let i=0;i<steps;i++){
     /* --- Entrées progressives (clavier = tout-ou-rien, on lisse) --- */
     const sRate=(Math.abs(steerRaw)>Math.abs(st.steerInput)&&
-      Math.sign(steerRaw)===Math.sign(st.steerInput||steerRaw))?7.0:10.0;
+      Math.sign(steerRaw)===Math.sign(st.steerInput||steerRaw))?9.0:12.0;
     st.steerInput+=(steerRaw-st.steerInput)*(1-Math.exp(-h*sRate));
     if(Math.abs(steerRaw)<0.01&&Math.abs(st.steerInput)<0.02)st.steerInput=0;
     st.gasSmooth+=(gasRaw-st.gasSmooth)*(1-Math.exp(-h*(gasRaw>st.gasSmooth?11:16)));
@@ -1012,17 +1092,18 @@ function physicsStep(st,input,dt,params,colliders){
     vf+=aLong*h;
 
     /* --- Lacet : courbe de rotation selon la vitesse ---
-       ~45°/s à 50 km/h, ~34°/s à 100, ~28°/s à 150 : ça tourne
-       franchement sans devenir instable. En drift, +50 %. */
+       ~53°/s à 50 km/h, ~48°/s à 100, ~40°/s à 150 (relevé en
+       2026.12.12-6 : Léo-Paul trouvait la voiture limitée en virage).
+       En drift, +22 % seulement pour garder la récupération facile. */
     const speedAbs=Math.abs(vf);
-    const yawMax=(1.15/(1+speedAbs/30))*P.yawScale*(1+0.5*st.drift);
+    const yawMax=(1.09/(1+speedAbs/78))*P.yawScale*(1+0.22*st.drift);
     let yawTarget=st.steerInput*yawMax*Math.tanh(speedAbs/2.5);
     if(vf<0)yawTarget=-yawTarget; /* marche arrière : sens inversé, comme une vraie voiture */
     /* Aide à la récupération : contre-braquer en drift calme la rotation. */
     if(st.drift>0.3&&Math.sign(st.steerInput)!==0&&
        Math.sign(st.steerInput)!==Math.sign(st.yawRate)&&Math.abs(st.yawRate)>0.15)
       yawTarget*=0.35;
-    const yawResponse=st.drift>0.3?6.0:10.0;
+    const yawResponse=st.drift>0.3?6.0:12.0;
     st.yawRate+=(yawTarget-st.yawRate)*(1-Math.exp(-h*yawResponse));
     st.heading+=st.yawRate*h;
     /* Angle visuel des roues avant, déduit du modèle bicyclette. */
@@ -1035,8 +1116,10 @@ function physicsStep(st,input,dt,params,colliders){
        sinon elle tue le glissement le long du mur et la voiture
        s'arrête net au lieu de racler et continuer. */
     if(st.contactTimer>0)st.contactTimer-=h;
-    const latGrip=(11+(1.7-11)*st.drift)*(st.contactTimer>0?0.12:1);
-    const coupling=0.32+(0.90-0.32)*st.drift;
+    /* Adhérence latérale relevée (11 -> 16) et couplage réduit :
+       la voiture colle à sa trajectoire, presque plus de crabe. */
+    const latGrip=(16+(2.0-16)*st.drift)*(st.contactTimer>0?0.12:1);
+    const coupling=0.22+(0.85-0.22)*st.drift;
     vr+=(-vr*latGrip+st.yawRate*vf*coupling)*h;
     const speedTot=Math.hypot(vf,vr);
     /* En drift/contact, pas de plafond qui "cliquette" vers le bas
@@ -2483,8 +2566,8 @@ function setupDriveCar(){
     accel:(31/(parseFloat(String(currentModel.accel).replace(',','.'))||3.8))*(ev?1.03:1)*(suv?0.97:1),
     vmax:vmaxKmh/3.6,
     brakeDecel:suv?14.2:15.8,
-    latAccel:suv?13:15,
-    yawScale:suv?0.88:1,
+    latAccel:suv?19:22,
+    yawScale:suv?0.92:1,
     wheelbase:currentModel.L*0.6,
     wheelRadius:driveWheels.length
       ?driveWheels.reduce((a,w)=>a+w.radius,0)/driveWheels.length:0.36,
@@ -2928,22 +3011,54 @@ function buildMinimapBase(){
     g.fillRect(p[0],p[1],Math.max(1.5,b.w*sc),Math.max(1.5,b.d*sc));
   }
 }
-function drawMinimap(){
+let minimapRadius=95; /* rayon visible en mètres, lissé selon la vitesse */
+function drawMinimap(dt){
   if(!minimapBase)buildMinimapBase();
   const g=minimapCtx,st=driveState;
+  const S=320,C=S/2,R=156;
+  /* Zoomée à faible vitesse (rayon ~95 m), dézoomée en accélérant
+     (rayon ~300 m à 180 km/h), transition douce. */
+  const kmh=Math.abs(st.vf||0)*3.6;
+  const target=95+Math.min(kmh,180)/180*205;
+  minimapRadius+=(target-minimapRadius)*
+    (1-Math.exp(-(dt||1/15)*2.2));
+  const p=worldToMap(st.x,st.z,S);
+  /* La map tourne avec la voiture : le cap pointe toujours en haut,
+     la flèche reste fixe vers le haut. */
+  const phi=Math.atan2(-Math.sin(st.heading),Math.cos(st.heading));
+  const rot=-Math.PI/2-phi;
+  const zoom=(R/minimapRadius)/(S/CITY_SIZE);
+  g.clearRect(0,0,S,S);
+  g.save();
+  g.beginPath();g.arc(C,C,R,0,Math.PI*2);g.clip();
+  g.fillStyle='#46523f';g.fillRect(0,0,S,S);
+  g.translate(C,C);g.rotate(rot);g.scale(zoom,zoom);
+  g.translate(-p[0],-p[1]);
   g.drawImage(minimapBase,0,0);
-  const p=worldToMap(st.x,st.z,320);
-  const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
-  const ang=Math.atan2(fz,fx);
-  g.save();g.translate(p[0],p[1]);g.rotate(ang);
-  g.fillStyle='rgba(28,105,212,.35)';
-  g.beginPath();g.moveTo(0,0);g.arc(0,0,30,-0.5,0.5);g.closePath();g.fill();
-  g.fillStyle='#e22739';g.strokeStyle='#fff';g.lineWidth=2.4;
-  g.beginPath();g.moveTo(15,0);g.lineTo(-9,-9);g.lineTo(-4.5,0);g.lineTo(-9,9);
-  g.closePath();g.fill();g.stroke();
   g.restore();
-  g.fillStyle='rgba(255,255,255,.92)';g.font='bold 15px system-ui';
-  g.fillText('N',306,20);
+  /* Anneau */
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;
+  g.beginPath();g.arc(C,C,R-1.5,0,Math.PI*2);g.stroke();
+  /* Lettres N / E / S / O sur les côtés, elles tournent avec la map
+     (le N indique toujours le vrai nord) mais restent droites. */
+  const dirs=[['N',0,-1,'#ff5a5a'],['E',1,0,'#fff'],
+              ['S',0,1,'#fff'],['O',-1,0,'#fff']];
+  g.font='bold 19px system-ui';g.textAlign='center';g.textBaseline='middle';
+  for(const[letter,dx,dy,color]of dirs){
+    const rx=dx*Math.cos(rot)-dy*Math.sin(rot);
+    const ry=dx*Math.sin(rot)+dy*Math.cos(rot);
+    const lx=C+rx*(R-17),ly=C+ry*(R-17);
+    g.fillStyle='rgba(8,12,20,.62)';
+    g.beginPath();g.arc(lx,ly,12.5,0,Math.PI*2);g.fill();
+    g.fillStyle=color;g.fillText(letter,lx,ly+1);
+  }
+  /* Flèche fixe vers le haut, au centre */
+  g.fillStyle='rgba(28,105,212,.30)';
+  g.beginPath();g.moveTo(C,C);g.arc(C,C,44,-Math.PI/2-0.5,-Math.PI/2+0.5);
+  g.closePath();g.fill();
+  g.fillStyle='#e22739';g.strokeStyle='#fff';g.lineWidth=2.6;
+  g.beginPath();g.moveTo(C,C-17);g.lineTo(C-10,C+11);
+  g.lineTo(C,C+5);g.lineTo(C+10,C+11);g.closePath();g.fill();g.stroke();
 }
 
 
@@ -3181,16 +3296,9 @@ btnSound.onclick=toggleSound;
 const btnEngine=document.getElementById('btnEngine');
 const engineStateEl=document.getElementById('engineState');
 function updateEngineHud(){
-  if(engineCranking){
-    engineStateEl.textContent='🟡 Démarrage…';
-    engineStateEl.className='cranking';
-  }else if(engineOn){
-    engineStateEl.textContent='🟢 Moteur allumé (E pour éteindre)';
-    engineStateEl.className='';
-  }else{
-    engineStateEl.textContent='🔴 Moteur éteint — E pour démarrer';
-    engineStateEl.className='off';
-  }
+  engineStateEl.textContent=engineCranking?'Démarrage…'
+    :(engineOn?'Moteur allumé':'Moteur éteint');
+  if(typeof drawDashboard==='function')drawDashboard();
   btnEngine.textContent=engineOn||engineCranking
     ?'🔑 Éteindre (E)':'🔑 Démarrer (E)';
   btnEngine.classList.toggle('off',!engineOn&&!engineCranking);
@@ -3239,12 +3347,144 @@ function bindTouch(id,action){
 bindTouch('tGas','gas');bindTouch('tBrake','brake');
 bindTouch('tLeft','left');bindTouch('tRight','right');
 bindTouch('tHand','hand');bindTouch('tBoost','boost');
+
+/* ===== Combiné d'instruments (bas-droite, style sobre, sans logo) =====
+   Cadran vitesse + km/h numérique au centre, compte-tours, rapport,
+   jauge turbo et voyants fonctionnels. Moteur éteint = combiné éteint :
+   aiguilles au repos, aucune indication de vitesse ni de rapport. */
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);
+    this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);
+    this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();
+    return this;};
+}
+const dashEl=document.getElementById('dash');
+const dashCtx=dashEl.getContext('2d');
+const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false};
+function drawDashboard(){
+  const g=dashCtx,W=636,H=358;
+  const on=engineOn&&!engineCranking,crank=engineCranking;
+  const dim=on?1:(crank?0.55:0.30);
+  g.clearRect(0,0,W,H);
+  /* fond du combiné */
+  const bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'rgba(16,23,38,.94)');bg.addColorStop(1,'rgba(7,11,19,.94)');
+  g.fillStyle=bg;g.strokeStyle='rgba(255,255,255,.20)';g.lineWidth=2;
+  g.beginPath();g.roundRect(3,3,W-6,H-6,34);g.fill();g.stroke();
+  g.strokeStyle='rgba(90,160,255,.35)';g.lineWidth=2;
+  g.beginPath();g.moveTo(60,14);g.lineTo(W-60,14);g.stroke();
+  const A0=Math.PI*0.75,A1=Math.PI*2.25; /* balayage 270° */
+  function dial(cx,cy,r,max,step,labelStep,value,arcColor,redFrom,unit){
+    g.save();g.globalAlpha=dim;
+    g.fillStyle='rgba(255,255,255,.045)';
+    g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();
+    g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2;
+    g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.stroke();
+    /* zone rouge */
+    if(redFrom!==null){
+      g.strokeStyle='rgba(226,39,57,.85)';g.lineWidth=7;
+      g.beginPath();g.arc(cx,cy,r-9,
+        A0+(A1-A0)*redFrom/max,A1);g.stroke();
+    }
+    /* arc de valeur */
+    if(on&&value>0){
+      g.strokeStyle=arcColor;g.lineWidth=7;g.lineCap='round';
+      g.beginPath();g.arc(cx,cy,r-9,A0,
+        A0+(A1-A0)*Math.min(1,value/max));g.stroke();g.lineCap='butt';
+    }
+    /* graduations + chiffres */
+    g.fillStyle='#dbe7f5';g.textAlign='center';g.textBaseline='middle';
+    for(let v=0;v<=max+0.001;v+=step){
+      const a=A0+(A1-A0)*v/max;
+      const major=Math.abs(v/labelStep-Math.round(v/labelStep))<0.01;
+      const r1=r-(major?24:17),r2=r-12;
+      g.strokeStyle=major?'rgba(255,255,255,.85)':'rgba(255,255,255,.35)';
+      g.lineWidth=major?3:2;
+      g.beginPath();
+      g.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);
+      g.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);g.stroke();
+      if(major){
+        g.font='700 24px system-ui';
+        g.fillText(String(Math.round(v)),
+          cx+Math.cos(a)*(r-44),cy+Math.sin(a)*(r-44));
+      }
+    }
+    /* aiguille */
+    const va=A0+(A1-A0)*(on?Math.min(1,value/max):0);
+    g.strokeStyle=on?'#ff4657':'rgba(255,255,255,.35)';
+    g.lineWidth=5;g.lineCap='round';
+    g.beginPath();
+    g.moveTo(cx-Math.cos(va)*16,cy-Math.sin(va)*16);
+    g.lineTo(cx+Math.cos(va)*(r-30),cy+Math.sin(va)*(r-30));g.stroke();
+    g.lineCap='butt';
+    g.fillStyle='#e8eef7';g.beginPath();g.arc(cx,cy,10,0,Math.PI*2);g.fill();
+    g.fillStyle='#0a0f18';g.beginPath();g.arc(cx,cy,4.5,0,Math.PI*2);g.fill();
+    g.fillStyle='rgba(219,231,245,.75)';g.font='700 17px system-ui';
+    g.fillText(unit,cx,cy+r-34);
+    g.restore();
+  }
+  dial(148,158,124,320,20,40,dashState.kmh,'#3d9bff',null,'km/h');
+  dial(488,158,124,8,0.5,1,dashState.rpm*8,'#ffb02e',6.5,'x1000 tr/min');
+  /* centre : vitesse numérique + rapport + turbo */
+  g.textAlign='center';g.textBaseline='middle';
+  if(on){
+    g.fillStyle='#fff';g.font='850 58px system-ui';
+    g.fillText(String(dashState.kmh),W/2,118);
+    g.fillStyle='rgba(219,231,245,.8)';g.font='700 17px system-ui';
+    g.fillText('km/h',W/2,152);
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;
+    g.beginPath();g.roundRect(W/2-27,168,54,54,12);g.stroke();
+    g.fillStyle='#fff';g.font='850 36px system-ui';
+    g.fillText(dashState.gear||'N',W/2,196);
+  }else{
+    g.fillStyle=crank?'rgba(255,217,138,.85)':'rgba(255,255,255,.20)';
+    g.font='850 34px system-ui';
+    g.fillText(crank?'···':'—',W/2,132);
+    g.font='700 15px system-ui';
+    g.fillText(crank?'DÉMARRAGE':'',W/2,196);
+  }
+  /* jauge turbo */
+  g.save();g.globalAlpha=on?1:0.25;
+  g.fillStyle='rgba(255,255,255,.14)';
+  g.beginPath();g.roundRect(W/2-52,238,104,11,6);g.fill();
+  if(on){
+    const grad=g.createLinearGradient(W/2-52,0,W/2+52,0);
+    grad.addColorStop(0,'#ff8a1e');grad.addColorStop(1,'#ffd23e');
+    g.fillStyle=grad;
+    g.beginPath();g.roundRect(W/2-52,238,104*dashState.boost,11,6);g.fill();
+  }
+  g.fillStyle='rgba(255,217,138,.9)';g.font='800 13px system-ui';
+  g.fillText('TURBO',W/2,264);
+  g.restore();
+  /* voyants fonctionnels */
+  const blink=crank&&(Math.floor(performance.now()/280)%2===0);
+  const lamps=[
+    ['MOTEUR',on?'#37c978':(blink?'#ffd98a':'#e22739'),on||crank||true],
+    ['PHARES','#7db6ff',on&&lightsOn],
+    ['TURBO','#ffb02e',on&&dashState.boosting],
+    ['FREIN À MAIN','#ff4657',on&&dashState.hand]
+  ];
+  lamps.forEach((lamp,i)=>{
+    const x=92+i*151,y=318;
+    const lit=lamp[2];
+    g.save();g.globalAlpha=lit?1:0.22;
+    g.fillStyle=lit?lamp[1]:'rgba(255,255,255,.10)';
+    g.beginPath();g.arc(x-52,y,8,0,Math.PI*2);g.fill();
+    if(lit){g.shadowColor=lamp[1];g.shadowBlur=12;
+      g.beginPath();g.arc(x-52,y,8,0,Math.PI*2);g.fill();g.shadowBlur=0;}
+    g.fillStyle=lit?'#fff':'rgba(219,231,245,.7)';
+    g.font='800 16px system-ui';g.textAlign='left';
+    g.fillText(lamp[0],x-36,y+1);
+    g.restore();
+  });
+  g.textAlign='center';
+}
+
 const speedVal=document.getElementById('speedVal');
 const gearVal=document.getElementById('gearVal');
-const rpmFill=document.getElementById('rpmFill');
-const boostFill=document.getElementById('boostFill');
 const vignetteEl=document.getElementById('vignette');
-let shownSpeed=-1,shownGear='',camFov=58,prevHit=false,minimapTimer=1,shownRpm=-1,shownBoost=-1;
+let shownSpeed=-1,shownGear='',camFov=58,prevHit=false,minimapTimer=1,dashTimer=1;
 function updateGame(dt){
   const st=driveState;
   const engRunning=engineOn&&!engineCranking;
@@ -3343,12 +3583,10 @@ function updateGame(dt){
   updateAudio(rpmShow,load,phys.boosting,electric,Math.min(1,speedFrac),
     {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
      engineOn:engRunning});
-  const gearShown=engRunning?gb.gear:'N';
+  const gearShown=engRunning?gb.gear:'';dashState.gear=gearShown;
   if(gearShown!==shownGear){shownGear=gearShown;gearVal.textContent=gearShown;}
-  const rpmPct=Math.round(rpmShow*100),boostPct=Math.round(st.boost*100);
-  if(rpmPct!==shownRpm){shownRpm=rpmPct;rpmFill.style.width=rpmPct+'%';}
-  if(boostPct!==shownBoost){shownBoost=boostPct;boostFill.style.width=boostPct+'%';}
-  boostFill.classList.toggle('active',phys.boosting);
+  dashState.rpm=rpmShow;dashState.boost=st.boost;
+  dashState.boosting=phys.boosting;dashState.hand=!!input.hand;
   /* Vie de la ville : eau animée, nuages qui dérivent, oiseaux */
   const tNow=performance.now()/1000;
   if(waterMat&&waterMat.map){waterMat.map.offset.x=tNow*0.006;waterMat.map.offset.y=Math.sin(tNow*0.11)*0.01;}
@@ -3381,11 +3619,14 @@ function updateGame(dt){
     lastSkid=wheelPos;
   }else lastSkid=null;
   updateSmoke(dt);
-  applyBrakeLights(!!input.brake&&phys.vf>0.5,dt);
+  applyBrakeLights(!!input.brake,dt); /* stop allumé dès la pédale, même à l'arrêt */
   minimapTimer+=dt;
-  if(minimapTimer>=1/15){minimapTimer=0;drawMinimap();} /* minimap 15 i/s : assez fluide, moins de CPU */
+  if(minimapTimer>=1/15){const mdt=minimapTimer;minimapTimer=0;drawMinimap(mdt);} /* minimap 15 i/s : assez fluide, moins de CPU */
   const kmh=Math.round(Math.abs(phys.vf)*3.6);
   if(kmh!==shownSpeed){shownSpeed=kmh;speedVal.textContent=kmh;}
+  dashState.kmh=kmh;
+  dashTimer+=dt;
+  if(dashTimer>=1/20){dashTimer=0;drawDashboard();} /* combiné 20 i/s */
 }
 
 /* Caméra orbitale maison (tactile + souris + molette) */
@@ -3480,7 +3721,7 @@ swatches("colors",COLORS,it=>{curPaint=it[1];paintMat.color.set(it[1]);reflPaint
 swatches("wheelColors",WHEEL_COLORS,it=>{curWheel=it[1];wheelMat.color.set(it[1]);applyRealColors();});
 swatches("glassColors",GLASS,it=>{curGlass=it;glassMat.color.set(it[1]);glassMat.opacity=it[2];applyRealColors();});
 
-function toggleLights(){lightsOn=!lightsOn;applyLights();}
+function toggleLights(){lightsOn=!lightsOn;applyLights();if(gameMode)drawDashboard();}
 document.getElementById("btnLights").onclick=toggleLights;
 document.getElementById("btnLightsGame").onclick=toggleLights;
 document.getElementById("tLights").addEventListener("click",e=>{e.preventDefault();toggleLights();});
