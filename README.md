@@ -215,9 +215,10 @@ En jeu, tu as aussi :
 - Un seul fichier `index.html` autonome
 - [Three.js](https://threejs.org/) (CDN, modules ES) pour la 3D : GLTFLoader +
   décodeur Meshopt pour les vrais modèles GLB, matériaux physiques PBR,
-  ombres douces, environnement PMREM, post-traitement (EffectComposer,
-  UnrealBloom, FXAA, étalonnage maison) avec repli en rendu direct si un
-  module CDN échoue ;
+  ombres douces, environnement PMREM ; rendu direct fiable par défaut,
+  post-traitement (EffectComposer, UnrealBloom, FXAA, étalonnage maison)
+  seulement en Ultra choisi manuellement, avec garde-fou anti-écran-blanc
+  et repli automatique en rendu direct en cas d'erreur ou d'image blanche ;
   voitures stylisées construites en code en secours
 - Ville procédurale déterministe (plan généré en données, puis rendu) :
   ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/
