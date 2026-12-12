@@ -141,6 +141,11 @@
   #versionBadge{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid rgba(125,182,255,.65);border-radius:999px;color:#bcd8ff;background:rgba(28,105,212,.28);font-size:11px;font-weight:800;vertical-align:2px}
   #diag{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);background:rgba(90,18,24,.94);border:1px solid #ff8a94;color:#fff;border-radius:12px;padding:10px 42px 10px 14px;font-size:13.5px;line-height:1.4;box-shadow:0 10px 34px rgba(0,0,0,.45)}
   #diag[hidden]{display:none}
+  #pauseOverlay{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(4,7,12,.55);color:#fff;text-align:center;pointer-events:auto}
+  #pauseOverlay[hidden]{display:none}
+  #pauseOverlay h2{margin:0;font-size:34px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+  #pauseOverlay p{margin:0;color:#dbe7f5;font-size:14px}
+  #pauseOverlay button{background:#1c69d4;border:1px solid #7db6ff;color:#fff;border-radius:12px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer}
   #diagClose{position:absolute;top:6px;right:8px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 7px}
 </style>
 </head>
@@ -148,7 +153,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-4</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-5</span></p>
 </header>
 <nav id="models" aria-label="Modèles"></nav>
 <section id="spec" aria-live="polite"></section>
@@ -178,12 +183,14 @@
       <button class="btn" id="btnEngine">🔑 Moteur (E)</button>
       <button class="btn active" id="btnLightsGame">💡 Phares (L)</button>
       <button class="btn" id="btnSound">🔊 Son</button>
-      <button class="btn" id="btnCam">📷 Caméra</button>
+      <button class="btn" id="btnCam">📷 Caméra (C)</button>
+      <button class="btn" id="btnPause">⏸ Pause (P)</button>
       <button class="btn" id="btnRespawn">↺ Respawn</button>
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo · <b>Espace</b> frein à main · <b>E</b> moteur · <b>L</b> phares · <b>R</b> respawn · <b>C</b> caméra · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo · <b>Espace</b> frein à main (drift) · <b>C</b>/<b>1-4</b> caméras · <b>B</b> regarder derrière · <b>H</b> klaxon · <b>E</b> moteur · <b>L</b> phares · <b>R</b> respawn · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="pauseOverlay" hidden><h2>⏸ Pause</h2><p>Appuie sur P ou clique pour reprendre la route.</p><button id="btnResume">▶ Reprendre</button></div>
   <div id="speedo"><span id="speedVal">0</span> <span class="unit">km/h</span>
     <div id="gearRow">Rapport <b id="gearVal">N</b></div>
     <div id="rpmBar"><div id="rpmFill"></div></div>
@@ -198,6 +205,7 @@
     <div class="side">
       <button class="tbtn small" id="tEngine">🔑<br>Moteur</button>
       <button class="tbtn small" id="tLights">💡<br>Phares</button>
+      <button class="tbtn small" id="tHorn">📯<br>Klaxon</button>
       <button class="tbtn small" id="tBoost">🔥<br>Turbo</button>
       <button class="tbtn small" id="tHand">Frein<br>à main</button>
       <button class="tbtn pedal" id="tBrake">Frein</button>
@@ -208,7 +216,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-4. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-5. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -235,7 +243,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-4";
+var APP_VERSION="2026.12.12-5";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -908,29 +916,40 @@ function applyDoors(instant){
 
 /* ================= Mode jeu : conduite en ville ================= */
 // === TESTABLE START ===
-/* Conduite arcade simple et cohérente (version propre).
-   Un seul modèle, facile à régler et à tester :
-   - accélération franche qui s'essouffle vers la vitesse max de la fiche ;
-   - freinage fort et stable, sans dépasser une décélération crédible ;
-   - direction efficace à toutes les vitesses, limitée par une adhérence
-     latérale unique (pas d'empilement d'aides contradictoires) ;
-   - frein moteur léger, turbo raisonnable, drift au frein à main
-     contrôlable et récupérable, marche arrière limitée ;
-   - immobilité parfaite à l'arrêt (zone morte + maintien de frein) ;
-   - collisions en 2 cercles (avant + arrière), à la taille de la voiture.
+/* Conduite arcade refaite (2026.12.12-5), inspirée des jeux de voiture
+   arcade : modèle "bicyclette" simplifié + adhérence latérale séparée.
+   Principes retenus après audit de l'ancienne version :
+   - braquage PROGRESSIF : la demande de direction monte en ~0,2 s et
+     revient plus vite au centre (fini le tout-ou-rien au clavier qui
+     faisait zigzaguer) ; contre-braquage encore plus rapide ;
+   - vitesse de rotation plafonnée par une courbe selon la vitesse
+     (forte en ville, stable à 150) au lieu d'une adhérence latérale
+     énorme qui saturait dès le moindre braquage ;
+   - adhérence latérale franche : la voiture va là où elle pointe,
+     elle ne "crabe" plus en permanence dans les virages ;
+   - drift au frein à main : l'arrière décroche, l'angle de glisse est
+     plafonné et le contre-braquage aide à récupérer (pas de tête-à-queue) ;
+   - collisions qui GLISSENT le long des murs : on annule seulement la
+     vitesse vers l'obstacle, on garde le déplacement le long du mur ;
+   - gaz/frein légèrement progressifs, freinage fort, marche arrière
+     raisonnable, immobilité parfaite à l'arrêt.
    Conventions : avant = +X local, cap positif = virage à gauche,
    braquage positif = gauche, vr positif = glissement vers la droite.
-   st={x,z,heading,vx,vz,vf,vr,steer,wheelAngle,yawRate,boost}
+   st={x,z,heading,vx,vz,vf,vr,steer,steerInput,wheelAngle,yawRate,boost,drift}
    input={gas,brake,hand,boost,engineOn,steer:-1..1 (1=gauche)}
    Les variables slip/longSlip/latSlip/muUse sont conservées pour les sons. */
 function physicsStep(st,input,dt,params,colliders){
   const P=Object.assign({wheelbase:2.9,wheelRadius:0.36,accel:10.5,
-    vmax:69.4,brakeDecel:14.5,latAccel:14,mapLimit:424,
+    vmax:69.4,brakeDecel:15.8,latAccel:15,yawScale:1,mapLimit:424,
     carLength:4.8,carWidth:1.92},params||{});
   dt=Math.min(Math.max(dt,0),0.05);
   if(st.boost===undefined)st.boost=1;
   if(st.yawRate===undefined)st.yawRate=0;
   if(st.brakeHold===undefined)st.brakeHold=0;
+  if(st.steerInput===undefined)st.steerInput=0;
+  if(st.gasSmooth===undefined){st.gasSmooth=0;st.brakeSmooth=0;}
+  if(st.drift===undefined)st.drift=0;
+  if(st.contactTimer===undefined)st.contactTimer=0;
   if(st.axSmooth===undefined){st.axSmooth=0;st.aySmooth=0;}
   let vf,vr;
   if(st.vf===undefined||st.vr===undefined){
@@ -939,92 +958,128 @@ function physicsStep(st,input,dt,params,colliders){
     vf=st.vx*fx0+st.vz*fz0;vr=st.vx*rx0+st.vz*rz0;
   }else{vf=st.vf;vr=st.vr;}
   const engineOn=input.engineOn!==false;
-  const gas=engineOn?Math.max(0,Math.min(1,input.gas||0)):0;
-  const brake=Math.max(0,Math.min(1,input.brake||0));
+  const gasRaw=engineOn?Math.max(0,Math.min(1,input.gas||0)):0;
+  const brakeRaw=Math.max(0,Math.min(1,input.brake||0));
   const hand=!!input.hand;
+  const steerRaw=Math.max(-1,Math.min(1,input.steer||0));
   let hit=false,boosting=false,ax=0,ay=0;
   let longSlip=0;
   const steps=Math.max(1,Math.round(dt*120)),h=dt/steps;
   for(let i=0;i<steps;i++){
-    /* Direction : ample à basse vitesse, diminution douce ensuite. */
-    const deltaMax=vf<-0.5?0.48:0.64/(1+Math.abs(vf)/30);
-    const steerTarget=Math.max(-1,Math.min(1,input.steer||0))*deltaMax;
-    const steerRate=Math.abs(steerTarget)>Math.abs(st.steer)?6.5:8.5;
-    const ds=steerTarget-st.steer;
-    st.steer+=Math.max(-steerRate*h,Math.min(steerRate*h,ds));
+    /* --- Entrées progressives (clavier = tout-ou-rien, on lisse) --- */
+    const sRate=(Math.abs(steerRaw)>Math.abs(st.steerInput)&&
+      Math.sign(steerRaw)===Math.sign(st.steerInput||steerRaw))?7.0:10.0;
+    st.steerInput+=(steerRaw-st.steerInput)*(1-Math.exp(-h*sRate));
+    if(Math.abs(steerRaw)<0.01&&Math.abs(st.steerInput)<0.02)st.steerInput=0;
+    st.gasSmooth+=(gasRaw-st.gasSmooth)*(1-Math.exp(-h*(gasRaw>st.gasSmooth?11:16)));
+    st.brakeSmooth+=(brakeRaw-st.brakeSmooth)*(1-Math.exp(-h*20));
+    const gas=st.gasSmooth,brake=st.brakeSmooth;
 
-    /* Turbo : coup de pouce net, pas de fusée. */
-    boosting=engineOn&&!!input.boost&&gas>0.1&&st.boost>0.01&&vf>1;
+    /* --- État de drift : monte vite au frein à main, redescend en douceur --- */
+    const driftTarget=(hand&&Math.abs(vf)>6)?1:0;
+    st.drift+=(driftTarget-st.drift)*(1-Math.exp(-h*(driftTarget>st.drift?7:3.2)));
+
+    /* --- Turbo : coup de pouce net, pas de fusée --- */
+    boosting=engineOn&&!!input.boost&&gasRaw>0.1&&st.boost>0.01&&vf>1;
     if(boosting)st.boost=Math.max(0,st.boost-h/5);
     else st.boost=Math.min(1,st.boost+h/8);
     const vmaxEff=P.vmax*(boosting?1.12:1);
 
-    /* Longitudinal. */
+    /* --- Longitudinal --- */
     let aLong=0;
-    if(gas>0&&brake<0.05){
-      const taper=Math.max(Math.pow(Math.max(0,1-vf/vmaxEff),0.62),vf<vmaxEff?0.20:0);
-      aLong+=gas*P.accel*taper*(boosting?1.32:1);
-      if(vf<12)longSlip=Math.max(longSlip,Math.max(0,(gas*P.accel*(boosting?1.32:1)-8.5)/7));
+    if(gas>0.02&&brakeRaw<0.05){
+      const frac=Math.max(0,vf)/vmaxEff;
+      const taper=vf<vmaxEff?Math.max(0.12,1-0.62*Math.pow(frac,1.6)):0;
+      aLong+=gas*P.accel*taper*(boosting?1.35:1);
+      if(vf<12)longSlip=Math.max(longSlip,Math.max(0,(gas*P.accel*(boosting?1.35:1)-8.5)/7));
     }
-    if(brake>0){
+    if(brakeRaw>0){
       if(vf>0.25){aLong-=brake*P.brakeDecel;st.brakeHold=0;}
       else if(engineOn){
         /* Petit délai avant marche arrière : pas de départ surprise. */
         st.brakeHold+=h;
-        if(st.brakeHold>0.35&&vf>-5.5)aLong-=brake*4.6;
+        if(st.brakeHold>0.35&&vf>-6.5)aLong-=brake*4.4;
       }
     }else st.brakeHold=0;
-    if(hand&&Math.abs(vf)>0.2)aLong-=Math.sign(vf)*6.8;
+    if(hand&&Math.abs(vf)>0.2)aLong-=Math.sign(vf)*5.2;
     /* Résistances + frein moteur léger (roue libre longue). */
-    aLong-=0.00026*vf*Math.abs(vf);
-    aLong-=0.12*Math.tanh(vf/0.4);
-    if(gas<0.05&&brake<0.05)aLong-=(engineOn?0.42:0.16)*Math.tanh(vf/3);
-    if(vf>vmaxEff)aLong-=(vf-vmaxEff)*1.4;
-    if(vf<-5.5)aLong+=(-5.5-vf)*2;
+    aLong-=0.00018*vf*Math.abs(vf);
+    aLong-=0.15*Math.tanh(vf/0.4);
+    if(gasRaw<0.05&&brakeRaw<0.05)aLong-=(engineOn?0.38:0.16)*Math.tanh(vf/3);
+    if(vf>vmaxEff)aLong-=(vf-vmaxEff)*1.2;
+    if(vf<-6.5)aLong+=(-6.5-vf)*2;
     ax=aLong;
     vf+=aLong*h;
 
-    /* Lacet : braquage -> rotation, plafonnée par l'adhérence latérale. */
-    let yawTarget=0;
-    if(Math.abs(vf)>0.15){
-      yawTarget=vf/P.wheelbase*Math.tan(st.steer);
-      const yawCap=Math.min(0.95,P.latAccel/Math.max(Math.abs(vf),4));
-      if(hand)yawTarget*=1.3;
-      yawTarget=Math.max(-yawCap*(hand?1.35:1),Math.min(yawCap*(hand?1.35:1),yawTarget));
-    }
-    const yawResponse=hand?4.2:7.5;
+    /* --- Lacet : courbe de rotation selon la vitesse ---
+       ~45°/s à 50 km/h, ~34°/s à 100, ~28°/s à 150 : ça tourne
+       franchement sans devenir instable. En drift, +50 %. */
+    const speedAbs=Math.abs(vf);
+    const yawMax=(1.15/(1+speedAbs/30))*P.yawScale*(1+0.5*st.drift);
+    let yawTarget=st.steerInput*yawMax*Math.tanh(speedAbs/2.5);
+    if(vf<0)yawTarget=-yawTarget; /* marche arrière : sens inversé, comme une vraie voiture */
+    /* Aide à la récupération : contre-braquer en drift calme la rotation. */
+    if(st.drift>0.3&&Math.sign(st.steerInput)!==0&&
+       Math.sign(st.steerInput)!==Math.sign(st.yawRate)&&Math.abs(st.yawRate)>0.15)
+      yawTarget*=0.35;
+    const yawResponse=st.drift>0.3?6.0:10.0;
     st.yawRate+=(yawTarget-st.yawRate)*(1-Math.exp(-h*yawResponse));
     st.heading+=st.yawRate*h;
+    /* Angle visuel des roues avant, déduit du modèle bicyclette. */
+    st.steer=Math.max(-0.62,Math.min(0.62,
+      Math.atan2(st.yawRate*P.wheelbase,Math.max(speedAbs,3.5))*
+      (vf<0?-1:1)+st.steerInput*0.10*(1-Math.min(1,speedAbs/25))));
 
-    /* Latéral : une seule adhérence. Au frein à main, elle chute à
-       l'arrière -> la voiture glisse mais reste récupérable. */
-    const latGrip=hand?2.6:8.5;
-    vr+=(-vr*latGrip+st.yawRate*vf*0.92)*h;
-    const vrCap=hand?5.5:3.2;
+    /* --- Latéral : adhérence franche, chute en drift --- */
+    /* En contact avec un mur, l'adhérence latérale chute brièvement :
+       sinon elle tue le glissement le long du mur et la voiture
+       s'arrête net au lieu de racler et continuer. */
+    if(st.contactTimer>0)st.contactTimer-=h;
+    const latGrip=(11+(1.7-11)*st.drift)*(st.contactTimer>0?0.12:1);
+    const coupling=0.32+(0.90-0.32)*st.drift;
+    vr+=(-vr*latGrip+st.yawRate*vf*coupling)*h;
+    const speedTot=Math.hypot(vf,vr);
+    /* En drift/contact, pas de plafond qui "cliquette" vers le bas
+       à chaque sous-pas et tue le glissement : l'adhérence suffit. */
+    const vrCap=(st.drift>0.3||st.contactTimer>0)
+      ?Math.max(3,speedTot)
+      :Math.max(1.4,speedAbs*0.16);
     vr=Math.max(-vrCap,Math.min(vrCap,vr));
     ay=-st.yawRate*vf; /* accélération latérale pour roulis/sons */
-    vf-=st.yawRate*vr*h*0.35;
+    vf-=st.yawRate*vr*h*0.30;
 
-    /* Immobilité parfaite. */
-    if(Math.abs(vf)<0.22&&Math.abs(vr)<0.22&&gas<0.05&&
-       (brake>0.05||!engineOn||Math.abs(vf)<0.08)){
-      if(brake<0.05||st.brakeHold<=0.35||!engineOn){vf=0;vr=0;st.yawRate=0;}
+    /* Raclage de mur : pendant le contact, le nez s'aligne sur la
+       direction réelle de déplacement (le long du mur). */
+    if(st.contactTimer>0&&speedTot>3){
+      const want=st.heading-Math.atan2(vr,vf);
+      let diff=want-st.heading;
+      diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+      if(Math.abs(diff)<1.45)st.heading+=diff*(1-Math.exp(-h*2.2));
     }
-    if(Math.abs(vf)<0.03&&gas<0.05&&brake<0.05)vf=0;
 
-    /* Position monde. */
+    /* --- Immobilité parfaite --- */
+    if(Math.abs(vf)<0.22&&Math.abs(vr)<0.22&&gasRaw<0.05&&
+       (brakeRaw>0.05||!engineOn||Math.abs(vf)<0.08)){
+      if(brakeRaw<0.05||st.brakeHold<=0.35||!engineOn){vf=0;vr=0;st.yawRate=0;}
+    }
+    if(Math.abs(vf)<0.03&&gasRaw<0.05&&brakeRaw<0.05)vf=0;
+
+    /* --- Position monde --- */
     const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
     const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
     st.vx=fx*vf+rx*vr;st.vz=fz*vf+rz*vr;
     st.x+=st.vx*h;st.z+=st.vz*h;
     st.wheelAngle+=(vf/P.wheelRadius)*h;
 
-    /* Collisions : 2 cercles, avant et arrière. */
+    /* --- Collisions : 2 cercles, glissement le long des murs --- */
     const lim=P.mapLimit;
     if(st.x<-lim||st.x>lim||st.z<-lim||st.z>lim){
-      st.x=Math.max(-lim,Math.min(lim,st.x));
-      st.z=Math.max(-lim,Math.min(lim,st.z));
-      hit=true;vf*=0.35;vr*=0.35;st.yawRate*=0.4;
+      if(st.x<-lim){st.x=-lim;if(st.vx<0)st.vx=0;}
+      if(st.x>lim){st.x=lim;if(st.vx>0)st.vx=0;}
+      if(st.z<-lim){st.z=-lim;if(st.vz<0)st.vz=0;}
+      if(st.z>lim){st.z=lim;if(st.vz>0)st.vz=0;}
+      hit=true;
+      vf=st.vx*fx+st.vz*fz;vr=st.vx*rx+st.vz*rz;
     }
     if(colliders&&(colliders.grid||colliders.length!==undefined)){
       const off=P.carLength*0.32,rad=P.carWidth*0.52;
@@ -1033,10 +1088,8 @@ function physicsStep(st,input,dt,params,colliders){
         let boxes;
         if(colliders.grid){
           /* La grille spatiale stocke des INDICES dans colliders.list,
-             pas les boîtes elles-mêmes. Les lire comme des boîtes donnait
-             des coordonnées NaN, donc une position NaN dès le spawn :
-             caméra NaN, écran bleu uni (bug corrigé en 2026.12.12-4). */
-          boxes=[];
+             pas les boîtes elles-mêmes (bug écran bleu corrigé en -4). */
+          boxes=st._boxes||(st._boxes=[]);boxes.length=0;
           const cs=colliders.cell,reach=rad+2;
           const gx0=Math.floor((cx-reach)/cs),gx1=Math.floor((cx+reach)/cs);
           const gz0=Math.floor((cz-reach)/cs),gz1=Math.floor((cz+reach)/cs);
@@ -1070,11 +1123,31 @@ function physicsStep(st,input,dt,params,colliders){
             dx/=d;dz/=d;
             st.x+=dx*(rad-d);st.z+=dz*(rad-d);
           }
-          /* Annuler la vitesse vers l'obstacle, garder le glissement. */
+          /* Glisser le long du mur : on annule la vitesse vers
+             l'obstacle (petit rebond seulement si choc violent),
+             on garde presque toute la vitesse le long du mur. */
           const vn=st.vx*dx+st.vz*dz;
-          if(vn<0){st.vx-=vn*dx*1.45;st.vz-=vn*dz*1.45;}
+          if(vn<0){
+            st.contactTimer=0.25;
+            const rest=vn<-9?0.12:0;
+            st.vx-=vn*(1+rest)*dx;st.vz-=vn*(1+rest)*dz;
+            const tx=st.vx-(st.vx*dx+st.vz*dz)*dx;
+            const tz=st.vz-(st.vx*dx+st.vz*dz)*dz;
+            const fric=Math.exp(-h*0.35);
+            st.vx-=tx*(1-fric);st.vz-=tz*(1-fric);
+            st.yawRate*=Math.exp(-h*1.2);
+            /* Raclage : le nez s'aligne progressivement le long du mur,
+               comme dans les jeux arcade, au lieu de rester planté
+               en biais contre l'obstacle. */
+            const tSpeed=Math.hypot(tx,tz);
+            if(tSpeed>3){
+              const want=Math.atan2(-tz,tx);
+              let diff=want-st.heading;
+              diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+              if(Math.abs(diff)<1.45)st.heading+=diff*(1-Math.exp(-h*2.5));
+            }
+          }
           vf=st.vx*fx+st.vz*fz;vr=st.vx*rx+st.vz*rz;
-          vf*=0.82;vr*=0.7;st.yawRate*=0.55;
         }
       }
     }
@@ -1088,9 +1161,10 @@ function physicsStep(st,input,dt,params,colliders){
   const latSlip=Math.atan2(Math.abs(vr),Math.abs(vf)+1);
   const slip=Math.max(0,Math.min(1,Math.max((latSlip-0.07)*3.2,longSlip,
     hand&&Math.abs(vf)>4?0.55:0)));
-  const muUse=Math.min(1.2,Math.hypot(ax,ay)/(P.latAccel||14));
+  const muUse=Math.min(1.2,Math.hypot(ax,ay)/(P.latAccel||15));
   return{vf,vr,accel:ax,headingRate:st.yawRate,hit,boosting,slip,
     longSlip:Math.min(1,longSlip),latSlip,muUse,
+    drifting:st.drift>0.3&&Math.abs(vr)>2.5,
     loadFront:Math.max(0.3,Math.min(0.72,0.52-ax*0.012)),
     alphaFront:st.steer-Math.atan2(vr,Math.abs(vf)+2),
     alphaRear:-Math.atan2(vr,Math.abs(vf)+2),
@@ -1452,7 +1526,9 @@ let gameMode=false,pendingDrive=false,loadState='loading';
 let cityGroup=null,colliders=[],driveWheels=[],driveState=null,driveParams=null;
 let viewerY=0,groundY=0,camMode=0,camHeading=0,susp={pitch:0,roll:0};
 let engineOn=true,engineCranking=false,engineTimer=null;
-const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false};
+const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false,lookBack:false};
+let paused=false;
+const camLook={x:0,y:1,z:0};
 const btnDrive=document.getElementById('btnDrive');
 
 function canvasTexture(w,h,draw){
@@ -2404,10 +2480,11 @@ function setupDriveCar(){
   const suv=body==='suv'||body==='suvcoupe'||body==='xm'||body==='evsuv';
   const ev=body==='ev'||body==='evsuv';
   driveParams={
-    accel:(34/(parseFloat(String(currentModel.accel).replace(',','.'))||3.8))*(ev?1.03:1)*(suv?0.97:1),
+    accel:(31/(parseFloat(String(currentModel.accel).replace(',','.'))||3.8))*(ev?1.03:1)*(suv?0.97:1),
     vmax:vmaxKmh/3.6,
-    brakeDecel:suv?13.2:14.5,
-    latAccel:suv?11.8:13,
+    brakeDecel:suv?14.2:15.8,
+    latAccel:suv?13:15,
+    yawScale:suv?0.88:1,
     wheelbase:currentModel.L*0.6,
     wheelRadius:driveWheels.length
       ?driveWheels.reduce((a,w)=>a+w.radius,0)/driveWheels.length:0.36,
@@ -2421,14 +2498,15 @@ function setupDriveCar(){
 }
 function resetDrive(){
   /* Spawn sur le boulevard central, cap au nord, downtown devant */
-  driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0};
+  driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0};
   lastGear=null;
   camHeading=Math.PI/2;susp={pitch:0,roll:0};
   placeCar(0,null);
   const st=driveState;
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
-  camera.position.set(st.x-fx*9.5,3.4,st.z-fz*9.5);
-  camera.lookAt(st.x+fx*4,1,st.z+fz*4);
+  camera.position.set(st.x-fx*9.8,3.5,st.z-fz*9.8);
+  camLook.x=st.x+fx*4.5;camLook.y=1.05;camLook.z=st.z+fz*4.5;
+  camera.lookAt(camLook.x,camLook.y,camLook.z);
 }
 function placeCar(dt,phys){
   const st=driveState;
@@ -2969,7 +3047,7 @@ function enterDrive(){
   flameMats.forEach((mt,i)=>mt.color.set(electric?(i%2?0xd8f4ff:0x2ea8ff):(i%2?0xffe9a8:0xff8a1e)));
   const _se=QUALITY_TIERS[qualityIdx].shadowExtent;Object.assign(sun.shadow.camera,{left:-_se,right:_se,top:_se,bottom:-_se});
   sun.shadow.camera.updateProjectionMatrix();
-  camera.fov=55;camera.far=1900;camera.updateProjectionMatrix();
+  camera.fov=58;camera.near=0.05;camera.far=1900;camera.updateProjectionMatrix();
   setupDriveCar();
   resetDrive();
   engineOn=true;engineCranking=false;
@@ -2979,6 +3057,7 @@ function enterDrive(){
 }
 function exitDrive(){
   if(!gameMode)return;
+  paused=false;document.getElementById('pauseOverlay').hidden=true;
   gameMode=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   engineCranking=false;engineOn=true;
@@ -3020,18 +3099,23 @@ btnDrive.onclick=()=>{
 };
 document.getElementById('btnExit').onclick=exitDrive;
 document.getElementById('btnRespawn').onclick=()=>{if(gameMode)resetDrive();};
-document.getElementById('btnCam').onclick=()=>{camMode=(camMode+1)%3;};
+document.getElementById('btnCam').onclick=()=>{camMode=(camMode+1)%4;};
 /* Clavier : ZQSD, WASD et flèches */
 const KEYMAP={arrowup:'gas',z:'gas',w:'gas',arrowdown:'brake',s:'brake',
   arrowleft:'left',q:'left',a:'left',arrowright:'right',d:'right', ' ' :'hand',
-  shift:'boost'};
+  shift:'boost',b:'lookBack'};
 addEventListener('keydown',e=>{
   if(!gameMode)return;
   const k=e.key.toLowerCase();
   if(k==='escape'){if(!settingsEl.hidden){closeSettings();return;}exitDrive();return;}
   if(!settingsEl.hidden)return; /* réglages ouverts : pas de conduite derrière */
+  if(k==='p'){if(!e.repeat)togglePause();return;}
+  if(paused)return;
   if(k==='r'){if(!e.repeat)resetDrive();return;}
-  if(k==='c'){if(!e.repeat)camMode=(camMode+1)%3;return;}
+  if(k==='c'){if(!e.repeat)camMode=(camMode+1)%4;return;}
+  if(k>='1'&&k<='4'){camMode=Number(k)-1;return;}
+  if(k==='h'){if(!e.repeat)honk();return;}
+  if(k==='f'){if(!e.repeat)toggleFullscreen();return;}
   if(k==='m'){if(!e.repeat)toggleSound();return;}
   if(k==='e'){if(!e.repeat)toggleEngine();return;}
   if(k==='l'){if(!e.repeat)toggleLights();return;}
@@ -3042,6 +3126,47 @@ addEventListener('keyup',e=>{
   const action=KEYMAP[e.key.toLowerCase()];
   if(action)input[action]=false;
 });
+/* Pause (P), klaxon (H), plein écran (F) */
+function togglePause(force){
+  if(!gameMode)return;
+  paused=force!==undefined?force:!paused;
+  document.getElementById('pauseOverlay').hidden=!paused;
+  document.getElementById('btnPause').textContent=paused?'▶ Reprendre (P)':'⏸ Pause (P)';
+  if(paused){
+    Object.keys(input).forEach(k=>input[k]=false);
+    if(audioCtx&&audioNodes)
+      audioNodes.master.gain.setTargetAtTime(0,audioCtx.currentTime,0.05);
+  }
+}
+document.getElementById('btnPause').onclick=()=>togglePause();
+document.getElementById('btnResume').onclick=()=>togglePause(false);
+function honk(){
+  initAudio();
+  if(!audioCtx||!audioNodes||!soundOn||!gameMode)return;
+  const t=audioCtx.currentTime;
+  const g=audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.16,t+0.02);
+  g.gain.setValueAtTime(0.16,t+0.32);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
+  const f=audioCtx.createBiquadFilter();
+  f.type='lowpass';f.frequency.value=1400;
+  [370,466].forEach(fr=>{
+    const o=audioCtx.createOscillator();
+    o.type='sawtooth';o.frequency.value=fr;
+    o.connect(f);o.start(t);o.stop(t+0.5);
+  });
+  f.connect(g);g.connect(audioNodes.master);
+}
+document.getElementById('tHorn').addEventListener('click',e=>{
+  e.preventDefault();honk();
+});
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(_){/* plein écran refusé : on continue sans */}
+}
 const btnSound=document.getElementById('btnSound');
 function toggleSound(){
   soundOn=!soundOn;
@@ -3119,7 +3244,7 @@ const gearVal=document.getElementById('gearVal');
 const rpmFill=document.getElementById('rpmFill');
 const boostFill=document.getElementById('boostFill');
 const vignetteEl=document.getElementById('vignette');
-let shownSpeed=-1,shownGear='',camFov=55,prevHit=false,minimapTimer=1,shownRpm=-1,shownBoost=-1;
+let shownSpeed=-1,shownGear='',camFov=58,prevHit=false,minimapTimer=1,shownRpm=-1,shownBoost=-1;
 function updateGame(dt){
   const st=driveState;
   const engRunning=engineOn&&!engineCranking;
@@ -3139,32 +3264,52 @@ function updateGame(dt){
   prevHit=phys.hit;
   /* Amortisseurs : plongée, roulis, petits rebonds */
   const k=1-Math.exp(-dt*7);
-  const pitchT=Math.max(-0.045,Math.min(0.055,(phys.ax||phys.accel)*0.0048));
-  const rollT=Math.max(-0.075,Math.min(0.075,-(phys.ay||0)*0.0075));
+  const pitchT=Math.max(-0.055,Math.min(0.065,(phys.ax||phys.accel)*0.0058));
+  const rollT=Math.max(-0.09,Math.min(0.09,-(phys.ay||0)*0.0085));
   susp.pitch+=(pitchT-susp.pitch)*k;
   susp.roll+=(rollT-susp.roll)*k;
   placeCar(dt,phys);
   sun.position.set(st.x+150,88,st.z+76);
   updateTrafficLights(performance.now()/1000);
   sun.target.position.set(st.x,0,st.z);
-  /* Caméra de poursuite stable : un seul cap lissé pilote à la fois la
-     position (exactement derrière) et le point visé — aucun balancement.
-     Petit effet seulement : léger retard en virage, recul et FOV avec la
-     vitesse et le turbo. */
+  /* Caméra de poursuite amortie (insensible au nombre d'images/s) :
+     elle suit derrière la voiture, regarde légèrement dans le sens
+     du drift, recule et élargit le champ de vision avec la vitesse
+     et le turbo, comme dans les jeux de voiture arcade.
+     Vues : 1 loin, 2 proche, 3 capot, 4 haute (l'intérieur du modèle bouche la vue, vérifié). B = derrière. */
   const speedFrac=Math.min(1.35,Math.abs(phys.vf)/driveParams.vmax);
-  camHeading=smoothAngle(camHeading,st.heading,2.9,dt);
+  const slipAngle=Math.atan2(phys.vr,Math.abs(phys.vf)+2);
+  camHeading=smoothAngle(camHeading,st.heading-slipAngle*0.35,
+    camMode>=2?14:4.6,dt);
   const cfx=Math.cos(camHeading),cfz=-Math.sin(camHeading);
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
+  const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
+  let camTX,camTY,camTZ,lookTX,lookTY,lookTZ;
   if(camMode===2){ /* capot */
-    camera.position.set(st.x+fx*0.1,currentModel.H*0.72+0.18,st.z+fz*0.1);
-    camera.lookAt(st.x+fx*14,currentModel.H*0.55,st.z+fz*14);
+    camTX=st.x+fx*0.55;camTY=currentModel.H*0.78+0.12;camTZ=st.z+fz*0.55;
+    const dir=input.lookBack?-1:1;
+    lookTX=st.x+fx*16*dir;lookTY=currentModel.H*0.55;lookTZ=st.z+fz*16*dir;
+    camera.position.set(camTX,camTY,camTZ);
+    camera.lookAt(lookTX,lookTY,lookTZ);
+    camLook.x=lookTX;camLook.y=lookTY;camLook.z=lookTZ;
   }else{
-    const distC=(camMode===1?6.4:9.6)+speedFrac*1.6+(phys.boosting?0.7:0);
-    const hC=camMode===1?2.15:3.45;
-    camera.position.set(st.x-cfx*distC,hC,st.z-cfz*distC);
-    camera.lookAt(st.x+cfx*4.2,1.05,st.z+cfz*4.2);
+    const distC=(camMode===1?6.6:camMode===3?13.5:9.8)+speedFrac*2.0+(phys.boosting?0.9:0);
+    const hC=(camMode===1?2.2:camMode===3?7.5:3.5)+speedFrac*0.35;
+    const side=input.lookBack?1:-1;
+    camTX=st.x+cfx*distC*side;camTY=hC;camTZ=st.z+cfz*distC*side;
+    lookTX=st.x+cfx*4.5*(input.lookBack?-1:1)+st.vx*0.06;
+    lookTY=1.05;lookTZ=st.z+cfz*4.5*(input.lookBack?-1:1)+st.vz*0.06;
+    const blend=1-Math.exp(-dt*(input.lookBack?10:6.2));
+    camera.position.x+=(camTX-camera.position.x)*blend;
+    camera.position.y+=(camTY-camera.position.y)*blend;
+    camera.position.z+=(camTZ-camera.position.z)*blend;
+    const lBlend=1-Math.exp(-dt*9);
+    camLook.x+=(lookTX-camLook.x)*lBlend;
+    camLook.y+=(lookTY-camLook.y)*lBlend;
+    camLook.z+=(lookTZ-camLook.z)*lBlend;
+    camera.lookAt(camLook.x,camLook.y,camLook.z);
   }
-  const fovTarget=55+Math.min(speedFrac,1)*6+(phys.boosting?6:0);
+  const fovTarget=(camMode>=2?66:58)+Math.min(speedFrac,1)*9+(phys.boosting?5:0);
   camFov+=(fovTarget-camFov)*(1-Math.exp(-dt*3.5));
   if(Math.abs(camFov-camera.fov)>0.05){
     camera.fov=camFov;camera.updateProjectionMatrix();
@@ -3458,7 +3603,10 @@ function loop(now){
   const rawDt=(now-last)/1000;
   const dt=Math.min(rawDt,0.05);last=now;
   adaptQuality(Math.min(rawDt,0.25));
-  if(gameMode){updateGame(dt);renderFrame();return;}
+  if(gameMode){
+    if(paused||!settingsEl.hidden){renderFrame();return;}
+    updateGame(dt);renderFrame();return;
+  }
   if(spin&&pointers.size===0&&!inside&&!camGoal)theta+=dt*0.25;
   if(camGoal){
     const k=1-Math.pow(0.0018,dt);

@@ -93,7 +93,7 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   qui décroissent vers les bords, parc, place avec fontaine et obélisque,
   parkings, front de mer au sud, feux de circulation fonctionnels, voitures
   garées, enseignes de commerces fictives — et tu roules librement, avec
-  compteur de vitesse, caméra de poursuite (3 vues), collisions et dérive
+  compteur de vitesse, caméra de poursuite (4 vues), collisions qui glissent le long des murs et dérive
   au frein à main. Ville **originale construite en code**, inspirée de
   l'ambiance d'un centre-ville type GTA : aucun asset, aucune texture et
   aucune carte de GTA/Rockstar n'est copiée.
@@ -136,7 +136,11 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | **Démarrer / éteindre le moteur** 🔑 | `E` ou bouton 🔑 | bouton 🔑 **Moteur** |
 | **Phares** 💡 (allumés par défaut en jeu) | `L` ou bouton 💡 | bouton 💡 **Phares** |
 | Couper le son | `M` ou bouton 🔊 | bouton 🔊 |
-| Changer de caméra | `C` ou bouton 📷 | bouton 📷 |
+| Changer de caméra (loin / proche / capot / haute) | `C`, `1` `2` `3` `4` ou bouton 📷 | bouton 📷 |
+| Regarder derrière (maintenir) | `B` | — |
+| Klaxon 📯 | `H` | bouton 📯 **Klaxon** |
+| Pause ⏸ | `P` ou bouton ⏸ | bouton ⏸ |
+| Plein écran | `F` | — |
 | Respawn | `R` ou bouton ↺ | bouton ↺ |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
@@ -198,7 +202,7 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-4`) :
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-5`) :
   si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-4`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
