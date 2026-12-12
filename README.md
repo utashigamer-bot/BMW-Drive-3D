@@ -1,8 +1,9 @@
 # BMW Drive 3D 🚗
 
 Un visualiseur de voitures 3D dans le navigateur, façon configurateur de salon automobile :
-tu choisis ton modèle **BMW M**, tu changes les couleurs, et tu tournes autour de la voiture
-pour la regarder sous tous les angles.
+tu choisis ton modèle **BMW M**, tu changes les couleurs, tu tournes autour de la voiture
+pour la regarder sous tous les angles… puis tu cliques sur **🏁 Conduire** et tu pars
+rouler avec dans une petite ville en 3D !
 
 > ⚠️ **Projet de fan, non affilié à BMW.** Les voitures sont de **vrais modèles 3D
 > détaillés** créés par des artistes indépendants et partagés sous licence **CC BY 4.0**
@@ -57,7 +58,8 @@ Les fichiers GLB sont chargés depuis des CDN publics (jsDelivr / GitHub) qui
 redistribuent ces modèles sous la même licence, notamment la bibliothèque
 [carros](https://github.com/pedrosoandre/carros) (modèles CC BY uniquement).
 Modifications : mise à l'échelle, recentrage, teinte de carrosserie/jantes/vitres,
-éclairage de studio. Les portes des modèles détaillés ne s'ouvrent pas ; la couleur
+éclairage de studio, roues mises sur pivots pour le mode jeu (détection
+géométrique et découpage des meshes de roues fusionnés, sans changer l'aspect). Les portes des modèles détaillés ne s'ouvrent pas ; la couleur
 ne s'applique pas au X7 (matériau unique texturé).
 
 ## Fonctionnalités
@@ -70,6 +72,13 @@ ne s'applique pas au X7 (matériau unique texturé).
 - 🚪 **Portes ouvrantes** animées sur la version stylisée de secours
 - 📸 **Photo PNG** du rendu à télécharger
 - 🏁 Studio propre : podium, anneau lumineux, ombres, reflets
+- 🎮 **Mode jeu** : le bouton **Conduire** fait apparaître la voiture choisie
+  (avec sa couleur) dans une ville simple — routes, bâtiments, arbres,
+  lampadaires — et tu roules librement, avec compteur de vitesse, caméra de
+  poursuite (3 vues), collisions avec les bâtiments et dérive au frein à main.
+  Les **roues tournent et braquent** et la caisse bouge sur ses amortisseurs
+  (plongée au freinage, roulis en virage) sur 10 modèles sur 11 ; seul le XM
+  (modèle 3D en un seul bloc texturé) roule sans roues animées
 
 ## Comment lancer
 
@@ -92,6 +101,19 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 3. **Change la couleur** de la carrosserie, des jantes et des vitres en bas
 4. Essaie les **vues** toutes prêtes, dont la vue **Intérieur**
 5. Allume les **phares**, ouvre les **portes**, puis prends une **photo PNG**
+6. Clique sur **🏁 Conduire** pour rouler en ville avec la voiture choisie
+
+## Mode jeu : les commandes
+
+| Action | PC (clavier) | Mobile |
+|---|---|---|
+| Accélérer | `Z` / `W` / `↑` | bouton **Gaz** |
+| Freiner / marche arrière | `S` / `↓` | bouton **Frein** |
+| Tourner | `Q` `D` / `A` `D` / `←` `→` | boutons **◀ ▶** |
+| Frein à main (dérive) | `Espace` | bouton **Frein à main** |
+| Changer de caméra | `C` ou bouton 📷 | bouton 📷 |
+| Respawn | `R` ou bouton ↺ | bouton ↺ |
+| Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
 ## Technique
 
@@ -106,5 +128,5 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 - [ ] Plus de modèles (M3 Touring, M5 Touring, i5 M60, X3 M…)
 - [ ] Choix du décor (ville de nuit, montagne, circuit)
 - [ ] Intérieur plus détaillé avec choix de sellerie
-- [ ] Mode « conduite » : la voiture roule sur une route
+- [x] Mode « conduite » : la voiture roule en ville (fait !)
 - [ ] Comparateur de deux modèles côte à côte
