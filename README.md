@@ -178,8 +178,14 @@ En jeu, tu as aussi :
   V8 de SUV coupé plus sportif. **XM** : V8 hybride rechargeable très
   grave, assistance électrique plus présente. **i4 M50** : électrique
   grave et futuriste. **iX M60** : électrique encore plus grave et
-  spatial. Pour tous : démarreur au spawn (signal « prêt » doux pour les
-  électriques), ralenti vivant, admission et échappement séparés,
+  spatial. **Démarrage moteur distinctif** (version 2026.12.12-13),
+  surtout **M4 / M4 Competition (S58)** : démarreur bref, explosion
+  initiale grave et pleine, montée franche du régime puis retombée au
+  ralenti avec petit grondement (et petits pops sur M4/M4 Competition) ;
+  les autres thermiques ont le même principe avec leur caractère
+  (V8 plus grave). Au spawn, avec `R` et au redémarrage après calage
+  (signal « prêt » doux pour les électriques). Synthèse WebAudio,
+  pas un enregistrement BMW. Pour tous : ralenti vivant, admission et échappement séparés,
   souffle turbo qui monte avec la charge, décharge turbo et pops au
   passage de rapport et quand on relâche l'accélérateur, crissement de
   pneus en drift proportionnel au glissement, vent et bruit de roulement
@@ -189,7 +195,8 @@ En jeu, tu as aussi :
   sont affichés à côté du compteur. ⚠️ Ce sont des sons **synthétisés**,
   pas de vrais enregistrements de moteurs BMW (ceux-là sont protégés)
 - 🔑 **Touche `R` : démarrer / éteindre le moteur** (bouton 🔑 **Moteur**
-  sur mobile). Au spawn, le moteur est déjà démarré. Éteint : plus de son
+  sur mobile). Au spawn, le moteur démarre tout seul (démarreur +
+  explosion initiale, surtout sur M4). Éteint : plus de son
   moteur, plus d'accélération ni de turbo, la voiture roule en roue libre
   et s'arrête ; le compteur affiche « 🔴 Moteur éteint — R pour
   démarrer ». En réappuyant sur `R`, le démarreur tourne puis le moteur
@@ -235,8 +242,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-12`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-12`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-13`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-13`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
@@ -254,7 +261,7 @@ En jeu, tu as aussi :
   Le turbo `Shift` ne s'applique qu'en automatique. Voyants MANUEL et
   EMBRAYAGE au combiné. Sur mobile : boutons Auto/Manuel, Embrayage et
   Rapport +/−.
-  **Embrayage réaliste strict** (version 2026.12.12-12, dans
+  **Embrayage réaliste strict** (versions 2026.12.12-12/-13, dans
   **⚙️ Réglages → Conduite**, désactivé par défaut) : point de
   patinage avec démarrage progressif (la voiture avance doucement au
   ralenti en 1ère), régime qui chute

@@ -188,7 +188,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-12</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-13</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -258,7 +258,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-12. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-13. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -311,7 +311,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-12";
+var APP_VERSION="2026.12.12-13";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -3670,9 +3670,33 @@ function soundParamsFor(p,st){
   }
   return out;
 }
+
+/* Plan de démarrage (pur, testable) : démarreur bref, explosion initiale
+   grave, montée franche du régime (flare) puis retombée au ralenti.
+   M4 / M4 Competition (S58) : le plus franc et le plus plein, c'est la
+   demande de Léo-Paul. Autres thermiques : même principe, caractère
+   léger selon le moteur (V8 plus grave et plus lent, hybrides doux).
+   Synthèse WebAudio uniquement, aucun enregistrement BMW. */
+function starterPlanFor(id,p){
+  if(!p||p.kind==='ev')return{electric:true,crankPulses:0,crankStep:0,
+    fireAt:0.14,flareRpm:0,idleRpm:0,engineOnAt:0.32,totalDur:0.45,
+    gain:0.5,popCount:0,popGain:0};
+  const isM4=id==='m4'||id==='m4c',comp=id==='m4c';
+  const v8=p.cyl===8;
+  const crankPulses=isM4?4:(v8?5:4);
+  const crankStep=isM4?0.085:(v8?0.095:0.09);
+  const fireAt=crankPulses*crankStep+0.04;
+  const flareRpm=comp?2350:isM4?2150:v8?(p.kind==='hybrid'?1500:1650)
+    :(id==='m2'?1850:1750);
+  return{electric:false,isM4,comp,crankPulses,crankStep,fireAt,flareRpm,
+    idleRpm:p.idle,engineOnAt:fireAt+0.52,totalDur:fireAt+0.95,
+    gain:(comp?1.12:isM4?1.02:v8?0.98:0.9)*(p.volume||1),
+    deep:p.deep||0.7,popCount:comp?2:isM4?1:0,
+    popGain:(comp?0.55:0.4)*(p.pop||0.5)};
+}
 // === AUDIO TESTABLE END ===
 let audioCtx=null,audioNodes=null,soundOn=true,lastGear=null;
-const audioState={prevLoad:0,prevBoosting:false,prevRpm:0,loadSmooth:0,
+const audioState={prevLoad:0,prevBoosting:false,prevRpm:0,loadSmooth:0,starterUntil:0,
   popCooldownUntil:0,lastUpdate:0,lastBurble:0};
 function initAudio(){
   if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
@@ -3810,7 +3834,8 @@ function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   /* Ralenti vivant : micro-variation du régime quand on ne touche à rien. */
   const idleWobble=(!electric&&rpm<0.2&&targetLoad<0.3)
     ?Math.sin(t*23)*0.004+Math.sin(t*7.3)*0.003:0;
-  const engOn=extra.engineOn!==false;
+  /* Pendant le démarrage, pas de ralenti en double par-dessus. */
+  const engOn=extra.engineOn!==false&&t>=(audioState.starterUntil||0);
   const params=soundParamsFor(p,{rpm:clamp01(rpm+idleWobble),load:loadS,
     boosting,speedFrac,slip:extra.slip||0,braking:extra.braking});
   if(!engOn){ /* moteur éteint : silence moteur, seuls vent/route/pneus */
@@ -3887,29 +3912,86 @@ function shiftBlip(up){
     popSound(0.35*p.pop,0.10);
   }
 }
-/* Démarreur au spawn : démarreur qui tourne, moteur qui prend, coup de gaz.
-   Électrique : petit signal « prêt » doux, comme une vraie EV. */
+/* Démarrage moteur (spawn, touche R, redémarrage après calage) :
+   démarreur bref et mécanique, explosion initiale grave et pleine,
+   montée franche du régime puis retombée au ralenti avec un petit
+   grondement. M4 / M4 Competition (S58) : le plus distinctif.
+   Tout passe par le master : réglage volume et touche M respectés.
+   Synthèse WebAudio, pas un enregistrement BMW. Les voix du démarrage
+   sont suivies pour pouvoir les couper si on éteint/sort pendant. */
+let starterVoices=[];
+function stopStarterSound(){
+  starterVoices.forEach(v=>{try{v.stop();}catch(_){}});
+  starterVoices=[];audioState.starterUntil=0;
+}
 function starterSound(){
   if(!audioCtx||!audioNodes||!soundOn)return;
+  stopStarterSound();
   const p=soundProfileFor(currentModel.id);
-  if(p.kind==='ev'){
+  const plan=starterPlanFor(currentModel.id,p);
+  audioState.starterUntil=audioCtx.currentTime+plan.engineOnAt;
+  if(plan.electric){
     thump({f0:392,f1:392,dur:0.16,gain:0.035});
     thump({f0:587,f1:587,dur:0.24,gain:0.03,delay:0.14});
     noiseBurst({dur:0.5,f0:320,f1:900,type:'bandpass',q:1.6,gain:0.02,
       delay:0.05});
     return;
   }
-  for(let i=0;i<5;i++){
-    thump({f0:52,f1:40,dur:0.09,gain:0.15,delay:i*0.105,type:'triangle'});
-    noiseBurst({dur:0.07,f0:520,f1:220,type:'bandpass',q:1.0,gain:0.05,
-      delay:i*0.105});
+  const t=audioCtx.currentTime,n=audioNodes;
+  const track=src=>{starterVoices.push(src);return src;};
+  /* 1) Démarreur : impulsions mécaniques graves qui accélèrent
+        légèrement, souffle filtré bas — jamais aigu. */
+  for(let i=0;i<plan.crankPulses;i++){
+    const d=i*plan.crankStep,up=1+i*0.07;
+    thump({f0:54*up,f1:41*up,dur:0.075,gain:0.13*plan.gain,delay:d,
+      type:'triangle'});
+    noiseBurst({dur:0.065,f0:430*up,f1:190,type:'bandpass',q:1.1,
+      gain:0.045*plan.gain,delay:d});
   }
-  const t0=0.55;
-  thump({f0:p.cyl===8?46:58,f1:p.cyl===8?105:145,dur:0.55,
-    gain:0.24*p.volume,delay:t0,type:'triangle'});
-  noiseBurst({dur:0.65,f0:240,f1:800,type:'lowpass',q:0.7,
-    gain:0.13*p.exhaust,delay:t0,brown:true});
-  popSound(0.4*p.pop,t0+0.42);
+  const tf=t+plan.fireAt;
+  /* 2) Explosion initiale : souffle brun grave + coup de poitrine. */
+  const boom=track(audioCtx.createBufferSource());
+  boom.buffer=n.brownBuf;boom.playbackRate.value=0.8;
+  const boomF=audioCtx.createBiquadFilter();
+  boomF.type='lowpass';boomF.Q.value=0.6;
+  boomF.frequency.setValueAtTime(760,tf);
+  boomF.frequency.exponentialRampToValueAtTime(85,tf+0.5);
+  const boomG=audioCtx.createGain();
+  boomG.gain.setValueAtTime(0.0001,tf);
+  boomG.gain.exponentialRampToValueAtTime(0.34*plan.gain,tf+0.018);
+  boomG.gain.exponentialRampToValueAtTime(0.0001,tf+0.58);
+  boom.connect(boomF);boomF.connect(boomG);boomG.connect(n.master);
+  boom.start(tf,Math.random()*1.2);boom.stop(tf+0.62);
+  thump({f0:47,f1:96,dur:0.34,gain:0.30*plan.gain,delay:plan.fireAt});
+  /* 3) Montée de régime (flare) puis retombée au ralenti : fondamental
+        d'allumage + harmoniques basses, filtre plafonné, grondement. */
+  const flarePulse=plan.flareRpm/60*p.cyl/2;
+  const idlePulse=Math.max(24,plan.idleRpm/60*p.cyl/2);
+  const flareF=audioCtx.createBiquadFilter();
+  flareF.type='lowpass';flareF.Q.value=0.8;
+  flareF.frequency.setValueAtTime(1500,tf);
+  flareF.frequency.exponentialRampToValueAtTime(520,tf+0.85);
+  const flareG=audioCtx.createGain();
+  flareG.gain.setValueAtTime(0.0001,tf);
+  flareG.gain.exponentialRampToValueAtTime(0.30*plan.gain,tf+0.11);
+  flareG.gain.exponentialRampToValueAtTime(0.085*plan.gain,tf+0.5);
+  flareG.gain.exponentialRampToValueAtTime(0.0001,tf+0.92);
+  flareF.connect(flareG);flareG.connect(n.master);
+  [[1,'triangle',1],[2,'sine',0.72],[3,'sine',0.34]].forEach(h=>{
+    const o=track(audioCtx.createOscillator()),g=audioCtx.createGain();
+    o.type=h[1];g.gain.value=h[2]*(h[0]===1?0.9+plan.deep*0.25:1);
+    o.frequency.setValueAtTime(Math.max(20,idlePulse*0.55)*h[0],tf);
+    o.frequency.exponentialRampToValueAtTime(flarePulse*h[0],tf+0.16);
+    o.frequency.exponentialRampToValueAtTime(idlePulse*h[0],tf+0.62);
+    o.connect(g);g.connect(flareF);
+    o.start(tf);o.stop(tf+0.95);
+  });
+  /* Grondement d'échappement pendant la retombée. */
+  noiseBurst({dur:0.75,f0:300,f1:95,type:'lowpass',q:0.6,
+    gain:0.11*plan.gain*(p.exhaust||1),delay:plan.fireAt+0.03,brown:true});
+  /* Petits pops de démarrage sur M4 / M4 Competition. */
+  for(let i=0;i<plan.popCount;i++)
+    popSound(plan.popGain,plan.fireAt+0.46+i*0.15);
 }
 /* Choc contre un bâtiment, proportionnel à la violence. */
 function thud(strength){
@@ -4131,13 +4213,14 @@ function enterDrive(){
   engineOn=true;engineCranking=false;manualMode=false;freeYaw=0;freePitch=0.34;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   updateEngineHud();updateManualHud();
-  starterSound();
+  starterSound(); /* ralenti coupé pendant le démarrage, pas de double son */
 }
 function exitDrive(){
   if(!gameMode)return;
   paused=false;document.getElementById('pauseOverlay').hidden=true;
   gameMode=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+  stopStarterSound();
   engineCranking=false;engineOn=true;
   document.body.classList.remove('game');
   hidePrompt();
@@ -4377,6 +4460,7 @@ function toggleEngine(shiftHeld){
   if(engineOn||engineCranking){
     engineOn=false;engineCranking=false;
     if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+    stopStarterSound();
     lastGear=null;
     /* Coupure moteur : dernier souffle grave qui retombe. */
     noiseBurst({dur:0.35,f0:420,f1:70,type:'lowpass',q:0.7,gain:0.12,
@@ -4399,7 +4483,6 @@ function toggleEngine(shiftHeld){
   engineCranking=true;
   updateEngineHud();
   starterSound();
-  const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
   engineTimer=setTimeout(()=>{
     engineTimer=null;engineCranking=false;engineOn=true;
     /* Grâce après démarrage : le temps d'appuyer sur l'embrayage
@@ -4408,7 +4491,8 @@ function toggleEngine(shiftHeld){
       if(input.boost)driveState.clutchEngage=0;}
     lastGear=null;
     updateEngineHud();
-  },electric?320:680);
+  },Math.round(starterPlanFor(currentModel.id,
+    soundProfileFor(currentModel.id)).engineOnAt*1000));
 }
 btnEngine.onclick=()=>toggleEngine(false);
 document.getElementById('tEngine').addEventListener('click',e=>{
