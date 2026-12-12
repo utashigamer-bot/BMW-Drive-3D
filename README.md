@@ -119,34 +119,45 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Tourner | `Q` `D` / `A` `D` / `←` `→` | boutons **◀ ▶** |
 | Frein à main (dérive) | `Espace` | bouton **Frein à main** |
 | **Turbo** 🔥 (boost + flammes) | `Shift` | bouton **🔥 Turbo** |
-| Son moteur on/off | `M` ou bouton 🔊 | bouton 🔊 |
+| **Démarrer / éteindre le moteur** 🔑 | `E` ou bouton 🔑 | bouton 🔑 **Moteur** |
+| Couper le son | `M` ou bouton 🔊 | bouton 🔊 |
 | Changer de caméra | `C` ou bouton 📷 | bouton 📷 |
 | Respawn | `R` ou bouton ↺ | bouton ↺ |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
 En jeu, tu as aussi :
 
-- 🔊 **Sons synthétisés à fond, différents pour chaque véhicule** (aucun
-  fichier audio, aucun enregistrement : tout est généré en direct par
-  WebAudio, inspiré du moteur réel de chaque modèle). **M2** : 6 cylindres
+- 🔊 **Son moteur GRAVE et plein, différent pour chaque véhicule**
+  (refait après le retour « on dirait un moucheron » : train d'impulsions
+  d'échappement à la fréquence d'allumage, harmoniques basses dominantes,
+  filtre plafonné, bruit d'échappement grave, turbo en souffle d'air —
+  plus aucun sifflement aigu. Aucun fichier audio, aucun enregistrement :
+  tout est généré en direct par WebAudio, inspiré du moteur réel de
+  chaque modèle). **M2** : 6 cylindres
   S58 compact et rageur. **M3 / M4** : même S58 avec **boîte manuelle
   6 rapports** (les autres thermiques ont 8 rapports). **M4 Competition** :
   le plus agressif, pops d'échappement à la décélération. **M5** : V8
-  hybride, grondement grave + sifflement électrique léger. **M8** : V8
+  hybride, grondement grave + assistance électrique discrète. **M8** : V8
   grave et noble. **X5 M** : V8 de SUV très grave et massif. **X6 M** :
   V8 de SUV coupé plus sportif. **XM** : V8 hybride rechargeable très
-  grave, assistance électrique plus présente. **i4 M50** : sifflement
-  électrique aigu et futuriste. **iX M60** : électrique plus grave et
+  grave, assistance électrique plus présente. **i4 M50** : électrique
+  grave et futuriste. **iX M60** : électrique encore plus grave et
   spatial. Pour tous : démarreur au spawn (signal « prêt » doux pour les
   électriques), ralenti vivant, admission et échappement séparés,
-  sifflement turbo qui monte avec la charge, décharge turbo et pops au
+  souffle turbo qui monte avec la charge, décharge turbo et pops au
   passage de rapport et quand on relâche l'accélérateur, crissement de
   pneus en drift proportionnel au glissement, vent et bruit de roulement
   qui montent avec la vitesse, souffle du boost, choc contre les
   bâtiments selon la violence, et mixage avec compresseur pour ne jamais
   saturer. Touche `M` ou bouton 🔊 pour couper le son ; rapport et régime
   sont affichés à côté du compteur. ⚠️ Ce sont des sons **synthétisés**,
-  pas de vrais enregistrements de moteurs BMW
+  pas de vrais enregistrements de moteurs BMW (ceux-là sont protégés)
+- 🔑 **Touche `E` : démarrer / éteindre le moteur** (bouton 🔑 **Moteur**
+  sur mobile). Au spawn, le moteur est déjà démarré. Éteint : plus de son
+  moteur, plus d'accélération ni de turbo, la voiture roule en roue libre
+  et s'arrête ; le compteur affiche « 🔴 Moteur éteint — E pour
+  démarrer ». En réappuyant sur `E`, le démarreur tourne puis le moteur
+  prend (signal « prêt » pour les électriques)
 - 🔥 **Turbo** : `Shift` donne un gros coup de puissance (accélération et
   vitesse max relevées, flammes aux échappements, champ de vision élargi).
   La jauge se vide en ~3,5 s et se recharge en ~7 s
@@ -209,9 +220,10 @@ En jeu, tu as aussi :
   et à l'instancing
 - Physique des pneus : modèle bicyclette + courbe de Pacejka simplifiée,
   cercle de friction, transfert de masse, sous-pas à 240 Hz
-- Sons 100 % synthèse WebAudio (harmoniques, bruits filtrés, pops,
-  turbo, pneus, vent) avec un profil sonore par véhicule et compresseur
-  de mixage ; aucun fichier audio externe
+- Sons 100 % synthèse WebAudio grave (impulsions d'échappement,
+  harmoniques basses, bruits filtrés, pops, souffle turbo, pneus, vent)
+  avec un profil sonore par véhicule et compresseur de mixage ; aucun
+  fichier audio externe. Touche `E` pour démarrer/éteindre le moteur
 - Interface en français, pensée pour mobile et PC
 
 ## Idées d'améliorations

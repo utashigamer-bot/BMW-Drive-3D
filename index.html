@@ -49,6 +49,10 @@
   #vignette{position:absolute;inset:0;pointer-events:none;opacity:.55;background:radial-gradient(ellipse at center,transparent 58%,rgba(4,8,16,.5) 100%);transition:opacity .25s}
   #gearRow{font-size:15px;font-weight:800;color:#dbe7f5}
   #gearRow b{font-size:22px;color:#fff}
+  #engineState{margin-top:6px;font-size:13px;font-weight:800;color:#7dff9a}
+  #engineState.off{color:#ff8a8a}
+  #engineState.cranking{color:#ffd98a}
+  #btnEngine.off{border-color:#ff7a86;color:#ffb3ba}
   #rpmBar{width:150px;height:7px;margin:5px 0 0 auto;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
   #rpmFill{height:100%;width:0%;background:linear-gradient(90deg,#37c978,#f2c94c 70%,#e22739);border-radius:99px}
   #boostWrap{width:150px;margin:7px 0 0 auto;text-align:left}
@@ -142,16 +146,18 @@
     <div><div id="hudModel"></div><div id="hudSub"></div></div>
     <div class="btns">
       <button class="btn" id="btnSettingsGame">⚙️ Réglages</button>
+      <button class="btn" id="btnEngine">🔑 Moteur (E)</button>
       <button class="btn" id="btnSound">🔊 Son</button>
       <button class="btn" id="btnCam">📷 Caméra</button>
       <button class="btn" id="btnRespawn">↺ Respawn</button>
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> : conduire &nbsp;·&nbsp; <b>Shift</b> : turbo 🔥 &nbsp;·&nbsp; <b>Espace</b> : frein à main<br><b>R</b> : respawn &nbsp;·&nbsp; <b>C</b> : caméra &nbsp;·&nbsp; <b>M</b> : son &nbsp;·&nbsp; <b>Échap</b> : retour au visualiseur</div>
+  <div id="hints"><b>ZQSD / flèches</b> : conduire &nbsp;·&nbsp; <b>Shift</b> : turbo 🔥 &nbsp;·&nbsp; <b>Espace</b> : frein à main<br><b>R</b> : respawn &nbsp;·&nbsp; <b>C</b> : caméra &nbsp;·&nbsp; <b>E</b> : démarrer / éteindre le moteur &nbsp;·&nbsp; <b>M</b> : son &nbsp;·&nbsp; <b>Échap</b> : retour au visualiseur</div>
   <div id="speedo"><span id="speedVal">0</span> <span class="unit">km/h</span>
     <div id="gearRow">Rapport <b id="gearVal">N</b></div>
     <div id="rpmBar"><div id="rpmFill"></div></div>
+    <div id="engineState">🟢 Moteur allumé (E pour éteindre)</div>
     <div id="boostWrap"><span class="lab2">🔥 TURBO (Shift)</span><div id="boostBar"><div id="boostFill"></div></div></div>
   </div>
   <div id="touch">
@@ -160,6 +166,7 @@
       <button class="tbtn" id="tRight" aria-label="Tourner à droite">▶</button>
     </div>
     <div class="side">
+      <button class="tbtn small" id="tEngine">🔑<br>Moteur</button>
       <button class="tbtn small" id="tBoost">🔥<br>Turbo</button>
       <button class="tbtn small" id="tHand">Frein<br>à main</button>
       <button class="tbtn pedal" id="tBrake">Frein</button>
@@ -811,13 +818,14 @@ function physicsStep(st,input,dt,params,colliders){
     const rate=(Math.abs(steerTarget)>Math.abs(st.steer)?5.2:8.5)*h;
     st.steer+=Math.max(-rate,Math.min(rate,steerTarget-st.steer));
     /* Turbo (Shift) : jauge ~3,5 s, recharge ~7 s, Vmax +35 %. */
-    boosting=!!input.boost&&st.boost>0&&vf>-1;
+    const engineOn=input.engineOn!==false;
+    boosting=!!input.boost&&engineOn&&st.boost>0&&vf>-1;
     if(boosting)st.boost=Math.max(0,st.boost-h/3.5);
     else st.boost=Math.min(1,st.boost+h/7);
     const vmaxEff=boosting?P.vmax*1.35:P.vmax;
     /* Demande longitudinale du conducteur (m/s² souhaités, avant grip) */
     let axDem=0;
-    if(input.gas){
+    if(input.gas&&engineOn){
       if(vf<-0.5)axDem+=13; /* freinage en marche arrière */
       else axDem+=P.accel*(boosting?1.9:1)
         *Math.pow(Math.max(0,1-vf/vmaxEff),0.65);
@@ -826,12 +834,12 @@ function physicsStep(st,input,dt,params,colliders){
       axDem+=P.accel*0.95*Math.pow(Math.max(0,1-vf/vmaxEff),0.65);
     if(input.brake){
       if(vf>0.5)axDem-=13.5; /* demande de freinage, plafonnée par le grip */
-      else axDem-=P.accel*0.55;
+      else if(engineOn)axDem-=P.accel*0.55; /* marche arrière : moteur requis */
     }
     if(input.hand)axDem-=Math.sign(vf)*7; /* arrière bloqué, géré plus bas */
     axDem-=vf*0.045+Math.sign(vf)*0.35;   /* aéro + roulement */
     if(!input.gas&&!input.brake&&!input.hand)
-      axDem-=Math.sign(vf)*1.1;           /* frein moteur / roue libre */
+      axDem-=Math.sign(vf)*(engineOn?1.1:0.45); /* frein moteur, sinon roue libre */
     if(!boosting&&vf>P.vmax)axDem-=(vf-P.vmax)*0.8;
     /* Charges verticales avec transfert de masse longitudinal */
     const transfer=m*st.axSmooth*P.cgHeight/L;
@@ -951,13 +959,14 @@ function physicsStep(st,input,dt,params,colliders){
   if(st.z>LIM){st.z=LIM;st.vz=Math.min(st.vz,0);}
   if(st.z<-LIM){st.z=-LIM;st.vz=Math.max(st.vz,0);}
   /* Roues : patinage visible quand la demande dépasse le grip */
-  const spin=1+Math.min(1.6,longSlip*2.4)*(input.gas||boosting?1:0);
+  const spin=1+Math.min(1.6,longSlip*2.4)*((input.gas&&input.engineOn!==false)||boosting?1:0);
   st.wheelAngle-=vf*spin*dt/P.wheelRadius;
   const slip=Math.max(0,Math.min(1,
     Math.max(longSlip*1.5,(latSlip-0.10)*2.2,muUse>0.97?0.55:0)));
   return{vf,vr,accel:dt>0?(vf-prevVf0)/dt:0,headingRate:st.yawRate,hit,
     boosting,slip,longSlip,latSlip,muUse,loadFront:loadF,
-    alphaFront:alphaF,alphaRear:alphaR,ax:st.axSmooth,ay:st.aySmooth};
+    alphaFront:alphaF,alphaRear:alphaR,ax:st.axSmooth,ay:st.aySmooth,
+    engineOn:input.engineOn!==false};
 }
 /* Boîte 8 rapports : régime (0..1) qui monte dans chaque rapport puis
    retombe au passage du suivant — c'est ce qui donne le son moteur.
@@ -1317,6 +1326,7 @@ function setupWheelsReal(outer,m){
 let gameMode=false,pendingDrive=false,loadState='loading';
 let cityGroup=null,colliders=[],driveWheels=[],driveState=null,driveParams=null;
 let viewerY=0,groundY=0,camMode=0,camHeading=0,susp={pitch:0,roll:0};
+let engineOn=true,engineCranking=false,engineTimer=null;
 const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false};
 const btnDrive=document.getElementById('btnDrive');
 
@@ -2194,6 +2204,8 @@ function placeCar(dt,phys){
    électrique léger), et deux caractères électriques différents pour i4/iX.
    Tout est synthétisé en direct : harmoniques, admission, échappement,
    turbo, pops à la décélération, pneus, vent, roulement, démarreur.
+   Rendu GRAVE : impulsions d'échappement + harmoniques basses, filtre
+   plafonné, turbo en souffle — fini l'effet « moucheron » aigu.
    Aucun échantillon, aucun enregistrement BMW. */
 // === AUDIO TESTABLE START ===
 const SOUND_PROFILES={
@@ -2224,64 +2236,79 @@ const SOUND_PROFILES={
   xm:{kind:'hybrid',label:'V8 hybride rechargeable, très grave',cyl:8,idle:720,
     redline:7200,gears:8,gearScale:1.03,aggression:0.90,turbo:0.66,bright:0.64,
     deep:1.10,pop:0.70,exhaust:0.98,intake:0.48,electricAssist:0.52,volume:1.05},
-  i4:{kind:'ev',label:'Électrique aigu et futuriste',cyl:0,idle:0,redline:0,
-    gears:1,gearScale:1,aggression:0.72,turbo:0,bright:0.92,deep:0.34,
-    pop:0,exhaust:0,intake:0,evBase:165,evSweep:1500,volume:0.82},
+  i4:{kind:'ev',label:'Électrique grave et futuriste',cyl:0,idle:0,redline:0,
+    gears:1,gearScale:1,aggression:0.72,turbo:0,bright:0.55,deep:0.62,
+    pop:0,exhaust:0,intake:0,evBase:82,evSweep:520,volume:0.9},
   ix:{kind:'ev',label:'Électrique grave et spatial',cyl:0,idle:0,redline:0,
-    gears:1,gearScale:1,aggression:0.80,turbo:0,bright:0.62,deep:0.82,
-    pop:0,exhaust:0,intake:0,evBase:98,evSweep:1050,volume:0.88}
+    gears:1,gearScale:1,aggression:0.80,turbo:0,bright:0.42,deep:0.95,
+    pop:0,exhaust:0,intake:0,evBase:55,evSweep:380,volume:0.95}
 };
 function soundProfileFor(id){return SOUND_PROFILES[id]||SOUND_PROFILES.m4c;}
 function clamp01(v){return Math.max(0,Math.min(1,isFinite(v)?v:0));}
 /* Paramètres sonores purs (testables en Node) : fréquences et gains finis
    pour chaque profil, à partir du régime, de la charge et de la conduite. */
 function soundParamsFor(p,st){
+  /* Synthèse GRAVE (correction « moucheron ») : train d'impulsions
+     d'échappement à la fréquence d'allumage + harmoniques basses
+     dominantes (1x/2x/3x), harmoniques hautes très atténuées, filtre
+     passe-bas plafonné à 2,4 kHz, bruit d'échappement grave dominant,
+     turbo en souffle filtré (plus de sifflement sinusoïdal aigu).
+     Au ralenti : allumage ~40 Hz (6 cyl.) / ~50 Hz (V8), harmonique
+     dominante perçue ~80-100 Hz, comme un vrai moteur au ralenti. */
   const rpm=clamp01(st.rpm),load=clamp01(st.load),
     speed=clamp01(st.speedFrac),slip=clamp01(st.slip||0);
   const boosting=!!st.boosting,braking=!!st.braking;
   const out={electric:p.kind==='ev',freqs:[],gains:[],
-    windGain:0.15*Math.pow(speed,2.2),
-    roadGain:0.075*Math.pow(speed,1.35),
-    tireGain:Math.min(0.30,slip*0.30)*(0.35+0.65*speed),
-    tireFreq:820+slip*620+speed*180,
-    brakeGain:braking&&speed>0.04&&speed<0.75?0.012:0,
-    brakeFreq:2900+p.bright*700,
+    windGain:0.10*Math.pow(speed,2.2),
+    roadGain:0.09*Math.pow(speed,1.35),
+    tireGain:Math.min(0.20,slip*0.20)*(0.35+0.65*speed),
+    tireFreq:620+slip*380+speed*120,
+    brakeGain:braking&&speed>0.04&&speed<0.75?0.004:0,
+    brakeFreq:1750+p.bright*250,
     turboFreq:0,turboGain:0,intakeGain:0,exhaustGain:0,exhaustFreq:0,
-    assistFreq:0,assistGain:0,filterFreq:2400,engineGain:0.2};
+    assistFreq:0,assistGain:0,filterFreq:700,engineGain:0.2,
+    fundamental:0,pulse:0};
   if(out.electric){
-    const f=p.evBase+speed*p.evSweep+load*190+(boosting?300:0);
-    out.freqs=[f*0.5,f,f*2.01,f*3.02,f*4.71];
-    const base=(0.050+load*0.135+(boosting?0.055:0))*p.volume;
-    out.gains=[base*(0.7+p.deep),base,base*0.55*p.bright,
-      base*0.30*p.bright,base*0.13*p.bright];
-    out.filterFreq=1800+speed*3200+p.bright*900;
-    out.engineGain=0.55;
-    out.intakeGain=0.010+speed*0.035+(boosting?0.07:0);
+    /* Électrique doux et grave : grondement bas + souffle, pas de sifflet. */
+    const f=p.evBase+speed*p.evSweep+load*70+(boosting?90:0);
+    out.fundamental=f;out.pulse=f;
+    out.freqs=[f,f*0.5,f*1.5,f*2,f*2.5,f*3];
+    const base=(0.075+load*0.16+(boosting?0.05:0))*p.volume;
+    out.gains=[base*(0.75+p.deep*0.5),base*0.9,base*0.55,base*0.34,
+      base*0.13*p.bright,base*0.05*p.bright];
+    out.filterFreq=650+speed*1100+p.bright*300+(boosting?200:0);
+    out.engineGain=0.52;
+    out.intakeGain=0.004+speed*0.014+(boosting?0.022:0);
+    out.exhaustGain=(0.012+speed*0.03+(boosting?0.03:0));
+    out.exhaustFreq=120+speed*260;
     return out;
   }
   const actualRpm=p.idle+rpm*(p.redline-p.idle);
   const pulse=actualRpm/60*p.cyl/2; /* allumages par seconde (4 temps) */
-  out.actualRpm=actualRpm;out.pulse=pulse;
-  const ratios=p.cyl===8?[0.5,1,1.5,2,3,4]:[0.5,1,2,3,4,5];
-  out.freqs=ratios.map(r=>pulse*r);
-  const drive=(0.16+load*0.30+p.aggression*0.05)*p.volume;
+  out.actualRpm=actualRpm;out.pulse=pulse;out.fundamental=pulse;
+  /* osc 0 = train d'impulsions (onde custom) à `pulse`, osc 1 = sinus
+     fondamental, puis harmoniques 2x/3x/4x/6x de plus en plus faibles. */
+  out.freqs=[pulse,pulse,pulse*2,pulse*3,pulse*4,pulse*6];
+  const drive=(0.20+load*0.34+p.aggression*0.04)*p.volume;
   const shape=p.cyl===8
-    ?[1.15*p.deep,0.95,0.62*p.deep,0.52,0.30*p.bright,0.16*p.bright]
-    :[0.78*p.deep,1.0,0.72,0.46*p.bright,0.27*p.bright,0.15*p.bright];
-  out.gains=shape.map((g,i)=>drive*g*(i<2?1:0.45+rpm*0.75));
-  out.filterFreq=Math.min(6800,430+rpm*(1900+p.bright*2300)
-    +load*(520+p.aggression*760)+(boosting?650:0));
-  out.engineGain=0.34+load*0.30+(boosting?0.07:0);
-  out.exhaustGain=(0.020+rpm*0.085+load*0.085+(boosting?0.10:0))*p.exhaust;
-  out.exhaustFreq=300+rpm*900+p.bright*260+(boosting?650:0);
-  out.intakeGain=(0.006+load*load*0.075*(0.4+rpm))*p.intake
-    +(boosting?0.045:0);
-  out.turboFreq=1350+(rpm*0.55+load*0.45)*3700+(boosting?950:0);
-  out.turboGain=p.turbo*(Math.pow(load,1.6)*(0.012+rpm*0.105)
-    +(boosting?0.115:0));
+    ?[1.30*p.deep,0.95*p.deep,0.80*p.deep,0.42,0.20*p.bright,0.07*p.bright]
+    :[1.10,0.82*p.deep+0.25,0.88,0.50,0.24*p.bright,0.09*p.bright];
+  out.gains=shape.map((g,i)=>drive*g*(i<3?1:0.35+rpm*0.55));
+  out.filterFreq=Math.min(2400,380+rpm*(850+p.bright*650)
+    +load*(260+p.aggression*340)+(boosting?180:0));
+  out.engineGain=0.42+load*0.34+(boosting?0.05:0);
+  /* Bruit d'échappement grave dominant (bruit brun passe-bas). */
+  out.exhaustGain=(0.055+rpm*0.13+load*0.13+(boosting?0.10:0))*p.exhaust;
+  out.exhaustFreq=140+rpm*420+p.bright*90+(boosting?160:0);
+  out.intakeGain=(0.003+load*load*0.028*(0.4+rpm))*p.intake
+    +(boosting?0.018:0);
+  /* Turbo = souffle d'air filtré, jamais un sifflet aigu. */
+  out.turboFreq=750+(rpm*0.5+load*0.5)*950+(boosting?350:0);
+  out.turboGain=p.turbo*(Math.pow(load,1.6)*(0.004+rpm*0.028)
+    +(boosting?0.035:0));
   if(p.electricAssist){
-    out.assistFreq=420+speed*1750+load*260+(boosting?320:0);
-    out.assistGain=p.electricAssist*(0.020+load*0.055+(boosting?0.04:0));
+    out.assistFreq=180+speed*620+load*90+(boosting?110:0);
+    out.assistGain=p.electricAssist*(0.008+load*0.022+(boosting?0.016:0));
   }
   return out;
 }
@@ -2304,25 +2331,34 @@ function initAudio(){
     master.connect(comp);comp.connect(audioCtx.destination);
     /* Chaîne moteur : harmoniques -> filtre -> saturation douce -> volume */
     const filter=audioCtx.createBiquadFilter();
-    filter.type='lowpass';filter.frequency.value=900;filter.Q.value=1.6;
+    filter.type='lowpass';filter.frequency.value=650;filter.Q.value=0.7;
     const shaper=audioCtx.createWaveShaper();
     const curve=new Float32Array(512);
-    for(let i=0;i<512;i++){const x=i/256-1;curve[i]=Math.tanh(2.4*x);}
+    for(let i=0;i<512;i++){const x=i/256-1;curve[i]=Math.tanh(1.7*x);}
     shaper.curve=curve;shaper.oversample='2x';
     const engGain=audioCtx.createGain();engGain.gain.value=0;
     filter.connect(shaper);shaper.connect(engGain);engGain.connect(master);
+    /* Onde d'impulsion d'échappement : série d'harmoniques qui chute
+       vite (1/n^1,35), comme une vraie détonation d'échappement filtrée
+       par la ligne — grave et pleine, sans le côté « moucheron » des
+       dents de scie + filtre grand ouvert. */
+    const pulseImag=new Float32Array(25),pulseReal=new Float32Array(25);
+    for(let n=1;n<25;n++)
+      pulseImag[n]=(1/Math.pow(n,1.35))*(n%3===0?-0.55:1)*(n%2?1:0.72);
+    const pulseWave=audioCtx.createPeriodicWave(pulseReal,pulseImag);
     const mkOsc=(type,freq,dest)=>{
-      const o=audioCtx.createOscillator();o.type=type;o.frequency.value=freq;
+      const o=audioCtx.createOscillator();
+      if(type==='custom')o.setPeriodicWave(pulseWave);else o.type=type;
+      o.frequency.value=freq;
       const g=audioCtx.createGain();g.gain.value=0;
       o.connect(g);g.connect(dest||filter);o.start();return{o,g};
     };
-    /* 6 harmoniques moteur (sous-octave, fondamental, harmoniques hautes) */
-    const oscTypes=['sine','sawtooth','sawtooth','square','sawtooth','triangle'];
-    const oscs=oscTypes.map((tp,i)=>mkOsc(tp,55*(i+1)));
-    /* Sifflement électrique / assistance hybride + sifflement turbo */
-    const assistOsc=mkOsc('sine',600,master);
-    const turboOsc=mkOsc('sine',2200,master);
-    const brakeOsc=mkOsc('sine',3200,master);
+    /* Impulsions + fondamental + harmoniques basses (sinus/triangle) */
+    const oscTypes=['custom','sine','sine','triangle','sine','sine'];
+    const oscs=oscTypes.map((tp,i)=>mkOsc(tp,45*(i+1)));
+    /* Assistance électrique grave + léger bruit de frein */
+    const assistOsc=mkOsc('sine',240,master);
+    const brakeOsc=mkOsc('sine',1900,master);
     /* Bruits : blanc (admission, vent, pneus) et grave filtré (échappement,
        roulement), générés une fois, bouclés, partagés par tous les sons. */
     const mkNoise=(brown)=>{
@@ -2345,13 +2381,14 @@ function initAudio(){
       src.connect(f);f.connect(g);g.connect(dest||master);
       return{f,g};
     };
-    const intake=mkNoisePath(white.src,'bandpass',1500,0.65);
-    const exhaust=mkNoisePath(brown.src,'bandpass',420,0.8,shaper);
-    const wind=mkNoisePath(white.src,'lowpass',650,0.4);
-    const road=mkNoisePath(brown.src,'lowpass',240,0.5);
-    const tire1=mkNoisePath(white.src,'bandpass',1050,9);
-    const tire2=mkNoisePath(white.src,'bandpass',1650,11);
-    audioNodes={master,comp,filter,shaper,engGain,oscs,assistOsc,turboOsc,
+    const intake=mkNoisePath(white.src,'bandpass',650,0.5);
+    const exhaust=mkNoisePath(brown.src,'lowpass',240,0.6,shaper);
+    const turbo=mkNoisePath(white.src,'bandpass',1100,1.1);
+    const wind=mkNoisePath(white.src,'lowpass',480,0.4);
+    const road=mkNoisePath(brown.src,'lowpass',180,0.5);
+    const tire1=mkNoisePath(white.src,'bandpass',720,5);
+    const tire2=mkNoisePath(white.src,'bandpass',1080,6);
+    audioNodes={master,comp,filter,shaper,engGain,oscs,assistOsc,turbo,
       brakeOsc,intake,exhaust,wind,road,tire1,tire2,
       whiteBuf:white.buf,brownBuf:brown.buf};
   }catch(e){console.warn('Audio indisponible',e);audioCtx=null;audioNodes=null;}
@@ -2389,15 +2426,15 @@ function thump(o){
 }
 /* Pop d'échappement : claquement grave + souffle court. */
 function popSound(intensity,delay){
-  noiseBurst({dur:0.10+Math.random()*0.07,f0:1150,f1:190,type:'lowpass',
-    q:0.7,gain:0.20*intensity,delay:delay||0,brown:true});
-  thump({f0:150,f1:52,dur:0.13,gain:0.16*intensity,delay:delay||0});
+  noiseBurst({dur:0.10+Math.random()*0.07,f0:520,f1:90,type:'lowpass',
+    q:0.7,gain:0.22*intensity,delay:delay||0,brown:true});
+  thump({f0:105,f1:42,dur:0.14,gain:0.18*intensity,delay:delay||0});
 }
 /* Décharge turbo quand on relâche ou qu'on change de rapport. */
 function blowOff(p){
   if(!p.turbo)return;
-  noiseBurst({dur:0.30,f0:3400,f1:750,type:'bandpass',q:2.4,
-    gain:0.10*p.turbo+0.02});
+  noiseBurst({dur:0.24,f0:1800,f1:520,type:'bandpass',q:1.6,
+    gain:0.05*p.turbo+0.01});
 }
 function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   if(!audioCtx||!audioNodes)return;
@@ -2415,8 +2452,14 @@ function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   /* Ralenti vivant : micro-variation du régime quand on ne touche à rien. */
   const idleWobble=(!electric&&rpm<0.2&&targetLoad<0.3)
     ?Math.sin(t*23)*0.004+Math.sin(t*7.3)*0.003:0;
+  const engOn=extra.engineOn!==false;
   const params=soundParamsFor(p,{rpm:clamp01(rpm+idleWobble),load:loadS,
     boosting,speedFrac,slip:extra.slip||0,braking:extra.braking});
+  if(!engOn){ /* moteur éteint : silence moteur, seuls vent/route/pneus */
+    params.gains=params.gains.map(()=>0);
+    params.engineGain=0;params.exhaustGain=0;params.intakeGain=0;
+    params.turboGain=0;params.assistGain=0;
+  }
   const set=(param,v,tc)=>param.setTargetAtTime(v,t,tc||0.045);
   set(n.master.gain,soundOn&&gameMode?0.82*(SETTINGS.volume/100):0,0.07);
   n.oscs.forEach((osc,i)=>{
@@ -2427,10 +2470,10 @@ function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   set(n.engGain.gain,params.engineGain,0.05);
   set(n.assistOsc.o.frequency,Math.max(60,params.assistFreq||440),0.05);
   set(n.assistOsc.g.gain,params.assistGain,0.05);
-  set(n.turboOsc.o.frequency,Math.max(300,params.turboFreq||1800),0.04);
-  set(n.turboOsc.g.gain,params.turboGain,0.05);
+  set(n.turbo.f.frequency,Math.max(300,params.turboFreq||900),0.04);
+  set(n.turbo.g.gain,params.turboGain,0.05);
   set(n.intake.g.gain,params.intakeGain,0.06);
-  set(n.intake.f.frequency,950+rpm*1900+(boosting?700:0),0.06);
+  set(n.intake.f.frequency,420+rpm*650+(boosting?250:0),0.06);
   set(n.exhaust.g.gain,params.exhaustGain,0.05);
   set(n.exhaust.f.frequency,params.exhaustFreq||420,0.05);
   set(n.wind.g.gain,params.windGain,0.09);
@@ -2443,7 +2486,7 @@ function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   set(n.brakeOsc.o.frequency,params.brakeFreq,0.08);
   set(n.brakeOsc.g.gain,params.brakeGain,0.08);
   /* Pops à la décélération : on relâche à haut régime, ça crépite. */
-  if(!electric&&soundOn&&gameMode){
+  if(!electric&&soundOn&&gameMode&&engOn){
     const lifted=audioState.prevLoad>0.62&&targetLoad<0.28&&rpm>0.46;
     if(lifted&&t>audioState.popCooldownUntil){
       const count=2+Math.round(Math.random()*3*p.pop);
@@ -2458,10 +2501,10 @@ function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
     }
   }
   /* Souffle du boost au moment où le turbo s'enclenche. */
-  if(boosting&&!audioState.prevBoosting&&soundOn&&gameMode){
-    noiseBurst({dur:0.42,f0:750,f1:3300,type:'bandpass',q:1.5,
-      gain:electric?0.07:0.13});
-    thump({f0:82,f1:150,dur:0.34,gain:0.10,type:'triangle'});
+  if(boosting&&!audioState.prevBoosting&&soundOn&&gameMode&&engOn){
+    noiseBurst({dur:0.42,f0:420,f1:1500,type:'bandpass',q:1.2,
+      gain:electric?0.045:0.08});
+    thump({f0:58,f1:105,dur:0.34,gain:0.12,type:'triangle'});
   }
   audioState.prevLoad=targetLoad;
   audioState.prevBoosting=!!boosting;
@@ -2482,7 +2525,7 @@ function shiftBlip(up){
     blowOff(p);
   }else{
     /* Rétrogradage : petit coup de gaz de synchro + pop léger. */
-    thump({f0:105,f1:235,dur:0.16,gain:0.10,type:'sawtooth'});
+    thump({f0:72,f1:150,dur:0.16,gain:0.12,type:'triangle'});
     popSound(0.35*p.pop,0.10);
   }
 }
@@ -2492,22 +2535,22 @@ function starterSound(){
   if(!audioCtx||!audioNodes||!soundOn)return;
   const p=soundProfileFor(currentModel.id);
   if(p.kind==='ev'){
-    thump({f0:660,f1:660,dur:0.16,gain:0.045});
-    thump({f0:990,f1:990,dur:0.24,gain:0.04,delay:0.14});
-    noiseBurst({dur:0.5,f0:500,f1:1900,type:'bandpass',q:2,gain:0.025,
+    thump({f0:392,f1:392,dur:0.16,gain:0.035});
+    thump({f0:587,f1:587,dur:0.24,gain:0.03,delay:0.14});
+    noiseBurst({dur:0.5,f0:320,f1:900,type:'bandpass',q:1.6,gain:0.02,
       delay:0.05});
     return;
   }
   for(let i=0;i<5;i++){
-    thump({f0:64,f1:48,dur:0.09,gain:0.13,delay:i*0.105,type:'square'});
-    noiseBurst({dur:0.07,f0:900,f1:350,type:'bandpass',q:1.2,gain:0.05,
+    thump({f0:52,f1:40,dur:0.09,gain:0.15,delay:i*0.105,type:'triangle'});
+    noiseBurst({dur:0.07,f0:520,f1:220,type:'bandpass',q:1.0,gain:0.05,
       delay:i*0.105});
   }
   const t0=0.55;
-  thump({f0:p.cyl===8?58:72,f1:p.cyl===8?150:205,dur:0.55,
-    gain:0.20*p.volume,delay:t0,type:'sawtooth'});
-  noiseBurst({dur:0.65,f0:420,f1:1500,type:'bandpass',q:0.8,
-    gain:0.11*p.exhaust,delay:t0,brown:true});
+  thump({f0:p.cyl===8?46:58,f1:p.cyl===8?105:145,dur:0.55,
+    gain:0.24*p.volume,delay:t0,type:'triangle'});
+  noiseBurst({dur:0.65,f0:240,f1:800,type:'lowpass',q:0.7,
+    gain:0.13*p.exhaust,delay:t0,brown:true});
   popSound(0.4*p.pop,t0+0.42);
 }
 /* Choc contre un bâtiment, proportionnel à la violence. */
@@ -2681,11 +2724,16 @@ function enterDrive(){
   camera.fov=55;camera.far=1900;camera.updateProjectionMatrix();
   setupDriveCar();
   resetDrive();
+  engineOn=true;engineCranking=false;
+  if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+  updateEngineHud();
   starterSound();
 }
 function exitDrive(){
   if(!gameMode)return;
   gameMode=false;
+  if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+  engineCranking=false;engineOn=true;
   document.body.classList.remove('game');
   studioGroup.visible=true;
   if(reflection)reflection.visible=true;
@@ -2729,6 +2777,7 @@ addEventListener('keydown',e=>{
   if(k==='r'){resetDrive();return;}
   if(k==='c'){camMode=(camMode+1)%3;return;}
   if(k==='m'){toggleSound();return;}
+  if(k==='e'){if(!e.repeat)toggleEngine();return;}
   const action=KEYMAP[k];
   if(action){input[action]=true;initAudio();e.preventDefault();}
 });
@@ -2744,6 +2793,54 @@ function toggleSound(){
   if(soundOn)initAudio();
 }
 btnSound.onclick=toggleSound;
+/* Touche E / bouton Moteur : démarrer ou éteindre le moteur.
+   Au spawn le moteur est déjà démarré ; E l'éteint (roue libre, plus
+   d'accélération ni de turbo) et le redémarre avec le démarreur. */
+const btnEngine=document.getElementById('btnEngine');
+const engineStateEl=document.getElementById('engineState');
+function updateEngineHud(){
+  if(engineCranking){
+    engineStateEl.textContent='🟡 Démarrage…';
+    engineStateEl.className='cranking';
+  }else if(engineOn){
+    engineStateEl.textContent='🟢 Moteur allumé (E pour éteindre)';
+    engineStateEl.className='';
+  }else{
+    engineStateEl.textContent='🔴 Moteur éteint — E pour démarrer';
+    engineStateEl.className='off';
+  }
+  btnEngine.textContent=engineOn||engineCranking
+    ?'🔑 Éteindre (E)':'🔑 Démarrer (E)';
+  btnEngine.classList.toggle('off',!engineOn&&!engineCranking);
+}
+function toggleEngine(){
+  if(!gameMode)return;
+  initAudio();
+  if(engineOn||engineCranking){
+    engineOn=false;engineCranking=false;
+    if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+    lastGear=null;
+    /* Coupure moteur : dernier souffle grave qui retombe. */
+    noiseBurst({dur:0.35,f0:420,f1:70,type:'lowpass',q:0.7,gain:0.12,
+      brown:true});
+    thump({f0:88,f1:36,dur:0.30,gain:0.13});
+    updateEngineHud();
+    return;
+  }
+  engineCranking=true;
+  updateEngineHud();
+  starterSound();
+  const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
+  engineTimer=setTimeout(()=>{
+    engineTimer=null;engineCranking=false;engineOn=true;
+    lastGear=null;
+    updateEngineHud();
+  },electric?320:680);
+}
+btnEngine.onclick=toggleEngine;
+document.getElementById('tEngine').addEventListener('click',e=>{
+  e.preventDefault();toggleEngine();
+});
 addEventListener('blur',()=>Object.keys(input).forEach(k=>input[k]=false));
 /* Boutons tactiles */
 function bindTouch(id,action){
@@ -2767,8 +2864,10 @@ const vignetteEl=document.getElementById('vignette');
 let shownSpeed=-1,shownGear='',camFov=55,prevHit=false;
 function updateGame(dt){
   const st=driveState;
+  const engRunning=engineOn&&!engineCranking;
   const phys=physicsStep(st,{
     gas:input.gas,brake:input.brake,hand:input.hand,boost:input.boost,
+    engineOn:engRunning,
     steer:(input.left?1:0)-(input.right?1:0)
   },dt,driveParams,colliderIndex||colliders);
   if(phys.hit&&!prevHit&&Math.abs(phys.vf)>2.5)
@@ -2822,17 +2921,21 @@ function updateGame(dt){
   const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
   const gb=gearForSpeed(phys.vf,driveParams.vmax,electric,
     soundProfileFor(currentModel.id));
-  const load=input.gas||phys.boosting?1:(input.brake?0.25:0.12);
-  const rpmShow=input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55);
-  if(lastGear!==null&&gb.gear!==lastGear&&/^\d$/.test(gb.gear)&&/^\d$/.test(lastGear))
+  const load=!engRunning?0:(input.gas||phys.boosting?1:(input.brake?0.25:0.12));
+  const rpmShow=!engRunning?0
+    :(input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55));
+  if(engRunning&&lastGear!==null&&gb.gear!==lastGear
+      &&/^\d$/.test(gb.gear)&&/^\d$/.test(lastGear))
     shiftBlip(Number(gb.gear)>Number(lastGear));
-  lastGear=gb.gear;
+  lastGear=engRunning?gb.gear:null;
   const slip=Math.max(phys.slip||0,
     Math.max(0,Math.min(1,(Math.abs(phys.vr)-2.0)/8.5)))
     +((input.hand&&Math.abs(phys.vf)>7)?0.30:0);
   updateAudio(rpmShow,load,phys.boosting,electric,Math.min(1,speedFrac),
-    {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2});
-  if(gb.gear!==shownGear){shownGear=gb.gear;gearVal.textContent=gb.gear;}
+    {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
+     engineOn:engRunning});
+  const gearShown=engRunning?gb.gear:'N';
+  if(gearShown!==shownGear){shownGear=gearShown;gearVal.textContent=gearShown;}
   rpmFill.style.width=Math.round(rpmShow*100)+'%';
   boostFill.style.width=Math.round(st.boost*100)+'%';
   boostFill.classList.toggle('active',phys.boosting);
@@ -2851,7 +2954,7 @@ function updateGame(dt){
   }
   /* Fumée + traces quand les pneus décrochent, feux stop au freinage */
   const drift=Math.abs(phys.vr)>2.6&&Math.abs(phys.vf)>4;
-  const burnout=(phys.longSlip>0.22&&input.gas)||(phys.boosting&&Math.abs(phys.vf)<16&&input.gas);
+  const burnout=engRunning&&((phys.longSlip>0.22&&input.gas)||(phys.boosting&&Math.abs(phys.vf)<16&&input.gas));
   if((drift||burnout||(input.hand&&Math.abs(phys.vf)>7))&&smokePool.length){
     const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
     const wheelPos=[-1,1].map(sd=>[
