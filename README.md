@@ -113,6 +113,14 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   et la limite de map (haie au bord, pas de chute dans le vide).
   Géométries fusionnées/instanciées pour rester fluide sur petit PC
   et téléphone.
+  **Écran de chargement (version 2026.12.12-18)** : au premier
+  chargement et à l'entrée en mode Conduire, un écran plein écran
+  « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
+  officiel) avec barre de progression et étapes en français
+  (voiture, ville, campagne, prêt) masque la génération de la map
+  et les bugs visuels transitoires, puis disparaît en fondu.
+  Garde-fou : il se retire tout seul avec un message après 20 s
+  si quelque chose bloque, jamais d'écran figé.
   Les **roues tournent et braquent** et la caisse bouge sur ses amortisseurs
   (plongée au freinage, roulis en virage) sur 10 modèles sur 11 ; seul le XM
   (modèle 3D en un seul bloc texturé) roule sans roues animées.
@@ -270,8 +278,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-17`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-16`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-18`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-18`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux

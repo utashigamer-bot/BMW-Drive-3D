@@ -191,13 +191,57 @@
   .choiceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .choiceGrid .btn{min-height:42px}
   @media(max-width:560px){.choiceGrid{grid-template-columns:repeat(2,1fr)}}
+
+  /* Écran de chargement (2026.12.12-18) : plein écran dès le premier
+     affichage et à l'entrée en mode Conduire, pour masquer la
+     génération de la map et les bugs visuels transitoires. Logo
+     original dessiné en SVG, aucune image lourde, aucun logo officiel. */
+  #loadingScreen{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(ellipse 90% 65% at 50% 32%,#1a2c4d 0%,#0d1524 55%,#070b13 100%);opacity:1;transition:opacity .45s ease}
+  #loadingScreen[hidden]{display:none}
+  #loadingScreen.fade{opacity:0;pointer-events:none}
+  #loadingScreen .loadBox{width:min(440px,92vw)}
+  #loadingScreen .loadLogo{width:104px;height:104px;margin:0 auto 14px;filter:drop-shadow(0 10px 26px rgba(28,105,212,.45));animation:loadPulse 1.6s ease-in-out infinite}
+  @keyframes loadPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  #loadingScreen h1{margin:0;font-size:clamp(30px,7vw,44px);letter-spacing:.5px;font-weight:900}
+  #loadingScreen h1 .m{background:linear-gradient(90deg,#5aa7ff,#7db6ff 45%,#e22739);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #loadingScreen .loadSub{margin:6px 0 26px;font-size:13px;color:#93a2ba;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+  #loadingBarWrap{height:12px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);overflow:hidden}
+  #loadingBar{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#1c69d4,#5aa7ff 55%,#e22739);transition:width .35s ease}
+  #loadingStep{margin:14px 0 2px;font-size:15.5px;font-weight:750;color:#eef2f8;min-height:22px}
+  #loadingPct{margin:0;font-size:13px;color:#93a2ba;font-variant-numeric:tabular-nums;font-weight:700}
+  #loadingScreen .loadFan{margin:26px 0 0;font-size:11px;color:#66748c}
+  @media(max-width:560px){#loadingScreen .loadLogo{width:84px;height:84px}}
+  @media(prefers-reduced-motion:reduce){#loadingScreen .loadLogo{animation:none}#loadingScreen{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
+<div id="loadingScreen" role="status" aria-live="polite" aria-label="Chargement de BMW Drive 3D">
+  <div class="loadBox">
+    <svg class="loadLogo" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#0d1524" stroke="#dbe7f5" stroke-width="4"/>
+      <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(219,231,245,.35)" stroke-width="2"/>
+      <clipPath id="loadClip"><circle cx="60" cy="60" r="42"/></clipPath>
+      <g clip-path="url(#loadClip)">
+        <rect x="18" y="18" width="84" height="84" fill="#101c30"/>
+        <path d="M28 102 L62 18 L76 18 L42 102 Z" fill="#5aa7ff"/>
+        <path d="M46 102 L80 18 L90 18 L56 102 Z" fill="#1c3f94"/>
+        <path d="M60 102 L94 18 L104 18 L70 102 Z" fill="#e22739"/>
+        <path d="M14 92 Q60 74 106 92 L106 106 L14 106 Z" fill="#070b13" opacity=".72"/>
+        <path d="M18 94 Q60 78 102 94" fill="none" stroke="#dbe7f5" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 6"/>
+      </g>
+    </svg>
+    <h1>BMW <span class="m">Drive 3D</span></h1>
+    <p class="loadSub">Modèles M · Ville · Campagne</p>
+    <div id="loadingBarWrap"><div id="loadingBar"></div></div>
+    <p id="loadingStep">Chargement du moteur 3D…</p>
+    <p id="loadingPct">8 %</p>
+    <p class="loadFan">Projet de fan, non affilié à BMW.</p>
+  </div>
+</div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-17</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-18</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -268,7 +312,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-17. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-18. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -321,7 +365,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-17";
+var APP_VERSION="2026.12.12-18";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -345,7 +389,56 @@ window.addEventListener("unhandledrejection",function(e){
     ((r&&r.message)||r||"erreur inconnue")+
     ". Recharge la page ; si ça continue, dis-moi ce message.");
 });
+/* Écran de chargement : étapes honnêtes, pourcentage réel quand le
+   modèle se télécharge, fondu à la fin, et garde-fou anti-blocage
+   (jamais d'écran figé muet : retrait + message après 20 s). */
+var loadingMode="initial",loadingTimer=null,loadingFadeTimer=null;
+function loadingSet(step,pct){
+  var bar=document.getElementById("loadingBar"),
+      st=document.getElementById("loadingStep"),
+      pc=document.getElementById("loadingPct");
+  if(!bar||!st||!pc)return;
+  pct=Math.max(0,Math.min(100,Math.round(pct)));
+  bar.style.width=pct+"%";st.textContent=step;pc.textContent=pct+" %";
+}
+function loadingHideNow(){
+  var el=document.getElementById("loadingScreen");
+  if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
+  if(loadingFadeTimer){clearTimeout(loadingFadeTimer);loadingFadeTimer=null;}
+  if(el){el.classList.remove("fade");el.hidden=true;}
+  loadingMode="done";
+}
+function loadingShow(mode,step,pct){
+  var el=document.getElementById("loadingScreen");
+  if(!el)return;
+  loadingMode=mode;
+  if(loadingFadeTimer){clearTimeout(loadingFadeTimer);loadingFadeTimer=null;}
+  el.hidden=false;el.classList.remove("fade");
+  loadingSet(step,pct);
+  if(loadingTimer)clearTimeout(loadingTimer);
+  loadingTimer=setTimeout(function(){
+    loadingHideNow();
+    afficherDiag("Le chargement prend plus de temps que prévu : "+
+      "l'écran de chargement a été retiré pour ne pas te bloquer. "+
+      "Si la voiture ou la map ne s'affiche pas, recharge la page.");
+  },20000);
+}
+function loadingFinish(){
+  var el=document.getElementById("loadingScreen");
+  if(!el||el.hidden||loadingMode==="done")return;
+  loadingSet("Prêt !",100);
+  if(loadingTimer){clearTimeout(loadingTimer);loadingTimer=null;}
+  loadingMode="done";
+  loadingFadeTimer=setTimeout(function(){
+    el.classList.add("fade");
+    loadingFadeTimer=setTimeout(function(){el.hidden=true;el.classList.remove("fade");},480);
+  },260);
+}
+function loadingFinishInitial(){
+  if(loadingMode==="initial")loadingFinish();
+}
 function afficherErreur(texte){
+  loadingHideNow();
   var e=document.getElementById("erreur");
   if(texte)document.getElementById("erreurTexte").textContent=texte;
   e.hidden=false;
@@ -1041,7 +1134,12 @@ async function loadReal(m){
   for(const url of urls){
     try{
       const gltf=await loader.loadAsync(url,ev=>{
-        if(ev.total)chargementEl.textContent="Chargement du modèle 3D détaillé… "+Math.round(ev.loaded/ev.total*100)+" %";
+        if(ev.total){
+          const pct=Math.round(ev.loaded/ev.total*100);
+          chargementEl.textContent="Chargement du modèle 3D détaillé… "+pct+" %";
+          if(loadingMode==="initial"||loadingMode==="drive")
+            loadingSet("Chargement de la voiture…",35+pct*0.55);
+        }
       });
       const outer=normalizeReal(gltf.scene,m);
       const mats={paint:[],glass:[],rim:[],tail:[],head:[]};
@@ -1072,7 +1170,7 @@ async function loadReal(m){
 function buildCar(m){
   realLoaded=false;realMats={paint:[],glass:[],rim:[],tail:[],head:[]};loadState='loading';
   buildProcedural(m);applyReflectionSettings(true);refreshModelOptions(); /* affichage immédiat, remplacé par le vrai modèle dès qu'il arrive */
-  if(!REAL[m.id]){loadState='fallback';refreshModelOptions();return;}
+  if(!REAL[m.id]){loadState='fallback';refreshModelOptions();loadingFinishInitial();return;}
   chargementEl.hidden=false;
   chargementEl.textContent="Chargement du modèle 3D détaillé…";
   loadReal(m).then(entry=>{
@@ -1084,9 +1182,11 @@ function buildCar(m){
     chargementEl.hidden=true;
     if(gameMode){if(reflection)reflection.visible=false;setupDriveCar();placeCar(0,null);}
     else if(pendingDrive){pendingDrive=false;enterDrive();}
+    else loadingFinishInitial();
   }).catch(()=>{
     loadState='fallback';refreshModelOptions();
     if(pendingDrive&&currentModel===m){pendingDrive=false;enterDrive();}
+    else if(currentModel===m)loadingFinishInitial();
     if(currentModel===m){
       chargementEl.textContent="Modèle détaillé indisponible, version stylisée affichée.";
       setTimeout(()=>{if(currentModel===m)chargementEl.hidden=true;},3500);
@@ -4759,7 +4859,7 @@ function ensureFlames(){
   }
   flameGroup.visible=false;scene.add(flameGroup);
 }
-function enterDrive(){
+function enterDriveNow(){
   if(gameMode||!car)return;
   btnDrive.textContent='🏁 Conduire';
   if(!cityGroup)buildCity();
@@ -4844,15 +4944,50 @@ btnTogglePanel.onclick=()=>{
   btnTogglePanel.setAttribute('aria-expanded',String(!hidden));
   if(!hidden)syncPanelHeight();
 };
+/* Entrée en mode Conduire avec écran de chargement : on laisse le
+   navigateur peindre l'écran entre chaque étape, la génération
+   (ville + campagne) se fait derrière, puis fondu quand c'est prêt. */
+let enteringDrive=false;
+const nextPaint=()=>new Promise(r=>{
+  let done=false;const fin=()=>{if(!done){done=true;r();}};
+  requestAnimationFrame(()=>requestAnimationFrame(fin));
+  setTimeout(fin,350); /* onglet masqué : rAF peut ne jamais venir */
+});
+const waitMs=ms=>new Promise(r=>setTimeout(r,ms));
+async function enterDrive(){
+  if(gameMode||!car||enteringDrive)return;
+  enteringDrive=true;
+  const t0=performance.now();
+  try{
+    loadingShow('drive','Chargement de la voiture…',15);
+    await nextPaint();await waitMs(60);
+    loadingSet(cityGroup?'Préparation de la ville…':'Génération de la ville…',40);
+    await nextPaint();
+    if(!cityGroup)buildCity(); /* ville + campagne, derrière l'écran */
+    loadingSet('Génération de la campagne…',75);
+    await nextPaint();await waitMs(80);
+    loadingSet('Préparation de la conduite…',90);
+    await nextPaint();
+    enterDriveNow();
+    const rest=650-(performance.now()-t0);
+    if(rest>0)await waitMs(rest); /* pas de flash si tout était déjà prêt */
+    loadingFinish();
+  }catch(e){
+    console.error(e);loadingHideNow();
+    afficherDiag("Le mode conduite n'a pas pu démarrer : "+
+      (e.message||e)+". Recharge la page et réessaie.");
+  }finally{enteringDrive=false;}
+}
 btnDrive.onclick=()=>{
   try{
     if(loadState==='loading'){
       pendingDrive=true;
       btnDrive.textContent='⏳ Chargement du modèle…';
       chargementEl.hidden=false;
+      loadingShow('drive','Chargement de la voiture…',20);
     }else enterDrive();
   }catch(e){
-    console.error(e);pendingDrive=false;
+    console.error(e);pendingDrive=false;loadingHideNow();
     btnDrive.textContent='🏁 Conduire';chargementEl.hidden=true;
     afficherDiag("Le mode conduite n'a pas pu démarrer : "+
       (e.message||e)+". Recharge la page et réessaie.");
@@ -5900,6 +6035,7 @@ MODELS.forEach(m=>{
   b.className="chip"+(m===currentModel?" active":"");b.textContent=m.name.replace("BMW ","");
   b.onclick=()=>{
     pendingDrive=false;btnDrive.textContent='🏁 Conduire';
+    if(loadingMode==='drive')loadingHideNow();
     currentModel=m;inside=false;
     [...modelsEl.children].forEach(c=>c.classList.remove("active"));
     b.classList.add("active");buildCar(m);showSpec(m);
@@ -6132,6 +6268,7 @@ requestAnimationFrame(loop);
     var p=new URLSearchParams(location.search);
     p.set("cdn","unpkg");location.search=p.toString();
   }
+  loadingShow("initial","Chargement du moteur 3D…",15);
   setTimeout(function(){
     if(!started&&params.get("cdn")!=="unpkg")fallbackCdn();
     else if(!started){
@@ -6144,6 +6281,7 @@ requestAnimationFrame(loop);
     import("three/addons/libs/meshopt_decoder.module.js")
   ]).then(function(mods){
     started=true;
+    loadingSet("Chargement de la voiture…",35);
     demarrer(mods[0],mods[1].GLTFLoader,mods[2].MeshoptDecoder,null);
   }).catch(function(err){
     console.error(err);
