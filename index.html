@@ -31,7 +31,26 @@
   .btn{flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#eef2f8;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
   .btn.active{background:#1c69d4;border-color:#7db6ff}
   #disclaimer{font-size:10.5px;color:#7d8aa3;margin-top:6px;line-height:1.35}
-  @media(max-width:640px){#spec{top:auto;bottom:196px;max-width:205px;padding:9px 11px}#spec h2{font-size:16px}#models{top:78px}}
+  #erreur{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.92);padding:24px;text-align:center}
+  #erreur[hidden]{display:none}
+  #erreur .box{max-width:440px;background:#141b2a;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:26px 24px}
+  #erreur h2{margin:0 0 10px;font-size:21px}
+  #erreur p{margin:0 0 18px;color:#b9c4d8;line-height:1.5;font-size:15px}
+  #erreur button{background:#1c69d4;color:#fff;border:0;border-radius:11px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
+  /* PC : tout visible, aucun défilement horizontal caché */
+  @media(min-width:900px){
+    #models{flex-wrap:wrap;overflow:visible;top:92px}
+    #spec{top:158px}
+    #panel{left:50%;right:auto;transform:translateX(-50%);width:min(1060px,96vw);bottom:14px;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:12px 18px}
+    .group{flex-wrap:wrap;overflow:visible}
+    .btn:hover,.chip:hover{border-color:#7db6ff}
+  }
+  @media(max-width:899px){
+    #panel{max-height:48vh;overflow-y:auto}
+    .group{-webkit-overflow-scrolling:touch}
+    .btn,.chip{min-height:40px}
+  }
+  @media(max-width:640px){#spec{top:auto;bottom:216px;max-width:205px;padding:9px 11px}#spec h2{font-size:16px}#models{top:78px}}
 </style>
 </head>
 <body>
@@ -55,9 +74,22 @@
   </div>
   <div id="disclaimer">Projet de fan, non affilié à BMW. Modèles 3D stylisés et non officiels ; noms et caractéristiques donnés à titre d'information (versions récentes, valeurs constructeur susceptibles de varier selon l'année et les options, vitesse max souvent limitée à 250 km/h, plus élevée avec le pack M Driver).</div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js"></script>
+<div id="erreur" hidden>
+  <div class="box">
+    <h2>Impossible de lancer la 3D</h2>
+    <p id="erreurTexte">Le moteur 3D n'a pas pu se charger. Vérifie ta connexion internet, puis réessaie.</p>
+    <button onclick="location.reload()">Réessayer</button>
+  </div>
+</div>
 <script>
 "use strict";
+function afficherErreur(texte){
+  var e=document.getElementById("erreur");
+  if(texte)document.getElementById("erreurTexte").textContent=texte;
+  e.hidden=false;
+}
+function demarrer(){
+try{
 /* BMW Drive 3D — visualiseur fan, modèles stylisés non officiels */
 const MODELS=[
  {id:"m2",name:"BMW M2",sub:"Coupé · G87 (2024)",body:"coupe",L:4.58,W:1.89,H:1.40,power:"480 ch",accel:"4,0 s",vmax:"250 km/h",extra:"285 km/h pack M Driver",engine:"6 cyl. 3.0 biturbo"},
@@ -527,6 +559,31 @@ function loop(now){
   renderer.render(scene,camera);
 }
 requestAnimationFrame(loop);
+}catch(err){
+  console.error(err);
+  afficherErreur("La 3D n'a pas pu démarrer sur cet appareil (WebGL peut-être désactivé). Essaie un autre navigateur, ou active l'accélération matérielle dans les réglages du navigateur, puis réessaie.");
+}
+}
+/* Chargement de Three.js avec CDN de secours (l'ancienne URL cdnjs « r158 » renvoyait un 404) */
+(function(){
+  var CDNS=[
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js",
+    "https://unpkg.com/three@0.158.0/build/three.min.js"
+  ];
+  function charger(i){
+    if(i>=CDNS.length){
+      afficherErreur("Le moteur 3D n'a pas pu se charger depuis internet. Vérifie ta connexion, puis réessaie.");
+      return;
+    }
+    var s=document.createElement("script");
+    s.src=CDNS[i];
+    s.onload=function(){ if(window.THREE)demarrer(); else charger(i+1); };
+    s.onerror=function(){ charger(i+1); };
+    document.head.appendChild(s);
+  }
+  charger(0);
+})();
 </script>
 </body>
 </html>
