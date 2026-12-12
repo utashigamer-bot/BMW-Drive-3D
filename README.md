@@ -101,6 +101,18 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   au frein à main. Ville **originale construite en code**, inspirée de
   l'ambiance d'un centre-ville type GTA : aucun asset, aucune texture et
   aucune carte de GTA/Rockstar n'est copiée.
+  **Campagne (version 2026.12.12-17)** : la map passe à **1 760 m de
+  côté** — autour de la ville (nord, est, ouest ; la mer reste au sud),
+  champs colorés, prairies, bosquets et forêts, haies, 8 fermes avec
+  grange, silo et bottes de foin, un moulin à vent, un étang, collines
+  en arrière-plan. **Routes de campagne** asphaltées en prolongeant le
+  boulevard vers le nord et l'avenue centrale vers l'est/ouest, et
+  **chemins de terre** qui bouclent autour de la ville (adhérence
+  réduite, poussière légère, freinage plus long que sur asphalte) et
+  rejoignent la rocade. La mini-carte montre champs, chemins, fermes
+  et la limite de map (haie au bord, pas de chute dans le vide).
+  Géométries fusionnées/instanciées pour rester fluide sur petit PC
+  et téléphone.
   Les **roues tournent et braquent** et la caisse bouge sur ses amortisseurs
   (plongée au freinage, roulis en virage) sur 10 modèles sur 11 ; seul le XM
   (modèle 3D en un seul bloc texturé) roule sans roues animées.
@@ -258,7 +270,7 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-16`) :
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-17`) :
   si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-16`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;

@@ -197,7 +197,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-16</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-17</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -235,7 +235,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour</div>
   <div id="gamePrompt" hidden></div>
   <div id="starterHold" hidden><span>🔑 Démarreur — relâche avant le rouge !</span><div id="starterHoldBar"><div id="starterHoldFill"></div></div></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
@@ -268,7 +268,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-16. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-17. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -321,7 +321,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-16";
+var APP_VERSION="2026.12.12-17";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -1265,8 +1265,24 @@ function weatherGrip(weather){
    caisse suit la moyenne des 4 roues sur ressorts/amortisseurs et
    se penche quand une roue monte sur le trottoir. */
 const SURFACE_GRIP={road:1,intersection:1,sidewalk:0.92,plaza:0.94,
-  parking:0.95,driveway:0.95,path:0.90,grass:0.62,median:0.80,far:0.55};
+  parking:0.95,driveway:0.95,path:0.90,grass:0.62,median:0.80,far:0.55,
+  dirt:0.72,field:0.66};
 function surfaceAt(x,z,plan){
+  /* Campagne (2026.12.12-17) : hors ville, chemins de terre et
+     routes de campagne d'abord, sinon champ/prairie. Hauteurs basses
+     et continues avec la ville (route 0,06 / terre 0,04 / champ 0). */
+  if(Math.abs(x)>430||z<-430){
+    let best=null;
+    for(const seg of COUNTRY_PATHS){
+      const d=distToSegment(x,z,seg[0],seg[1],seg[2],seg[3]);
+      if(d<=seg[4]/2&&(!best||seg[5]==='asphalt'))best=seg;
+    }
+    if(best)return best[5]==='asphalt'
+      ?{h:0.06,surface:'road',grip:SURFACE_GRIP.road}
+      :{h:0.04,surface:'dirt',grip:SURFACE_GRIP.dirt};
+    if(Math.abs(x)<=WORLD_HALF&&z>=-WORLD_HALF&&z<=452)
+      return{h:0,surface:'field',grip:SURFACE_GRIP.field};
+  }
   /* Terre-plein planté du boulevard (solide, mais hauteur réelle) */
   const onRoadX=CITY_ROADS.some(r=>Math.abs(x-r.p)<=r.w/2);
   const onRoadZ=CITY_ROADS.some(r=>Math.abs(z-r.p)<=r.w/2);
@@ -1706,12 +1722,12 @@ function physicsStep(st,input,dt,params,colliders){
     }
 
     /* --- Collisions : 2 cercles, glissement le long des murs --- */
-    const lim=P.mapLimit;
-    if(st.x<-lim||st.x>lim||st.z<-lim||st.z>lim){
+    const lim=P.mapLimit,limS=P.mapLimitSouth||lim;
+    if(st.x<-lim||st.x>lim||st.z<-lim||st.z>limS){
       if(st.x<-lim){st.x=-lim;if(st.vx<0)st.vx=0;}
       if(st.x>lim){st.x=lim;if(st.vx>0)st.vx=0;}
       if(st.z<-lim){st.z=-lim;if(st.vz<0)st.vz=0;}
-      if(st.z>lim){st.z=lim;if(st.vz>0)st.vz=0;}
+      if(st.z>limS){st.z=limS;if(st.vz>0)st.vz=0;}
       hit=true;
       vf=st.vx*fx+st.vz*fz;vr=st.vx*rx+st.vz*rz;
     }
@@ -1849,7 +1865,30 @@ function gearForSpeed(vf,vmax,electric,profile){
    de 28 m, avenues de 22 m (4 voies + stationnement), rues de 14 m,
    rocade périphérique. Le plan est généré en données pures (aucun THREE)
    pour pouvoir être testé en Node ; buildCity() ne fait que le rendre. */
-const CITY_SIZE=880,CITY_HALF=440,MAP_LIMIT=438; /* rocade + portails résidentiels accessibles */
+const CITY_SIZE=880,CITY_HALF=440;
+/* Campagne (2026.12.12-17) : monde de 1 760 m de côté, ville de 880 m
+   au centre, campagne au nord/est/ouest, mer conservée au sud. */
+const WORLD_SIZE=1760,WORLD_HALF=880,MAP_LIMIT=856,MAP_LIMIT_SOUTH=452;
+/* Chemins et routes de campagne : [x1,z1,x2,z2,largeur,type].
+   3 routes asphaltées prolongent le boulevard (nord) et l'avenue
+   centrale (est/ouest) ; les chemins de terre bouclent autour de la
+   ville et rejoignent la rocade au sud-est/sud-ouest (z=330). */
+const COUNTRY_PATHS=[
+  [0,-430,0,-705,9,'asphalt'],[430,0,705,0,9,'asphalt'],
+  [-430,0,-705,0,9,'asphalt'],
+  [-650,330,-650,-650,7,'dirt'],[-650,-650,650,-650,7,'dirt'],
+  [650,-650,650,330,7,'dirt'],[650,330,435,330,7,'dirt'],
+  [-650,330,-435,330,7,'dirt'],
+  [-435,-330,-650,-520,6.5,'dirt'],[435,-330,650,-520,6.5,'dirt'],
+  [-650,-180,-470,-180,6,'dirt'],[650,-180,470,-180,6,'dirt'],
+  [-330,-650,-330,-455,6,'dirt'],[330,-650,330,-455,6,'dirt'],
+  [-650,120,-520,120,6,'dirt'],[650,220,520,220,6,'dirt']
+];
+function distToSegment(x,z,x1,z1,x2,z2){
+  const dx=x2-x1,dz=z2-z1,len2=dx*dx+dz*dz||1;
+  let t=((x-x1)*dx+(z-z1)*dz)/len2;t=Math.max(0,Math.min(1,t));
+  return Math.hypot(x-(x1+dx*t),z-(z1+dz*t));
+}
 const CITY_ROADS=[
   {p:-440,w:20,kind:'ring'},{p:-330,w:22,kind:'avenue'},
   {p:-220,w:14,kind:'street'},{p:-110,w:22,kind:'avenue'},
@@ -1869,7 +1908,8 @@ function planCity(seed){
   const rand=mulberry32(seed||20261212);
   const plan={roads:CITY_ROADS,blocks:[],buildings:[],colliders:[],
     parked:[],trees:[],palms:[],lamps:[],traffic:[],signs:[],benches:[],
-    houses:[],fences:[],driveways:[],stations:[]};
+    houses:[],fences:[],driveways:[],stations:[],
+    fields:[],farms:[],bales:[],hedges:[],countryTrees:[]};
   const addCollider=(x,z,w,d,building)=>{
     plan.colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,
       building:!!building});
@@ -2087,6 +2127,75 @@ function planCity(seed){
     addCollider(0,(z0+z1)/2,3.4,z1-z0,false);
     addCollider((z0+z1)/2,0,z1-z0,3.4,false);
   }
+  /* ---- Campagne (2026.12.12-17) : champs, fermes, haies, bottes de
+     foin, bosquets. Données pures, géométries fusionnées/instanciées
+     au rendu, aucun objet lourd. ---- */
+  const nearPath=(x,z,m)=>COUNTRY_PATHS.some(seg=>
+    distToSegment(x,z,seg[0],seg[1],seg[2],seg[3])<seg[4]/2+m);
+  const FARMS=[[-560,-560,0.4],[255,-770,-0.3],[585,-255,1.2],
+    [-585,120,-1.1],[600,235,0.2],[-255,-770,0.9],[760,-560,-0.6],
+    [-760,-300,1.5]];
+  for(const[fx,fz,rot]of FARMS){
+    plan.farms.push({x:fx,z:fz,rot});
+    addCollider(fx,fz,17,12,true);            /* grange */
+    addCollider(fx+15,fz+9,10,9,true);        /* maison de ferme */
+    addCollider(fx-13,fz+8,4.6,4.6,false);    /* silo */
+  }
+  addCollider(-745,-745,15,15,false);         /* moulin */
+  addCollider(745,120,34,24,false);           /* étang clôturé */
+  /* Champs en damier hors ville, couleurs variées, troués là où
+     passent chemins/routes/fermes pour ne rien recouvrir. */
+  const fieldCols=[0x7fae4e,0x9cbf57,0xd9b84a,0x6d9c46,0xb5a04e,
+    0x86a860,0xc98f3e,0x5f8f4a];
+  const addField=(cx,cz,w,d)=>{
+    /* le chemin est dessiné par-dessus le champ : on ne troue que
+       si le centre du champ est vraiment sur le tracé */
+    if(nearPath(cx,cz,14))return;
+    if(FARMS.some(f=>Math.hypot(cx-f[0],cz-f[1])<46))return;
+    if(Math.hypot(cx+745,cz+745)<42||Math.hypot(cx-745,cz-120)<46)return;
+    plan.fields.push({x:cx,z:cz,w:w-5,d:d-5,
+      col:fieldCols[Math.floor(rand()*fieldCols.length)]});
+  };
+  for(let cx=-795;cx<=795;cx+=159)for(let cz=-795;cz<=-540;cz+=128)
+    addField(cx+(rand()-0.5)*14,cz+(rand()-0.5)*10,159,128);
+  for(const sd of[-1,1])
+    for(let cx=545;cx<=795;cx+=125)for(let cz=-400;cz<=400;cz+=134)
+      addField(sd*cx+(rand()-0.5)*10,cz+(rand()-0.5)*10,125,134);
+  /* Haies le long de certains champs (solides, avec passages) */
+  for(const f of plan.fields){
+    if(rand()<0.45)continue;
+    const horiz=rand()<0.5,len=(horiz?f.w:f.d)*0.72;
+    const hx=f.x+(horiz?0:(rand()<0.5?-f.w/2:f.w/2));
+    const hz=f.z+(horiz?(rand()<0.5?-f.d/2:f.d/2):0);
+    if(nearPath(hx,hz,9))continue;
+    plan.hedges.push({x:hx,z:hz,w:horiz?len:1.1,d:horiz?1.1:len});
+    addCollider(hx,hz,horiz?len:1.1,horiz?1.1:len,false);
+  }
+  /* Bottes de foin rondes dans les champs dorés */
+  for(const f of plan.fields){
+    if(f.col!==0xd9b84a&&f.col!==0xb5a04e)continue;
+    const n=2+Math.floor(rand()*4);
+    for(let i=0;i<n;i++){
+      const bx=f.x+(rand()-0.5)*(f.w-18),bz=f.z+(rand()-0.5)*(f.d-18);
+      if(nearPath(bx,bz,7))continue;
+      plan.bales.push([bx,bz,rand()*Math.PI]);
+      addCollider(bx,bz,1.9,1.9,false);
+    }
+  }
+  /* Bosquets et forêts : arbres de campagne (rendu allégé dédié),
+     jamais sur un chemin, une ferme ou dans la ville. */
+  let guard=0;
+  while(plan.countryTrees.length<460&&guard++<6000){
+    const x=(rand()*2-1)*845,z=-845+rand()*1280; /* z jusqu'à 435 */
+    if(Math.abs(x)<468&&z>-468)continue;        /* ville + rocade */
+    if(nearPath(x,z,11))continue;
+    if(FARMS.some(f=>Math.hypot(x-f[0],z-f[1])<42))continue;
+    if(Math.hypot(x+745,z+745)<30||Math.hypot(x-745,z-120)<42)continue;
+    /* densité en grappes : on accepte plus près des bords/forêts */
+    const edge=Math.max(Math.abs(x),-z)>640;
+    if(!edge&&rand()<0.55)continue;
+    plan.countryTrees.push([x,z,0.85+rand()*0.8]);
+  }
   return plan;
 }
 /* Index spatial uniforme pour les collisions */
@@ -2105,7 +2214,7 @@ function buildSpatialGrid(colliders,cell){
 }
 /* Projection monde -> minimap (ville de 880 m, x vers la droite, z vers le bas) */
 function worldToMap(x,z,size){
-  return[(x+CITY_HALF)/CITY_SIZE*size,(z+CITY_HALF)/CITY_SIZE*size];
+  return[(x+WORLD_HALF)/WORLD_SIZE*size,(z+WORLD_HALF)/WORLD_SIZE*size];
 }
 /* Lissage d'angle sans à-coup, insensible au passage -π/π */
 function smoothAngle(current,target,rate,dt){
@@ -3142,6 +3251,156 @@ function buildCity(){
       batchAdd(signMat,new THREE.PlaneGeometry(9,4.5),mat4(sx,8.2,sz,Math.PI/4));
     }
   }
+
+  /* ---- Campagne (2026.12.12-17) : sol, champs, chemins de terre,
+     routes de campagne, fermes, haies, bottes, bosquets, moulin,
+     étang, haie de limite. Tout fusionné ou instancié, textures
+     canvas partagées : quelques draw calls, ville inchangée. ---- */
+  {
+    const dirtTex=groundTex('#8a6b48',['#75582f','#9c7f56','#654a2a'],(g,w,h)=>{
+      /* deux traces de roues assombries le long du chemin */
+      g.fillStyle='rgba(70,50,28,.45)';
+      g.fillRect(w*0.20,0,w*0.13,h);g.fillRect(w*0.67,0,w*0.13,h);
+      g.fillStyle='rgba(180,150,105,.35)';g.fillRect(w*0.45,0,w*0.10,h);
+      for(let i=0;i<700;i++){g.fillStyle='rgba(60,44,24,.5)';
+        g.fillRect(rand()*w,rand()*h,3+rand()*6,2+rand()*3);}
+    });
+    dirtTex.wrapS=dirtTex.wrapT=THREE.RepeatWrapping;dirtTex.anisotropy=4;
+    const dirtMat=new THREE.MeshStandardMaterial({map:dirtTex,
+      bumpMap:dirtTex,bumpScale:0.5,roughness:1});
+    const countryAsphaltMat=new THREE.MeshStandardMaterial({color:0x33373d,
+      roughness:0.92,envMapIntensity:0.15});
+    const dashMat=new THREE.MeshStandardMaterial({color:0xe8ecf0,roughness:0.8});
+    /* Sol de base prairie (nord/est/ouest, la mer reste au sud) */
+    const baseGeo=scaleUV(new THREE.PlaneGeometry(WORLD_SIZE,1345),220,168);
+    baseGeo.rotateX(-Math.PI/2);
+    batchAdd(grassMat,baseGeo,mat4(0,-0.02,-207.5));
+    /* Champs colorés */
+    const fieldMats={};
+    for(const f of (cityPlan.fields||[])){
+      const mat=fieldMats[f.col]||(fieldMats[f.col]=
+        new THREE.MeshStandardMaterial({map:grassTex,color:f.col,roughness:1}));
+      const fg=scaleUV(new THREE.PlaneGeometry(f.w,f.d),f.w/9,f.d/9);
+      fg.rotateX(-Math.PI/2);
+      batchAdd(mat,fg,mat4(f.x,0.005,f.z));
+    }
+    /* Chemins + routes : un quad par segment, orienté */
+    for(const seg of COUNTRY_PATHS){
+      const[x1,z1,x2,z2,w,kind]=seg;
+      const len=Math.hypot(x2-x1,z2-z1),cx=(x1+x2)/2,cz=(z1+z2)/2;
+      const ang=Math.atan2(-(z2-z1),x2-x1);
+      const geo=scaleUV(new THREE.PlaneGeometry(len+w*0.7,w),
+        (len+w*0.7)/11,1);
+      geo.rotateX(-Math.PI/2);
+      batchAdd(kind==='asphalt'?countryAsphaltMat:dirtMat,geo,
+        mat4(cx,kind==='asphalt'?0.045:0.03,cz,ang));
+      if(kind==='asphalt'){ /* pointillés centraux */
+        const ux=(x2-x1)/len,uz=(z2-z1)/len;
+        for(let d=8;d<len-6;d+=14)
+          addBox(dashMat,x1+ux*d,0.065,z1+uz*d,
+            Math.abs(ux)>0.5?3.2:0.22,0.02,Math.abs(uz)>0.5?3.2:0.22);
+      }
+    }
+    /* Haies de champs + haie de limite de map (lisible, pas de vide) */
+    for(const hd of (cityPlan.hedges||[]))
+      addBox(hedgeMat,hd.x,0.62,hd.z,hd.w,1.25,hd.d);
+    addBox(hedgeMat,0,0.85,-866,WORLD_SIZE,1.7,2.2);
+    addBox(hedgeMat,-866,0.85,-207,2.2,1.7,1320);
+    addBox(hedgeMat,866,0.85,-207,2.2,1.7,1320);
+    /* Fermes : grange rouge, toit en pente, maison, silo */
+    const barnMat=new THREE.MeshStandardMaterial({color:0x9c4034,roughness:0.9});
+    const barnRoofMat=new THREE.MeshStandardMaterial({color:0x5a4a42,roughness:0.95,flatShading:true});
+    const farmHouseMat=new THREE.MeshStandardMaterial({color:0xe6dcc4,roughness:0.9});
+    const siloMat=new THREE.MeshStandardMaterial({color:0xb9c0c7,roughness:0.45,metalness:0.55});
+    const farmWinMat=new THREE.MeshStandardMaterial({color:0x22384a,roughness:0.3,
+      emissive:0xffc98a,emissiveIntensity:0.12});
+    const slopeRoof=(x,z,w,d,h,y,mat)=>{
+      for(const sd of[-1,1]){
+        const g2=new THREE.BoxGeometry(w+0.8,0.22,Math.hypot(d/2,h)+0.5);
+        g2.rotateX(sd*Math.atan2(h,d/2));
+        batchAdd(mat,g2,mat4(x,y+h/2,z+sd*d/4));
+      }
+    };
+    for(const fm of (cityPlan.farms||[])){
+      addBox(barnMat,fm.x,2.6,fm.z,16,5.2,11);
+      slopeRoof(fm.x,fm.z,16,11,2.8,5.2,barnRoofMat);
+      addBox(trimMat,fm.x,2.2,fm.z+5.58,4.6,4.4,0.16); /* grande porte */
+      addBox(farmHouseMat,fm.x+15,2.1,fm.z+9,9.5,4.2,8.5);
+      slopeRoof(fm.x+15,fm.z+9,9.5,8.5,2.2,4.2,barnRoofMat);
+      addBox(farmWinMat,fm.x+12.6,2.3,fm.z+13.32,1.5,1.3,0.14);
+      addBox(farmWinMat,fm.x+17.4,2.3,fm.z+13.32,1.5,1.3,0.14);
+      const silo=new THREE.CylinderGeometry(2.2,2.2,10.5,12);
+      batchAdd(siloMat,silo,mat4(fm.x-13,5.25,fm.z+8));
+      const siloTop=new THREE.ConeGeometry(2.5,1.8,12);
+      batchAdd(barnRoofMat,siloTop,mat4(fm.x-13,11.4,fm.z+8));
+      /* cour de terre devant la grange */
+      const yard=scaleUV(new THREE.PlaneGeometry(30,20),3,2);
+      yard.rotateX(-Math.PI/2);
+      batchAdd(dirtMat,yard,mat4(fm.x+2,0.02,fm.z+12));
+    }
+    /* Moulin à vent au nord-ouest */
+    {
+      const tower=new THREE.CylinderGeometry(2.6,4.2,15,10);
+      batchAdd(farmHouseMat,tower,mat4(-745,7.5,-745));
+      const cap=new THREE.ConeGeometry(3.4,3.4,10);
+      batchAdd(barnRoofMat,cap,mat4(-745,16.6,-745));
+      for(let i=0;i<4;i++){
+        const blade=new THREE.BoxGeometry(0.28,9.5,1.7);
+        blade.translate(0,4.2,0);blade.rotateZ(i*Math.PI/2+0.5);
+        batchAdd(trimMat,blade,mat4(-745,14.2,-741.2));
+      }
+    }
+    /* Étang à l'est, bordure de haie (collider dans le plan) */
+    {
+      const pond=new THREE.CircleGeometry(15,22);pond.rotateX(-Math.PI/2);
+      const pondMat=new THREE.MeshPhysicalMaterial({color:0x2e7ab0,
+        roughness:0.18,metalness:0.02,envMapIntensity:0.5,clearcoat:0.3});
+      batchAdd(pondMat,pond,mat4(745,0.03,120));
+      for(let i=0;i<14;i++){
+        const a=i/14*Math.PI*2;
+        addBox(hedgeMat,745+Math.cos(a)*16.5,0.5,120+Math.sin(a)*13,
+          3.4,1.0,1.2);
+      }
+    }
+    /* Bottes de foin instanciées */
+    const baleMat=new THREE.MeshStandardMaterial({color:0xd9b84a,roughness:1});
+    addInstanced(new THREE.CylinderGeometry(0.85,0.85,1.25,11),baleMat,
+      cityPlan.bales||[],(b)=>{dummy.position.set(b[0],0.85,b[1]);
+        dummy.rotation.set(Math.PI/2,0,b[2]);dummy.scale.set(1,1,1);});
+    /* Arbres de campagne allégés : tronc + 1 couronne basse résolution,
+       instanciés (460 arbres ≈ quelques dizaines de milliers de tris) */
+    const cTrunkMat=new THREE.MeshStandardMaterial({color:0x5a4230,roughness:1});
+    const cLeafMat=new THREE.MeshStandardMaterial({color:0x4a7a3c,
+      roughness:1,flatShading:true});
+    const cLeaf2Mat=new THREE.MeshStandardMaterial({color:0x67984e,
+      roughness:1,flatShading:true});
+    addInstanced(new THREE.CylinderGeometry(0.20,0.34,2.8,6),cTrunkMat,
+      cityPlan.countryTrees||[],(t)=>{dummy.position.set(t[0],1.4*t[2],t[1]);
+        dummy.rotation.set(0,rand()*Math.PI*2,0);
+        dummy.scale.set(t[2],t[2],t[2]);});
+    const half=cityPlan.countryTrees.filter((t,i)=>i%2===0);
+    const half2=cityPlan.countryTrees.filter((t,i)=>i%2===1);
+    addInstanced(new THREE.IcosahedronGeometry(2.7,1),cLeafMat,half,
+      (t)=>{dummy.position.set(t[0],4.6*t[2],t[1]);
+        dummy.rotation.set(rand()*0.7,rand()*Math.PI*2,rand()*0.7);
+        dummy.scale.set(t[2]*(1.05+rand()*0.3),t[2]*0.9,t[2]*(1.05+rand()*0.3));});
+    addInstanced(new THREE.IcosahedronGeometry(2.7,1),cLeaf2Mat,half2,
+      (t)=>{dummy.position.set(t[0],4.6*t[2],t[1]);
+        dummy.rotation.set(rand()*0.7,rand()*Math.PI*2,rand()*0.7);
+        dummy.scale.set(t[2]*(1.05+rand()*0.3),t[2]*0.9,t[2]*(1.05+rand()*0.3));});
+    /* Collines douces en arrière-plan, hors zone jouable */
+    const hillMat2=new THREE.MeshStandardMaterial({color:0x6d8a58,roughness:1,flatShading:true});
+    const hillSpots=[];
+    for(let i=0;i<22;i++){
+      const a=Math.PI*(0.92+rand()*1.16); /* nord, ouest, est */
+      const r=1010+rand()*190;
+      hillSpots.push([Math.cos(a)*r,Math.sin(a)*r,170+rand()*210,55+rand()*85]);
+    }
+    addInstanced(new THREE.ConeGeometry(1,1,8),hillMat2,hillSpots,
+      (h)=>{dummy.position.set(h[0],h[3]/2-5,h[1]);
+        dummy.rotation.set(0,rand()*Math.PI,0);
+        dummy.scale.set(h[2],h[3],h[2]*0.78);},false);
+  }
   flushBatches(true);
   /* Toits : clim, antennes, châteaux d'eau en instancing */
   addInstanced(new THREE.BoxGeometry(1,1,1),
@@ -3441,7 +3700,7 @@ function buildCity(){
   for(let i=0;i<150;i++){
     const a=i/150*Math.PI*2+rand()*0.05;
     if(Math.sin(a)>0.72)continue; /* pas de tours dans la mer, au sud */
-    const r=640+rand()*300,hgt=35+rand()*130;
+    const r=1090+rand()*180,hgt=35+rand()*130;
     farSpots.push([Math.cos(a)*r,hgt,Math.sin(a)*r,-a,18+rand()*26]);
   }
   addInstanced(new THREE.BoxGeometry(1,1,1),farMat,farSpots,
@@ -3508,7 +3767,7 @@ function setupDriveCar(){
     carWidth:currentModel.W,
     gearCount:soundProfileFor(currentModel.id).gears||8,
     weatherGrip:(typeof envGrip!=='undefined'?envGrip:1),
-    mapLimit:MAP_LIMIT
+    mapLimit:MAP_LIMIT,mapLimitSouth:MAP_LIMIT_SOUTH
   };
   /* Pneus : position réelle de chaque roue (FL FR RL RR) pour le
      contact au sol par roue ; baseY = hauteur de pivot d'origine. */
@@ -4296,51 +4555,80 @@ const minimapCtx=minimapEl.getContext('2d');
 let minimapBase=null;
 function buildMinimapBase(){
   minimapBase=document.createElement('canvas');
-  minimapBase.width=minimapBase.height=320;
+  minimapBase.width=minimapBase.height=640;
   const g=minimapBase.getContext('2d');
-  const sc=320/CITY_SIZE;
-  g.fillStyle='#4c5a4e';g.fillRect(0,0,320,320);          /* îlots */
+  const S=640,sc=S/WORLD_SIZE;
+  g.fillStyle='#5d7f47';g.fillRect(0,0,S,S);              /* campagne */
+  if(cityPlan)for(const f of (cityPlan.fields||[])){      /* champs */
+    g.fillStyle='#'+f.col.toString(16).padStart(6,'0');
+    const p=worldToMap(f.x-f.w/2,f.z-f.d/2,S);
+    g.fillRect(p[0],p[1],f.w*sc,f.d*sc);
+  }
+  /* ville */
+  const cityTL=worldToMap(-CITY_HALF,-CITY_HALF,S);
+  g.fillStyle='#4c5a4e';
+  g.fillRect(cityTL[0],cityTL[1],CITY_SIZE*sc,CITY_SIZE*sc);
   if(cityPlan)for(const b of cityPlan.blocks){
     g.fillStyle=(b.kind==='park'||b.kind==='residential')?'#4a7a42':b.kind==='plaza'?'#a08c66'
       :b.kind==='parking'?'#4c5258':'#59634f';
-    const p=worldToMap(b.x0,b.z0,320);
+    const p=worldToMap(b.x0,b.z0,S);
     g.fillRect(p[0],p[1],(b.x1-b.x0)*sc,(b.z1-b.z0)*sc);
   }
   g.fillStyle='#1e6f9e';                                   /* mer au sud */
-  g.fillRect(0,worldToMap(0,455,320)[1],320,320);
-  g.fillStyle='#22262c';                                   /* routes */
+  g.fillRect(0,worldToMap(0,455,S)[1],S,S);
+  g.fillStyle='#22262c';                                   /* routes ville */
   for(const r of CITY_ROADS){
-    let p=worldToMap(r.p-r.w/2,0,320);g.fillRect(p[0],0,r.w*sc,320);
-    p=worldToMap(0,r.p-r.w/2,320);g.fillRect(0,p[1],320,r.w*sc);
+    let p=worldToMap(r.p-r.w/2,0,S);
+    g.fillRect(p[0],cityTL[1],r.w*sc,CITY_SIZE*sc);
+    p=worldToMap(0,r.p-r.w/2,S);
+    g.fillRect(cityTL[0],p[1],CITY_SIZE*sc,r.w*sc);
   }
-  g.strokeStyle='rgba(242,201,76,.8)';g.lineWidth=1.2;g.setLineDash([4,4]);
+  /* chemins de terre + routes de campagne */
+  for(const seg of COUNTRY_PATHS){
+    const a=worldToMap(seg[0],seg[1],S),b=worldToMap(seg[2],seg[3],S);
+    g.strokeStyle=seg[5]==='asphalt'?'#22262c':'#b08c58';
+    g.lineWidth=Math.max(2,seg[4]*sc);g.lineCap='round';
+    g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+  }
+  g.strokeStyle='rgba(242,201,76,.8)';g.lineWidth=1.6;g.setLineDash([5,5]);
   for(const r of CITY_ROADS){
     if(r.kind==='street')continue;
-    let p=worldToMap(r.p,0,320);
-    g.beginPath();g.moveTo(p[0],0);g.lineTo(p[0],320);g.stroke();
-    p=worldToMap(0,r.p,320);
-    g.beginPath();g.moveTo(0,p[1]);g.lineTo(320,p[1]);g.stroke();
+    let p=worldToMap(r.p,0,S);
+    g.beginPath();g.moveTo(p[0],cityTL[1]);g.lineTo(p[0],cityTL[1]+CITY_SIZE*sc);g.stroke();
+    p=worldToMap(0,r.p,S);
+    g.beginPath();g.moveTo(cityTL[0],p[1]);g.lineTo(cityTL[0]+CITY_SIZE*sc,p[1]);g.stroke();
   }
   g.setLineDash([]);
   g.fillStyle='rgba(232,220,200,.85)';                     /* maisons */
   if(cityPlan&&cityPlan.houses)for(const hh of cityPlan.houses){
-    const p=worldToMap(hh.x-hh.w/2,hh.z-hh.d/2,320);
-    g.fillRect(p[0],p[1],Math.max(1.5,hh.w*sc),Math.max(1.5,hh.d*sc));
+    const p=worldToMap(hh.x-hh.w/2,hh.z-hh.d/2,S);
+    g.fillRect(p[0],p[1],Math.max(2,hh.w*sc),Math.max(2,hh.d*sc));
+  }
+  g.fillStyle='#9c4034';                                   /* fermes */
+  if(cityPlan)for(const fm of (cityPlan.farms||[])){
+    const p=worldToMap(fm.x-8,fm.z-6,S);
+    g.fillRect(p[0],p[1],16*sc,12*sc);
   }
   if(cityPlan&&cityPlan.stations)for(const stn of cityPlan.stations){
-    const p=worldToMap(stn.x,stn.z,320);                    /* stations ⛽ */
-    g.fillStyle='#ff8a1e';g.strokeStyle='#fff';g.lineWidth=1.6;
-    g.beginPath();g.arc(p[0],p[1],8.5,0,Math.PI*2);g.fill();g.stroke();
-    g.fillStyle='#fff';g.font='bold 10px system-ui';
+    const p=worldToMap(stn.x,stn.z,S);                    /* stations ⛽ */
+    g.fillStyle='#ff8a1e';g.strokeStyle='#fff';g.lineWidth=2.4;
+    g.beginPath();g.arc(p[0],p[1],13,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle='#fff';g.font='bold 15px system-ui';
     g.textAlign='center';g.textBaseline='middle';
     g.fillText('⛽',p[0],p[1]+0.5);
   }
   g.fillStyle='rgba(205,212,220,.5)';                      /* bâtiments */
   if(cityPlan)for(const b of cityPlan.buildings){
     if(b.tier)continue;
-    const p=worldToMap(b.x-b.w/2,b.z-b.d/2,320);
-    g.fillRect(p[0],p[1],Math.max(1.5,b.w*sc),Math.max(1.5,b.d*sc));
+    const p=worldToMap(b.x-b.w/2,b.z-b.d/2,S);
+    g.fillRect(p[0],p[1],Math.max(2,b.w*sc),Math.max(2,b.d*sc));
   }
+  /* limite de map */
+  const limTL=worldToMap(-MAP_LIMIT,-MAP_LIMIT,S);
+  const limBR=worldToMap(MAP_LIMIT,MAP_LIMIT_SOUTH,S);
+  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=2.4;g.setLineDash([8,6]);
+  g.strokeRect(limTL[0],limTL[1],limBR[0]-limTL[0],limBR[1]-limTL[1]);
+  g.setLineDash([]);
 }
 let minimapRadius=95; /* rayon visible en mètres, lissé selon la vitesse */
 function drawMinimap(dt){
@@ -4358,14 +4646,14 @@ function drawMinimap(dt){
      la flèche reste fixe vers le haut. */
   const phi=Math.atan2(-Math.sin(st.heading),Math.cos(st.heading));
   const rot=-Math.PI/2-phi;
-  const zoom=(R/minimapRadius)/(S/CITY_SIZE);
+  const zoom=(R/minimapRadius)/(S/WORLD_SIZE);
   g.clearRect(0,0,S,S);
   g.save();
   g.beginPath();g.arc(C,C,R,0,Math.PI*2);g.clip();
   g.fillStyle='#46523f';g.fillRect(0,0,S,S);
   g.translate(C,C);g.rotate(rot);g.scale(zoom,zoom);
   g.translate(-p[0],-p[1]);
-  g.drawImage(minimapBase,0,0);
+  g.drawImage(minimapBase,0,0,S,S);
   g.restore();
   /* Anneau */
   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;
@@ -5509,6 +5797,11 @@ function updateGame(dt){
   /* Fumée + traces quand les pneus décrochent, feux stop au freinage */
   const drift=Math.abs(phys.vr)>3.8&&Math.abs(phys.vf)>6;
   const burnout=engRunning&&((phys.longSlip>0.22&&input.gas)||(phys.boosting&&Math.abs(phys.vf)<16&&input.gas));
+  const onDirt=(phys.surfaces||[]).some(su=>su==='dirt'||su==='field'||su==='grass');
+  if(onDirt&&Math.abs(phys.vf)>9&&smokePool.length&&Math.random()<0.55){
+    /* poussière légère sur chemin de terre / champ */
+    puffSmoke(st.x-fx*1.6,0.4+(st.bodyY||0),st.z-fz*1.6,st.vx,st.vz,0.55);
+  }
   if((drift||burnout||(input.hand&&Math.abs(phys.vf)>7))&&smokePool.length){
     const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
     const wheelPos=[-1,1].map(sd=>[
