@@ -229,14 +229,14 @@ En jeu, tu as aussi :
   graphique **Auto / Très faible / Faible / Moyen / Haut / Ultra**
   (résolution, ombres, distance d'affichage), **heure Jour / Nuit /
   Auto**, **météo Auto ou Manuel (soleil, nuageux, pluie,
-  brouillard, neige)**, **reflets réglables en %** et **volume en %**. Tes choix sont
+  brouillard, neige)**, **embrayage réaliste Oui/Non**, **reflets réglables en %** et **volume en %**. Tes choix sont
   sauvegardés sur l'appareil ; en Auto, on démarre léger et la qualité
   monte seulement si le FPS suit (jamais jusqu'en Ultra tout seul).
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-9`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-9`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-10`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-10`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
@@ -253,17 +253,28 @@ En jeu, tu as aussi :
   supérieur, **`Shift+A`** rapport inférieur, uniquement embrayage appuyé.
   Le turbo `Shift` ne s'applique qu'en automatique. Voyants MANUEL et
   EMBRAYAGE au combiné. Sur mobile : boutons Auto/Manuel, Embrayage et
-  Rapport +/−
-- ⛽ **Stations-service et jauge d'essence** (version 2026.12.12-9) :
+  Rapport +/−.
+  **Embrayage réaliste** (version 2026.12.12-10, dans
+  **⚙️ Réglages → Conduite**, désactivé par défaut) : point de
+  patinage avec démarrage progressif (la voiture avance doucement au
+  ralenti en 1ère si tu relâches par petits coups), régime qui chute
+  au point de friction, moteur qui **broute** sur un rapport trop haut
+  à basse vitesse puis **cale** si tu insistes, et **calage** si tu
+  relâches l'embrayage d'un coup sans gaz au démarrage. Message
+  « Moteur calé », redémarrage avec `R` au point mort ou embrayage
+  appuyé. Rétrograder sur un rapport incompatible avec la vitesse est
+  refusé avec un grincement. Désactivé : conduite simple et
+  tolérante, aucun calage. Sans effet en automatique
+- ⛽ **Stations-service et jauge d'essence** (version 2026.12.12-10) :
   4 stations réparties dans la ville (icône orange ⛽ sur la minimap,
   enseignes fictives, auvent, pompes, boutique). La jauge est dans le
   combiné en bas à droite ; la consommation dépend de ta conduite
   (gaz, régime, turbo, gaz à l'embrayage), avertissement en réserve,
   moteur qui tousse puis cale à sec. **Arrête-toi sous l'auvent** :
-  le plein se fait tout seul, la jauge remonte, et les dégâts se
-  réparent en même temps. Électriques (i4/iX) : c'est la charge
+  le plein se fait tout seul et la jauge remonte. Électriques
+  (i4/iX) : c'est la charge
   batterie 🔋, rechargée à la station. Respawn `T` = dépannage
-  (réparé + un fond d'essence)
+  (un fond d'essence)
 - 🌙 **Mode nuit** : dans **⚙️ Réglages → Heure** : **Jour**, **Nuit**
   ou **Auto** (cycle jour/nuit tout seul). La nuit, les phares
   éclairent vraiment la route, les lampadaires, fenêtres, vitrines
@@ -275,10 +286,6 @@ En jeu, tu as aussi :
   adhérence réduite (freinage plus long, virages plus glissants).
   Neige : flocons et adhérence encore plus faible. Brouillard :
   visibilité réduite. Tes choix sont sauvegardés sur l'appareil
-- 💥 **Dégâts visuels légers** : les gros chocs laissent des marques
-  (rayures avant/arrière/côtés, vitre fissurée, rétros repliés quand
-  ils sont identifiables sur le modèle), sans déformer ni détruire
-  les modèles 3D. Réparation à la station ou au respawn `T`
 - 🛑 **Frein moteur au rétrogradage** : en manuel, rétrograder
   ralentit la voiture comme en vrai, plus fort sur les rapports
   courts, régime qui monte et son cohérent ; embrayage appuyé ou

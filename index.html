@@ -168,7 +168,7 @@
   #pauseOverlay p{margin:0;color:#dbe7f5;font-size:14px}
   #pauseOverlay button{background:#1c69d4;border:1px solid #7db6ff;color:#fff;border-radius:12px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer}
   #diagClose{position:absolute;top:6px;right:8px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 7px}
-  /* Message contextuel en jeu : essence, station, panne, dégâts */
+  /* Message contextuel en jeu : essence, station, panne, calage */
   #gamePrompt{pointer-events:none;position:absolute;left:50%;bottom:196px;transform:translateX(-50%);z-index:13;max-width:min(560px,92vw);background:rgba(10,16,28,.82);border:1px solid rgba(255,210,110,.65);color:#fff7e0;border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:800;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.45)}
   #gamePrompt[hidden]{display:none}
   @media(max-width:760px){#gamePrompt{bottom:238px;font-size:12.5px;padding:8px 13px}}
@@ -188,7 +188,7 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-9</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-10</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -226,7 +226,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> arrête-toi à une station pour faire le plein et réparer · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> arrête-toi à une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour</div>
   <div id="gamePrompt" hidden></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
   <div id="pauseOverlay" hidden><h2>⏸ Pause</h2><p>Appuie sur P ou clique pour reprendre la route.</p><button id="btnResume">▶ Reprendre</button></div>
@@ -258,7 +258,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-9. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-10. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -289,6 +289,12 @@
       <button class="btn" data-weather="neige">❄️ Neige</button>
     </div>
     <p class="note">Auto : la météo change toute seule de temps en temps. Manuel : choisis-la ci-dessus. Pluie et neige réduisent l'adhérence, le brouillard réduit la visibilité.</p>
+    <h3>Conduite</h3>
+    <div class="choiceGrid" id="clutchChoices">
+      <button class="btn" data-realclutch="non">Embrayage réaliste : Non</button>
+      <button class="btn" data-realclutch="oui">Embrayage réaliste : Oui</button>
+    </div>
+    <p class="note">En boîte manuelle (N) : point de patinage, démarrage progressif, moteur qui broute sur un rapport trop haut et qui peut <b>caler</b> si tu relâches l'embrayage trop vite sans gaz. Redémarrage avec R (point mort ou embrayage appuyé). Désactivé : conduite simple et tolérante. Sans effet en automatique.</p>
     <h3>Reflets et son</h3>
     <div class="settingRow"><label for="reflectionRange">✨ Reflets</label><input id="reflectionRange" type="range" min="0" max="100" step="1" value="100"><output id="reflectionValue">100 %</output></div>
     <div class="settingRow"><label for="volumeRange">🔊 Volume</label><input id="volumeRange" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue">80 %</output></div>
@@ -305,7 +311,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-9";
+var APP_VERSION="2026.12.12-10";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -382,7 +388,7 @@ const GLASS=[["Clair","#9fc6dd",0.35],["Fumé","#2b3a46",0.72],["Noir","#0d1218"
    repart en Auto et reflets sobres. Et même en v2, on ne démarre
    JAMAIS en Ultra depuis le stockage : Ultra ne s'applique que s'il
    est re-choisi dans la session, le démarrage est toujours sûr. */
-const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberReflections:1,settingsV:2,timeMode:'auto',weatherMode:'auto',weather:'soleil'};
+const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberReflections:1,settingsV:2,timeMode:'auto',weatherMode:'auto',weather:'soleil',realisticClutch:false};
   try{
     const raw2=localStorage.getItem('bmwDrive3dSettingsV2');
     const raw1=localStorage.getItem('bmwDrive3dSettings');
@@ -399,6 +405,8 @@ const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberRefle
         if(['auto','manuel'].includes(v.weatherMode))d.weatherMode=v.weatherMode;
         if(['soleil','nuageux','pluie','brouillard','neige'].includes(v.weather))
           d.weather=v.weather;
+        if(typeof v.realisticClutch==='boolean')
+          d.realisticClutch=v.realisticClutch;
       }
     }
     localStorage.setItem('bmwDrive3dSettingsV2',JSON.stringify(d));
@@ -1087,11 +1095,22 @@ function applyDoors(instant){
    Les variables slip/longSlip/latSlip/muUse sont conservées pour les sons. */
 /* Boîte manuelle (2026.12.12-7) : rapports -1 (R), 0 (N), 1..max.
    Changement de rapport UNIQUEMENT embrayage appuyé (Shift). */
-function manualShift(st,dir,clutch,maxGear){
+function manualShift(st,dir,clutch,maxGear,opts){
+  st.shiftRefused=false;
   if(!clutch)return false;
   if(st.manualGear===undefined)st.manualGear=1;
   const before=st.manualGear;
-  st.manualGear=Math.max(-1,Math.min(maxGear||8,before+(dir>0?1:-1)));
+  const target=Math.max(-1,Math.min(maxGear||8,before+(dir>0?1:-1)));
+  /* Embrayage réaliste : rétrograder sur un rapport incompatible
+     avec la vitesse (régime qui exploserait) ou passer la marche
+     arrière en roulant en avant = refus + grincement, pas de casse. */
+  if(opts&&opts.realistic&&dir<0&&target!==before){
+    const vf=opts.vf||0,vmax=opts.vmax||69.4;
+    if(target===-1&&vf>2){st.shiftRefused=true;return false;}
+    if(target>=1&&vf>vmax*gearTopFrac(target,maxGear||8)*1.03){
+      st.shiftRefused=true;return false;}
+  }
+  st.manualGear=target;
   return st.manualGear!==before;
 }
 function gearTopFrac(gear,maxGear){
@@ -1100,7 +1119,7 @@ function gearTopFrac(gear,maxGear){
   return base[Math.max(0,Math.min(base.length-1,gear-1))];
 }
 
-/* ===== Essence, frein moteur, météo, dégâts (2026.12.12-9) =====
+/* ===== Essence, frein moteur, météo (2026.12.12-9) =====
    Fonctions pures testables en Node. Jauge en % (100 = plein) :
    consommation douce pour rester fun — un plein dure longtemps en
    conduite normale, fond de gaz + turbo vide plus vite, le ralenti
@@ -1139,13 +1158,6 @@ function engineBrakingDecel(o){
 }
 function weatherGrip(weather){
   return {soleil:1,nuageux:0.98,pluie:0.72,brouillard:0.95,neige:0.55}[weather]||1;
-}
-/* Dégât d'un choc selon la vitesse d'impact (m/s) : petit raclage =
-   rien, gros choc = marque nette mais jamais voiture détruite. */
-function damageFromImpact(impactSpeed){
-  const v=Math.abs(impactSpeed||0);
-  if(v<3.5)return 0;
-  return Math.min(0.45,(v-3.5)/38);
 }
 /* Physique des pneus (2026.12.12-8) : contact au sol PAR ROUE.
    Chaque pneu échantillonne la hauteur réelle du sol sous lui
@@ -1267,17 +1279,27 @@ function physicsStep(st,input,dt,params,colliders){
   if(st.axSmooth===undefined){st.axSmooth=0;st.aySmooth=0;}
   if(st.manualGear===undefined)st.manualGear=1;
   if(st.manualRpm===undefined)st.manualRpm=0.11;
+  if(st.clutchEngage===undefined)st.clutchEngage=1;
+  if(st.lugTimer===undefined)st.lugTimer=0;
+  if(st.stalled===undefined)st.stalled=false;
+  if(st.clutchTime===undefined)st.clutchTime=0;
+  if(st.biteTime===undefined)st.biteTime=0;
+  if(st.startGrace===undefined)st.startGrace=0;
   let vf,vr;
   if(st.vf===undefined||st.vr===undefined){
     const fx0=Math.cos(st.heading),fz0=-Math.sin(st.heading);
     const rx0=Math.sin(st.heading),rz0=Math.cos(st.heading);
     vf=st.vx*fx0+st.vz*fz0;vr=st.vx*rx0+st.vz*rz0;
   }else{vf=st.vf;vr=st.vr;}
-  const engineOn=input.engineOn!==false;
+  const engineInput=input.engineOn!==false;
+  if(!engineInput){st.stalled=false;st.lugTimer=0;}
+  const engineOn=engineInput&&!st.stalled;
   const powerFactor=input.powerFactor===undefined?1
     :Math.max(0,Math.min(1,input.powerFactor));
   const manual=!!input.manual;
   const clutch=manual&&!!input.clutch;
+  const realisticClutch=manual&&!!input.realisticClutch;
+  let clutchEngage=st.clutchEngage,engageFactor=1,lugging=false;
   const maxGear=Math.max(1,P.gearCount||8);
   st.manualGear=Math.max(-1,Math.min(maxGear,st.manualGear));
   const gasRaw=engineOn?Math.max(0,Math.min(1,input.gas||0))*powerFactor:0;
@@ -1320,6 +1342,51 @@ function physicsStep(st,input,dt,params,colliders){
     st.gasSmooth+=(gasRaw-st.gasSmooth)*(1-Math.exp(-h*(gasRaw>st.gasSmooth?11:16)));
     st.brakeSmooth+=(brakeRaw-st.brakeSmooth)*(1-Math.exp(-h*20));
     const gas=st.gasSmooth,brake=st.brakeSmooth;
+    st.clutchTime+=h;
+    if(st.startGrace>0)st.startGrace-=h;
+    /* --- Embrayage : engagement 0 (pédale appuyée) -> 1 (relâchée).
+       Réaliste : la pédale s'enfonce vite, se relâche en ~0,4 s, avec
+       un point de patinage entre les deux (traction partielle, régime
+       qui chute). Relâcher d'un coup sans gaz au démarrage = calage ;
+       relâcher par petits coups ou avec du gaz = démarrage propre.
+       Désactivé : engagement instantané, comportement tolérant. --- */
+    if(!manual)st.clutchEngage=1;
+    else if(!realisticClutch)st.clutchEngage=clutch?0:1;
+    else{
+      const target=clutch?0:1,rate=clutch?2.6:1.7;
+      st.clutchEngage+=Math.max(-rate*h,Math.min(rate*h,target-st.clutchEngage));
+    }
+    clutchEngage=st.clutchEngage;
+    engageFactor=realisticClutch
+      ?(()=>{const t=Math.max(0,Math.min(1,(clutchEngage-0.15)/0.62));
+          return t*t*(3-2*t);})()
+      :(clutch?0:1);
+    /* Temps passé au point de patinage : relâcher d'un coup le
+       traverse trop vite (calage sans gaz), relâcher par petits
+       coups y reste assez longtemps pour démarrer en douceur. */
+    if(realisticClutch&&st.manualGear!==0&&
+       clutchEngage>0.18&&clutchEngage<0.88)st.biteTime+=h;
+    else if(clutchEngage<0.10||st.manualGear===0)st.biteTime=0;
+    if(realisticClutch&&engineOn&&st.manualGear!==0){
+      const gearNow=st.manualGear;
+      const topNow=gearNow>0?P.vmax*gearTopFrac(gearNow,maxGear):6.5;
+      const ratioNow=Math.abs(vf)/Math.max(topNow,1);
+      /* Rapport trop haut à basse vitesse : le moteur broute, puis
+         cale si on insiste sans embrayer ni rétrograder. */
+      const luggingNow=engageFactor>0.7&&Math.abs(vf)>0.5&&
+        ((gearNow>=4&&ratioNow<0.16)||(gearNow===3&&ratioNow<0.13)||
+         (gearNow===2&&ratioNow<0.075));
+      if(luggingNow)st.lugTimer+=h*(gasRaw>0.05?1.15:1.5);
+      else st.lugTimer=Math.max(0,st.lugTimer-h*2.2);
+      lugging=st.lugTimer>0.12;
+      const stallStart=st.startGrace<=0&&engageFactor>0.82&&Math.abs(vf)<0.85&&
+        gasRaw<0.16&&st.biteTime<0.52&&(gearNow===1||gearNow===-1);
+      const stallHighGear=engageFactor>0.85&&gearNow>=2&&
+        Math.abs(vf)<2.0&&gasRaw<0.55;
+      if(stallStart||stallHighGear||st.lugTimer>0.9){
+        st.stalled=true;st.lugTimer=0;
+      }
+    }else st.lugTimer=Math.max(0,st.lugTimer-h*2.2);
 
     /* --- État de drift : monte vite au frein à main, redescend en douceur --- */
     const driftTarget=(hand&&Math.abs(vf)>6)?1:0;
@@ -1339,19 +1406,27 @@ function physicsStep(st,input,dt,params,colliders){
          Rapport engagé sans embrayage : couple selon le rapport,
          rupteur à la vitesse max du rapport. */
       const gear=st.manualGear;
-      if(engineOn&&!clutch&&gear!==0&&gas>0.02&&brakeRaw<0.05){
+      if(engineOn&&gear!==0&&engageFactor>0.01&&brakeRaw<0.05&&
+         (gas>0.02||realisticClutch)){
         if(gear>0){
           const top=P.vmax*gearTopFrac(gear,maxGear);
           const ratio=Math.max(0,vf)/Math.max(top,1);
           const torque=[1.25,1.12,1.0,0.9,0.82,0.75,0.69,0.64][gear-1]||0.64;
           const taper=vf<top?Math.max(0.10,1-0.72*Math.pow(ratio,2.2)):0;
-          aLong+=gas*P.accel*torque*taper;
+          aLong+=gas*P.accel*torque*taper*engageFactor;
+          /* Ralenti au point de patinage : la voiture avance doucement
+             toute seule en 1ère si on relâche progressivement. */
+          if(realisticClutch&&gear===1&&gasRaw<0.05&&vf<2.6)
+            aLong+=engageFactor*2.5*Math.max(0,1-Math.max(0,vf)/2.6);
           if(vf<12&&gear===1)longSlip=Math.max(longSlip,Math.max(0,(gas*P.accel*torque-8.5)/7));
           if(vf>top)aLong-=(vf-top)*1.6; /* rupteur */
         }else{ /* marche arrière au gaz, rapport R */
-          if(vf>-6.5)aLong-=gas*4.6*(1-Math.abs(Math.min(0,vf))/8);
+          if(vf>-6.5)aLong-=gas*4.6*(1-Math.abs(Math.min(0,vf))/8)*engageFactor;
+          if(realisticClutch&&gasRaw<0.05&&vf>-2.2)
+            aLong-=engageFactor*2.2*Math.max(0,1-Math.abs(Math.min(0,vf))/2.2);
         }
       }
+      if(lugging)aLong*=0.42; /* rapport trop haut : presque pas de couple */
       if(brakeRaw>0){ /* en manuel, le frein ne fait que freiner */
         if(Math.abs(vf)>0.25)aLong-=Math.sign(vf)*brake*P.brakeDecel;
         st.brakeHold=0;
@@ -1360,14 +1435,27 @@ function physicsStep(st,input,dt,params,colliders){
          rupteur ; en prise il suit la vitesse dans le rapport. */
       let rpmTarget=0.11;
       if(engineOn){
-        if(clutch||gear===0)rpmTarget=0.11+gasRaw*0.89;
-        else if(gear>0){
+        const freeRpm=0.11+gasRaw*0.89;
+        let engagedRpm=freeRpm;
+        if(gear>0){
           const top=P.vmax*gearTopFrac(gear,maxGear);
-          rpmTarget=Math.max(0.13,Math.min(1,0.16+0.84*Math.abs(vf)/Math.max(top,1)));
-          if(gasRaw<0.05)rpmTarget=Math.max(0.12,rpmTarget*0.94); /* frein moteur : régime tenu */
-        }else rpmTarget=Math.max(0.14,Math.min(0.85,0.16+Math.abs(vf)/9+gasRaw*0.25));
+          engagedRpm=Math.max(0.13,Math.min(1,0.16+0.84*Math.abs(vf)/Math.max(top,1)));
+          if(gasRaw<0.05)engagedRpm=Math.max(0.12,engagedRpm*0.94); /* frein moteur : régime tenu */
+        }else if(gear<0)
+          engagedRpm=Math.max(0.14,Math.min(0.85,0.16+Math.abs(vf)/9+gasRaw*0.25));
+        if(realisticClutch&&gear!==0){
+          /* Au point de patinage, le régime chute sous la charge. */
+          rpmTarget=freeRpm*(1-engageFactor)+engagedRpm*engageFactor;
+          const bite=engageFactor>0.05&&engageFactor<0.95?1:0;
+          rpmTarget-=bite*0.07*(1-gasRaw);
+          if(lugging)rpmTarget*=1+Math.sin(st.clutchTime*38)*0.16*
+            Math.min(1,st.lugTimer+0.3); /* broutage audible/visible */
+          rpmTarget=Math.max(0.08,Math.min(1,rpmTarget));
+        }else rpmTarget=(clutch||gear===0)?freeRpm:engagedRpm;
       }
-      st.manualRpm+=(rpmTarget-st.manualRpm)*(1-Math.exp(-h*(rpmTarget>st.manualRpm?5.5:3.2)));
+      st.manualRpm+=(rpmTarget-st.manualRpm)*(1-Math.exp(-h*
+        (st.stalled?7:rpmTarget>st.manualRpm?5.5:3.2)));
+      if(st.stalled&&st.manualRpm<0.02)st.manualRpm=0;
     }else{
       if(gas>0.02&&brakeRaw<0.05){
         const frac=Math.max(0,vf)/vmaxEff;
@@ -1401,7 +1489,7 @@ function physicsStep(st,input,dt,params,colliders){
        libre ; en auto, frein moteur léger au relâchement. */
     if(gasRaw<0.05&&brakeRaw<0.05&&vf>0.2)
       aLong-=engineBrakingDecel({engineOn,manual,clutch,
-        gear:st.manualGear,maxGear})*Math.tanh(vf/3);
+        gear:st.manualGear,maxGear})*(manual?engageFactor:1)*Math.tanh(vf/3);
     if(vf>vmaxEff)aLong-=(vf-vmaxEff)*1.2;
     if(vf<-6.5)aLong+=(-6.5-vf)*2;
     ax=aLong;
@@ -1456,12 +1544,15 @@ function physicsStep(st,input,dt,params,colliders){
       if(Math.abs(diff)<1.45)st.heading+=diff*(1-Math.exp(-h*2.2));
     }
 
-    /* --- Immobilité parfaite --- */
-    if(Math.abs(vf)<0.22&&Math.abs(vr)<0.22&&(gasRaw<0.05||clutch||(manual&&st.manualGear===0))&&
+    /* --- Immobilité parfaite (sauf rampage au ralenti, embrayage
+       réaliste au point de patinage) --- */
+    const idleCreep=realisticClutch&&engineOn&&st.manualGear!==0&&
+      engageFactor>0.05&&brakeRaw<0.05;
+    if(!idleCreep&&Math.abs(vf)<0.22&&Math.abs(vr)<0.22&&(gasRaw<0.05||clutch||(manual&&st.manualGear===0))&&
        (brakeRaw>0.05||!engineOn||Math.abs(vf)<0.08||clutch||(manual&&st.manualGear===0))){
       if(brakeRaw<0.05||st.brakeHold<=0.35||!engineOn){vf=0;vr=0;st.yawRate=0;}
     }
-    if(Math.abs(vf)<0.03&&(gasRaw<0.05||clutch||(manual&&st.manualGear===0))&&brakeRaw<0.05)vf=0;
+    if(!idleCreep&&Math.abs(vf)<0.03&&(gasRaw<0.05||clutch||(manual&&st.manualGear===0))&&brakeRaw<0.05)vf=0;
 
     /* --- Position monde --- */
     const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
@@ -1592,7 +1683,8 @@ function physicsStep(st,input,dt,params,colliders){
     loadFront:Math.max(0.3,Math.min(0.72,0.52-ax*0.012)),
     alphaFront:st.steer-Math.atan2(vr,Math.abs(vf)+2),
     alphaRear:-Math.atan2(vr,Math.abs(vf)+2),
-    ax,ay,engineOn,manual,clutch,
+    ax,ay,engineOn,manual,clutch,clutchEngage,engageFactor,
+    realisticClutch,lugging,stalled:st.stalled,
     tire,bodyY:st.bodyY,tirePitch:st.tirePitch,tireRoll:st.tireRoll,
     surfaceGrip:tire.grip,surfaces:tire.surfaces,
     gear:manual?(st.manualGear<0?'R':st.manualGear===0?'N':String(st.manualGear)):null,
@@ -2056,7 +2148,7 @@ function canvasTexture(w,h,draw){
   return t;
 }
 let cityPlan=null,colliderIndex=null,waterMat=null,fountainMat=null,cloudMeshRef=null,birdGroup=null;
-/* Références pour le mode nuit / météo (2026.12.12-9) */
+/* Références pour le mode nuit / météo (2026.12.12-10) */
 let skyMatRef=null,sunSpriteRef=null,moonSpriteRef=null,starsRef=null;
 let lampHeadMatRef=null,facadeMatsRef=[],storefrontMatRef=null;
 let signGlowMats=[],houseWinMatRef=null,roadMatsRef=null,cloudMatRef=null;
@@ -3186,19 +3278,16 @@ function setupDriveCar(){
     ?driveWheels.map(w=>[w.steer.position.x,w.steer.position.z]):null;
   driveParams.surfacePlan=cityPlan;
   const found=driveWheels.filter(w=>w.found).length;
-  buildDamageFx();
   document.getElementById('hudModel').textContent=currentModel.name+' · v'+APP_VERSION;
   document.getElementById('hudSub').textContent='';
 }
 function resetDrive(){
   /* Spawn sur le boulevard central, cap au nord, downtown devant */
-  driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11};
+  driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11,clutchEngage:1,lugTimer:0,stalled:false,clutchTime:0,biteTime:0};
   lastGear=null;
   camHeading=Math.PI/2;susp={pitch:0,roll:0};
   driveState.bodyY=0.06;driveState.bodyVY=0;driveState.tirePitch=0;driveState.tireRoll=0;driveState.tirePrevH=null;driveState.wheelAngles=[0,0,0,0];
-  /* Respawn = dépannage : dégâts réparés, un fond d'essence si à sec */
-  damageState.front=damageState.rear=damageState.left=damageState.right=0;
-  updateDamageFx();
+  /* Respawn = dépannage : un fond d'essence si à sec */
   if(fuelLevel<25)fuelLevel=25;
   placeCar(0,null);
   const st=driveState;
@@ -3897,7 +3986,7 @@ addEventListener('keydown',e=>{
     e.preventDefault();return;
   }
   if(k==='n'){if(!e.repeat)toggleManual();return;}
-  if(k==='r'){if(!e.repeat)toggleEngine();return;} /* R = moteur */
+  if(k==='r'){if(!e.repeat)toggleEngine(e.shiftKey);return;} /* R = moteur */
   if(k==='t'){if(!e.repeat)resetDrive();return;}   /* T = respawn */
   if(k==='c'){if(!e.repeat)camMode=(camMode+1)%6;return;}
   if(k>='1'&&k<='6'){camMode=Number(k)-1;return;}
@@ -3986,13 +4075,28 @@ function toggleManual(){
       soundProfileFor(currentModel.id));
     driveState.manualGear=gb.gear==='R'?-1:gb.gear==='N'||gb.gear==='D'?1
       :Math.min(driveParams.gearCount||8,Number(gb.gear)||1);
+    /* Embrayage réaliste à l'arrêt : on part au point mort, comme
+       dans une vraie voiture, pour ne pas caler d'entrée. */
+    if(SETTINGS.realisticClutch&&Math.abs(driveState.vf||0)<2){
+      driveState.manualGear=0;driveState.clutchEngage=input.boost?0:1;
+      showPrompt('⚙️ Manuel + embrayage réaliste : Shift+E pour passer la 1ère, gaz léger, relâche doucement',4);
+    }
   }
   updateManualHud();
 }
 function shiftGear(dir){
   if(!gameMode||!manualMode||!driveState)return false;
-  const ok=manualShift(driveState,dir,input.boost,driveParams.gearCount||8);
+  const ok=manualShift(driveState,dir,input.boost,driveParams.gearCount||8,
+    {realistic:SETTINGS.realisticClutch,vf:driveState.vf||0,
+     vmax:driveParams.vmax});
   if(ok){initAudio();shiftBlip(dir>0);lastGear=null;drawDashboard();}
+  else if(driveState.shiftRefused){
+    initAudio();
+    noiseBurst({dur:0.22,f0:2400,f1:900,type:'bandpass',q:6,gain:0.10});
+    showPrompt('⚙️ Rapport incompatible avec la vitesse : la boîte refuse',2.6);
+  }else if(SETTINGS.realisticClutch&&!input.boost){
+    showPrompt('⚙️ Embrayage d’abord (Shift maintenu) pour changer de rapport',2.2);
+  }
   return ok;
 }
 document.getElementById('btnManual').onclick=toggleManual;
@@ -4031,7 +4135,7 @@ function updateEngineHud(){
     ?'🔑 Éteindre (R)':'🔑 Démarrer (R)';
   btnEngine.classList.toggle('off',!engineOn&&!engineCranking);
 }
-function toggleEngine(){
+function toggleEngine(shiftHeld){
   if(!gameMode)return;
   initAudio();
   if(engineOn||engineCranking){
@@ -4049,17 +4153,28 @@ function toggleEngine(){
     showPrompt('⛽ Réservoir vide : respawne (T) pour un dépannage',4);
     return;
   }
+  if(SETTINGS.realisticClutch&&manualMode&&driveState&&
+     driveState.manualGear!==0&&!input.boost&&!shiftHeld&&
+     Math.abs(driveState.vf||0)<2){
+    showPrompt('🔑 Point mort ou embrayage appuyé (Shift) pour démarrer',3.2);
+    return;
+  }
+  if(driveState){driveState.stalled=false;driveState.lugTimer=0;}
   engineCranking=true;
   updateEngineHud();
   starterSound();
   const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
   engineTimer=setTimeout(()=>{
     engineTimer=null;engineCranking=false;engineOn=true;
+    /* Grâce après démarrage : le temps d'appuyer sur l'embrayage
+       sans re-caler immédiatement si on était en prise. */
+    if(driveState){driveState.startGrace=1.2;driveState.biteTime=0;
+      if(input.boost)driveState.clutchEngage=0;}
     lastGear=null;
     updateEngineHud();
   },electric?320:680);
 }
-btnEngine.onclick=toggleEngine;
+btnEngine.onclick=()=>toggleEngine(false);
 document.getElementById('tEngine').addEventListener('click',e=>{
   e.preventDefault();toggleEngine();
 });
@@ -4093,7 +4208,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
 }
 const dashEl=document.getElementById('dash');
 const dashCtx=dashEl.getContext('2d');
-const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,clutch:false,fuel:100,electric:false,damage:0};
+const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,clutch:false,fuel:100,electric:false};
 function drawDashboard(){
   const g=dashCtx,W=636,H=358;
   const on=engineOn&&!engineCranking,crank=engineCranking;
@@ -4231,13 +4346,12 @@ function drawDashboard(){
   g.textAlign='center';
 }
 
-/* ===== Environnement : nuit, météo, essence, dégâts (2026.12.12-9) ===== */
+/* ===== Environnement : nuit, météo, essence (2026.12.12-9) ===== */
 let envNight=0,envClock=0,lastLightNight=-1;
 let currentWeather=SETTINGS.weatherMode==='manuel'?SETTINGS.weather:'soleil';
 let weatherTimer=80,rainAmt=0,snowAmt=0,envGrip=1;
 let fuelLevel=100,refueling=false,reserveWarned=false,fullBeepDone=false;
-const damageState={level:0,front:0,rear:0,left:0,right:0};
-let damageFx=null,damageMats={},mirrorMeshes=[],weatherFx=null;
+let weatherFx=null;
 const promptEl=document.getElementById('gamePrompt');
 let promptTimer=0;
 function showPrompt(txt,secs){
@@ -4429,113 +4543,6 @@ function applyEnvironment(dt,force){
   }
   updateWeatherFx(dt);
 }
-/* ---- Dégâts visuels légers : marques fines collées à la carrosserie
-   (rayures sombres, vitre fissurée), rétros repliés si identifiables.
-   Aucun bloc ajouté, les modèles GLB ne sont pas déformés. ---- */
-function buildDamageFx(){
-  if(damageFx&&damageFx.parent)damageFx.parent.remove(damageFx);
-  damageFx=new THREE.Group();damageMats={};mirrorMeshes=[];
-  const scratchTex=canvasTexture(256,128,(g,w,h)=>{
-    g.clearRect(0,0,w,h);
-    const base=g.createRadialGradient(w/2,h/2,8,w/2,h/2,w*0.52);
-    base.addColorStop(0,'rgba(14,14,18,.42)');base.addColorStop(1,'rgba(14,14,18,0)');
-    g.fillStyle=base;g.fillRect(0,0,w,h);
-    for(let i=0;i<110;i++){
-      const x=Math.random()*w,y=h*0.2+Math.random()*h*0.65;
-      const len=18+Math.random()*90,a=(Math.random()-0.5)*0.7;
-      g.strokeStyle=Math.random()<0.65?'rgba(12,12,16,.95)':'rgba(225,230,236,.9)';
-      g.lineWidth=1.8+Math.random()*5.5;
-      g.beginPath();g.moveTo(x,y);
-      g.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);g.stroke();
-    }
-    for(let i=0;i<26;i++){
-      const x=Math.random()*w,y=Math.random()*h,r=6+Math.random()*26;
-      const gr=g.createRadialGradient(x,y,1,x,y,r);
-      gr.addColorStop(0,'rgba(12,12,15,.78)');gr.addColorStop(1,'rgba(15,15,18,0)');
-      g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
-    }
-  });
-  const crackTex=canvasTexture(256,160,(g,w,h)=>{
-    g.clearRect(0,0,w,h);
-    const cx=w*0.62,cy=h*0.45;
-    g.strokeStyle='rgba(235,245,255,.92)';
-    for(let i=0;i<15;i++){
-      const a=i/15*Math.PI*2+Math.random()*0.3;
-      let x=cx,y=cy;g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);
-      for(let k=0;k<4;k++){x+=Math.cos(a)*(16+Math.random()*22);
-        y+=Math.sin(a)*(11+Math.random()*15);g.lineTo(x,y);}
-      g.stroke();
-    }
-    for(const r of[18,36,58,84]){
-      g.lineWidth=1.2;g.beginPath();
-      g.arc(cx,cy,r,Math.random()*2,Math.random()*2+3.6);g.stroke();
-    }
-  });
-  const L=currentModel.L,W=currentModel.W,H=currentModel.H;
-  const mk=(zone,geo,x,y,z,ry)=>{
-    const mat=new THREE.MeshBasicMaterial({map:scratchTex,transparent:true,
-      opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-    const mesh=new THREE.Mesh(geo,mat);
-    mesh.position.set(x,y,z);mesh.rotation.y=ry;mesh.renderOrder=3;
-    damageFx.add(mesh);damageMats[zone]=mat;
-  };
-  mk('front',new THREE.PlaneGeometry(W*0.74,0.52),L/2+0.11,0.58,0,Math.PI/2);
-  mk('rear',new THREE.PlaneGeometry(W*0.74,0.52),-L/2-0.11,0.62,0,-Math.PI/2);
-  mk('left',new THREE.PlaneGeometry(L*0.62,0.5),-L*0.02,0.62,-W/2-0.10,Math.PI);
-  mk('right',new THREE.PlaneGeometry(L*0.62,0.5),-L*0.02,0.62,W/2+0.10,0);
-  const crackMat=new THREE.MeshBasicMaterial({map:crackTex,transparent:true,
-    opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,
-    side:THREE.DoubleSide});
-  const crackGeo=new THREE.PlaneGeometry(W*0.66,H*0.36);
-  crackGeo.rotateY(Math.PI/2);
-  const crack=new THREE.Mesh(crackGeo,crackMat);
-  crack.position.set(L*0.175,H*0.90,0);crack.rotation.z=-0.72;crack.renderOrder=4;
-  damageFx.add(crack);damageMats.crack=crackMat;
-  /* Rétros identifiables par nom : ils se replient en cas de choc latéral */
-  try{
-    car.updateMatrixWorld(true);
-    const inv=new THREE.Matrix4().copy(car.matrixWorld).invert();
-    car.traverse(o=>{
-      if(!o.isMesh||!/mirror|retro|spiegel/i.test(o.name||''))return;
-      const box=new THREE.Box3().setFromObject(o);
-      const c=box.getCenter(new THREE.Vector3()).applyMatrix4(inv);
-      if(Math.abs(c.z)>W*0.34&&c.y>0.65&&Math.abs(c.x)<L*0.34)
-        mirrorMeshes.push({mesh:o,rotY:o.rotation.y,side:c.z>0?1:-1});
-    });
-  }catch(e){mirrorMeshes=[];}
-  car.add(damageFx);
-  updateDamageFx();
-}
-function updateDamageFx(){
-  damageState.level=Math.max(damageState.front,damageState.rear,
-    damageState.left,damageState.right);
-  if(!damageFx)return;
-  for(const zone of['front','rear','left','right'])
-    if(damageMats[zone])damageMats[zone].opacity=
-      Math.min(1,damageState[zone]*1.55);
-  if(damageMats.crack)damageMats.crack.opacity=
-    damageState.level>0.16?Math.min(0.95,(damageState.level-0.16)*1.7):0;
-  mirrorMeshes.forEach(mm=>{
-    const zone=mm.side>0?damageState.right:damageState.left;
-    mm.mesh.rotation.y=mm.rotY+mm.side*Math.min(1,zone*1.6)*0.85;
-  });
-}
-function addDamage(impactSpeed,zone){
-  const d=damageFromImpact(impactSpeed);
-  if(d<=0)return 0;
-  if(damageState[zone]===undefined)zone='front';
-  damageState[zone]=Math.min(1,damageState[zone]+d);
-  updateDamageFx();
-  if(d>0.10)showPrompt('💥 Choc ! Dégâts '+
-    {front:'à l’avant',rear:'à l’arrière',left:'côté gauche',right:'côté droit'}[zone]+
-    ' — réparation à la station ⛽',3.2);
-  return d;
-}
-function repairDamage(amount){
-  for(const zone of['front','rear','left','right'])
-    damageState[zone]=Math.max(0,damageState[zone]-amount);
-  updateDamageFx();
-}
 /* ---- Essence / charge + ravitaillement à la station ---- */
 function nearestStation(st){
   if(!cityPlan||!cityPlan.stations)return null;
@@ -4583,8 +4590,8 @@ function updateFuel(dt,phys,rpmShow){
       noiseBurst({dur:0.4,f0:380,f1:60,type:'lowpass',q:0.7,gain:0.12,brown:true});
     }
   }
-  /* Ravitaillement : arrêté sous l'auvent, la jauge remonte et les
-     dégâts se réparent. Pas de touche à chercher, c'est automatique. */
+  /* Ravitaillement : arrêté sous l'auvent, la jauge remonte.
+     Pas de touche à chercher, c'est automatique. */
   const near=nearestStation(driveState);
   const stopped=Math.abs(phys.vf)<0.6;
   refueling=false;
@@ -4597,11 +4604,8 @@ function updateFuel(dt,phys,rpmShow){
         Math.round(fuelLevel)+' %',0.6);
       if(fuelLevel>=99.5&&!fullBeepDone){fullBeepDone=true;refuelBeep();}
     }
-    if(damageState.level>0.01){
-      repairDamage(0.14*dt);
-      if(wasFull)showPrompt('🔧 Réparation en cours…',0.6);
-    }else if(wasFull&&promptTimer<=0){
-      showPrompt(icon+' Plein fait, voiture réparée. Bonne route !',2.6);
+    if(wasFull&&promptTimer<=0){
+      showPrompt(icon+' Plein fait. Bonne route !',2.6);
     }
     if(fuelLevel>22)reserveWarned=false;
   }else{
@@ -4611,7 +4615,6 @@ function updateFuel(dt,phys,rpmShow){
         ' : arrête-toi sous l’auvent pour faire le plein',2.4);
   }
   dashState.fuel=fuelLevel;dashState.electric=electric;
-  dashState.damage=damageState.level;
   if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}
 }
 
@@ -4627,6 +4630,7 @@ function updateGame(dt){
     gas:input.gas,brake:input.brake,hand:input.hand,
     boost:!manualMode&&input.boost,manual:manualMode,
     clutch:manualMode&&input.boost,
+    realisticClutch:SETTINGS.realisticClutch,
     engineOn:engRunning,
     powerFactor:fuelPowerFactor(fuelLevel),
     steer:(input.left?1:0)-(input.right?1:0)
@@ -4639,9 +4643,17 @@ function updateGame(dt){
   }
   if(phys.hit&&!prevHit&&prevSpeedAbs>2.5){
     thud(0.14+prevSpeedAbs*0.016);
-    const zone=Math.abs(phys.vr)>Math.abs(phys.vf)*0.85
-      ?(phys.vr>0?'right':'left'):(phys.vf>=0?'front':'rear');
-    addDamage(prevSpeedAbs,zone);
+  }
+  /* Calage (embrayage réaliste) : le moteur s'arrête, R pour repartir */
+  if(phys.stalled&&engineOn){
+    engineOn=false;engineCranking=false;lastGear=null;
+    if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+    noiseBurst({dur:0.4,f0:420,f1:60,type:'lowpass',q:0.7,gain:0.14,brown:true});
+    thump({f0:82,f1:34,dur:0.34,gain:0.15});
+    updateEngineHud();
+    showPrompt('🔴 Moteur calé — R pour redémarrer (point mort ou embrayage appuyé)',5);
+  }else if(phys.lugging&&promptTimer<=0){
+    showPrompt('⚙️ Le moteur broute : rétrograde (Shift+A) ou appuie sur l’embrayage',1.6);
   }
   prevHit=phys.hit;
   prevSpeedAbs=Math.abs(phys.vf);
@@ -4746,7 +4758,8 @@ function updateGame(dt){
     {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
      engineOn:engRunning});
   const gearShown=engRunning?gearNow:'';dashState.gear=gearShown;
-  dashState.manual=manualMode;dashState.clutch=!!phys.clutch;
+  dashState.manual=manualMode;dashState.clutch=!!phys.clutch||
+    (phys.realisticClutch&&phys.engageFactor>0.05&&phys.engageFactor<0.95);
   if(gearShown!==shownGear){shownGear=gearShown;gearVal.textContent=gearShown;}
   dashState.rpm=rpmShow;dashState.boost=st.boost;
   dashState.boosting=phys.boosting;dashState.hand=!!input.hand;
@@ -4973,6 +4986,9 @@ function refreshSettingsUI(){
   reflectionValue.textContent=Math.round(SETTINGS.reflections)+' %';
   volumeRange.value=SETTINGS.volume;
   volumeValue.textContent=Math.round(SETTINGS.volume)+' %';
+  document.querySelectorAll('#clutchChoices .btn').forEach(b=>
+    b.classList.toggle('active',
+      (b.dataset.realclutch==='oui')===!!SETTINGS.realisticClutch));
   document.querySelectorAll('#timeChoices .btn').forEach(b=>
     b.classList.toggle('active',b.dataset.time===SETTINGS.timeMode));
   document.querySelectorAll('#weatherModeChoices .btn').forEach(b=>
@@ -4997,6 +5013,14 @@ document.querySelectorAll('#qualityChoices .btn').forEach(b=>{
         ||(navigator.deviceMemory&&navigator.deviceMemory<=3)?3:2;
       applyQuality(qualityIdx);
     }else applyQuality(qualityIndexById(SETTINGS.quality));
+  };
+});
+document.querySelectorAll('#clutchChoices .btn').forEach(b=>{
+  b.onclick=()=>{
+    SETTINGS.realisticClutch=b.dataset.realclutch==='oui';
+    saveSettings();refreshSettingsUI();
+    if(driveState){driveState.stalled=false;driveState.lugTimer=0;
+      driveState.clutchEngage=input.boost?0:1;}
   };
 });
 document.querySelectorAll('#timeChoices .btn').forEach(b=>{
