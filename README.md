@@ -85,7 +85,11 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
 - 🚪 **Portes ouvrantes** animées sur la version stylisée de secours
 - 📸 **Photo PNG** du rendu à télécharger
 - 🏁 Studio propre : podium, anneau lumineux, ombres, reflets sobres
-  (sans clone-reflet coûteux)
+  (sans clone-reflet coûteux). Le bouton **🏁 Conduire** est en grand
+  **en haut à droite**, et le bouton **🙈 Masquer l'interface** cache
+  le panneau du bas (Carrosserie → Options) pour voir la voiture en
+  plein écran — Conduire reste visible, **👁 Afficher l'interface**
+  le fait revenir
 - 🎮 **Mode jeu** : le bouton **Conduire** fait apparaître la voiture choisie
   (avec sa couleur) dans un **downtown de 880 m de côté** à échelle réaliste —
   boulevard central avec terre-plein planté, avenues de 4 voies, rues
@@ -99,7 +103,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   aucune carte de GTA/Rockstar n'est copiée.
   Les **roues tournent et braquent** et la caisse bouge sur ses amortisseurs
   (plongée au freinage, roulis en virage) sur 10 modèles sur 11 ; seul le XM
-  (modèle 3D en un seul bloc texturé) roule sans roues animées
+  (modèle 3D en un seul bloc texturé) roule sans roues animées.
+  **Physique des pneus par roue** (version 2026.12.12-8) : chaque pneu
+  suit la hauteur réelle du sol sous lui — **les roues montent sur les
+  trottoirs** au lieu de les traverser, la caisse se penche quand un
+  côté monte, la suspension absorbe la bordure (plus dure si tu la
+  prends vite, sans bloquer la voiture). L'adhérence dépend de la
+  surface : route sèche au maximum, trottoir/allée légèrement moins,
+  **pelouse nettement moins** (ça patine, freinage plus long, virages
+  plus glissants). Transfert de charge visible, écrasement léger des
+  pneus, roues arrière qui patinent au démarrage et se bloquent au
+  frein à main
 
 ## Comment lancer
 
@@ -220,8 +234,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-7`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-7`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-8`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-8`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux

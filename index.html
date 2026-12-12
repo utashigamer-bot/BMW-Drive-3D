@@ -40,8 +40,26 @@
   #erreur h2{margin:0 0 10px;font-size:21px}
   #erreur p{margin:0 0 18px;color:#b9c4d8;line-height:1.5;font-size:15px}
   #erreur button{background:#1c69d4;color:#fff;border:0;border-radius:11px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
-  #btnDrive{background:#e22739;border-color:#ff7a86;color:#fff;font-weight:800;padding:10px 18px}
-  body.game header,body.game #models,body.game #spec,body.game #panel{display:none}
+  /* Bouton Conduire en grand, en haut à droite (toujours visible
+     dans le visualiseur, même interface du bas masquée) */
+  #btnDrive{position:fixed;top:14px;right:16px;z-index:8;background:linear-gradient(180deg,#f03447,#c91427);border:1.5px solid #ff8a94;color:#fff;font-weight:900;font-size:19px;padding:15px 26px;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px rgba(226,39,57,.5)}
+  #btnDrive:hover{border-color:#ffc2c8}
+  /* Bouton masquer/afficher l'interface du bas : juste au-dessus
+     du panneau, puis en bas à droite quand il est masqué */
+  #btnTogglePanel{position:fixed;right:14px;bottom:calc(var(--panelH,220px) + 24px);z-index:8;border:1px solid rgba(255,255,255,.3);background:rgba(13,18,30,.82);color:#eef2f8;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:bottom .25s ease}
+  body.panel-hidden #panel{display:none}
+  body.panel-hidden #btnTogglePanel{bottom:calc(14px + env(safe-area-inset-bottom))}
+  body.game header,body.game #models,body.game #spec,body.game #panel,
+  body.game #btnDrive,body.game #btnTogglePanel{display:none}
+  @media(max-width:760px){
+    #btnDrive{top:10px;right:10px;font-size:16.5px;padding:12px 19px}
+    header{padding-right:158px}
+    header p{max-width:56vw}
+    #btnTogglePanel{right:10px;font-size:12.5px;padding:8px 12px}
+    #models{top:146px}
+    #spec{bottom:calc(var(--panelH,304px) + 12px)}
+    body.panel-hidden #spec{bottom:64px}
+  }
   #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
   body.game #hud{display:block}
   #hud .top{pointer-events:none;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 14px 164px;background:linear-gradient(180deg,rgba(5,10,18,.45),transparent)}
@@ -103,7 +121,7 @@
     .group{-webkit-overflow-scrolling:touch}
     .btn,.chip{min-height:40px}
   }
-  @media(max-width:640px){#spec{top:auto;bottom:216px;max-width:205px;padding:9px 11px}#spec h2{font-size:16px}#models{top:78px}}
+  @media(max-width:640px){#spec{top:auto;bottom:calc(var(--panelH,304px) + 12px);max-width:205px;padding:8px 10px;max-height:calc(100vh - var(--panelH,304px) - 222px);overflow-y:auto}#spec h2{font-size:15px}#spec .row{font-size:12px;padding:2px 0}#models{top:146px}body.panel-hidden #spec{bottom:64px;max-height:calc(100vh - 286px)}}
   /* HUD jeu en fenêtre étroite / portrait : rien ne se chevauche,
      boutons empilés proprement à droite, minimap lisible. */
   @media(max-width:760px){
@@ -156,8 +174,10 @@
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-7</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-8</span></p>
 </header>
+<button id="btnDrive">🏁 Conduire</button>
+<button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
 <nav id="models" aria-label="Modèles"></nav>
 <section id="spec" aria-live="polite"></section>
 <div id="chargement" hidden>Chargement du modèle 3D détaillé…</div>
@@ -167,7 +187,6 @@
     <span class="lab" style="width:auto;margin-left:10px">Vitres</span><span id="glassColors" style="display:contents"></span></div>
   <div class="group"><span class="lab">Vues</span><span id="views" style="display:contents"></span></div>
   <div class="group"><span class="lab">Options</span>
-    <button class="btn" id="btnDrive">🏁 Conduire</button>
     <button class="btn" id="btnLights">💡 Phares</button>
     <button class="btn" id="btnDoors">🚪 Portes</button>
     <button class="btn active" id="btnSpin">🔄 Rotation auto</button>
@@ -223,7 +242,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-7. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-8. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -250,7 +269,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-7";
+var APP_VERSION="2026.12.12-8";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -1040,6 +1059,105 @@ function gearTopFrac(gear,maxGear){
     :[0.20,0.31,0.43,0.56,0.70,0.84,0.96,1.12];
   return base[Math.max(0,Math.min(base.length-1,gear-1))];
 }
+/* Physique des pneus (2026.12.12-8) : contact au sol PAR ROUE.
+   Chaque pneu échantillonne la hauteur réelle du sol sous lui
+   (route, intersection, trottoir surélevé de 0,18 m, allée, pelouse,
+   place, parking, terre-plein) avec la géométrie d'un cercle qui
+   monte une bordure : la roue commence à monter quand le pneu touche
+   le coin du trottoir, elle ne traverse plus le béton.
+   L'adhérence dépend de la surface (pelouse nettement moins), la
+   caisse suit la moyenne des 4 roues sur ressorts/amortisseurs et
+   se penche quand une roue monte sur le trottoir. */
+const SURFACE_GRIP={road:1,intersection:1,sidewalk:0.92,plaza:0.94,
+  parking:0.95,driveway:0.95,path:0.90,grass:0.62,median:0.80,far:0.55};
+function surfaceAt(x,z,plan){
+  /* Terre-plein planté du boulevard (solide, mais hauteur réelle) */
+  const onRoadX=CITY_ROADS.some(r=>Math.abs(x-r.p)<=r.w/2);
+  const onRoadZ=CITY_ROADS.some(r=>Math.abs(z-r.p)<=r.w/2);
+  if((Math.abs(x)<=1.7||Math.abs(z)<=1.7)&&!(onRoadX&&onRoadZ)&&
+     Math.abs(x)<=440&&Math.abs(z)<=440)
+    return{h:0.44,surface:'median',grip:SURFACE_GRIP.median};
+  if(onRoadX&&onRoadZ)
+    return{h:0.09,surface:'intersection',grip:SURFACE_GRIP.intersection};
+  if(onRoadX||onRoadZ)
+    return{h:0.06,surface:'road',grip:SURFACE_GRIP.road};
+  if(z>445&&z<460&&Math.abs(x)<450)
+    return{h:0.18,surface:'plaza',grip:SURFACE_GRIP.plaza}; /* promenade */
+  if(plan&&plan.blocks){
+    for(const b of plan.blocks){
+      if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;
+      if(b.kind==='residential'&&plan.driveways){
+        for(const dv of plan.driveways){
+          if(Math.abs(x-dv.x)<=dv.w/2&&Math.abs(z-dv.z)<=dv.d/2)
+            return{h:0.245,surface:'driveway',grip:SURFACE_GRIP.driveway};
+        }
+      }
+      if(b.kind==='park'&&(Math.abs(x-b.cx)<2.5||Math.abs(z-b.cz)<2.5))
+        return{h:0.225,surface:'path',grip:SURFACE_GRIP.path};
+      if(b.kind==='park'||b.kind==='residential')
+        return{h:0.18,surface:'grass',grip:SURFACE_GRIP.grass};
+      if(b.kind==='plaza')
+        return{h:0.18,surface:'plaza',grip:SURFACE_GRIP.plaza};
+      if(b.kind==='parking')
+        return{h:0.18,surface:'parking',grip:SURFACE_GRIP.parking};
+      return{h:0.18,surface:'sidewalk',grip:SURFACE_GRIP.sidewalk};
+    }
+  }
+  return{h:-0.08,surface:'far',grip:SURFACE_GRIP.far};
+}
+/* Hauteur de sol vue par un pneu : échantillons le long du sens de
+   roulement, corrigés par la courbure du pneu (montée de bordure
+   progressive, descente sans chute brutale). */
+function wheelGroundHeight(x,z,dirX,dirZ,radius,plan){
+  let best=-Infinity,center=null;
+  for(const off of[-0.30,-0.24,-0.18,-0.09,0,0.09,0.18,0.24,0.30]){
+    const smp=surfaceAt(x+dirX*off,z+dirZ*off,plan);
+    if(off===0)center=smp;
+    const drop=radius-Math.sqrt(Math.max(0,radius*radius-off*off));
+    best=Math.max(best,smp.h-drop);
+  }
+  return{h:best,surface:center.surface,grip:center.grip};
+}
+function tireOffsets(P){
+  if(P.wheelOffsets&&P.wheelOffsets.length===4)return P.wheelOffsets;
+  const wb=(P.wheelbase||2.9)/2,tr=(P.carWidth||1.92)*0.41;
+  return[[wb,-tr],[wb,tr],[-wb,-tr],[-wb,tr]]; /* FL FR RL RR, +Z = droite */
+}
+function computeTireState(st,P,plan){
+  const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
+  const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
+  const offs=tireOffsets(P),radius=P.wheelRadius||0.36;
+  const steer=st.steer||0;
+  const frontShare=Math.max(0.30,Math.min(0.72,0.52-(st.axSmooth||0)*0.012));
+  const rightShare=Math.max(0.28,Math.min(0.72,0.50-(st.aySmooth||0)*0.018));
+  const wheels=offs.map((o,i)=>{
+    const wx=st.x+fx*o[0]+rx*o[1],wz=st.z+fz*o[0]+rz*o[1];
+    /* sens de roulement : les roues avant suivent le braquage */
+    const a=st.heading+(i<2?steer:0);
+    const g=wheelGroundHeight(wx,wz,Math.cos(a),-Math.sin(a),radius,plan);
+    const load=(i<2?frontShare:1-frontShare)*(o[1]>0?rightShare:1-rightShare);
+    return{x:wx,z:wz,h:g.h,surface:g.surface,grip:g.grip,load,
+      front:i<2,right:o[1]>0,compression:0.03};
+  });
+  const avg=wheels.reduce((a,w)=>a+w.h,0)/4;
+  const frontAvg=(wheels[0].h+wheels[1].h)/2;
+  const rearAvg=(wheels[2].h+wheels[3].h)/2;
+  const rightAvg=(wheels[1].h+wheels[3].h)/2;
+  const leftAvg=(wheels[0].h+wheels[2].h)/2;
+  const wb=P.wheelbase||2.9;
+  const track=Math.max(0.8,Math.abs(offs[1][1]-offs[0][1]));
+  const grip=wheels.reduce((a,w)=>a+w.grip*w.load,0)/
+    Math.max(0.001,wheels.reduce((a,w)=>a+w.load,0));
+  wheels.forEach(w=>{
+    w.compression=Math.max(0.012,Math.min(0.075,
+      0.016+w.load*0.055+Math.max(0,w.h-avg)*0.22));
+  });
+  return{wheels,avgH:avg,frontAvg,rearAvg,
+    pitch:Math.atan2(frontAvg-rearAvg,wb),
+    roll:-Math.atan2(rightAvg-leftAvg,track),
+    slope:(frontAvg-rearAvg)/wb,grip,
+    surfaces:wheels.map(w=>w.surface)};
+}
 function physicsStep(st,input,dt,params,colliders){
   const P=Object.assign({wheelbase:2.9,wheelRadius:0.36,accel:10.5,
     vmax:69.4,brakeDecel:15.8,latAccel:22,yawScale:1,mapLimit:424,
@@ -1072,6 +1190,30 @@ function physicsStep(st,input,dt,params,colliders){
   const steerRaw=Math.max(-1,Math.min(1,input.steer||0));
   let hit=false,boosting=false,ax=0,ay=0;
   let longSlip=0;
+  /* Pneus : sol sous chaque roue, adhérence de surface, bordures */
+  const tirePlan=P.surfacePlan||null;
+  let tire=computeTireState(st,P,tirePlan);
+  if(st.bodyY===undefined||!Number.isFinite(st.bodyY)){
+    st.bodyY=tire.avgH;st.bodyVY=0;st.tirePitch=tire.pitch;st.tireRoll=tire.roll;
+    st.tirePrevH=tire.wheels.map(w=>w.h);
+  }
+  if(!st.wheelAngles)st.wheelAngles=[st.wheelAngle||0,st.wheelAngle||0,
+    st.wheelAngle||0,st.wheelAngle||0];
+  const surfGrip=tire.grip;
+  const accelFactor=0.45+0.55*surfGrip;   /* pelouse : ça patine plus */
+  const brakeFactor=0.35+0.65*surfGrip;   /* pelouse : freinage plus long */
+  let curbDrag=0;
+  if(dt>0&&st.tirePrevH){
+    let maxRise=0;
+    tire.wheels.forEach((w,i)=>{
+      maxRise=Math.max(maxRise,(w.h-st.tirePrevH[i])/dt);});
+    const spd=Math.hypot(st.vx||0,st.vz||0);
+    if(maxRise>0.35&&spd>0.5){
+      /* Bordure prise vite : ça secoue et ça freine un peu, sans bloquer */
+      curbDrag=Math.min(2.4,(maxRise-0.35)*0.55*Math.min(1,spd/9));
+      st.bodyVY+=Math.min(0.55,maxRise*0.10);
+    }
+  }
   const steps=Math.max(1,Math.round(dt*120)),h=dt/steps;
   for(let i=0;i<steps;i++){
     /* --- Entrées progressives (clavier = tout-ou-rien, on lisse) --- */
@@ -1146,6 +1288,14 @@ function physicsStep(st,input,dt,params,colliders){
       }else st.brakeHold=0;
     }
     if(hand&&Math.abs(vf)>0.2)aLong-=Math.sign(vf)*5.2;
+    /* Adhérence de surface : traction/freinage selon le sol sous les pneus */
+    if(gasRaw>0.05&&brakeRaw<0.05)aLong*=accelFactor;
+    else if(brakeRaw>0.05)aLong*=brakeFactor;
+    /* Pente de bordure (avant sur le trottoir, arrière sur la route),
+       résistance de la pelouse et choc de bordure à vitesse. */
+    if(Math.abs(vf)>0.3||gasRaw>0.05)aLong-=9.81*tire.slope*0.55;
+    aLong-=Math.tanh(vf/2)*(1-surfGrip)*2.4;
+    if(curbDrag>0&&Math.abs(vf)>0.3)aLong-=Math.sign(vf)*curbDrag;
     /* Résistances + frein moteur léger (roue libre longue). */
     aLong-=0.00018*vf*Math.abs(vf);
     aLong-=0.15*Math.tanh(vf/0.4);
@@ -1160,7 +1310,7 @@ function physicsStep(st,input,dt,params,colliders){
        2026.12.12-7 : Léo-Paul trouvait la voiture limitée en virage).
        En drift, +22 % seulement pour garder la récupération facile. */
     const speedAbs=Math.abs(vf);
-    const yawMax=(1.09/(1+speedAbs/78))*P.yawScale*(1+0.22*st.drift);
+    const yawMax=(1.09/(1+speedAbs/78))*P.yawScale*(1+0.22*st.drift)*(0.72+0.28*surfGrip);
     let yawTarget=st.steerInput*yawMax*Math.tanh(speedAbs/2.5);
     if(vf<0)yawTarget=-yawTarget; /* marche arrière : sens inversé, comme une vraie voiture */
     /* Aide à la récupération : contre-braquer en drift calme la rotation. */
@@ -1182,7 +1332,7 @@ function physicsStep(st,input,dt,params,colliders){
     if(st.contactTimer>0)st.contactTimer-=h;
     /* Adhérence latérale relevée (11 -> 16) et couplage réduit :
        la voiture colle à sa trajectoire, presque plus de crabe. */
-    const latGrip=(16+(2.0-16)*st.drift)*(st.contactTimer>0?0.12:1);
+    const latGrip=(16+(2.0-16)*st.drift)*(st.contactTimer>0?0.12:1)*(0.45+0.55*surfGrip);
     const coupling=0.22+(0.85-0.22)*st.drift;
     vr+=(-vr*latGrip+st.yawRate*vf*coupling)*h;
     const speedTot=Math.hypot(vf,vr);
@@ -1217,6 +1367,14 @@ function physicsStep(st,input,dt,params,colliders){
     st.vx=fx*vf+rx*vr;st.vz=fz*vf+rz*vr;
     st.x+=st.vx*h;st.z+=st.vz*h;
     st.wheelAngle+=(vf/P.wheelRadius)*h;
+    for(let wi=0;wi<4;wi++){
+      let spin=vf/P.wheelRadius;
+      if(wi>=2){ /* roues arrière motrices */
+        if(hand&&Math.abs(vf)>2)spin*=0.22; /* frein à main : arrière bloqué */
+        else if(longSlip>0.05&&gasRaw>0.05)spin+=longSlip*14*gasRaw; /* patinage */
+      }
+      st.wheelAngles[wi]+=spin*h;
+    }
 
     /* --- Collisions : 2 cercles, glissement le long des murs --- */
     const lim=P.mapLimit;
@@ -1301,6 +1459,23 @@ function physicsStep(st,input,dt,params,colliders){
   }
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
   const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
+  /* Suspension : la caisse suit la moyenne des 4 roues sur
+     ressorts/amortisseurs (montée de trottoir absorbée, pas de saut) */
+  tire=computeTireState(st,P,tirePlan);
+  if(dt>0){
+    const springK=58,dampC=11.5;
+    st.bodyVY+=((tire.avgH-st.bodyY)*springK-st.bodyVY*dampC)*dt;
+    st.bodyVY=Math.max(-2.2,Math.min(2.2,st.bodyVY));
+    st.bodyY+=st.bodyVY*dt;
+    if(Math.abs(tire.avgH-st.bodyY)<0.0015&&Math.abs(st.bodyVY)<0.02){
+      st.bodyY=tire.avgH;st.bodyVY=0;
+    }
+    const pk=1-Math.exp(-dt*8.5);
+    st.tirePitch+=(tire.pitch-st.tirePitch)*pk;
+    st.tireRoll+=(tire.roll-st.tireRoll)*pk;
+  }else{st.bodyY=tire.avgH;st.tirePitch=tire.pitch;st.tireRoll=tire.roll;}
+  st.tirePrevH=tire.wheels.map(w=>w.h);
+  st.tire=tire;
   st.vf=vf;st.vr=vr;
   st.vx=fx*vf+rx*vr;st.vz=fz*vf+rz*vr;
   st.axSmooth+=(ax-st.axSmooth)*0.25;
@@ -1316,6 +1491,8 @@ function physicsStep(st,input,dt,params,colliders){
     alphaFront:st.steer-Math.atan2(vr,Math.abs(vf)+2),
     alphaRear:-Math.atan2(vr,Math.abs(vf)+2),
     ax,ay,engineOn,manual,clutch,
+    tire,bodyY:st.bodyY,tirePitch:st.tirePitch,tireRoll:st.tireRoll,
+    surfaceGrip:tire.grip,surfaces:tire.surfaces,
     gear:manual?(st.manualGear<0?'R':st.manualGear===0?'N':String(st.manualGear)):null,
     rpm:manual?st.manualRpm:null};
 }
@@ -2765,6 +2942,18 @@ function setupDriveCar(){
     gearCount:soundProfileFor(currentModel.id).gears||8,
     mapLimit:MAP_LIMIT
   };
+  /* Pneus : position réelle de chaque roue (FL FR RL RR) pour le
+     contact au sol par roue ; baseY = hauteur de pivot d'origine. */
+  driveWheels.forEach(w=>{
+    if(w.baseY===undefined)w.baseY=w.steer.position.y;
+    w.steer.position.y=w.baseY;w.steer.scale.y=1;
+    if(!w.corner)w.corner=(w.front?'F':'R')+(w.steer.position.z>0?'R':'L');
+  });
+  const cornerOrder=['FL','FR','RL','RR'];
+  driveWheels.sort((a,b)=>cornerOrder.indexOf(a.corner)-cornerOrder.indexOf(b.corner));
+  driveParams.wheelOffsets=driveWheels.length===4
+    ?driveWheels.map(w=>[w.steer.position.x,w.steer.position.z]):null;
+  driveParams.surfacePlan=cityPlan;
   const found=driveWheels.filter(w=>w.found).length;
   document.getElementById('hudModel').textContent=currentModel.name+' · v'+APP_VERSION;
   document.getElementById('hudSub').textContent='';
@@ -2774,6 +2963,7 @@ function resetDrive(){
   driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11};
   lastGear=null;
   camHeading=Math.PI/2;susp={pitch:0,roll:0};
+  driveState.bodyY=0.06;driveState.bodyVY=0;driveState.tirePitch=0;driveState.tireRoll=0;driveState.tirePrevH=null;driveState.wheelAngles=[0,0,0,0];
   placeCar(0,null);
   const st=driveState;
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
@@ -2784,15 +2974,26 @@ function resetDrive(){
 function placeCar(dt,phys){
   const st=driveState;
   const speed=phys?Math.abs(phys.vf):0;
-  const bounce=Math.sin((st.x+st.z)*1.7)*0.006*Math.min(speed/12,1);
-  car.position.set(st.x,groundY+bounce,st.z);
+  const bounce=Math.sin((st.x+st.z)*1.7)*0.004*Math.min(speed/12,1);
+  const bodyY=(st.bodyY!==undefined&&Number.isFinite(st.bodyY))?st.bodyY:0.06;
+  car.position.set(st.x,groundY+bodyY+bounce,st.z);
   car.rotation.order='YXZ';
   car.rotation.y=st.heading;
   car.rotation.z=susp.pitch;
   car.rotation.x=susp.roll;
-  driveWheels.forEach(w=>{
-    w.spin.rotation.z=st.wheelAngle;
+  driveWheels.forEach((w,i)=>{
+    w.spin.rotation.z=(st.wheelAngles&&st.wheelAngles[i]!==undefined)
+      ?st.wheelAngles[i]:st.wheelAngle;
     if(w.front)w.steer.rotation.y=st.steer;
+    /* Débattement de suspension par roue : le pneu reste posé sur
+       son sol (route, trottoir, pelouse), écrasement visuel léger. */
+    const tw=st.tire&&st.tire.wheels?st.tire.wheels[i]:null;
+    if(tw&&w.baseY!==undefined){
+      const comp=tw.compression||0.03;
+      const off=(tw.h-bodyY)-(groundY+w.baseY-w.radius)-w.radius*comp;
+      w.steer.position.y=w.baseY+Math.max(-0.13,Math.min(0.17,off));
+      w.steer.scale.y=1-comp;
+    }
   });
 }
 /* ================= Sons (synthèse WebAudio, aucun fichier) =================
@@ -3387,12 +3588,32 @@ function exitDrive(){
   camera.fov=42;camera.far=900;camera.updateProjectionMatrix();
   car.position.set(0,viewerY,0);
   car.rotation.set(0,0,0);
-  driveWheels.forEach(w=>{if(w.front)w.steer.rotation.y=0;});
+  driveWheels.forEach(w=>{
+    if(w.front)w.steer.rotation.y=0;
+    if(w.baseY!==undefined)w.steer.position.y=w.baseY;
+    w.steer.scale.y=1;
+  });
   Object.keys(input).forEach(k=>input[k]=false);
   if(flameGroup)flameGroup.visible=false;
   if(audioCtx&&audioNodes)
     audioNodes.master.gain.setTargetAtTime(0,audioCtx.currentTime,0.06);
 }
+/* Interface du bas masquable pour voir la voiture en plein écran ;
+   le bouton Conduire (haut à droite) reste toujours visible. */
+const btnTogglePanel=document.getElementById('btnTogglePanel');
+const panelEl=document.getElementById('panel');
+function syncPanelHeight(){
+  if(panelEl&&!document.body.classList.contains('panel-hidden'))
+    document.documentElement.style.setProperty('--panelH',panelEl.offsetHeight+'px');
+}
+if(window.ResizeObserver&&panelEl)new ResizeObserver(syncPanelHeight).observe(panelEl);
+addEventListener('resize',syncPanelHeight);syncPanelHeight();
+btnTogglePanel.onclick=()=>{
+  const hidden=document.body.classList.toggle('panel-hidden');
+  btnTogglePanel.textContent=hidden?"👁 Afficher l'interface":"🙈 Masquer l'interface";
+  btnTogglePanel.setAttribute('aria-expanded',String(!hidden));
+  if(!hidden)syncPanelHeight();
+};
 btnDrive.onclick=()=>{
   try{
     if(loadState==='loading'){
@@ -3766,8 +3987,10 @@ function updateGame(dt){
   prevHit=phys.hit;
   /* Amortisseurs : plongée, roulis, petits rebonds */
   const k=1-Math.exp(-dt*7);
-  const pitchT=Math.max(-0.055,Math.min(0.065,(phys.ax||phys.accel)*0.0058));
-  const rollT=Math.max(-0.09,Math.min(0.09,-(phys.ay||0)*0.0085));
+  const pitchT=Math.max(-0.10,Math.min(0.11,
+    (phys.ax||phys.accel)*0.0058+(st.tirePitch||0)));
+  const rollT=Math.max(-0.13,Math.min(0.13,
+    -(phys.ay||0)*0.0085+(st.tireRoll||0)));
   susp.pitch+=(pitchT-susp.pitch)*k;
   susp.roll+=(rollT-susp.roll)*k;
   placeCar(dt,phys);
@@ -3837,7 +4060,7 @@ function updateGame(dt){
     if(phys.boosting){
       const flicker=0.85+Math.random()*0.45;
       flameGroup.position.set(
-        st.x-fx*(currentModel.L/2-0.05),0.34,st.z-fz*(currentModel.L/2-0.05));
+        st.x-fx*(currentModel.L/2-0.05),0.34+(st.bodyY||0),st.z-fz*(currentModel.L/2-0.05));
       flameGroup.rotation.y=st.heading;
       flameGroup.scale.set(flicker,1,1);
     }
@@ -3888,7 +4111,7 @@ function updateGame(dt){
       st.x-fx*currentModel.L*0.32+rx*sd*currentModel.W*0.42,
       st.z-fz*currentModel.L*0.32+rz*sd*currentModel.W*0.42]);
     wheelPos.forEach((wp,i)=>{
-      if(Math.random()<0.16)puffSmoke(wp[0],0.35,wp[1],st.vx,st.vz,drift?1:0.8);
+      if(Math.random()<0.16)puffSmoke(wp[0],0.35+(st.bodyY||0),wp[1],st.vx,st.vz,drift?1:0.8);
       if(lastSkid&&lastSkid[i]){
         const dd=Math.hypot(wp[0]-lastSkid[i][0],wp[1]-lastSkid[i][1]);
         if(dd>0.55&&dd<4)laySkid((wp[0]+lastSkid[i][0])/2,
