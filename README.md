@@ -191,16 +191,22 @@ En jeu, tu as aussi :
   conduite fun et prévisible au clavier comme au tactile
 - ⚙️ **Menu Réglages** (bouton dans le visualiseur et en jeu) : qualité
   graphique **Auto / Très faible / Faible / Moyen / Haut / Ultra**
-  (résolution, ombres, bloom/FXAA, distance d'affichage), **reflets
-  réglables en %** (0 à 100 %) et **volume en %**. Tes choix sont
+  (résolution, ombres, distance d'affichage), **reflets
+  réglables en %** et **volume en %**. Tes choix sont
   sauvegardés sur l'appareil ; en Auto, on démarre léger et la qualité
   monte seulement si le FPS suit (jamais jusqu'en Ultra tout seul).
+  Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
+  Ultra ne s'applique que s'il est re-choisi dans la session, pour
+  éviter tout écran blanc. La version est affichée en haut du
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-3`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-3`
+  à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
 - 📷 **Caméra de poursuite stable** en virage, avec un léger recul et un
   champ de vision qui s'élargit avec la vitesse et le turbo
-- 🌤️ **Graphismes allégés et lisibles** : jour clair et neutre, bloom
-  très léger seulement en Ultra, pas de vignette gênante, reflets
+- 🌤️ **Graphismes allégés et lisibles** : jour clair et neutre, aucun
+  post-traitement (rendu direct uniquement), pas de vignette gênante, reflets
   sobres, façades à échelle réaliste (fenêtres plus petites), routes
   neutres, arbres et buissons simples, passages piétons à bonne
   échelle, enseignes et vitrines calmes. Ville de 880 m conservée,
@@ -215,10 +221,12 @@ En jeu, tu as aussi :
 - Un seul fichier `index.html` autonome
 - [Three.js](https://threejs.org/) (CDN, modules ES) pour la 3D : GLTFLoader +
   décodeur Meshopt pour les vrais modèles GLB, matériaux physiques PBR,
-  ombres douces, environnement PMREM ; rendu direct fiable par défaut,
-  post-traitement (EffectComposer, UnrealBloom, FXAA, étalonnage maison)
-  seulement en Ultra choisi manuellement, avec garde-fou anti-écran-blanc
-  et repli automatique en rendu direct en cas d'erreur ou d'image blanche ;
+  ombres douces, environnement PMREM ; **rendu direct uniquement**
+  (le post-traitement a été retiré : combiné à d'anciens réglages
+  Ultra sauvegardés et au cache navigateur, il produisait un écran
+  blanc). Migration des anciens réglages au démarrage, message de
+  diagnostic clair en français en cas d'erreur au lieu de boutons
+  muets ;
   voitures stylisées construites en code en secours
 - Ville procédurale déterministe (plan généré en données, puis rendu) :
   ~250 bâtiments, 100 feux, ~300 voitures garées et ~900 arbres/palmiers/

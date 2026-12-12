@@ -32,7 +32,7 @@
   .btn.active{background:#1c69d4;border-color:#7db6ff}
   #disclaimer{font-size:10.5px;color:#7d8aa3;margin-top:6px;line-height:1.35}
   #disclaimer a{color:#9db8dd}
-  #chargement{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:rgba(13,18,30,.88);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:12px 20px;font-size:14px;font-weight:650;backdrop-filter:blur(10px)}
+  #chargement{pointer-events:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:rgba(13,18,30,.88);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:12px 20px;font-size:14px;font-weight:650;backdrop-filter:blur(10px)}
   #chargement[hidden]{display:none}
   #erreur{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.92);padding:24px;text-align:center}
   #erreur[hidden]{display:none}
@@ -44,8 +44,8 @@
   body.game header,body.game #models,body.game #spec,body.game #panel{display:none}
   #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
   body.game #hud{display:block}
-  #hud .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 14px 192px;background:linear-gradient(180deg,rgba(5,10,18,.45),transparent)}
-  #minimap{position:absolute;top:14px;left:16px;width:160px;height:160px;border-radius:14px;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 4px 18px rgba(0,0,0,.45);background:#20262e}
+  #hud .top{pointer-events:none;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 14px 192px;background:linear-gradient(180deg,rgba(5,10,18,.45),transparent)}
+  #minimap{pointer-events:none;position:absolute;top:14px;left:16px;width:160px;height:160px;border-radius:14px;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 4px 18px rgba(0,0,0,.45);background:#20262e}
   #vignette{position:absolute;inset:0;pointer-events:none;opacity:.10;background:radial-gradient(ellipse at center,transparent 72%,rgba(4,8,16,.18) 100%);transition:opacity .25s}
   #gearRow{font-size:15px;font-weight:800;color:#dbe7f5}
   #gearRow b{font-size:22px;color:#fff}
@@ -62,14 +62,14 @@
   #boostFill.active{box-shadow:0 0 12px #ffb02e}
   #hudModel{font-weight:800;font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
   #hudSub{display:none} /* crédits : visualiseur seulement, HUD jeu épuré */
-  #hud .btns{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 390px)}
+  #hud .btns{display:flex;gap:6px;pointer-events:auto;position:relative;z-index:12;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 390px)}
   #hud .btn{padding:7px 10px;font-size:12.5px;white-space:nowrap}
   @media(max-width:1180px){#btnSound,#btnCam,#btnRespawn{display:none}#hud .btns{max-width:calc(100vw - 230px)}}
   #hud .btn{background:rgba(10,16,28,.72)}
-  #speedo{position:absolute;right:18px;bottom:16px;text-align:right;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+  #speedo{pointer-events:none;position:absolute;right:18px;bottom:16px;text-align:right;text-shadow:0 2px 10px rgba(0,0,0,.55)}
   #speedVal{font-size:56px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
   #speedo .unit{font-size:14px;font-weight:700;color:#dbe7f5}
-  #hints{position:absolute;left:16px;bottom:16px;max-width:min(520px,calc(100vw - 260px));font-size:12px;color:#e6eef8;background:rgba(10,16,28,.48);border-radius:10px;padding:7px 10px;line-height:1.45}
+  #hints{pointer-events:none;position:absolute;left:16px;bottom:16px;max-width:min(520px,calc(100vw - 260px));font-size:12px;color:#e6eef8;background:rgba(10,16,28,.48);border-radius:10px;padding:7px 10px;line-height:1.45}
   #touch{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:0 14px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
   #touch .side{display:flex;gap:12px;align-items:flex-end}
   .tbtn{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(10,16,28,.5);color:#fff;font-size:26px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
@@ -115,13 +115,17 @@
   #settings .note{font-size:12px;color:#93a2ba;line-height:1.45;margin:6px 0 0}
   #btnCloseSettings{width:100%;margin-top:20px;background:#1c69d4;border-color:#7db6ff;color:#fff;padding:12px;font-size:15px}
   @media(max-width:560px){#qualityChoices{grid-template-columns:repeat(2,1fr)}#settings .box{padding:18px}}
+  #versionBadge{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid rgba(125,182,255,.65);border-radius:999px;color:#bcd8ff;background:rgba(28,105,212,.28);font-size:11px;font-weight:800;vertical-align:2px}
+  #diag{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);background:rgba(90,18,24,.94);border:1px solid #ff8a94;color:#fff;border-radius:12px;padding:10px 42px 10px 14px;font-size:13.5px;line-height:1.4;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+  #diag[hidden]{display:none}
+  #diagClose{position:absolute;top:6px;right:8px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 7px}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.</p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-3</span></p>
 </header>
 <nav id="models" aria-label="Modèles"></nav>
 <section id="spec" aria-live="polite"></section>
@@ -181,7 +185,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.12-3. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -191,13 +195,14 @@
       <button class="btn" data-quality="haut">Haut</button>
       <button class="btn" data-quality="ultra">Ultra</button>
     </div>
-    <p class="note">Auto adapte la qualité tout seul pour rester fluide. Ultra est le plus beau, mais demande un appareil puissant.</p>
+    <p class="note">Auto adapte la qualité tout seul pour rester fluide. Ultra = résolution et ombres au maximum, toujours en rendu direct simple. Au redémarrage, le jeu repart en Auto pour éviter tout écran blanc.</p>
     <h3>Reflets et son</h3>
     <div class="settingRow"><label for="reflectionRange">✨ Reflets</label><input id="reflectionRange" type="range" min="0" max="100" step="1" value="100"><output id="reflectionValue">100 %</output></div>
     <div class="settingRow"><label for="volumeRange">🔊 Volume</label><input id="volumeRange" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue">80 %</output></div>
     <button class="btn" id="btnCloseSettings">Fermer</button>
   </div>
 </div>
+<div id="diag" hidden role="alert"><span id="diagTexte"></span><button id="diagClose" aria-label="Fermer">✕</button></div>
 <div id="erreur" hidden>
   <div class="box">
     <h2>Impossible de lancer la 3D</h2>
@@ -207,6 +212,30 @@
 </div>
 <script>
 "use strict";
+var APP_VERSION="2026.12.12-3";
+var diagShown=false;
+function afficherDiag(texte){
+  var d=document.getElementById("diag");
+  if(!d)return;
+  document.getElementById("diagTexte").textContent=
+    "⚠️ "+texte+" (version "+APP_VERSION+")";
+  d.hidden=false;diagShown=true;
+}
+document.getElementById("diagClose").onclick=function(){
+  document.getElementById("diag").hidden=true;};
+window.addEventListener("error",function(e){
+  if(diagShown)return;
+  afficherDiag("Une erreur a été détectée : "+
+    (e.message||"erreur inconnue")+
+    ". Recharge la page ; si ça continue, dis-moi ce message.");
+});
+window.addEventListener("unhandledrejection",function(e){
+  if(diagShown)return;
+  var r=e.reason;
+  afficherDiag("Une erreur a été détectée : "+
+    ((r&&r.message)||r||"erreur inconnue")+
+    ". Recharge la page ; si ça continue, dis-moi ce message.");
+});
 function afficherErreur(texte){
   var e=document.getElementById("erreur");
   if(texte)document.getElementById("erreurTexte").textContent=texte;
@@ -252,19 +281,35 @@ const COLORS=[["Bleu M","#1c69d4"],["Bleu nuit","#12275e"],["Noir carbone","#101
 const WHEEL_COLORS=[["Noir","#17181c"],["Argent","#c7cbd1"],["Bronze","#9a6b3f"],["Gris foncé","#3c4046"]];
 const GLASS=[["Clair","#9fc6dd",0.35],["Fumé","#2b3a46",0.72],["Noir","#0d1218",0.9]];
 
-/* Réglages sauvegardés : qualité, reflets (%), volume (%). */
-const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberReflections:1};
-  try{const raw=localStorage.getItem('bmwDrive3dSettings');
-    if(raw){const v=JSON.parse(raw);
-      if(['auto','tresfaible','faible','moyen','haut','ultra'].includes(v.quality))d.quality=v.quality;
-      if(Number.isFinite(v.reflections))d.reflections=Math.max(0,Math.min(100,v.reflections));
+/* Réglages sauvegardés, clé v2.
+   Migration anti-écran-blanc : les anciens réglages (clé v1) pouvaient
+   contenir qualité Ultra + reflets à fond, ce qui réactivait chez
+   Léo-Paul le chemin fautif malgré la correction « rendu direct par
+   défaut ». On ne reprend donc de l'ancien que le volume ; qualité
+   repart en Auto et reflets sobres. Et même en v2, on ne démarre
+   JAMAIS en Ultra depuis le stockage : Ultra ne s'applique que s'il
+   est re-choisi dans la session, le démarrage est toujours sûr. */
+const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberReflections:1,settingsV:2};
+  try{
+    const raw2=localStorage.getItem('bmwDrive3dSettingsV2');
+    const raw1=localStorage.getItem('bmwDrive3dSettings');
+    const v=raw2?JSON.parse(raw2):(raw1?JSON.parse(raw1):null);
+    if(v){
       if(Number.isFinite(v.volume))d.volume=Math.max(0,Math.min(100,v.volume));
-      /* Migration jouabilité : l'ancien défaut 100 % éblouissait ;
-         on repart sobre à 35 %, le curseur reste libre ensuite. */
-      if(!v.soberReflections&&d.reflections>45)d.reflections=35;}
+      if(raw2){
+        if(['auto','tresfaible','faible','moyen','haut'].includes(v.quality))
+          d.quality=v.quality;
+        /* v.quality==='ultra' volontairement ignoré au démarrage */
+        if(Number.isFinite(v.reflections))
+          d.reflections=Math.max(0,Math.min(70,v.reflections));
+      }
+    }
+    localStorage.setItem('bmwDrive3dSettingsV2',JSON.stringify(d));
+    localStorage.removeItem('bmwDrive3dSettings');
   }catch(e){}
   return d;})();
-function saveSettings(){try{localStorage.setItem('bmwDrive3dSettings',JSON.stringify(SETTINGS));}catch(e){}}
+function saveSettings(){try{localStorage.setItem('bmwDrive3dSettingsV2',
+  JSON.stringify(SETTINGS));}catch(e){}}
 const canvas=document.getElementById("scene");
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
@@ -305,86 +350,33 @@ const fill=new THREE.PointLight(0xffe0b8,18,30);fill.position.set(0,4,7);scene.a
 })();
 
 
-/* ===== Rendu fiable d'abord =====
-   Le rendu direct est le chemin normal pour Auto/Haut/Moyen/Faible/
-   Très faible. Le post-traitement n'est utilisé qu'en Ultra, explicitement
-   choisi, avec OutputPass en dernier. Un garde-fou échantillonne l'image :
-   si le compositeur produit un blanc quasi total ou lève une erreur, il
-   est désactivé pour la session et la même image est redessinée en direct. */
-let composer=null,bloomPass=null,fxaaPass=null,gradePass=null;
-let postAllowed=false,postDisabled=false,postFrameCount=0,postWhiteFrames=0;
-const postPixel=new Uint8Array(4);
-const GradeShader={
-  uniforms:{tDiffuse:{value:null},vignette:{value:0.0},
-    saturation:{value:1.02},contrast:{value:1.0},warm:{value:0.0}},
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:[
-    'uniform sampler2D tDiffuse;uniform float vignette,saturation,contrast,warm;',
-    'varying vec2 vUv;',
-    'void main(){',
-    ' vec4 c=texture2D(tDiffuse,vUv);',
-    ' float l=dot(c.rgb,vec3(0.2126,0.7152,0.0722));',
-    ' c.rgb=mix(vec3(l),c.rgb,saturation);',
-    ' c.rgb=(c.rgb-0.5)*contrast+0.5;',
-    ' c.rgb+=vec3(warm,warm*0.35,-warm*0.7)*(0.35+0.65*l);',
-    ' c.rgb=mix(c.rgb,c.rgb*vec3(1.0,1.0,1.0),(1.0-l)*0.35);',
-    ' vec2 d=vUv-0.5;float v=1.0-vignette*dot(d,d)*2.2;',
-    ' c.rgb*=clamp(v,0.0,1.0);',
-    ' gl_FragColor=c;}'].join('\n')
-};
-if(POST){
-  try{
-    composer=new POST.EffectComposer(renderer);
-    composer.addPass(new POST.RenderPass(scene,camera));
-    bloomPass=new POST.UnrealBloomPass(
-      new THREE.Vector2(innerWidth,innerHeight),0.05,0.35,0.96);
-    composer.addPass(bloomPass);
-    fxaaPass=new POST.ShaderPass(POST.FXAAShader);
-    composer.addPass(fxaaPass);
-    gradePass=new POST.ShaderPass(GradeShader);
-    composer.addPass(gradePass);
-    /* OutputPass doit rester le dernier : il applique tone mapping + sRGB.
-       Le placer avant FXAA/étalonnage peut laver ou blanchir l'image selon
-       le GPU et le format des render targets. */
-    composer.addPass(new POST.OutputPass());
-  }catch(e){console.warn('Post-traitement désactivé',e);composer=null;postDisabled=true;}
-}
-function composerLooksWhite(){
-  try{
-    const gl=renderer.getContext(),w=renderer.domElement.width,h=renderer.domElement.height;
-    if(w<8||h<8)return false;
-    const points=[[0.5,0.5],[0.25,0.35],[0.75,0.35],[0.25,0.75],[0.75,0.75]];
-    for(const p of points){
-      gl.readPixels(Math.floor(w*p[0]),Math.floor(h*p[1]),1,1,
-        gl.RGBA,gl.UNSIGNED_BYTE,postPixel);
-      if(postPixel[0]<248||postPixel[1]<248||postPixel[2]<248)return false;
-    }
-    return true;
-  }catch(e){return false;}
-}
+/* ===== Rendu direct uniquement =====
+   Plus aucun post-traitement (bloom/FXAA/étalonnage) : c'est ce chemin,
+   combiné à d'anciens réglages Ultra sauvegardés et au cache du
+   navigateur, qui produisait l'écran blanc chez Léo-Paul. Le rendu
+   direct est simple, fiable sur tous les appareils, et Ultra ne fait
+   plus qu'augmenter résolution et ombres. Plus d'échantillonnage du
+   canvas non plus (readPixels pouvait bloquer l'image et les clics). */
+let renderErrorShown=false;
 function renderFrame(){
-  if(composer&&postAllowed&&!postDisabled){
-    try{
-      composer.render();
-      /* Contrôle peu coûteux : premières images, puis environ 2 fois/s.
-         Trois blancs complets de suite = repli direct immédiat. */
-      postFrameCount++;
-      if(postFrameCount<=12||postFrameCount%30===0){
-        postWhiteFrames=composerLooksWhite()?postWhiteFrames+1:0;
-        if(postWhiteFrames>=3){
-          postDisabled=true;postAllowed=false;
-          console.warn('Post-traitement désactivé : image blanche détectée, rendu direct.');
-          renderer.render(scene,camera);
-        }
-      }
-      return;
-    }catch(e){
-      postDisabled=true;postAllowed=false;
-      console.warn('Post-traitement désactivé après erreur, rendu direct.',e);
-    }
+  try{
+    renderer.render(scene,camera);
+  }catch(e){
+    console.error(e);
+    if(!renderErrorShown){renderErrorShown=true;
+      afficherDiag("Le rendu 3D a rencontré une erreur. "+
+        "Recharge la page ; si ça continue, dis-moi ce message.");}
   }
-  renderer.render(scene,camera);
 }
+canvas.addEventListener("webglcontextlost",function(e){
+  e.preventDefault();
+  afficherDiag("Le contexte graphique a été perdu (mémoire GPU). "+
+    "Recharge la page pour repartir proprement.");
+});
+canvas.addEventListener("webglcontextrestored",function(){
+  document.getElementById("diag").hidden=true;diagShown=false;
+  resize();renderFrame();
+});
 
 /* Studio */
 /* Reflets réglables en % : on mémorise l'intensité d'origine de chaque
@@ -2282,7 +2274,8 @@ function buildCity(){
     wheelSpots,(p)=>{dummy.position.set(p[0],0.39,p[1]);
       dummy.rotation.set(0,p[2],0);dummy.rotateX(Math.PI/2);
       dummy.scale.set(1,1,1);},true,parkedFallback);
-  loadParkedModels(cityPlan.parked,parkedFallback);
+  try{loadParkedModels(cityPlan.parked,parkedFallback);}
+  catch(e){console.warn('Voitures garées détaillées indisponibles',e);}
   /* ---- Ciel, soleil, nuages, skyline lointaine, collines ---- */
   const sky=new THREE.Mesh(new THREE.SphereGeometry(1300,24,14),
     new THREE.ShaderMaterial({
@@ -2391,7 +2384,7 @@ function setupDriveCar(){
     mapLimit:MAP_LIMIT
   };
   const found=driveWheels.filter(w=>w.found).length;
-  document.getElementById('hudModel').textContent=currentModel.name;
+  document.getElementById('hudModel').textContent=currentModel.name+' · v'+APP_VERSION;
   document.getElementById('hudSub').textContent='';
 }
 function resetDrive(){
@@ -2980,11 +2973,18 @@ function exitDrive(){
     audioNodes.master.gain.setTargetAtTime(0,audioCtx.currentTime,0.06);
 }
 btnDrive.onclick=()=>{
-  if(loadState==='loading'){
-    pendingDrive=true;
-    btnDrive.textContent='⏳ Chargement du modèle…';
-    chargementEl.hidden=false;
-  }else enterDrive();
+  try{
+    if(loadState==='loading'){
+      pendingDrive=true;
+      btnDrive.textContent='⏳ Chargement du modèle…';
+      chargementEl.hidden=false;
+    }else enterDrive();
+  }catch(e){
+    console.error(e);pendingDrive=false;
+    btnDrive.textContent='🏁 Conduire';chargementEl.hidden=true;
+    afficherDiag("Le mode conduite n'a pas pu démarrer : "+
+      (e.message||e)+". Recharge la page et réessaie.");
+  }
 };
 document.getElementById('btnExit').onclick=exitDrive;
 document.getElementById('btnRespawn').onclick=()=>{if(gameMode)resetDrive();};
@@ -3314,15 +3314,6 @@ document.getElementById("btnPhoto").onclick=()=>{
 function resize(){
   renderer.setSize(innerWidth,innerHeight);
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  if(composer){
-    composer.setPixelRatio(renderer.getPixelRatio());
-    composer.setSize(innerWidth,innerHeight);
-  }
-  if(fxaaPass){
-    const pr=renderer.getPixelRatio();
-    fxaaPass.material.uniforms.resolution.value.set(
-      1/(innerWidth*pr),1/(innerHeight*pr));
-  }
 }
 addEventListener("resize",resize);resize();
 
@@ -3356,17 +3347,7 @@ function applyQuality(idx){
   qualityIdx=Math.max(0,Math.min(QUALITY_TIERS.length-1,idx));
   const q=QUALITY_TIERS[qualityIdx];
   renderer.setPixelRatio(q.pr);
-  /* Fiabilité : seul Ultra, choisi manuellement, peut utiliser le
-     compositeur. Tous les autres paliers (dont Auto) rendent en direct. */
-  postAllowed=!!composer&&!postDisabled&&q.id==='ultra';
-  postFrameCount=0;postWhiteFrames=0;
-  if(bloomPass){
-    bloomPass.enabled=q.bloom;
-    bloomPass.resolution.set(innerWidth*q.bloomRes,innerHeight*q.bloomRes);
-    bloomPass.strength=0.05;
-  }
-  if(fxaaPass)fxaaPass.enabled=q.fxaa;
-  if(gradePass)gradePass.enabled=q.grade;
+  /* Rendu direct à tous les paliers, Ultra compris. */
   if(sun.shadow.mapSize.x!==q.shadow){
     sun.shadow.mapSize.set(q.shadow,q.shadow);
     if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
@@ -3462,10 +3443,12 @@ requestAnimationFrame(loop);
   afficherErreur("La 3D n'a pas pu démarrer sur cet appareil (WebGL peut-être désactivé). Essaie un autre navigateur, ou active l'accélération matérielle dans les réglages du navigateur, puis réessaie.");
 }
 }
-/* Chargement de Three.js en modules ES (GLTFLoader + décodeur Meshopt pour les vrais modèles),
-   avec CDN de secours : ?cdn=unpkg si jsDelivr échoue. */
+/* Chargement de Three.js en modules ES (GLTFLoader + décodeur Meshopt
+   pour les vrais modèles), avec CDN de secours : ?cdn=unpkg si jsDelivr
+   échoue. Aucun module de post-traitement : rendu direct uniquement. */
 (function(){
-  var cdn=new URLSearchParams(location.search).get("cdn")==="unpkg"
+  var params=new URLSearchParams(location.search);
+  var cdn=params.get("cdn")==="unpkg"
     ? "https://unpkg.com/three@0.158.0"
     : "https://cdn.jsdelivr.net/npm/three@0.158.0";
   var map=document.createElement("script");
@@ -3476,10 +3459,13 @@ requestAnimationFrame(loop);
   }});
   document.head.appendChild(map);
   var started=false;
+  function fallbackCdn(){
+    var p=new URLSearchParams(location.search);
+    p.set("cdn","unpkg");location.search=p.toString();
+  }
   setTimeout(function(){
-    if(!started&&new URLSearchParams(location.search).get("cdn")!=="unpkg"){
-      location.search="?cdn=unpkg";
-    }else if(!started){
+    if(!started&&params.get("cdn")!=="unpkg")fallbackCdn();
+    else if(!started){
       afficherErreur("Le moteur 3D n'a pas pu se charger depuis internet. Vérifie ta connexion, puis réessaie.");
     }
   },15000);
@@ -3488,28 +3474,11 @@ requestAnimationFrame(loop);
     import("three/addons/loaders/GLTFLoader.js"),
     import("three/addons/libs/meshopt_decoder.module.js")
   ]).then(function(mods){
-    /* Post-traitement (bloom, FXAA, étalonnage) : optionnel, si un module
-       échoue on démarre quand même en rendu direct, jamais d'écran noir. */
-    return Promise.all([
-      import("three/addons/postprocessing/EffectComposer.js"),
-      import("three/addons/postprocessing/RenderPass.js"),
-      import("three/addons/postprocessing/UnrealBloomPass.js"),
-      import("three/addons/postprocessing/ShaderPass.js"),
-      import("three/addons/postprocessing/OutputPass.js"),
-      import("three/addons/shaders/FXAAShader.js")
-    ]).then(function(pp){
-      return{mods:mods,post:{EffectComposer:pp[0].EffectComposer,
-        RenderPass:pp[1].RenderPass,UnrealBloomPass:pp[2].UnrealBloomPass,
-        ShaderPass:pp[3].ShaderPass,OutputPass:pp[4].OutputPass,
-        FXAAShader:pp[5].FXAAShader}};
-    }).catch(function(e){console.warn("Post-traitement indisponible",e);
-      return{mods:mods,post:null};});
-  }).then(function(res){
     started=true;
-    demarrer(res.mods[0],res.mods[1].GLTFLoader,res.mods[2].MeshoptDecoder,res.post);
+    demarrer(mods[0],mods[1].GLTFLoader,mods[2].MeshoptDecoder,null);
   }).catch(function(err){
     console.error(err);
-    if(new URLSearchParams(location.search).get("cdn")!=="unpkg")location.search="?cdn=unpkg";
+    if(params.get("cdn")!=="unpkg")fallbackCdn();
     else afficherErreur("Le moteur 3D n'a pas pu se charger depuis internet. Vérifie ta connexion, puis réessaie.");
   });
 })();
