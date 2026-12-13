@@ -241,7 +241,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-1</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-2</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -312,7 +312,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-1. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-2. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -365,7 +365,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-1";
+var APP_VERSION="2026.12.13-2";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2749,6 +2749,30 @@ let manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
 const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false,lookBack:false};
 let paused=false;
 const camLook={x:0,y:1,z:0};
+let camSmoothY=null;
+/* Caméra collines (2026.12.13-2) : plancher de hauteur caméra.
+   On échantillonne le terrain entre la caméra et la voiture : la
+   caméra reste toujours au-dessus du sol à sa position ET au-dessus
+   d'une crête éventuelle entre elle et la voiture, avec marge.
+   En ville terrainHeight vaut 0 : comportement inchangé. */
+function cameraTerrainFloorY(x,z,tx,tz,margin,terrainFn){
+  const h=terrainFn||terrainHeight;
+  let m=-Infinity;
+  for(let i=0;i<=8;i++){
+    const t=i/8;
+    m=Math.max(m,h(x+(tx-x)*t,z+(tz-z)*t));
+  }
+  return m+margin;
+}
+/* Montée rapide (on suit la pente), descente douce (pas de chute
+   brutale après la crête), mais jamais sous le plancher terrain. */
+function smoothCameraY(current,target,floorY,dt){
+  if(current===null||!Number.isFinite(current))
+    return Math.max(target,floorY);
+  const rate=target>current?10:3.5;
+  const y=current+(target-current)*(1-Math.exp(-dt*rate));
+  return Math.max(y,floorY);
+}
 const btnDrive=document.getElementById('btnDrive');
 
 function canvasTexture(w,h,draw){
@@ -4564,6 +4588,7 @@ function resetDrive(){
   const st=driveState;
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
   camera.position.set(st.x-fx*9.8,3.5,st.z-fz*9.8);
+  camSmoothY=3.5;
   camLook.x=st.x+fx*4.5;camLook.y=1.05;camLook.z=st.z+fz*4.5;
   camera.lookAt(camLook.x,camLook.y,camLook.z);
 }
@@ -6492,37 +6517,63 @@ function updateGame(dt){
   const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
   const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
   let camTX,camTY,camTZ,lookTX,lookTY,lookTZ;
+  /* Hauteur réelle de la voiture sur le relief : toutes les vues
+     sont relatives à elle, plus jamais en hauteur absolue (c'était
+     le bug caméra sous les collines). En ville carY reste ~0. */
+  const carY=groundY+((st.bodyY!==undefined&&Number.isFinite(st.bodyY))
+    ?st.bodyY:0.06);
   if(camMode===4){ /* verrouillée proche : distance FIXE collée à la
        voiture, aucun recul ni FOV dynamique quand on accélère */
     const distL=5.4,hL=1.75;
-    camera.position.set(st.x-cfx*distL,hL,st.z-cfz*distL);
-    camLook.x=st.x+cfx*5;camLook.y=1.0;camLook.z=st.z+cfz*5;
+    camTX=st.x-cfx*distL;camTZ=st.z-cfz*distL;
+    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65);
+    camSmoothY=smoothCameraY(camSmoothY,carY+hL,floorY,dt);
+    camera.position.set(camTX,camSmoothY,camTZ);
+    camLook.x=st.x+cfx*5;camLook.y=carY+1.0;camLook.z=st.z+cfz*5;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
   }else if(camMode===5){ /* libre : orbite souris/tactile autour de la voiture */
     const ang=st.heading+freeYaw+(input.lookBack?Math.PI:0);
     const afx=Math.cos(ang),afz=-Math.sin(ang);
     const distF=9.5*Math.cos(freePitch);
-    camera.position.set(st.x-afx*distF,1.0+9.5*Math.sin(freePitch),st.z-afz*distF);
-    camLook.x=st.x+afx*3;camLook.y=1.0;camLook.z=st.z+afz*3;
+    camTX=st.x-afx*distF;camTZ=st.z-afz*distF;
+    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65);
+    camSmoothY=smoothCameraY(camSmoothY,
+      carY+1.0+9.5*Math.sin(freePitch),floorY,dt);
+    camera.position.set(camTX,camSmoothY,camTZ);
+    camLook.x=st.x+afx*3;camLook.y=carY+1.0;camLook.z=st.z+afz*3;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
-  }else if(camMode===2){ /* capot */
-    camTX=st.x+fx*0.55;camTY=currentModel.H*0.78+0.12;camTZ=st.z+fz*0.55;
+  }else if(camMode===2){ /* capot : même décalage qu'avant, relatif
+       à la voiture pour suivre le relief sans changer la vue */
+    camTX=st.x+fx*0.55;camTY=carY+currentModel.H*0.78+0.12;camTZ=st.z+fz*0.55;
     const dir=input.lookBack?-1:1;
-    lookTX=st.x+fx*16*dir;lookTY=currentModel.H*0.55;lookTZ=st.z+fz*16*dir;
+    lookTX=st.x+fx*16*dir;lookTY=carY+currentModel.H*0.55;lookTZ=st.z+fz*16*dir;
     camera.position.set(camTX,camTY,camTZ);
+    camSmoothY=camTY;
     camera.lookAt(lookTX,lookTY,lookTZ);
     camLook.x=lookTX;camLook.y=lookTY;camLook.z=lookTZ;
   }else{
     const distC=(camMode===1?6.6:camMode===3?13.5:9.8)+speedFrac*2.0+(phys.boosting?0.9:0);
     const hC=(camMode===1?2.2:camMode===3?7.5:3.5)+speedFrac*0.35;
     const side=input.lookBack?1:-1;
-    camTX=st.x+cfx*distC*side;camTY=hC;camTZ=st.z+cfz*distC*side;
+    camTX=st.x+cfx*distC*side;camTZ=st.z+cfz*distC*side;
+    camTY=Math.max(carY+hC,
+      cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.7));
     lookTX=st.x+cfx*4.5*(input.lookBack?-1:1)+st.vx*0.06;
-    lookTY=1.05;lookTZ=st.z+cfz*4.5*(input.lookBack?-1:1)+st.vz*0.06;
+    lookTY=carY+1.05;lookTZ=st.z+cfz*4.5*(input.lookBack?-1:1)+st.vz*0.06;
     const blend=1-Math.exp(-dt*(input.lookBack?10:6.2));
     camera.position.x+=(camTX-camera.position.x)*blend;
-    camera.position.y+=(camTY-camera.position.y)*blend;
+    /* Hauteur : montée rapide, descente douce, plancher terrain
+       garanti à la position réelle (amortie) de la caméra. */
+    camSmoothY=smoothCameraY(
+      camSmoothY===null?camera.position.y:camSmoothY,camTY,
+      cameraTerrainFloorY(camera.position.x,camera.position.z,
+        st.x,st.z,0.7),dt);
+    camera.position.y=camSmoothY;
     camera.position.z+=(camTZ-camera.position.z)*blend;
+    camera.position.y=Math.max(camera.position.y,
+      cameraTerrainFloorY(camera.position.x,camera.position.z,
+        st.x,st.z,0.7));
+    camSmoothY=camera.position.y;
     const lBlend=1-Math.exp(-dt*9);
     camLook.x+=(lookTX-camLook.x)*lBlend;
     camLook.y+=(lookTY-camLook.y)*lBlend;

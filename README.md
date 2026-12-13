@@ -119,6 +119,11 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   champs, ruisseau, chemins, fermes et la limite de map (haie au
   bord, pas de chute dans le vide). Géométries fusionnées/instanciées
   pour rester fluide sur petit PC et téléphone.
+  **Caméra collines (version 2026.12.13-2)** : toutes les vues de
+  poursuite (loin, proche, haute, verrouillée, libre) suivent la
+  hauteur réelle de la voiture et restent toujours au-dessus du
+  terrain, montée rapide et descente douce dans les pentes — fini
+  la caméra qui passait sous les collines. Vue capot inchangée.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -287,8 +292,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-1`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-18`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-2`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261213-2`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
