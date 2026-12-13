@@ -240,7 +240,18 @@
   #bigMap .box{background:rgba(15,21,34,.97);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.55);max-width:min(94vw,760px);max-height:96vh;overflow-y:auto;text-align:center}
   #bigMap h2{margin:0 0 4px;font-size:21px;color:#fff}
   #bigMap .sub{margin:0 0 10px;color:#b9c8de;font-size:13px}
-  #bigMapCanvas{width:min(88vw,62vh,680px);height:min(88vw,62vh,680px);border-radius:14px;border:1px solid rgba(255,255,255,.25);cursor:crosshair;touch-action:manipulation}
+  #bigMapCanvas{width:min(88vw,62vh,680px);height:min(88vw,62vh,680px);border-radius:14px;border:1px solid rgba(255,255,255,.25);cursor:grab;touch-action:none;display:block}
+  #bigMapCanvas.dragging{cursor:grabbing}
+  .mapWrap{position:relative;width:min(88vw,62vh,680px);margin:0 auto}
+  .mapZoom{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+  .mapZoom button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(10,16,28,.88);color:#fff;font-size:22px;font-weight:900;cursor:pointer}
+  #housePanel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;width:min(92%,380px);background:rgba(10,16,28,.96);border:1px solid #ffd23e;border-radius:16px;padding:14px;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.55);text-align:center}
+  #housePanel[hidden]{display:none}
+  #housePanel h3{margin:0 0 6px;font-size:19px}
+  #housePanel p{margin:4px 0;color:#dbe7f5;font-size:14px}
+  #housePanel .row{margin-top:10px}
+  #btnBuyHouseMap{background:#1c8a45;border-color:#7dff9a;color:#fff;font-weight:900}
+  #btnBuyHouseMap:disabled{opacity:.45;cursor:not-allowed}
   #bigMap .legend{color:#dbe7f5;font-size:13px;margin:10px 0 4px;line-height:1.5}
   #bigMap .row{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
   #bigMap .row .btn{padding:11px 18px;font-size:14px}
@@ -275,7 +286,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-12</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-13</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -319,7 +330,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>,</b> carte en grand (clique un endroit = point GPS) · <b>I</b> infos · <b>R</b> moteur</div>
+  <div id="hints"><b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>,</b> carte en grand (zoom molette/pincement, clique = point GPS ou maison) · <b>I</b> infos · <b>R</b> moteur</div>
   <div id="wallet">💶 0 €</div>
   <div id="missionHud"><span id="missionArrow">⬆</span><span id="missionText"></span></div>
   <div id="speedLimit" aria-label="Limitation de vitesse">50</div>
@@ -361,9 +372,25 @@
 <div id="bigMap" hidden role="dialog" aria-modal="true" aria-labelledby="bigMapTitle">
   <div class="box">
     <h2 id="bigMapTitle">🗺️ Carte</h2>
-    <p class="sub">Clique ou touche un endroit pour poser un point GPS. Le jeu est en pause.</p>
-    <canvas id="bigMapCanvas" width="1024" height="1024" aria-label="Carte en grand : cliquer pour poser un point GPS"></canvas>
-    <p class="legend">🔺 ta voiture · 📍 point GPS · 🏷️ maison à vendre (prix) · 🏠 ta maison · ⛽ station-service</p>
+    <p class="sub">Molette ou pincement pour zoomer, glisse pour déplacer. Clique un endroit = point GPS, clique une maison = l'acheter. Le jeu est en pause.</p>
+    <div class="mapWrap">
+      <canvas id="bigMapCanvas" width="1024" height="1024" aria-label="Carte en grand : zoomer, déplacer, cliquer pour poser un point GPS ou acheter une maison"></canvas>
+      <div class="mapZoom">
+        <button id="btnMapZoomIn" aria-label="Zoomer sur la carte">+</button>
+        <button id="btnMapZoomOut" aria-label="Dézoomer la carte">−</button>
+        <button id="btnMapZoomReset" aria-label="Recentrer la carte" style="font-size:18px">⌂</button>
+      </div>
+      <div id="housePanel" hidden>
+        <h3 id="housePanelTitle">🏷️ Maison à vendre</h3>
+        <p id="housePanelInfo"></p>
+        <div class="row">
+          <button class="btn" id="btnBuyHouseMap">🏠 Acheter</button>
+          <button class="btn" id="btnGpsHouseMap">📍 GPS vers la maison</button>
+          <button class="btn" id="btnCloseHousePanel">✕</button>
+        </div>
+      </div>
+    </div>
+    <p class="legend">🔺 ta voiture · 📍 point GPS · 🏷️ maison à vendre (clique pour acheter) · 🏠 ta maison · ⛽ station-service</p>
     <div class="row">
       <button class="btn" id="btnClearGps">🗑️ Effacer le point</button>
       <button class="btn" id="btnCloseMap">✕ Fermer (,)</button>
@@ -373,7 +400,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-12. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-13. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -452,7 +479,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-12";
+var APP_VERSION="2026.12.13-13";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -1726,6 +1753,7 @@ function setIndicator(dir){
   blinkT=0;blinkOn=indicator!==0;indSteerAcc=0;
   restoreIndicatorSide('L');restoreIndicatorSide('R');
   updateIndicatorButtons();
+  if(indicator!==0)indicatorTick(true); /* clic dès l'appui */
 }
 function toggleHazards(){
   hazardsOn=!hazardsOn;
@@ -1733,6 +1761,7 @@ function toggleHazards(){
   blinkT=0;blinkOn=hazardsOn;indSteerAcc=0;
   restoreIndicatorSide('L');restoreIndicatorSide('R');
   updateIndicatorButtons();
+  if(hazardsOn)indicatorTick(true);
 }
 function cancelIndicators(){
   indicator=0;hazardsOn=false;blinkOn=false;
@@ -1747,9 +1776,16 @@ function updateIndicatorButtons(){
   if(h)h.classList.toggle('active',hazardsOn);
 }
 function indicatorTick(on){
+  /* Tic-tac audible (2026.12.13-13) : avant gain 0,045 sur 30 ms en
+     bande étroite, noyé sous le moteur. Clic franc mais court, via
+     le master donc volume réglable et touche M respectés. */
+  if(typeof initAudio==='function')initAudio();
   if(typeof noiseBurst!=='function')return;
-  noiseBurst({dur:0.03,f0:on?2400:1900,f1:on?1600:1300,
-    type:'bandpass',q:7,gain:0.045});
+  noiseBurst({dur:0.055,f0:on?3400:2600,f1:on?2100:1600,
+    type:'bandpass',q:2.2,gain:on?0.24:0.19});
+  if(typeof thump==='function')
+    thump({f0:on?1900:1500,f1:on?1250:1000,dur:0.045,
+      gain:on?0.075:0.055,type:'triangle'});
 }
 function updateIndicators(dt,steer){
   const active=indicator!==0||hazardsOn;
@@ -7719,7 +7755,7 @@ btnDrive.onclick=()=>{
 document.getElementById('btnExit').onclick=exitDrive;
 document.getElementById('btnRespawn').onclick=()=>{if(gameMode)resetDrive();};
 
-/* ===== Carte en grand (2026.12.13-12) : touche virgule (à droite
+/* ===== Carte en grand (2026.12.13-13) : touche virgule (à droite
    du N sur AZERTY), bouton 🗺️ ou bouton tactile. Ville + campagne
    + mer, maisons à vendre/achetées, stations, position voiture.
    Clic/tactile = point GPS posé, itinéraire violet sur la minimap
@@ -7729,13 +7765,53 @@ let bigMapOpen=false,userGpsTarget=null,userGpsRoute=null,
   userGpsTurn=null,userGpsTimer=0;
 const bigMapEl=document.getElementById('bigMap');
 const bigMapCanvas=document.getElementById('bigMapCanvas');
+/* Vue carte (2026.12.13-13) : centre en coordonnées carte 0..1024,
+   échelle 1 = carte entière, jusqu'à 7. Icônes dessinées en taille
+   écran constante, lisibles à tous les zooms. */
+let bigMapView={scale:1,cx:512,cy:512};
+let selectedHouse=null;
+function clampBigMapView(){
+  const v=bigMapView;
+  v.scale=Math.max(1,Math.min(7,v.scale));
+  const half=512/v.scale;
+  v.cx=Math.max(half,Math.min(1024-half,v.cx));
+  v.cy=Math.max(half,Math.min(1024-half,v.cy));
+  return v;
+}
+function bigMapPt(x,z){
+  const m=worldToMap(x,z,1024),v=bigMapView;
+  return[(m[0]-v.cx)*v.scale+512,(m[1]-v.cy)*v.scale+512];
+}
+function bigMapToWorld(sx,sy){ /* sx,sy en pixels canvas 0..1024 */
+  const v=bigMapView;
+  const mx=(sx-512)/v.scale+v.cx,my=(sy-512)/v.scale+v.cy;
+  return{x:mx/1024*WORLD_SIZE-WORLD_HALF,
+         z:my/1024*WORLD_SIZE-WORLD_HALF};
+}
+function zoomBigMapAt(sx,sy,factor){
+  const v=bigMapView,before=bigMapToWorld(sx,sy);
+  v.scale=Math.max(1,Math.min(7,v.scale*factor));
+  /* le point monde sous le curseur reste sous le curseur */
+  const m=worldToMap(before.x,before.z,1024);
+  v.cx=m[0]-(sx-512)/v.scale;
+  v.cy=m[1]-(sy-512)/v.scale;
+  clampBigMapView();drawBigMap();
+}
 function drawBigMap(){
   if(!minimapBase)buildMinimapBase();
-  const g=bigMapCanvas.getContext('2d'),S=1024;
+  clampBigMapView();
+  const g=bigMapCanvas.getContext('2d'),S=1024,v=bigMapView;
   g.clearRect(0,0,S,S);
-  g.drawImage(minimapBase,0,0,S,S);
-  const pt=(x,z)=>worldToMap(x,z,S);
-  /* itinéraire restant vers le point GPS */
+  g.fillStyle='#46523f';g.fillRect(0,0,S,S);
+  const srcSize=1024/v.scale;
+  g.imageSmoothingEnabled=true;
+  g.drawImage(minimapBase,
+    (v.cx-srcSize/2)/1024*minimapBase.width,
+    (v.cy-srcSize/2)/1024*minimapBase.height,
+    srcSize/1024*minimapBase.width,
+    srcSize/1024*minimapBase.height,0,0,S,S);
+  const pt=bigMapPt;
+  const onScreen=m=>m[0]>-90&&m[0]<S+90&&m[1]>-60&&m[1]<S+60;
   if(userGpsTarget&&userGpsRoute&&userGpsRoute.points.length>1){
     for(const[wd,col]of[[11,'rgba(8,12,20,.8)'],[7,'#c05aff']]){
       g.strokeStyle=col;g.lineWidth=wd;
@@ -7748,49 +7824,55 @@ function drawBigMap(){
     }
   }
   g.textAlign='center';g.textBaseline='middle';
-  /* stations */
   if(cityPlan)for(const stn of cityPlan.stations||[]){
-    const m=pt(stn.x,stn.z);
+    const m=pt(stn.x,stn.z);if(!onScreen(m))continue;
     g.fillStyle='#ff8a1e';g.strokeStyle='#fff';g.lineWidth=3;
     g.beginPath();g.arc(m[0],m[1],21,0,Math.PI*2);g.fill();g.stroke();
     g.font='24px system-ui';g.fillText('⛽',m[0],m[1]+1);
   }
-  /* maisons à vendre (prix) et achetées */
   if(cityPlan)for(const hh of cityPlan.houses||[]){
     if(ownedHouses.has(hh.id)){
-      const m=pt(hh.x,hh.z);
-      g.fillStyle='rgba(20,90,45,.92)';g.strokeStyle='#37c978';
-      g.lineWidth=2.5;
-      g.beginPath();g.arc(m[0],m[1],19,0,Math.PI*2);g.fill();g.stroke();
-      g.font='22px system-ui';g.fillText('🏠',m[0],m[1]+1);
+      const m=pt(hh.x,hh.z);if(!onScreen(m))continue;
+      g.fillStyle='rgba(20,90,45,.92)';
+      g.strokeStyle=selectedHouse===hh?'#fff':'#37c978';
+      g.lineWidth=selectedHouse===hh?4:2.5;
+      g.beginPath();g.arc(m[0],m[1],21,0,Math.PI*2);g.fill();g.stroke();
+      g.font='24px system-ui';g.fillText('🏠',m[0],m[1]+1);
     }else if(hh.forSale){
-      const m=pt(hh.x,hh.z);
-      g.fillStyle='rgba(10,16,28,.88)';g.strokeStyle='#ffd23e';
-      g.lineWidth=2.5;
-      g.beginPath();g.roundRect(m[0]-44,m[1]-17,88,34,10);
+      const m=pt(hh.x,hh.z);if(!onScreen(m))continue;
+      g.fillStyle='rgba(10,16,28,.9)';
+      g.strokeStyle=selectedHouse===hh?'#fff':'#ffd23e';
+      g.lineWidth=selectedHouse===hh?4:2.5;
+      g.beginPath();g.roundRect(m[0]-52,m[1]-19,104,38,11);
       g.fill();g.stroke();
-      g.fillStyle='#ffd23e';g.font='800 17px system-ui';
+      g.fillStyle='#ffd23e';g.font='800 18px system-ui';
       g.fillText('🏷️ '+fmtMoney(hh.price),m[0],m[1]+1);
     }
   }
-  /* point GPS */
   if(userGpsTarget){
     const m=pt(userGpsTarget.x,userGpsTarget.z);
-    g.font='44px system-ui';g.fillText('📍',m[0],m[1]-16);
+    if(onScreen(m)){g.font='46px system-ui';
+      g.fillText('📍',m[0],m[1]-16);}
   }
-  /* voiture : flèche orientée dans le sens de conduite, nord en haut */
   const st=driveState,m=pt(st.x,st.z);
-  const ang=Math.atan2(-Math.sin(st.heading),Math.cos(st.heading));
-  g.save();g.translate(m[0],m[1]);g.rotate(ang);
-  g.fillStyle='#e22739';g.strokeStyle='#fff';g.lineWidth=3.5;
-  g.beginPath();g.moveTo(24,0);g.lineTo(-15,-14);g.lineTo(-7,0);
-  g.lineTo(-15,14);g.closePath();g.fill();g.stroke();
-  g.restore();
-  /* nord */
+  if(onScreen(m)){
+    const ang=Math.atan2(-Math.sin(st.heading),Math.cos(st.heading));
+    g.save();g.translate(m[0],m[1]);g.rotate(ang);
+    g.fillStyle='#e22739';g.strokeStyle='#fff';g.lineWidth=3.5;
+    g.beginPath();g.moveTo(26,0);g.lineTo(-16,-15);g.lineTo(-8,0);
+    g.lineTo(-16,15);g.closePath();g.fill();g.stroke();
+    g.restore();
+  }
   g.fillStyle='rgba(8,12,20,.7)';
   g.beginPath();g.arc(S-44,44,30,0,Math.PI*2);g.fill();
   g.fillStyle='#ff5a5a';g.font='900 30px system-ui';
   g.fillText('N',S-44,46);
+  if(v.scale>1.01){
+    g.fillStyle='rgba(8,12,20,.7)';
+    g.beginPath();g.roundRect(S-118,S-52,104,38,10);g.fill();
+    g.fillStyle='#fff';g.font='800 19px system-ui';
+    g.fillText('×'+v.scale.toFixed(1),S-66,S-32);
+  }
 }
 function openBigMap(){
   if(!gameMode||insideHouse)return;
@@ -7800,6 +7882,8 @@ function openBigMap(){
 }
 function closeBigMap(){
   bigMapOpen=false;bigMapEl.hidden=true;
+  selectedHouse=null;
+  document.getElementById('housePanel').hidden=true;
 }
 function toggleBigMap(){if(bigMapOpen)closeBigMap();else openBigMap();}
 function setUserGpsPoint(x,z){
@@ -7819,12 +7903,150 @@ function clearUserGps(){
   if(!taxiOn)missionHudEl.classList.remove('on');
   if(bigMapOpen)drawBigMap();
 }
-bigMapCanvas.addEventListener('click',e=>{
-  const r=bigMapCanvas.getBoundingClientRect();
-  const mx=(e.clientX-r.left)/r.width,my=(e.clientY-r.top)/r.height;
-  setUserGpsPoint(mx*WORLD_SIZE-WORLD_HALF,my*WORLD_SIZE-WORLD_HALF);
+/* Panneau maison depuis la carte : prix, solde, acheter, GPS. */
+function showHousePanel(hh){
+  selectedHouse=hh;
+  const owned=ownedHouses.has(hh.id);
+  const panel=document.getElementById('housePanel');
+  document.getElementById('housePanelTitle').textContent=
+    owned?'🏠 Ta maison':'🏷️ Maison à vendre';
+  document.getElementById('housePanelInfo').innerHTML=owned
+    ?'Elle est à toi. Solde : <b>'+fmtMoney(taxiMoney)+'</b>'
+    :'Prix : <b>'+fmtMoney(hh.price)+'</b> · Ton solde : <b>'+
+      fmtMoney(taxiMoney)+'</b>'+
+      (taxiMoney<hh.price?'<br>Il te manque '+
+        fmtMoney(hh.price-taxiMoney):'');
+  const buy=document.getElementById('btnBuyHouseMap');
+  buy.hidden=owned;
+  buy.disabled=taxiMoney<hh.price;
+  buy.textContent='🏠 Acheter pour '+fmtMoney(hh.price);
+  panel.hidden=false;
   drawBigMap();
+}
+function hideHousePanel(){
+  selectedHouse=null;
+  document.getElementById('housePanel').hidden=true;
+  if(bigMapOpen)drawBigMap();
+}
+function houseAtMapPoint(sx,sy){
+  if(!cityPlan)return null;
+  let best=null,bd=1e9;
+  for(const hh of cityPlan.houses||[]){
+    if(!hh.forSale&&!ownedHouses.has(hh.id))continue;
+    const m=bigMapPt(hh.x,hh.z);
+    const owned=ownedHouses.has(hh.id);
+    const dx=Math.abs(sx-m[0]),dy=Math.abs(sy-m[1]);
+    const hit=owned?(Math.hypot(dx,dy)<=34)
+      :(dx<=62&&dy<=30);
+    const d=Math.hypot(dx,dy);
+    if(hit&&d<bd){bd=d;best=hh;}
+  }
+  return best;
+}
+function bigMapTap(sx,sy){
+  const hh=houseAtMapPoint(sx,sy);
+  if(hh){showHousePanel(hh);return;}
+  hideHousePanel();
+  const w=bigMapToWorld(sx,sy);
+  setUserGpsPoint(w.x,w.z);
+  drawBigMap();
+}
+/* Gestes carte : glisser = déplacer, pincement/molette = zoom,
+   double-tap/clic = zoom, tap simple = maison ou point GPS. */
+const mapPointers=new Map();
+let mapDrag=null,mapPinch=null,mapTapTimer=null,mapLastTap=0;
+function mapCanvasPos(e){
+  const r=bigMapCanvas.getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*1024,
+         y:(e.clientY-r.top)/r.height*1024,
+         cx:e.clientX,cy:e.clientY};
+}
+bigMapCanvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const pos=mapCanvasPos(e);
+  zoomBigMapAt(pos.x,pos.y,Math.exp(-e.deltaY*0.0016));
+},{passive:false});
+bigMapCanvas.addEventListener('pointerdown',e=>{
+  bigMapCanvas.setPointerCapture(e.pointerId);
+  const pos=mapCanvasPos(e);
+  mapPointers.set(e.pointerId,pos);
+  if(mapPointers.size===2){
+    if(mapTapTimer){clearTimeout(mapTapTimer);mapTapTimer=null;}
+    const pts=[...mapPointers.values()];
+    mapPinch={dist:Math.hypot(pts[0].cx-pts[1].cx,pts[0].cy-pts[1].cy),
+      mid:{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2}};
+    mapDrag=null;
+  }else{
+    mapDrag={startX:pos.cx,startY:pos.cy,lastX:pos.x,lastY:pos.y,
+      moved:false};
+  }
 });
+bigMapCanvas.addEventListener('pointermove',e=>{
+  if(!mapPointers.has(e.pointerId))return;
+  const pos=mapCanvasPos(e);
+  mapPointers.set(e.pointerId,pos);
+  if(mapPointers.size===2&&mapPinch){
+    const pts=[...mapPointers.values()];
+    const dist=Math.hypot(pts[0].cx-pts[1].cx,pts[0].cy-pts[1].cy);
+    const mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+    if(mapPinch.dist>0)zoomBigMapAt(mid.x,mid.y,dist/mapPinch.dist);
+    bigMapView.cx-=(mid.x-mapPinch.mid.x)/bigMapView.scale;
+    bigMapView.cy-=(mid.y-mapPinch.mid.y)/bigMapView.scale;
+    clampBigMapView();drawBigMap();
+    mapPinch={dist,mid};
+    return;
+  }
+  if(mapDrag){
+    if(Math.hypot(pos.cx-mapDrag.startX,pos.cy-mapDrag.startY)>7)
+      mapDrag.moved=true;
+    if(mapDrag.moved){
+      bigMapCanvas.classList.add('dragging');
+      bigMapView.cx-=(pos.x-mapDrag.lastX)/bigMapView.scale;
+      bigMapView.cy-=(pos.y-mapDrag.lastY)/bigMapView.scale;
+      clampBigMapView();drawBigMap();
+    }
+    mapDrag.lastX=pos.x;mapDrag.lastY=pos.y;
+  }
+});
+function mapPointerEnd(e){
+  const wasPinch=mapPointers.size>=2;
+  mapPointers.delete(e.pointerId);
+  if(mapPointers.size<2)mapPinch=null;
+  bigMapCanvas.classList.remove('dragging');
+  if(wasPinch){mapDrag=null;return;}
+  if(!mapDrag)return;
+  const dragged=mapDrag.moved;mapDrag=null;
+  if(dragged||e.type==='pointercancel')return;
+  const pos=mapCanvasPos(e),now=performance.now();
+  if(now-mapLastTap<320){ /* double tap/clic : zoom, pas de GPS */
+    if(mapTapTimer){clearTimeout(mapTapTimer);mapTapTimer=null;}
+    mapLastTap=0;
+    zoomBigMapAt(pos.x,pos.y,1.9);
+    return;
+  }
+  mapLastTap=now;
+  mapTapTimer=setTimeout(()=>{mapTapTimer=null;bigMapTap(pos.x,pos.y);},300);
+}
+bigMapCanvas.addEventListener('pointerup',mapPointerEnd);
+bigMapCanvas.addEventListener('pointercancel',mapPointerEnd);
+document.getElementById('btnMapZoomIn').onclick=()=>
+  zoomBigMapAt(512,512,1.5);
+document.getElementById('btnMapZoomOut').onclick=()=>
+  zoomBigMapAt(512,512,1/1.5);
+document.getElementById('btnMapZoomReset').onclick=()=>{
+  bigMapView={scale:1,cx:512,cy:512};drawBigMap();};
+document.getElementById('btnCloseHousePanel').onclick=hideHousePanel;
+document.getElementById('btnGpsHouseMap').onclick=()=>{
+  if(!selectedHouse)return;
+  const hh=selectedHouse;
+  setUserGpsPoint(hh.gateX!==undefined?hh.gateX:hh.x,
+    hh.gateZ!==undefined?hh.gateZ:hh.z);
+  closeBigMap();
+};
+document.getElementById('btnBuyHouseMap').onclick=()=>{
+  if(!selectedHouse)return;
+  if(completeHousePurchase(selectedHouse))showHousePanel(selectedHouse);
+};
 document.getElementById('btnClearGps').onclick=()=>{
   clearUserGps();showPrompt('📍 Point GPS effacé',2.5);};
 document.getElementById('btnCloseMap').onclick=closeBigMap;
@@ -9445,6 +9667,29 @@ function houseActionTarget(){
     return nearGate||nearDoor?{house:hh,action:'buy'}:null;
   return nearDoor||nearGate?{house:hh,action:'enter'}:null;
 }
+/* Achat partagé : devant la maison (Entrée) ou depuis la carte.
+   Déduit, sauvegarde argent + maisons, met à jour panneau/marqueur. */
+function completeHousePurchase(hh){
+  if(!hh||ownedHouses.has(hh.id))return false;
+  const res=buyHouseStep(taxiMoney,hh,[...ownedHouses]);
+  if(!res.ok){
+    showPrompt('🏠 Maison à '+fmtMoney(hh.price)+' — il te '+
+      'manque '+fmtMoney(res.missing||hh.price)+
+      '. Roule, taxi (G) ou livraisons (J) pour gagner plus !',5);
+    return false;
+  }
+  taxiMoney=res.money;saveTaxiMoney();updateWallet();
+  ownedHouses.add(hh.id);saveOwnedHouses();
+  const fx=houseFx[hh.id];
+  if(fx){fx.sign.visible=false;if(fx.homeMark)fx.homeMark.visible=true;}
+  buildHouseInterior(hh);
+  initAudio();refuelBeep();
+  showPrompt('🎉 Maison achetée pour '+fmtMoney(hh.price)+
+    ' ! Garage auto devant la porte, Entrée devant la porte '+
+    'd’entrée pour visiter l’intérieur',6);
+  if(bigMapOpen)drawBigMap();
+  return true;
+}
 function doHouseAction(){
   if(!gameMode||!driveState)return;
   initAudio();
@@ -9462,22 +9707,7 @@ function doHouseAction(){
   }
   const hh=target.house;
   if(target.action==='buy'){
-    const res=buyHouseStep(taxiMoney,hh,[] );
-    if(!res.ok){
-      showPrompt('🏠 Maison à '+fmtMoney(hh.price)+' — il te '+
-        'manque '+fmtMoney(res.missing||hh.price)+
-        '. Roule, taxi (G) ou livraisons (J) pour gagner plus !',5);
-      return;
-    }
-    taxiMoney=res.money;saveTaxiMoney();updateWallet();
-    ownedHouses.add(hh.id);saveOwnedHouses();
-    const fx=houseFx[hh.id];
-    if(fx){fx.sign.visible=false;fx.homeMark.visible=true;}
-    buildHouseInterior(hh);
-    refuelBeep();
-    showPrompt('🎉 Maison achetée pour '+fmtMoney(hh.price)+
-      ' ! Garage auto devant la porte, Entrée devant la porte '+
-      'd’entrée pour visiter l’intérieur',6);
+    completeHousePurchase(hh);
   }else{
     enterHouseInterior(hh);
   }

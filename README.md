@@ -287,6 +287,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   itinéraire violet sur la minimap (trait parcouru effacé, recalcul
   si détour, guidage en haut de l'écran), bouton **Effacer le
   point**, Échap ou virgule referme, jeu en pause carte ouverte.
+  **Zoom carte, achat depuis la carte, tic-tac (version
+  2026.12.13-13)** : sur la grande carte, **molette** zoom centré
+  curseur, **glisser** pour déplacer, **pincement** tactile,
+  **double-clic/tap** zoom, boutons **+/−/⌂**, icônes lisibles à
+  tous les zooms, clic point GPS précis après zoom. Cliquer une
+  maison 🏷️ ouvre un **panneau d'achat** (prix, solde, bouton
+  Acheter, bouton GPS vers la maison) ; l'achat depuis la carte
+  déduit et sauvegarde comme devant la maison avec Entrée. Maison
+  déjà achetée : panneau « Ta maison » + GPS. Le **tic-tac des
+  clignotants** est rendu clairement audible (clic dès l'appui,
+  volume réglable et touche M respectés).
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -362,7 +373,7 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | **Livraisons colis** 📦 | `J` ou bouton 📦 Livraison | bouton 📦 Livraison |
 | **Acheter / rentrer / sortir maison** 🏠 | `Entrée` arrêté devant, ou bouton 🏠 Maison | bouton 🏠 Maison |
 | **Menu Info** ℹ️ | `I` ou bouton ℹ️ Info | bouton ℹ️ Info |
-| **Carte en grand** 🗺️ (point GPS au clic) | `,` ou bouton 🗺️ Carte | bouton 🗺️ **Carte** |
+| **Carte en grand** 🗺️ (zoom molette/glisser, point GPS ou achat maison au clic) | `,` ou bouton 🗺️ Carte | bouton 🗺️ **Carte**, pincement pour zoomer |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
 En jeu, tu as aussi :
