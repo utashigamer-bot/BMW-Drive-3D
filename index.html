@@ -241,7 +241,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-4</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-5</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -279,7 +279,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel : <b>Shift+E/A</b> rapports · semi-auto : <b>E</b> rapport + / <b>A</b> rapport − (palettes, sans embrayage) · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge ; moteur éteint = verrouillage, rétroviseurs rabattus) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel : <b>Shift+E/A</b> rapports · semi-auto : <b>E</b> rapport + / <b>A</b> rapport − (palettes, sans embrayage) · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge ; moteur éteint = verrouillage, rétroviseurs rabattus) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour · <b>🎮 Manette</b> : stick gauche direction, <b>RT</b> gaz, <b>LT</b> frein, <b>A</b> turbo/embrayage, <b>B</b> frein à main, <b>X/Y</b> ou <b>LB/RB</b> rapports −/+, <b>LB+RB</b> boîte auto/manuel/semi-auto, <b>Start</b> pause, <b>Back</b> respawn, <b>R3</b> caméra, <b>L3</b> derrière, <b>croix haut</b> moteur (maintenir = démarreur), <b>croix bas</b> klaxon</div>
   <div id="gamePrompt" hidden></div>
   <div id="starterHold" hidden><span>🔑 Démarreur — relâche avant le rouge !</span><div id="starterHoldBar"><div id="starterHoldFill"></div></div></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
@@ -312,7 +312,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-4. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-5. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -365,7 +365,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-4";
+var APP_VERSION="2026.12.13-5";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -1179,7 +1179,7 @@ function normalizePaint(outer,m,mats){
   });
 }
 
-/* Rétroviseurs rabattables (2026.12.13-4) : seuls les rétros DÉJÀ
+/* Rétroviseurs rabattables (2026.12.13-5) : seuls les rétros DÉJÀ
    présents dans le modèle bougent, rien n'est ajouté sur la
    carrosserie. Sur les GLB, le rétro est souvent fusionné dans les
    meshes de porte/carrosserie : on découpe alors ses triangles
@@ -1818,6 +1818,134 @@ function computeTireState(st,P,plan){
     slope:(frontAvg-rearAvg)/wb,grip,
     surfaces:wheels.map(w=>w.surface)};
 }
+
+/* ===== Pneus réalistes (2026.12.13-5) : cinématique par roue =====
+   Chaque roue tourne à la vitesse de SON pneu : vitesse au sol du
+   point de contact (avance + lacet + braquage avant) divisée par
+   SON rayon. Patinage arrière au démarrage/turbo et blocage
+   (frein à main, freinage très fort façon ABS) sont des écarts
+   explicites, lissés par l'inertie de la roue. Marche arrière :
+   signe inversé automatiquement. */
+function ackermannSteer(steer,wheelbase,track,side){
+  /* side : -1 gauche, +1 droite. Braquage positif = gauche :
+     la roue intérieure braque plus que l'extérieure. */
+  if(!steer||Math.abs(steer)<0.001)return steer||0;
+  const wb=wheelbase||2.9,tr=track||1.6;
+  const R=wb/Math.tan(Math.abs(steer));
+  const inner=Math.atan(wb/Math.max(0.4,R-tr/2));
+  const outer=Math.atan(wb/(R+tr/2));
+  const isInner=(steer>0&&side<0)||(steer<0&&side>0);
+  return Math.sign(steer)*(isInner?inner:outer);
+}
+function tireKinematics(o){
+  /* o={vf,vr,yawRate,steer,offsets,radii,wheelRadius,wheelbase,
+     gas,brake,hand,longSlip,boosting,surfaceGrip} */
+  const offs=o.offsets||[[1.45,-0.79],[1.45,0.79],[-1.45,-0.79],[-1.45,0.79]];
+  const track=Math.max(0.8,Math.abs(offs[1][1]-offs[0][1]));
+  const grip=o.surfaceGrip===undefined?1:o.surfaceGrip;
+  return offs.map((off,i)=>{
+    const front=i<2,side=off[1]>0?1:-1;
+    const steerI=front?ackermannSteer(o.steer||0,o.wheelbase,track,side):0;
+    /* vitesse du centre de roue dans le repère voiture (+X avant,
+       +Z droite) : avance + effet du lacet au point de la roue */
+    const long=(o.vf||0)+(o.yawRate||0)*off[1];
+    const lat=(o.vr||0)-(o.yawRate||0)*off[0];
+    /* projetée dans le plan de la roue braquée */
+    const ground=long*Math.cos(steerI)-lat*Math.sin(steerI);
+    const radius=(o.radii&&o.radii[i])||o.wheelRadius||0.36;
+    let target=ground/radius,slipRatio=0;
+    if(!front){
+      /* patinage moteur : surface du pneu plus vite que le sol */
+      const excess=Math.max(0,(o.longSlip||0))*(o.gas||0)*
+        (o.boosting?7.5:5.5)*(1.25-0.45*grip);
+      if((o.gas||0)>0.05&&excess>0.02){
+        target+=(ground>=0?1:-1)*excess/radius;
+        slipRatio=excess/Math.max(2,Math.abs(ground));
+      }
+      if(o.hand&&Math.abs(o.vf||0)>2){
+        target*=0.12; /* frein à main : arrière quasi bloqué */
+        slipRatio=Math.max(slipRatio,0.85);
+      }
+    }
+    /* Freinage très fort : début de blocage contenu par l'ABS,
+       la roue ralentit visiblement sous la vitesse au sol sans
+       jamais s'arrêter net tant que la voiture roule. */
+    const brake=o.brake||0;
+    if(brake>0.82&&Math.abs(ground)>4&&!(o.hand&&!front)){
+      const lock=Math.min(0.45,(brake-0.82)*2.2)*(1.15-0.35*grip);
+      target*=1-lock;
+      slipRatio=Math.max(slipRatio,lock);
+    }
+    return{groundSpeed:ground,radius,steer:steerI,targetSpin:target,
+      slipRatio:Math.min(1.5,slipRatio),front,side};
+  });
+}
+/* Hauteur locale exacte du pivot de roue pour que le pneu touche
+   SON sol, caisse inclinée (tangage/roulis, ordre YXZ) comprise :
+   on résout la transformée au lieu de l'approcher, donc plus de
+   roue qui se lève ou se désaligne dans les collines. */
+function wheelLocalYForGround(o){
+  const pitch=o.pitch||0,roll=o.roll||0;
+  const targetY=o.tireH+o.radius*(1-(o.comp||0));
+  const y=((targetY-o.carY+o.z*Math.sin(roll))/Math.cos(roll)
+    -o.x*Math.sin(pitch))/Math.cos(pitch);
+  return Math.max(o.baseY-0.75,Math.min(o.baseY+0.85,y));
+}
+/* Fumée pneus LÉGÈRE (2026.12.13-5) : seulement freinage très
+   fort/blocage, patinage fort ou drift franc. Rien en conduite
+   normale, débit et opacité plafonnés pour ne jamais boucher
+   la vue (la grosse fumée avait été rejetée comme injouable). */
+function lightTireSmokePlan(o){
+  const speed=Math.abs(o.vf||0);
+  let rate=0,strength=0,front=false;
+  if((o.brake||0)>0.86&&speed>9){ /* freinage très fort / ABS */
+    rate=Math.min(7,2+(o.brake-0.86)*36);strength=0.55;front=true;
+  }
+  if((o.longSlip||0)>0.30&&(o.gas||0)>0.4&&speed<22){
+    rate=Math.max(rate,Math.min(8,3+o.longSlip*9));
+    strength=Math.max(strength,0.65);front=false;
+  }
+  if(o.hand&&speed>8){
+    rate=Math.max(rate,6);strength=Math.max(strength,0.6);front=false;
+  }
+  if(Math.abs(o.vr||0)>4.2&&speed>8){
+    rate=Math.max(rate,5);strength=Math.max(strength,0.55);
+  }
+  return{rate:Math.min(8,rate),strength:Math.min(0.7,strength),
+    front,maxActive:14,maxOpacity:0.07};
+}
+/* Manette (2026.12.13-5), mapping standard Gamepad API, fonction
+   pure testable : boutons = valeurs 0..1 (ou {value,pressed}),
+   axes = [-1..1]. Stick gauche direction analogique (zone morte
+   + courbe douce), RT/LT gaz/frein analogiques. */
+function gamepadMapping(buttons,axes){
+  const b=i=>{const v=buttons&&buttons[i];
+    return v===undefined||v===null?0
+      :typeof v==='number'?v:(v.value!==undefined?v.value:(v.pressed?1:0));};
+  const ax=i=>{const v=axes&&axes[i];return Number.isFinite(v)?v:0;};
+  const dz=(v,d)=>{const a=Math.abs(v);
+    return a<=d?0:Math.sign(v)*Math.min(1,(a-d)/(1-d));};
+  const stick=dz(ax(0),0.12);
+  const steerCurve=Math.sign(stick)*Math.pow(Math.abs(stick),1.25);
+  const dpad=(b(14)>0.5?1:0)-(b(15)>0.5?1:0);
+  return{
+    steer:Math.max(-1,Math.min(1,dpad!==0?dpad:-steerCurve)),
+    gas:Math.max(0,Math.min(1,dz(b(7),0.04))),
+    brake:Math.max(0,Math.min(1,dz(b(6),0.04))),
+    boost:b(0)>0.5,          /* A : turbo / embrayage */
+    hand:b(1)>0.5,           /* B : frein à main */
+    gearDown:b(2)>0.5||b(4)>0.5,  /* X ou LB */
+    gearUp:b(3)>0.5||b(5)>0.5,    /* Y ou RB */
+    gearboxCombo:b(4)>0.5&&b(5)>0.5, /* LB+RB : cycle boîte */
+    pause:b(9)>0.5,          /* Start */
+    respawn:b(8)>0.5,        /* Back / Select */
+    camera:b(11)>0.5,        /* R3 */
+    lookBack:b(10)>0.5,      /* L3 maintenu */
+    engine:b(12)>0.5,        /* croix haut, maintenu = démarreur */
+    horn:b(13)>0.5,          /* croix bas */
+    rightStickX:dz(ax(2),0.15),rightStickY:dz(ax(3),0.15)
+  };
+}
 function physicsStep(st,input,dt,params,colliders){
   const P=Object.assign({wheelbase:2.9,wheelRadius:0.36,accel:10.5,
     vmax:69.4,brakeDecel:15.8,latAccel:22,yawScale:1,mapLimit:424,
@@ -1874,6 +2002,8 @@ function physicsStep(st,input,dt,params,colliders){
   }
   if(!st.wheelAngles)st.wheelAngles=[st.wheelAngle||0,st.wheelAngle||0,
     st.wheelAngle||0,st.wheelAngle||0];
+  if(!st.wheelSpins)st.wheelSpins=[0,0,0,0];
+  if(!st.wheelSteers)st.wheelSteers=[0,0,0,0];
   const surfGrip=tire.grip*(P.weatherGrip===undefined?1:P.weatherGrip);
   const accelFactor=0.45+0.55*surfGrip;   /* pelouse : ça patine plus */
   const brakeFactor=0.35+0.65*surfGrip;   /* pelouse : freinage plus long */
@@ -2168,13 +2298,27 @@ function physicsStep(st,input,dt,params,colliders){
     st.vx=fx*vf+rx*vr;st.vz=fz*vf+rz*vr;
     st.x+=st.vx*h;st.z+=st.vz*h;
     st.wheelAngle+=(vf/P.wheelRadius)*h;
+    /* Pneus : chaque roue tourne à SA vitesse au sol / SON rayon
+       (lacet et braquage compris), avec patinage/blocage explicites
+       et inertie de roue : pas de vitesse bizarre, sens correct en
+       marche arrière, avant braquées en Ackermann. */
+    const kin=tireKinematics({vf,vr,yawRate:st.yawRate,steer:st.steer,
+      offsets:tireOffsets(P),radii:P.wheelRadii,
+      wheelRadius:P.wheelRadius,wheelbase:P.wheelbase,
+      gas:gasRaw,brake:brakeRaw,hand,longSlip,boosting,
+      surfaceGrip:surfGrip});
+    st.tireKin=kin;
     for(let wi=0;wi<4;wi++){
-      let spin=vf/P.wheelRadius;
-      if(wi>=2){ /* roues arrière motrices */
-        if(hand&&Math.abs(vf)>2)spin*=0.22; /* frein à main : arrière bloqué */
-        else if(longSlip>0.05&&gasRaw>0.05)spin+=longSlip*14*gasRaw; /* patinage */
-      }
-      st.wheelAngles[wi]+=spin*h;
+      const target=kin[wi].targetSpin;
+      /* adhérence : la roue se recale vite sur le sol ; patinage et
+         blocage montent un peu moins vite, comme une vraie inertie */
+      const rate=Math.abs(target)>Math.abs(st.wheelSpins[wi])&&
+        Math.sign(target)===Math.sign(st.wheelSpins[wi]||target)?10:16;
+      st.wheelSpins[wi]+=(target-st.wheelSpins[wi])*(1-Math.exp(-h*rate));
+      if(Math.abs(vf)<0.02&&Math.abs(st.wheelSpins[wi])<0.05)
+        st.wheelSpins[wi]=0;
+      st.wheelAngles[wi]+=st.wheelSpins[wi]*h;
+      st.wheelSteers[wi]=kin[wi].steer;
     }
 
     /* --- Collisions : 2 cercles, glissement le long des murs --- */
@@ -2264,14 +2408,20 @@ function physicsStep(st,input,dt,params,colliders){
      ressorts/amortisseurs (montée de trottoir absorbée, pas de saut) */
   tire=computeTireState(st,P,tirePlan);
   if(dt>0){
-    const springK=58,dampC=11.5;
+    const springK=125,dampC=19.5; /* suit le relief de près : roues alignées aux arches dans les collines */
     st.bodyVY+=((tire.avgH-st.bodyY)*springK-st.bodyVY*dampC)*dt;
-    st.bodyVY=Math.max(-2.2,Math.min(2.2,st.bodyVY));
+    st.bodyVY=Math.max(-3.6,Math.min(3.6,st.bodyVY));
     st.bodyY+=st.bodyVY*dt;
+    /* Suivi direct du relief moyen : à vitesse élevée sur une
+       colline, le ressort seul prend du retard et les roues
+       devaient s'étirer loin des arches pour toucher le sol
+       (bug « pneus qui se lèvent / désalignés »). La caisse colle
+       au relief, la dynamique reste dans tangage/roulis. */
+    st.bodyY+=(tire.avgH-st.bodyY)*(1-Math.exp(-dt*13));
     if(Math.abs(tire.avgH-st.bodyY)<0.0015&&Math.abs(st.bodyVY)<0.02){
       st.bodyY=tire.avgH;st.bodyVY=0;
     }
-    const pk=1-Math.exp(-dt*8.5);
+    const pk=1-Math.exp(-dt*16); /* terrain suivi de près, dynamique lissée à part */
     st.tirePitch+=(tire.pitch-st.tirePitch)*pk;
     st.tireRoll+=(tire.roll-st.tireRoll)*pk;
   }else{st.bodyY=tire.avgH;st.tirePitch=tire.pitch;st.tireRoll=tire.roll;}
@@ -2970,7 +3120,7 @@ function setupWheelsReal(outer,m){
 
 let gameMode=false,pendingDrive=false,loadState='loading';
 let cityGroup=null,colliders=[],driveWheels=[],driveState=null,driveParams=null;
-let viewerY=0,groundY=0,camMode=0,camHeading=0,susp={pitch:0,roll:0};
+let viewerY=0,groundY=0,camMode=0,camHeading=0,susp={pitch:0,roll:0},suspDyn={pitch:0,roll:0};
 let engineOn=true,engineCranking=false,engineTimer=null;
 let starterButtonDown=false,starterHoldState=null; /* maintien R / bouton Moteur */
 let gearboxMode='auto',manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
@@ -4979,6 +5129,8 @@ function setupDriveCar(){
   driveWheels.sort((a,b)=>cornerOrder.indexOf(a.corner)-cornerOrder.indexOf(b.corner));
   driveParams.wheelOffsets=driveWheels.length===4
     ?driveWheels.map(w=>[w.steer.position.x,w.steer.position.z]):null;
+  driveParams.wheelRadii=driveWheels.length===4
+    ?driveWheels.map(w=>w.radius):null;
   driveParams.surfacePlan=cityPlan;
   const found=driveWheels.filter(w=>w.found).length;
   document.getElementById('hudModel').textContent=currentModel.name+' · v'+APP_VERSION;
@@ -4989,7 +5141,7 @@ function resetDrive(){
   driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11,clutchEngage:1,lugTimer:0,stalled:false,clutchTime:0,biteTime:0};
   lastGear=null;
   camHeading=Math.PI/2;susp={pitch:0,roll:0};
-  driveState.bodyY=0.06;driveState.bodyVY=0;driveState.tirePitch=0;driveState.tireRoll=0;driveState.tirePrevH=null;driveState.wheelAngles=[0,0,0,0];
+  driveState.bodyY=0.06;driveState.bodyVY=0;driveState.tirePitch=0;driveState.tireRoll=0;driveState.tirePrevH=null;driveState.wheelAngles=[0,0,0,0];driveState.wheelSpins=[0,0,0,0];driveState.wheelSteers=[0,0,0,0];suspDyn={pitch:0,roll:0};
   /* Respawn = dépannage : un fond d'essence si à sec */
   if(fuelLevel<25)fuelLevel=25;
   placeCar(0,null);
@@ -5032,14 +5184,19 @@ function placeCar(dt,phys){
   driveWheels.forEach((w,i)=>{
     w.spin.rotation.z=(st.wheelAngles&&st.wheelAngles[i]!==undefined)
       ?st.wheelAngles[i]:st.wheelAngle;
-    if(w.front)w.steer.rotation.y=st.steer;
-    /* Débattement de suspension par roue : le pneu reste posé sur
-       son sol (route, trottoir, pelouse), écrasement visuel léger. */
+    /* Braquage Ackermann par roue avant (intérieure > extérieure),
+       calculé par la physique ; repli sur l'angle moyen au spawn. */
+    if(w.front)w.steer.rotation.y=(st.wheelSteers&&
+      st.wheelSteers[i]!==undefined)?st.wheelSteers[i]:st.steer;
+    /* Débattement par roue résolu EXACTEMENT (caisse inclinée et
+       rebond compris) : le pneu touche son sol et reste aligné
+       avec la voiture, même en pleine colline. */
     const tw=st.tire&&st.tire.wheels?st.tire.wheels[i]:null;
     if(tw&&w.baseY!==undefined){
       const comp=tw.compression||0.03;
-      w.steer.position.y=w.baseY+wheelGroundOffset({
-        tireH:tw.h,bodyY,groundY,baseY:w.baseY,radius:w.radius,comp,
+      w.steer.position.y=wheelLocalYForGround({
+        tireH:tw.h,carY:groundY+bodyY+bounce,baseY:w.baseY,
+        radius:w.radius,comp,
         x:w.steer.position.x,z:w.steer.position.z,
         pitch:susp.pitch,roll:susp.roll});
       w.steer.scale.y=1-comp;
@@ -5934,14 +6091,19 @@ function ensureSmoke(){
     scene.add(m);skidPool.push(m);
   }
 }
+let smokeEmitAcc=0;
 function puffSmoke(x,y,z,vx,vz,strength){
+  /* Plafond dur de particules actives : jamais de mur de fumée. */
+  let active=0;for(const q of smokePool)if(q.visible)active++;
+  if(active>=16)return;
   const sp=smokePool[smokeIdx++%smokePool.length];
   sp.visible=true;sp.position.set(x+(Math.random()-0.5)*0.5,y,z+(Math.random()-0.5)*0.5);
-  const sc=0.32+Math.random()*0.28;sp.scale.set(sc,sc,1);
-  sp.material.opacity=0.10*strength;
-  sp.userData={life:1,vx:vx*0.22+(Math.random()-0.5)*1.2,
-    vy:0.45+Math.random()*0.45,vz:vz*0.22+(Math.random()-0.5)*1.2,
-    grow:0.55+Math.random()*0.4};
+  const sc=0.30+Math.random()*0.24;sp.scale.set(sc,sc,1);
+  const op=Math.min(0.07,0.10*strength);
+  sp.material.opacity=op;
+  sp.userData={life:1,op,vx:vx*0.18+(Math.random()-0.5)*0.9,
+    vy:0.38+Math.random()*0.35,vz:vz*0.18+(Math.random()-0.5)*0.9,
+    grow:0.45+Math.random()*0.3};
 }
 function laySkid(x,z,heading,len){
   const m=skidPool[skidIdx++%skidPool.length];
@@ -5952,11 +6114,11 @@ function laySkid(x,z,heading,len){
 function updateSmoke(dt){
   for(const sp of smokePool){
     if(!sp.visible)continue;
-    const u=sp.userData;u.life-=dt/0.65;
+    const u=sp.userData;u.life-=dt/0.55; /* dissipation rapide */
     if(u.life<=0){sp.visible=false;sp.material.opacity=0;continue;}
     sp.position.x+=u.vx*dt;sp.position.y+=u.vy*dt;sp.position.z+=u.vz*dt;
     const sc=sp.scale.x+u.grow*dt;sp.scale.set(sc,sc,1);
-    sp.material.opacity=0.10*Math.min(1,u.life*1.6);
+    sp.material.opacity=(u.op||0.07)*Math.min(1,u.life*1.6);
   }
   for(const m of skidPool){
     if(!m.visible)continue;
@@ -6262,7 +6424,7 @@ function toggleManual(){
     if(gearboxMode==='manual'&&SETTINGS.realisticClutch&&
        Math.abs(driveState.vf||0)<2){
       /* Embrayage réaliste à l'arrêt : point mort, comme en vrai. */
-      driveState.manualGear=0;driveState.clutchEngage=input.boost?0:1;
+      driveState.manualGear=0;driveState.clutchEngage=(input.boost||padState.boost)?0:1;
       showPrompt('⚙️ Manuel + embrayage réaliste : Shift+E pour passer la 1ère, relâche Shift, petit gaz et ça part',4);
     }else if(gearboxMode==='semi'){
       if(driveState.manualGear===0&&Math.abs(driveState.vf||0)<2)
@@ -6281,7 +6443,7 @@ function shiftGear(dir){
   const ok=manualShift(driveState,dir,input.boost,driveParams.gearCount||8,
     {semi:gearboxMode==='semi',
      realistic:gearboxMode==='manual'&&SETTINGS.realisticClutch,
-     vf:driveState.vf||0,vmax:driveParams.vmax,gas:input.gas?1:0});
+     vf:driveState.vf||0,vmax:driveParams.vmax,gas:Math.max(input.gas?1:0,padAnalog.gas)});
   if(ok){initAudio();shiftBlip(dir>0);lastGear=null;drawDashboard();}
   else if(driveState.shiftRefused){
     initAudio();
@@ -6928,19 +7090,118 @@ const speedVal=document.getElementById('speedVal');
 const gearVal=document.getElementById('gearVal');
 const vignetteEl=document.getElementById('vignette');
 let shownSpeed=-1,shownGear='',camFov=58,prevHit=false,minimapTimer=1,dashTimer=1,prevSpeedAbs=0;
+
+/* ===== Manette (2026.12.13-5) : Gamepad API, en plus du clavier
+   et du tactile, qui ne changent pas. Mapping standard :
+   stick gauche direction analogique, RT gaz, LT frein, A turbo/
+   embrayage, B frein à main, X/Y ou LB/RB rapports, LB+RB cycle
+   boîte, Start pause, Back respawn, R3 caméra, L3 derrière,
+   croix haut moteur (maintenir = démarreur), croix bas klaxon.
+   Dans le visualiseur : A/Start conduit, stick orbite, RT/LT zoom. */
+let padState={steer:0,gas:0,brake:0,boost:false,hand:false,lookBack:false};
+let padAnalog={gas:0,brake:0,steer:0};
+let padPrev={},padIndex=null,padEngineHeld=false;
+function padVibrate(ms,strong,weak){
+  try{
+    const pads=navigator.getGamepads?navigator.getGamepads():[];
+    const gp=padIndex!==null?pads[padIndex]:null;
+    if(gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect)
+      gp.vibrationActuator.playEffect('dual-rumble',
+        {duration:ms,strongMagnitude:strong,weakMagnitude:weak})
+        .catch(()=>{});
+  }catch(_){/* vibrations non supportées : on continue sans */}
+}
+addEventListener('gamepadconnected',e=>{
+  padIndex=e.gamepad.index;
+  const name=(e.gamepad.id||'Manette').slice(0,60);
+  if(gameMode)showPrompt('🎮 Manette connectée : '+name,4);
+  else afficherDiag('🎮 Manette connectée : '+name+
+    ' — A ou Start pour conduire');
+});
+addEventListener('gamepaddisconnected',e=>{
+  if(padIndex===e.gamepad.index)padIndex=null;
+  padState={steer:0,gas:0,brake:0,boost:false,hand:false,lookBack:false};
+  padAnalog={gas:0,brake:0,steer:0};padPrev={};
+  if(padEngineHeld){padEngineHeld=false;releaseEngineButton();}
+});
+function pollGamepad(dt){
+  let gp=null;
+  try{
+    const pads=navigator.getGamepads?navigator.getGamepads():[];
+    if(padIndex!==null&&pads[padIndex]&&pads[padIndex].connected)
+      gp=pads[padIndex];
+    else for(const q of pads)if(q&&q.connected){gp=q;padIndex=q.index;break;}
+  }catch(_){gp=null;}
+  if(!gp){
+    padState={steer:0,gas:0,brake:0,boost:false,hand:false,lookBack:false};
+    padAnalog={gas:0,brake:0,steer:0};
+    return;
+  }
+  const m=gamepadMapping(gp.buttons,gp.axes);
+  const edge=k=>!!m[k]&&!padPrev[k];
+  padAnalog={gas:m.gas,brake:m.brake,steer:m.steer};
+  padState=m;
+  if(!settingsEl.hidden){
+    if(edge('pause')||edge('hand'))closeSettings();
+    padPrev=m;return;
+  }
+  if(!gameMode){
+    /* Visualiseur : A/Start conduit, stick orbite, gâchettes zoom */
+    if(edge('boost')||edge('pause'))enterDrive();
+    if(Math.abs(m.steer)>0.02){theta+=m.steer*dt*1.9;spin=false;}
+    if(Math.abs(m.rightStickY)>0.02)
+      phi=Math.max(0.18,Math.min(1.45,phi+m.rightStickY*dt*1.4));
+    dist=Math.max(5,Math.min(22,dist+(m.brake-m.gas)*dt*9));
+    padPrev=m;return;
+  }
+  if(edge('pause')){togglePause();padPrev=m;return;}
+  if(paused){padPrev=m;return;}
+  initAudio();
+  if(edge('gearboxCombo'))toggleManual();
+  else{
+    if(edge('gearUp'))shiftGear(1);
+    if(edge('gearDown'))shiftGear(-1);
+  }
+  if(edge('respawn'))resetDrive();
+  if(edge('camera'))camMode=(camMode+1)%6;
+  if(edge('horn'))honk();
+  if(m.engine&&!padEngineHeld){
+    padEngineHeld=true;pressEngineButton(m.boost);
+  }else if(!m.engine&&padEngineHeld){
+    padEngineHeld=false;releaseEngineButton();
+  }
+  /* Caméra libre (6) : stick droit pour regarder autour */
+  if(camMode===5){
+    freeYaw-=m.rightStickX*dt*2.6;
+    freePitch=Math.max(0.07,Math.min(1.15,
+      freePitch+m.rightStickY*dt*1.8));
+  }
+  padPrev=m;
+}
+
 function updateGame(dt){
   const st=driveState;
   applyEnvironment(dt); /* nuit, météo, adhérence, essuie-glaces */
   const engRunning=engineOn&&!engineCranking;
+  /* Entrées fusionnées clavier/tactile + manette analogique :
+     gaz/frein = max des deux, direction manette prioritaire si
+     le stick est incliné, sinon clavier/tactile inchangés. */
+  const effGas=Math.max(input.gas?1:0,padAnalog.gas);
+  const effBrake=Math.max(input.brake?1:0,padAnalog.brake);
+  const effHand=input.hand||padState.hand;
+  const effBoost=input.boost||padState.boost;
+  const effLookBack=input.lookBack||padState.lookBack;
+  const kbSteer=(input.left?1:0)-(input.right?1:0);
+  const effSteer=Math.abs(padAnalog.steer)>0.02?padAnalog.steer:kbSteer;
   const phys=physicsStep(st,{
-    gas:input.gas,brake:input.brake,hand:input.hand,
-    boost:gearboxMode!=='manual'&&input.boost,manual:manualMode,
+    gas:effGas,brake:effBrake,hand:effHand,
+    boost:gearboxMode!=='manual'&&effBoost,manual:manualMode,
     semi:gearboxMode==='semi',
-    clutch:gearboxMode==='manual'&&input.boost,
+    clutch:gearboxMode==='manual'&&effBoost,
     realisticClutch:gearboxMode==='manual'&&SETTINGS.realisticClutch,
     engineOn:engRunning,
     powerFactor:fuelPowerFactor(fuelLevel),
-    steer:(input.left?1:0)-(input.right?1:0)
+    steer:effSteer
   },dt,driveParams,colliderIndex||colliders);
   /* Garde-fou : une position non finie (NaN) rendrait la caméra NaN et
      l'écran bleu uni. On respawn proprement plutôt que de rester bloqué. */
@@ -6950,6 +7211,7 @@ function updateGame(dt){
   }
   if(phys.hit&&!prevHit&&prevSpeedAbs>2.5){
     thud(0.14+prevSpeedAbs*0.016);
+    padVibrate(90,Math.min(0.7,0.2+prevSpeedAbs*0.02),0.35);
   }
   /* Calage (embrayage réaliste) : le moteur s'arrête, R pour repartir */
   if(phys.stalled&&engineOn){
@@ -6959,6 +7221,7 @@ function updateGame(dt){
     noiseBurst({dur:0.4,f0:420,f1:60,type:'lowpass',q:0.7,gain:0.14,brown:true});
     thump({f0:82,f1:34,dur:0.34,gain:0.15});
     updateEngineHud();
+    padVibrate(140,0.45,0.25);
     showPrompt('🔴 Moteur calé — R pour redémarrer (point mort ou embrayage appuyé)',5);
   }else if(phys.lugging&&promptTimer<=0){
     showPrompt('⚙️ Le moteur broute : rétrograde (Shift+A) ou appuie sur l’embrayage',1.6);
@@ -6969,9 +7232,12 @@ function updateGame(dt){
   const k=1-Math.exp(-dt*7);
   const pr=bodyPitchRoll(phys.ax||phys.accel,phys.ay,
     st.tirePitch,st.tireRoll);
-  const pitchT=pr.pitch,rollT=pr.roll;
-  susp.pitch+=(pitchT-susp.pitch)*k;
-  susp.roll+=(rollT-susp.roll)*k;
+  /* Terrain suivi immédiatement (roues alignées dans les collines),
+     seule la dynamique plongée/roulis est lissée. */
+  suspDyn.pitch+=(pr.dynPitch-suspDyn.pitch)*k;
+  suspDyn.roll+=(pr.dynRoll-suspDyn.roll)*k;
+  susp.pitch=(st.tirePitch||0)+suspDyn.pitch;
+  susp.roll=(st.tireRoll||0)+suspDyn.roll;
   placeCar(dt,phys);
   sun.position.set(st.x+150,88,st.z+76);
   updateTrafficLights(performance.now()/1000);
@@ -7005,7 +7271,7 @@ function updateGame(dt){
     camLook.x=st.x+cfx*5;camLook.y=carY+1.0;camLook.z=st.z+cfz*5;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
   }else if(camMode===5){ /* libre : orbite souris/tactile autour de la voiture */
-    const ang=st.heading+freeYaw+(input.lookBack?Math.PI:0);
+    const ang=st.heading+freeYaw+(effLookBack?Math.PI:0);
     const afx=Math.cos(ang),afz=-Math.sin(ang);
     const distF=9.5*Math.cos(freePitch);
     camTX=st.x-afx*distF;camTZ=st.z-afz*distF;
@@ -7018,7 +7284,7 @@ function updateGame(dt){
   }else if(camMode===2){ /* capot : même décalage qu'avant, relatif
        à la voiture pour suivre le relief sans changer la vue */
     camTX=st.x+fx*0.55;camTY=carY+currentModel.H*0.78+0.12;camTZ=st.z+fz*0.55;
-    const dir=input.lookBack?-1:1;
+    const dir=effLookBack?-1:1;
     lookTX=st.x+fx*16*dir;lookTY=carY+currentModel.H*0.55;lookTZ=st.z+fz*16*dir;
     camera.position.set(camTX,camTY,camTZ);
     camSmoothY=camTY;
@@ -7027,13 +7293,13 @@ function updateGame(dt){
   }else{
     const distC=(camMode===1?6.6:camMode===3?13.5:9.8)+speedFrac*2.0+(phys.boosting?0.9:0);
     const hC=(camMode===1?2.2:camMode===3?7.5:3.5)+speedFrac*0.35;
-    const side=input.lookBack?1:-1;
+    const side=effLookBack?1:-1;
     camTX=st.x+cfx*distC*side;camTZ=st.z+cfz*distC*side;
     camTY=Math.max(carY+hC,
       cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.7));
-    lookTX=st.x+cfx*4.5*(input.lookBack?-1:1)+st.vx*0.06;
-    lookTY=carY+1.05;lookTZ=st.z+cfz*4.5*(input.lookBack?-1:1)+st.vz*0.06;
-    const blend=1-Math.exp(-dt*(input.lookBack?10:6.2));
+    lookTX=st.x+cfx*4.5*(effLookBack?-1:1)+st.vx*0.06;
+    lookTY=carY+1.05;lookTZ=st.z+cfz*4.5*(effLookBack?-1:1)+st.vz*0.06;
+    const blend=1-Math.exp(-dt*(effLookBack?10:6.2));
     camera.position.x+=(camTX-camera.position.x)*blend;
     /* Hauteur : montée rapide, descente douce, plancher terrain
        garanti à la position réelle (amortie) de la caméra. */
@@ -7074,12 +7340,12 @@ function updateGame(dt){
   const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
   const gb=gearForSpeed(phys.vf,driveParams.vmax,electric,
     soundProfileFor(currentModel.id));
-  const load=!engRunning?0:(input.gas||phys.boosting?1:(input.brake?0.25:0.12));
+  const load=!engRunning?0:(effGas>0.05||phys.boosting?1:(effBrake>0.05?0.25:0.12));
   const coldElapsed=audioState.coldPlan
     ?(performance.now()-audioState.coldStartedAtPerf)/1000:99;
   const normalRpmFrac=!engRunning?0
     :manualMode?phys.rpm
-    :(input.gas||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55));
+    :(effGas>0.05||phys.boosting?gb.rpm:Math.max(0.12,gb.rpm*0.55));
   const rpmShow=starterHoldState
     ?starterHoldPlan((performance.now()-starterHoldState.startedAt)/1000,
         starterHoldState.plan).rpm/8000
@@ -7102,10 +7368,10 @@ function updateGame(dt){
   lastGear=engRunning?gearNow:null;
   const slip=Math.max(phys.slip||0,
     Math.max(0,Math.min(1,(Math.abs(phys.vr)-2.0)/8.5)))
-    +((input.hand&&Math.abs(phys.vf)>7)?0.30:0);
+    +((effHand&&Math.abs(phys.vf)>7)?0.30:0);
   updateFuel(dt,phys,rpmShow);
   updateAudio(audioRpm,load,phys.boosting,electric,Math.min(1,speedFrac),
-    {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
+    {slip:Math.min(1,slip),braking:effBrake>0.05&&phys.vf>2,
      engineOn:engRunning});
   const gearShown=engRunning?gearNow:'';dashState.gear=gearShown;
   dashState.manual=manualMode;dashState.gearbox=gearboxMode;
@@ -7113,7 +7379,7 @@ function updateGame(dt){
     (phys.realisticClutch&&phys.engageFactor>0.05&&phys.engageFactor<0.95);
   if(gearShown!==shownGear){shownGear=gearShown;gearVal.textContent=gearShown;}
   dashState.rpm=rpmShow;dashState.boost=st.boost;
-  dashState.boosting=phys.boosting;dashState.hand=!!input.hand;
+  dashState.boosting=phys.boosting;dashState.hand=!!effHand;
   /* Vie de la ville : eau animée, nuages qui dérivent, oiseaux */
   const tNow=performance.now()/1000;
   if(waterMat&&waterMat.map){waterMat.map.offset.x=tNow*0.006;waterMat.map.offset.y=Math.sin(tNow*0.11)*0.01;}
@@ -7129,20 +7395,30 @@ function updateGame(dt){
   }
   /* Fumée + traces quand les pneus décrochent, feux stop au freinage */
   const drift=Math.abs(phys.vr)>3.8&&Math.abs(phys.vf)>6;
-  const burnout=engRunning&&((phys.longSlip>0.22&&input.gas)||(phys.boosting&&Math.abs(phys.vf)<16&&input.gas));
+  const burnout=engRunning&&((phys.longSlip>0.22&&effGas>0.05)||(phys.boosting&&Math.abs(phys.vf)<16&&effGas>0.05));
   const onDirt=(phys.surfaces||[]).some(su=>su==='dirt'||su==='field'||su==='grass');
   if(onDirt&&Math.abs(phys.vf)>9&&smokePool.length&&Math.random()<0.55){
     /* poussière légère sur chemin de terre / champ */
     puffSmoke(st.x-fx*1.6,0.4+(st.bodyY||0),st.z-fz*1.6,st.vx,st.vz,0.55);
   }
-  if((drift||burnout||(input.hand&&Math.abs(phys.vf)>7))&&smokePool.length){
+  /* Fumée pneus légère et plafonnée : freinage très fort/blocage,
+     patinage fort, frein à main, drift franc. Débit limité par
+     accumulateur, opacité faible, dissipation rapide : visible
+     sans jamais boucher la vue. Rien en conduite normale. */
+  const smokePlan=lightTireSmokePlan({vf:phys.vf,vr:phys.vr,
+    brake:effBrake,gas:effGas,hand:effHand,longSlip:phys.longSlip});
+  smokeEmitAcc=Math.min(2,smokeEmitAcc+smokePlan.rate*dt);
+  if((smokePlan.rate>0||drift||burnout)&&smokePool.length){
     const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
+    const longOff=smokePlan.front?currentModel.L*0.32:-currentModel.L*0.32;
     const wheelPos=[-1,1].map(sd=>[
-      st.x-fx*currentModel.L*0.32+rx*sd*currentModel.W*0.42,
-      st.z-fz*currentModel.L*0.32+rz*sd*currentModel.W*0.42]);
+      st.x+fx*longOff+rx*sd*currentModel.W*0.42,
+      st.z+fz*longOff+rz*sd*currentModel.W*0.42]);
     wheelPos.forEach((wp,i)=>{
-      if(Math.random()<0.16)puffSmoke(wp[0],0.35+(st.bodyY||0),wp[1],st.vx,st.vz,drift?1:0.8);
-      if(lastSkid&&lastSkid[i]){
+      if(smokeEmitAcc>=1){smokeEmitAcc-=1;
+        puffSmoke(wp[0],0.30+(st.bodyY||0),wp[1],st.vx,st.vz,
+          smokePlan.strength||0.55);}
+      if(!smokePlan.front&&lastSkid&&lastSkid[i]){
         const dd=Math.hypot(wp[0]-lastSkid[i][0],wp[1]-lastSkid[i][1]);
         if(dd>0.55&&dd<4)laySkid((wp[0]+lastSkid[i][0])/2,
           (wp[1]+lastSkid[i][1])/2,st.heading,dd+0.3);
@@ -7151,7 +7427,7 @@ function updateGame(dt){
     lastSkid=wheelPos;
   }else lastSkid=null;
   updateSmoke(dt);
-  applyBrakeLights(!!input.brake,dt); /* stop allumé dès la pédale, même à l'arrêt */
+  applyBrakeLights(effBrake>0.05,dt); /* stop allumé dès la pédale, même à l'arrêt */
   updateMirrors(dt); /* rétros rabattables + flash verrouillage */
   minimapTimer+=dt;
   if(minimapTimer>=1/15){const mdt=minimapTimer;minimapTimer=0;drawMinimap(mdt);} /* minimap 15 i/s : assez fluide, moins de CPU */
@@ -7421,6 +7697,7 @@ function loop(now){
   const rawDt=(now-last)/1000;
   const dt=Math.min(rawDt,0.05);last=now;
   adaptQuality(Math.min(rawDt,0.25));
+  pollGamepad(dt);
   if(gameMode){
     if(paused||!settingsEl.hidden){renderFrame();return;}
     updateGame(dt);renderFrame();return;

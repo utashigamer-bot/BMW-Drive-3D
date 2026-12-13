@@ -149,6 +149,30 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   un pivot à sa base (vérifié sur les 11 modèles : géométrie
   déployée identique, aucun triangle perdu). Au spawn moteur
   allumé et à la sortie du mode Conduire, rétros déployés.
+  **Pneus réalistes + manette (version 2026.12.13-5)** : chaque roue
+  tourne à la vitesse réelle de son pneu (vitesse au sol au point de
+  contact, lacet et braquage compris, divisée par son rayon) —
+  patinage arrière au démarrage/turbo, quasi-blocage au frein à main,
+  début de blocage contenu par l'ABS au freinage très fort, sens
+  correct en marche arrière, roues avant en géométrie d'Ackermann
+  (l'intérieure braque plus que l'extérieure). Dans les collines de
+  la campagne, la caisse suit le relief de près et le débattement de
+  chaque roue est résolu exactement : les pneus restent posés sur
+  leur sol et alignés avec la voiture, ils ne se lèvent plus.
+  **Petite fumée de pneus** discrète et plafonnée (opacité faible,
+  dissipation rapide, nombre de particules limité) uniquement au
+  freinage très fort, au patinage fort, au frein à main et en drift
+  franc — rien en conduite normale, jamais de mur de fumée.
+  **Manette** (Gamepad API, en plus du clavier et du tactile qui ne
+  changent pas) : stick gauche direction analogique, **RT** gaz,
+  **LT** frein, **A** turbo/embrayage, **B** frein à main, **X/Y**
+  ou **LB/RB** rapports −/+, **LB+RB** cycle boîte
+  auto/manuel/semi-auto, **Start** pause, **Back** respawn, **R3**
+  caméra, **L3** regarder derrière, **croix haut** moteur (maintenir
+  = démarreur), **croix bas** klaxon, croix gauche/droite direction.
+  Dans le visualiseur : A/Start conduit, stick orbite, RT/LT zoom.
+  Message à la connexion, vibrations légères (choc, calage) si la
+  manette les supporte.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -317,8 +341,8 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-4`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261213-2`
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-5`) :
+  si tu ne la vois pas, recharge la page ou ajoute `?v=20261213-5`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter si tu veux
