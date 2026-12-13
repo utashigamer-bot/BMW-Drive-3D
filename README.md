@@ -202,7 +202,7 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   / annuler les missions. Un client attend en ville ou en campagne
   (marqueur jaune sur la minimap, flèche + distance en haut de
   l'écran) : arrête-toi à côté, il monte, dépose-le au marqueur
-  vert avant la fin du chrono. Récompense selon distance, rapidité
+  vert avant la fin du chrono. Récompense selon distance et rapidité,
   argent total sauvegardé,
   missions enchaînées. **Signalisation** : 128 panneaux **STOP**
   aux intersections sans feux et panneaux de **limitation**
@@ -226,6 +226,38 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   invisibles) ; géométrie refaite, tuiles en rangées régulières,
   sous-face de débord et planches de rive propres. Immeubles non
   touchés.
+  **Argent, maisons, GPS, frein à main, échappement (version
+  2026.12.13-9)** : **porte-monnaie** sauvegardé affiché sous la
+  minimap (900 € de départ la première fois). Gains : petit gain
+  en **roulant** (14 €/km), missions **taxi** (G), **livraisons
+  de colis** fermes ↔ ville (J, mieux payées), **défis** drift /
+  200 km/h / lieux découverts. Dépenses : **plein payant** à la
+  pompe au prix affiché de la station (plein partiel si pas assez
+  d'argent, jamais bloqué définitivement) et **achat de maisons**.
+  Certaines maisons résidentielles ont un panneau **À VENDRE**
+  avec le prix (environ 1 700 à 7 100 €) : arrêté devant, touche
+  **E** ou bouton 🏠 Maison pour acheter (sauvegardé). Maison à
+  toi : marqueur 🏠 sur la minimap et au-dessus du toit, **garage
+  sectionnel qui s'ouvre tout seul** quand tu te mets devant
+  (voiture rentrable dedans, il se referme quand tu t'éloignes),
+  et **E devant la porte d'entrée** pour visiter l'**intérieur
+  détaillé à pied** (salon, cuisine, chambre, salle de bain,
+  bureau, meubles et lumières ; ZQSD marcher, souris regarder,
+  E/Échap ressortir ; intérieur chargé seulement pour une maison
+  achetée proche). **GPS de mission** : itinéraire tracé en
+  couleur sur la minimap suivant les routes et chemins, prochaine
+  direction + distance en haut de l'écran, recalcul si détour,
+  pour le client/colis puis la destination. **Frein à main
+  réaliste** : maintenu à l'arrêt avec gaz à fond, la voiture
+  n'avance pas (arrière bloqué, moteur qui force, calage possible
+  en manuel réaliste sans gaz) ; en roulant il reste l'outil du
+  drift. **Échappement visible** : petite fumée aux vraies
+  sorties du modèle (plus visible à froid et en forte
+  accélération, discrète au ralenti chaud), flammes brèves
+  bleu/orange au relâcher/rétrogradage à haut régime sur les
+  thermiques sport, rien sur les électriques. **Toits finis** :
+  pignons en mur (plus de tuiles sur le triangle), faîtière
+  arrondie, bandeaux de rive sous les égouts.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -296,6 +328,8 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Plein écran | `F` | — |
 | Respawn | `T` ou bouton ↺ | — (pas de bouton respawn sur petit écran) |
 | **Missions taxi** 🚕 | `G` ou bouton 🚕 Taxi | bouton 🚕 Taxi |
+| **Livraisons colis** 📦 | `J` ou bouton 📦 Livraison | bouton 📦 Livraison |
+| **Acheter / rentrer maison** 🏠 | `E` arrêté devant, ou bouton 🏠 Maison | bouton 🏠 Maison |
 | **Menu Info** ℹ️ | `I` ou bouton ℹ️ Info | bouton ℹ️ Info |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
