@@ -6,8 +6,8 @@
 <title>BMW Drive 3D — Visualiseur de modèles M</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0e14;color:#eef2f8}
-  #scene{position:fixed;inset:0;touch-action:none;cursor:grab}
+  html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0e14;color:#eef2f8}
+  #scene{position:fixed;left:0;top:0;width:100dvw;height:100dvh;display:block;touch-action:none;cursor:grab}
   #scene:active{cursor:grabbing}
   header{position:fixed;top:0;left:0;right:0;padding:14px 18px 8px;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,14,.72),transparent);z-index:5}
   header h1{margin:0;font-size:clamp(22px,4.5vw,34px);letter-spacing:.5px;font-weight:800}
@@ -61,10 +61,10 @@
     #spec{bottom:calc(var(--panelH,304px) + 12px)}
     body.panel-hidden #spec{bottom:64px}
   }
-  #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
+  #hud{position:fixed;left:var(--app-x,0px);top:var(--app-y,0px);width:var(--app-w,100dvw);height:var(--app-h,100dvh);z-index:10;pointer-events:none;display:none;overflow:hidden}
   body.game #hud{display:block}
   #hud .top{pointer-events:none;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 14px 164px;background:linear-gradient(180deg,rgba(5,10,18,.45),transparent)}
-  #minimap{pointer-events:none;position:absolute;top:14px;left:16px;width:132px;height:132px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 4px 18px rgba(0,0,0,.45);background:#20262e}
+  #minimap{pointer-events:none;position:absolute;z-index:13;display:block;top:14px;left:16px;width:132px;height:132px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);box-shadow:0 4px 18px rgba(0,0,0,.45);background:#20262e}
   #vignette{position:absolute;inset:0;pointer-events:none;opacity:.10;background:radial-gradient(ellipse at center,transparent 72%,rgba(4,8,16,.18) 100%);transition:opacity .25s}
   #gearRow{font-size:15px;font-weight:800;color:#dbe7f5}
   #gearRow b{font-size:22px;color:#fff}
@@ -263,6 +263,28 @@
   #fadeBlack.on{opacity:1;pointer-events:auto}
   body.on-foot #speedo,body.on-foot #speedLimit{display:none}
   #btnFoot.active{background:rgba(28,105,212,.9);border-color:#7db6ff}
+  /* Portrait téléphone (2026.12.13-18) : scène plein écran réel,
+     minimap toujours visible, boutons sans chevauchement. */
+  @media(orientation:portrait) and (max-width:760px){
+    #minimap{width:96px;height:96px;top:calc(10px + env(safe-area-inset-top));left:10px}
+    #wallet{left:10px;top:calc(114px + env(safe-area-inset-top));font-size:13px;padding:5px 10px}
+    #hud .top{padding:calc(10px + env(safe-area-inset-top)) 8px 8px 114px;gap:5px}
+    #hudModel{font-size:12.5px;max-width:25vw}
+    #hud .btns{max-width:calc(100vw - 148px);gap:4px}
+    #hud .btn{padding:5px 7px;font-size:10.5px}
+    #missionHud{top:calc(154px + env(safe-area-inset-top));max-width:94vw;padding:7px 9px}
+    #missionText{font-size:11.5px}
+    #speedo{width:188px;height:106px;right:8px;bottom:calc(116px + env(safe-area-inset-bottom))}
+    #speedLimit{right:8px;bottom:calc(228px + env(safe-area-inset-bottom));width:42px;height:42px}
+    #gamePrompt{bottom:calc(246px + env(safe-area-inset-bottom));font-size:12px;max-width:94vw}
+    #touch{padding:0 6px calc(10px + env(safe-area-inset-bottom))}
+    #touch .side{gap:6px}
+    #touch .side.wrap{max-width:48vw}
+    .tbtn{width:50px;height:50px;font-size:20px}
+    .tbtn.pedal{width:56px;height:76px}
+    .tbtn.small{width:44px;height:44px;font-size:9px}
+    .tbtn.gear{width:48px;height:48px;font-size:9px}
+  }
 </style>
 </head>
 <body>
@@ -292,7 +314,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-17</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-18</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -409,7 +431,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-17. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-18. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -426,7 +448,7 @@
       <button class="btn" data-time="nuit">🌙 Nuit</button>
       <button class="btn" data-time="auto">🔄 Auto (cycle)</button>
     </div>
-    <p class="note">La nuit : phares qui éclairent la route, lampadaires et fenêtres allumés, ciel étoilé. Auto fait défiler jour et nuit tout seul.</p>
+    <p class="note">La nuit : phares qui éclairent la route, lampadaires et fenêtres allumés, ciel étoilé. Auto fait défiler jour et nuit lentement (cycle complet d’environ 24 minutes). Jour ou Nuit forcé est appliqué tout de suite.</p>
     <h3>Météo</h3>
     <div class="choiceGrid" id="weatherModeChoices">
       <button class="btn" data-weathermode="auto">🔄 Auto</button>
@@ -439,7 +461,7 @@
       <button class="btn" data-weather="brouillard">🌫️ Brouillard</button>
       <button class="btn" data-weather="neige">❄️ Neige</button>
     </div>
-    <p class="note">Auto : la météo change toute seule de temps en temps. Manuel : choisis-la ci-dessus. Pluie et neige réduisent l'adhérence, le brouillard réduit la visibilité.</p>
+    <p class="note">Auto : la météo change doucement, toutes les 4 à 7 minutes, surtout soleil et nuages. Manuel : choisis-la ci-dessus, elle est appliquée tout de suite. Pluie et neige réduisent l'adhérence, le brouillard réduit la visibilité.</p>
     <h3>Conduite</h3>
     <div class="choiceGrid" id="clutchChoices">
       <button class="btn" data-realclutch="non">Embrayage réaliste : Non</button>
@@ -470,7 +492,7 @@
     <p>Ton argent est affiché sous la minimap et sauvegardé (mode développeur provisoire : 1 000 000 € pour tester l'achat des maisons). Tu gagnes de l'argent en <b>roulant</b> (petit gain par distance), en <b>missions taxi</b> (G), en <b>livraisons de colis</b> fermes ↔ ville (J) et avec des <b>défis</b> (drift, vitesse, lieux découverts). Tu dépenses à la <b>pompe</b> : le plein est payant au prix affiché de la station (plein partiel si tu n'as pas assez, jamais bloqué : roule ou fais une mission pour regagner de l'argent).</p>
     <p>Certaines maisons ont un panneau <b>À VENDRE</b> avec le prix. Arrête-toi devant et appuie sur <b>Entrée</b> (ou bouton 🏠 Maison) pour acheter, en voiture ou à pied. Une fois à toi : marqueur 🏠 sur la minimap, <b>garage qui s'ouvre tout seul</b> quand tu te mets devant.</p>
     <h3>🚶 Personnage à pied</h3>
-    <p><b>F</b> (ou bouton 🚶 Sortir) : sortir de la voiture à l'arrêt, et rentrer dedans quand tu es à côté. Tu incarnes un homme en <b>costume cravate et lunettes de soleil</b> : <b>ZQSD / flèches</b> marcher, <b>Shift</b> courir, <b>souris ou doigt</b> pour tourner la caméra. Rentre en voiture dans le <b>garage de ta maison</b> doucement : petite cinématique, la voiture se gare, la porte se referme et tu descends à pied dans le garage. <b>Entrée</b> devant la porte de la maison (ou depuis le garage) : intérieur séparé façon GTA avec salon, cuisine, chambre, salle de bain, bureau et garage, à visiter à pied avec ton personnage. <b>Entrée ou Échap</b> pour ressortir, ta voiture t'attend où tu l'as garée.</p>
+    <p><b>F</b> (ou bouton 🚶 Sortir) : sortir de la voiture à l'arrêt, et rentrer dedans quand tu es à côté. Tu incarnes un homme en <b>costume cravate et lunettes de soleil</b> : <b>ZQSD / flèches</b> marcher, <b>Shift</b> courir, <b>souris ou doigt</b> pour tourner la caméra. Rentre en voiture dans le <b>garage de ta maison</b> doucement : petite cinématique, la voiture se gare, la porte se referme et tu descends à pied dans le garage. <b>Entrée</b> devant la porte de la maison (ou depuis le garage) : intérieur séparé façon GTA en <b>première personne</b> (souris ou doigt pour regarder, ZQSD pour marcher), avec salon, cuisine, chambre, salle de bain, bureau et garage, meubles à leur place et fenêtres qui donnent sur le jardin et le ciel. Près du lit de la chambre, <b>Entrée</b> pour <b>dormir jusqu’au matin</b>. Ailleurs dans la maison, <b>Entrée ou Échap</b> pour ressortir, ta voiture t'attend où tu l'as garée.</p>
     <h3>⌨️ Clavier</h3>
     <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>H / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>W</b> clignotant gauche · <b>C</b> clignotant droit · <b>X</b> warnings · <b>B</b> regarder derrière · <b>K</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>F</b> sortir/rentrer voiture · <b>P</b> pause · <b>O</b> plein écran · <b>M</b> son · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
     <h3>🎮 Manette</h3>
@@ -490,7 +512,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-17";
+var APP_VERSION="2026.12.13-18";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2008,7 +2030,7 @@ function blendWeatherWeights(weights,current,dt,force){
   const w=weights||{};
   for(const k of keys)if(!Number.isFinite(w[k]))w[k]=0;
   if(force){for(const k of keys)w[k]=k===current?1:0;return w;}
-  const f=dt>0?1-Math.exp(-dt*0.55):0;
+  const f=dt>0?1-Math.exp(-dt*0.16):0; /* fondu doux ~15 s */
   for(const k of keys)w[k]+=((k===current?1:0)-w[k])*f;
   return w;
 }
@@ -2017,6 +2039,44 @@ function blendWeatherWeights(weights,current,dt,force){
 function wrapAroundCamera(v,center,half){
   const size=half*2;
   return center+(((v-center+half)%size)+size)%size-half;
+}
+/* Heure + météo adoucies (2026.12.13-18) : cycle jour/nuit complet
+   d'environ 24 minutes (avant 8), météo auto toutes les 4 à
+   7 minutes surtout soleil/nuages, brouillard et neige rares et
+   jamais deux extrêmes de suite. Fonctions pures testables. */
+const DAY_CYCLE_SECONDS=1440;
+function nightAmountAt(envClock){
+  const t=((envClock%DAY_CYCLE_SECONDS)+DAY_CYCLE_SECONDS)
+    %DAY_CYCLE_SECONDS/DAY_CYCLE_SECONDS;
+  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  if(t<0.55)return 0;                 /* jour */
+  if(t<0.65)return sm((t-0.55)/0.10); /* crépuscule */
+  if(t<0.92)return 1;                 /* nuit */
+  return 1-sm((t-0.92)/0.08);         /* aube */
+}
+/* Dormir : avancer l'horloge jusqu'au matin (6 % du cycle, plein
+   jour), toujours vers l'avant, au moins ~1 minute de cycle. */
+function sleepAdvanceClock(envClock){
+  const cycle=DAY_CYCLE_SECONDS,morning=cycle*0.06;
+  const t=((envClock%cycle)+cycle)%cycle;
+  let delta=morning-t;
+  if(delta<cycle*0.04)delta+=cycle;
+  return envClock+delta;
+}
+function pickAutoWeatherName(current,rand){
+  const r=rand||Math.random;
+  const extreme=w=>w==='brouillard'||w==='neige';
+  const pool=['soleil','soleil','soleil','soleil','soleil',
+    'soleil','soleil','nuageux','nuageux','nuageux','nuageux',
+    'nuageux','nuageux','pluie'];
+  if(!extreme(current))pool.push('brouillard','neige');
+  let w=current,guard=0;
+  while(w===current&&guard++<24)
+    w=pool[Math.floor(r()*pool.length)];
+  return w===current?'soleil':w;
+}
+function autoWeatherDelay(rand){
+  return 240+(rand||Math.random)()*180; /* 4 à 7 minutes */
 }
 /* Physique des pneus (2026.12.12-8) : contact au sol PAR ROUE.
    Chaque pneu échantillonne la hauteur réelle du sol sous lui
@@ -2583,19 +2643,53 @@ const INTERIOR_WALK_RECTS=[
   {u0:-0.95,u1:0.55,v0:-4.35,v1:-1.65},  /* salle de bain */
   {u0:-1.15,u1:-0.45,v0:-1.65,v1:-1.05}, /* porte salle de bain */
   {u0:0.95,u1:5.35,v0:-4.35,v1:-1.75},   /* bureau derrière garage */
-  {u0:0.35,u1:1.35,v0:-2.6,v1:-0.55},    /* couloir salon/bureau/garage */
+  {u0:0.55,u1:1.35,v0:-2.6,v1:-0.55},    /* couloir salon/bureau/garage */
   {u0:0.95,u1:3.85,v0:-1.35,v1:4.35}     /* garage (personnage à pied) */
 ];
+/* Meubles solides (2026.12.13-18) : empreintes au sol alignées
+   sur la disposition dessinée dans buildHouseInterior. On ne
+   traverse plus le canapé, le lit, la table ou la baignoire. */
+const INTERIOR_OBSTACLES=[
+  {u0:-5.35,u1:-4.35,v0:0.20,v1:2.90},   /* canapé salon */
+  {u0:-4.05,u1:-3.45,v0:0.95,v1:2.15},   /* table basse */
+  {u0:-2.80,u1:-2.30,v0:0.45,v1:2.65},   /* meuble TV */
+  {u0:-5.35,u1:-4.05,v0:-1.05,v1:-0.60}, /* bibliothèque salon */
+  {u0:-5.20,u1:-4.80,v0:3.35,v1:3.75},   /* lampadaire */
+  {u0:-0.55,u1:0.55,v0:3.70,v1:4.35},    /* plan de travail cuisine */
+  {u0:-0.10,u1:0.55,v0:2.20,v1:3.70},    /* retour cuisine / plaque */
+  {u0:-0.22,u1:0.52,v0:1.38,v1:2.12},    /* frigo */
+  {u0:-1.65,u1:0.15,v0:2.05,v1:3.45},    /* table + chaises */
+  {u0:-4.80,u1:-3.00,v0:-4.35,v1:-2.05}, /* lit */
+  {u0:-5.35,u1:-4.85,v0:-4.35,v1:-3.75}, /* table de nuit gauche */
+  {u0:-2.95,u1:-2.45,v0:-4.35,v1:-3.75}, /* table de nuit droite */
+  {u0:-5.35,u1:-4.95,v0:-2.75,v1:-1.65}, /* armoire */
+  {u0:-1.80,u1:-1.25,v0:-3.90,v1:-2.70}, /* commode chambre */
+  {u0:-0.95,u1:0.55,v0:-4.35,v1:-3.60},  /* baignoire */
+  {u0:0.00,u1:0.55,v0:-2.35,v1:-1.65},   /* vasque */
+  {u0:-0.95,u1:-0.40,v0:-3.55,v1:-2.90}, /* WC près baignoire */
+  {u0:2.00,u1:4.00,v0:-4.35,v1:-3.55},   /* bureau */
+  {u0:2.65,u1:3.35,v0:-3.50,v1:-2.90},   /* chaise bureau */
+  {u0:4.80,u1:5.35,v0:-4.10,v1:-2.30},   /* bibliothèque bureau */
+  {u0:1.15,u1:1.95,v0:-4.25,v1:-3.45},   /* fauteuil bureau */
+  {u0:0.95,u1:3.85,v0:-1.35,v1:-0.90}    /* étagères garage */
+];
 function interiorWalkable(u,v,r){
-  r=r||0; /* rectangles déjà rentrés de ~0,3 m des murs */
-  return INTERIOR_WALK_RECTS.some(rc=>
-    u>rc.u0+r&&u<rc.u1-r&&v>rc.v0+r&&v<rc.v1-r);
+  r=r===undefined?0.12:r;
+  if(!INTERIOR_WALK_RECTS.some(rc=>
+    u>rc.u0&&u<rc.u1&&v>rc.v0&&v<rc.v1))return false;
+  return !INTERIOR_OBSTACLES.some(rc=>
+    u>rc.u0-r&&u<rc.u1+r&&v>rc.v0-r&&v<rc.v1+r);
 }
 function interiorWalkStep(pos,du,dv){
   let u=pos.u,v=pos.v;
   if(interiorWalkable(u+du,v))u+=du;
   if(interiorWalkable(u,v+dv))v+=dv;
   return{u,v};
+}
+/* Près du lit (côté libre ou pied du lit) : Entrée = dormir. */
+function nearInteriorBed(u,v){
+  return (u>-3.05&&u<-2.10&&v>-4.10&&v<-1.75)||
+    (u>-4.70&&u<-3.10&&v>-2.05&&v<-1.50);
 }
 /* Garage : s'ouvre quand la voiture de l'acheteur est devant,
    dans l'allée, face à la porte ou déjà dedans. */
@@ -2647,8 +2741,8 @@ function walkPose(phase,amp,run){
     kneeR:-(0.06*a+kneeBend(phase+Math.PI)*kneeAmp),
     ankleL:ankleFlex(phase)-swing*0.18*a,
     ankleR:ankleFlex(phase+Math.PI)-swing2*0.18*a,
-    shoulderL:swing2*(run?0.78:0.52)*a,
-    shoulderR:swing*(run?0.78:0.52)*a,
+    shoulderL:swing2*(run?0.85:0.64)*a,
+    shoulderR:swing*(run?0.85:0.64)*a,
     elbowL:-(run?1.15:0.38)*a-0.10-Math.max(0,swing2)*0.30*a,
     elbowR:-(run?1.15:0.38)*a-0.10-Math.max(0,swing)*0.30*a,
     armOut:(run?0.10:0.04)*a,
@@ -2669,6 +2763,19 @@ function walkPose(phase,amp,run){
    transitions discrètes, caméra dépendante du framerate. */
 const LOCO_WALK_NATURAL=1.26,LOCO_RUN_NATURAL=2.44;
 const LOCO_WALK_MAX=1.60,LOCO_RUN_MAX=3.55;
+/* Distance au sol par cycle complet du clip (mesurée sur le GLB :
+   marche 1,68 m en 1,333 s, course 1,93 m en 0,792 s). La phase
+   avance avec la distance réelle : pieds posés, aucun patinage,
+   et marche/course restent en phase pendant le fondu (avant, les
+   clips tournaient chacun de leur côté et s'annulaient : jambes
+   droites, bras immobiles). */
+const LOCO_WALK_STRIDE=1.68,LOCO_RUN_STRIDE=1.93;
+function locoPhaseAdvance(phase,speed,dt,runWeight){
+  const stride=LOCO_WALK_STRIDE+
+    (LOCO_RUN_STRIDE-LOCO_WALK_STRIDE)*Math.max(0,Math.min(1,runWeight||0));
+  const p=(phase||0)+Math.max(0,speed||0)*Math.max(0,dt||0)/stride;
+  return p-Math.floor(p);
+}
 function locoSmooth(a,b,x){
   const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
   return t*t*(3-2*t);
@@ -2696,7 +2803,7 @@ function locoApproach(vx,vz,tx,tz,dt){
   const d=Math.hypot(dx,dz);
   if(d<1e-6)return{vx:tx,vz:tz};
   const speeding=Math.hypot(tx,tz)>Math.hypot(vx,vz);
-  const maxDelta=(speeding?6.5:9.5)*Math.max(0,dt||0);
+  const maxDelta=(speeding?6.5:6.0)*Math.max(0,dt||0);
   if(d<=maxDelta)return{vx:tx,vz:tz};
   return{vx:vx+dx/d*maxDelta,vz:vz+dz/d*maxDelta};
 }
@@ -3561,6 +3668,25 @@ function gpsNextTurn(route,pos){
   const pts=route.points;
   const prog=gpsProgress(route,pos);
   const bestI=prog.seg,bestD=prog.offRoute;
+  /* Distance totale RESTANTE le long de l'itinéraire (pas à vol
+     d'oiseau) : la distance de manœuvre ne peut plus dépasser la
+     distance totale affichée (bug GPS 2026.12.13-18). */
+  const total=Math.max(0,prog.remainLength||0);
+  /* Route qui part derrière la voiture : on le dit franchement
+     (demi-tour) au lieu d'un « tout droit » contradictoire avec
+     la flèche. Cap du jeu : avant = (cos h, -sin h). */
+  if(Number.isFinite(pos.heading)){
+    const ahead=prog.remaining.find(pt=>
+      Math.hypot(pt.x-pos.x,pt.z-pos.z)>12);
+    if(ahead){
+      const bearing=Math.atan2(-(ahead.z-pos.z),ahead.x-pos.x);
+      let rel=bearing-pos.heading;
+      rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+      if(Math.abs(rel)>2.45)
+        return{dist:0,total,turn:rel,arrow:'↩',
+          label:'fais demi-tour',waypoint:ahead,offRoute:bestD};
+    }
+  }
   let acc=0;
   for(let i=bestI;i<pts.length-1;i++){
     const a=pts[i],b=pts[i+1];
@@ -3574,7 +3700,7 @@ function gpsNextTurn(route,pos){
       turn=Math.atan2(Math.sin(turn),Math.cos(turn));
       const distToTurn=acc+fromPos;
       if(Math.abs(turn)>0.55&&distToTurn>14){
-        return{dist:distToTurn,turn,
+        return{dist:Math.min(distToTurn,total),total,turn,
           arrow:Math.abs(turn)>2.6?'↩':turn>0?'↰':'↱',
           label:Math.abs(turn)>2.6?'demi-tour':turn>0?'à gauche':'à droite',
           waypoint:b,offRoute:bestD};
@@ -3583,8 +3709,22 @@ function gpsNextTurn(route,pos){
     acc+=fromPos;
   }
   const last=pts[pts.length-1];
-  return{dist:Math.hypot(last.x-pos.x,last.z-pos.z),turn:0,
+  return{dist:total,total,turn:0,
     arrow:'⬆',label:'tout droit',waypoint:last,offRoute:bestD};
+}
+/* Texte de guidage cohérent : « fais demi-tour » sans distance,
+   sinon direction + distance le long de la route. */
+function gpsGuidanceText(turn){
+  if(!turn)return'';
+  if(turn.label==='fais demi-tour')
+    return' · 🧭 '+turn.arrow+' fais demi-tour';
+  const d=turn.dist>=1000?(turn.dist/1000).toFixed(1)+' km'
+    :Math.round(turn.dist)+' m';
+  return' · 🧭 '+turn.arrow+' '+turn.label+' dans '+d;
+}
+function gpsTotalText(turn,fallbackDist){
+  const d=turn&&Number.isFinite(turn.total)?turn.total:fallbackDist;
+  return d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m';
 }
 const CITY_ROADS=[
   {p:-440,w:20,kind:'ring'},{p:-330,w:22,kind:'avenue'},
@@ -3739,22 +3879,32 @@ function planCity(seed){
         /* clôture du jardin : rectangle 26 x 27, portail ouvert devant */
         const pw=horiz?26:27,pd=horiz?27:26;
         const pcx=hx-dir[0]*0.5,pcz=hz-dir[1]*0.5;
-        const fx0=pcx-pw/2,fx1=pcx+pw/2,fz0=pcz-pd/2,fz1=pcz+pd/2,
-          gap=hh.forSale?3.4:2.2; /* portail large si allée garage */
-        /* côtés latéraux + fond : pleins */
+        const fx0=pcx-pw/2,fx1=pcx+pw/2,fz0=pcz-pd/2,fz1=pcz+pd/2;
+        /* Ouverture centrée sur l'allée (2026.12.13-18) : avant,
+           elle était centrée sur la maison alors que l'allée du
+           garage est décalée à u=2,4, et un pilier blanc se
+           retrouvait au milieu du passage de la voiture. */
+        const gapHalf=hh.forSale?2.6:2.2;
+        const gapOff=hh.forSale?2.2:0;
         if(horiz){
           addFence(fx0,pcz,0.28,pd);addFence(fx1,pcz,0.28,pd);
           addFence(pcx,face==='N'?fz1:fz0,pw,0.28);
           const fz=face==='N'?fz0:fz1;
-          const seg=(pw/2-gap);
-          addFence(fx0+seg/2,fz,seg,0.28);addFence(fx1-seg/2,fz,seg,0.28);
+          const g0=hx+gapOff-gapHalf,g1=hx+gapOff+gapHalf;
+          addFence((fx0+g0)/2,fz,g0-fx0,0.28);
+          addFence((g1+fx1)/2,fz,fx1-g1,0.28);
         }else{
           addFence(pcx,fz0,pw,0.28);addFence(pcx,fz1,pw,0.28);
           addFence(face==='W'?fx1:fx0,pcz,0.28,pd);
           const fx=face==='W'?fx0:fx1;
-          const seg=(pd/2-gap);
-          addFence(fx,fz0+seg/2,0.28,seg);addFence(fx,fz1-seg/2,0.28,seg);
+          const g0=hz+gapOff-gapHalf,g1=hz+gapOff+gapHalf;
+          addFence(fx,(fz0+g0)/2,0.28,g0-fz0);
+          addFence(fx,(g1+fz1)/2,0.28,fz1-g1);
         }
+        /* Piliers du portail : solides exactement comme dessinés,
+           hors de l'ouverture (maison à vendre : u=-0,55 et 4,95). */
+        for(const po of(hh.forSale?[-0.55,4.95]:[-2.35,2.35]))
+          addCollider(gateX+lat[0]*po,gateZ+lat[1]*po,0.46,0.46,false);
       };
       for(const ox of[-27,0,27]){
         addHouse(cx+ox,z0+14,'N');
@@ -5268,16 +5418,17 @@ function buildCity(){
           addBox(flowerMats[(houseIdx+fi)%4],
             hx2+lat[0]*(fi-1)*0.5,1.12,hz2+lat[1]*(fi-1)*0.5,0.2,0.18,0.2);
       }
-      /* piliers du portail ouvert + boîte aux lettres */
+      /* piliers du portail ouvert + boîte aux lettres, hors allée */
       const gx=hh.gateX,gz=hh.gateZ;
-      for(const sd of[-1,1]){
-        addBox(trimMat,gx+lat[0]*sd*2.35,0.9,gz+lat[1]*sd*2.35,0.46,1.45,0.46);
+      for(const po of(hh.forSale?[-0.55,4.95]:[-2.35,2.35])){
+        addBox(trimMat,gx+lat[0]*po,0.9,gz+lat[1]*po,0.46,1.45,0.46);
         const cap=new THREE.ConeGeometry(0.42,0.4,4);
         batchAdd(roofMatH(hh.roof),cap,
-          mat4(gx+lat[0]*sd*2.35,1.82,gz+lat[1]*sd*2.35,Math.PI/4));
+          mat4(gx+lat[0]*po,1.82,gz+lat[1]*po,Math.PI/4));
       }
-      addBox(doorMats[0],gx+lat[0]*3.1,0.62,gz+lat[1]*3.1,0.12,1.05,0.12);
-      addBox(shMat,gx+lat[0]*3.1,1.28,gz+lat[1]*3.1,
+      const mailOff=hh.forSale?-1.35:3.1;
+      addBox(doorMats[0],gx+lat[0]*mailOff,0.62,gz+lat[1]*mailOff,0.12,1.05,0.12);
+      addBox(shMat,gx+lat[0]*mailOff,1.28,gz+lat[1]*mailOff,
         horiz?0.62:0.4,0.42,horiz?0.4:0.62);
     }
     for(const dv of (cityPlan.driveways||[]))
@@ -7763,6 +7914,7 @@ function enterDriveNow(){
   viewerY=car.position.y;
   gameMode=true;
   document.body.classList.add('game');
+  resize(); /* portrait/rotation : scène plein écran dès l'entrée */
   studioGroup.visible=false;
   if(reflection)reflection.visible=false;
   cityGroup.visible=true;
@@ -7803,6 +7955,7 @@ function exitDrive(){
   closeBigMap();
   resetMirrorsDeployed(); /* sortie propre : rétros déployés */
   document.body.classList.remove('game');
+  resize();
   hidePrompt();
   document.getElementById('wipers').classList.remove('on');
   if(weatherFx)weatherFx.visible=false;
@@ -8230,12 +8383,8 @@ function updateUserGps(dt){
     let rel=dirAngle-driveState.heading;
     rel=Math.atan2(Math.sin(rel),Math.cos(rel));
     missionArrowEl.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
-    const distTxt=dist>=1000?(dist/1000).toFixed(1)+' km'
-      :Math.round(dist)+' m';
-    const gpsTxt=userGpsTurn?' · 🧭 '+userGpsTurn.arrow+' '+
-      userGpsTurn.label+' dans '+(userGpsTurn.dist>=1000
-        ?(userGpsTurn.dist/1000).toFixed(1)+' km'
-        :Math.round(userGpsTurn.dist)+' m'):'';
+    const distTxt=gpsTotalText(userGpsTurn,dist);
+    const gpsTxt=gpsGuidanceText(userGpsTurn);
     missionTextEl.innerHTML='📍 Point GPS · '+distTxt+
       '<small>Suis le trait violet'+gpsTxt+'</small>';
   }
@@ -8263,7 +8412,11 @@ addEventListener('keydown',e=>{
   if(k===','){if(!e.repeat)toggleBigMap();return;} /* , = carte en grand */
   if(k==='escape'){if(bigMapOpen){closeBigMap();return;}
     if(!settingsEl.hidden){closeSettings();return;}
-    if(insideHouse){exitHouseInterior();return;}exitDrive();return;}
+    if(insideHouse){
+    if(nearInteriorBed(insideHouse.u,insideHouse.v))sleepInHouse();
+    else exitHouseInterior();
+    return;
+  }exitDrive();return;}
   if(!settingsEl.hidden||!infoEl.hidden||bigMapOpen)return;
   /* F = sortir/rentrer de la voiture (2026.12.13-14),
      plein écran déplacé sur O. */
@@ -8478,8 +8631,8 @@ canvas.addEventListener('pointermove',e=>{
   if(!freeDrag||e.pointerId!==freeDrag.id)return;
   if(insideHouse){
     insideHouse.yaw-=(e.clientX-freeDrag.x)*0.0052;
-    insideHouse.pitch=Math.max(0.02,Math.min(1.05,
-      insideHouse.pitch+(e.clientY-freeDrag.y)*0.004));
+    insideHouse.pitch=Math.max(-1.15,Math.min(1.15,
+      insideHouse.pitch-(e.clientY-freeDrag.y)*0.004));
   }else if(playerMode==='foot'&&foot){
     foot.camYaw-=(e.clientX-freeDrag.x)*0.0052;
     foot.camPitch=Math.max(0.05,Math.min(1.10,
@@ -8833,7 +8986,7 @@ function drawDashboard(){
 /* ===== Environnement : nuit, météo, essence (2026.12.12-9) ===== */
 let envNight=0,envClock=0,lastLightNight=-1;
 let currentWeather=SETTINGS.weatherMode==='manuel'?SETTINGS.weather:'soleil';
-let weatherTimer=80,rainAmt=0,snowAmt=0,envGrip=1;
+let weatherTimer=300,rainAmt=0,snowAmt=0,envGrip=1;
 let weatherMix=blendWeatherWeights({},currentWeather,0,true);
 let fuelLevel=100,refueling=false,reserveWarned=false,fullBeepDone=false;
 let weatherFx=null;
@@ -9087,13 +9240,10 @@ function updateMissionHud(dt){
   missionHudTimer-=dt;
   if(missionHudTimer>0)return;
   missionHudTimer=0.12;
-  const distTxt=dist>=1000?(dist/1000).toFixed(1)+' km'
-    :Math.round(dist)+' m';
+  const distTxt=gpsTotalText(gpsTurn,dist);
   const delivery=missionKind==='delivery';
-  const gpsTxt=gpsTurn&&(taxiPhase==='toPickup'||taxiPhase==='toDest')
-    ?' · 🧭 '+gpsTurn.arrow+' '+gpsTurn.label+' dans '+
-      (gpsTurn.dist>=1000?(gpsTurn.dist/1000).toFixed(1)+' km'
-        :Math.round(gpsTurn.dist)+' m'):'';
+  const gpsTxt=(taxiPhase==='toPickup'||taxiPhase==='toDest')
+    ?gpsGuidanceText(gpsTurn):'';
   let title,sub;
   if(taxiPhase==='toPickup'){
     title=delivery?'📦 Récupère le colis · '+distTxt
@@ -9249,18 +9399,12 @@ function smooth01(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
 function nightTarget(){
   if(SETTINGS.timeMode==='jour')return 0;
   if(SETTINGS.timeMode==='nuit')return 1;
-  /* Auto : cycle de 8 minutes, jour puis nuit en douceur */
-  const t=(envClock%480)/480;
-  if(t<0.40)return 0;
-  if(t<0.52)return smooth01((t-0.40)/0.12);
-  if(t<0.88)return 1;
-  return 1-smooth01((t-0.88)/0.12);
+  /* Auto : cycle complet d'environ 24 minutes, en douceur */
+  return nightAmountAt(envClock);
 }
 function pickAutoWeather(){
-  const pool=['soleil','soleil','nuageux','nuageux','pluie','brouillard','neige'];
-  let w=currentWeather;
-  while(w===currentWeather)w=pool[Math.floor(Math.random()*pool.length)];
-  currentWeather=w;weatherTimer=75+Math.random()*55;
+  const w=pickAutoWeatherName(currentWeather,Math.random);
+  currentWeather=w;weatherTimer=autoWeatherDelay(Math.random);
   const labels={soleil:'☀️ Le soleil revient',nuageux:'☁️ Le ciel se couvre',
     pluie:'🌧️ Il commence à pleuvoir',brouillard:'🌫️ Brouillard sur la ville',
     neige:'❄️ Il neige !'};
@@ -9339,7 +9483,7 @@ function applyEnvironment(dt,force){
   dt=dt||0;
   if(gameMode)envClock+=dt;
   const nt=nightTarget();
-  envNight+=(nt-envNight)*(force?1:(dt>0?1-Math.exp(-dt*0.22):0));
+  envNight+=(nt-envNight)*(force?1:(dt>0?1-Math.exp(-dt*0.10):0));
   if(SETTINGS.weatherMode==='manuel')currentWeather=SETTINGS.weather;
   else if(gameMode&&dt>0){weatherTimer-=dt;if(weatherTimer<=0)pickAutoWeather();}
   blendWeatherWeights(weatherMix,currentWeather,dt,force);
@@ -9384,11 +9528,11 @@ function applyEnvironment(dt,force){
       ?QUALITY_TIERS[qualityIdx].fogFar:850;
     const soleilFar=n>0.5?Math.min(baseFar,760):baseFar;
     const fogNear=Math.min(300,baseFar*0.35)*wm.soleil
-      +200*wm.nuageux+70*wm.pluie+18*wm.brouillard+55*wm.neige;
+      +200*wm.nuageux+80*wm.pluie+45*wm.brouillard+70*wm.neige;
     const fogFar=soleilFar*wm.soleil
       +Math.min(baseFar,780)*wm.nuageux
-      +Math.min(baseFar,540)*wm.pluie
-      +230*wm.brouillard+Math.min(baseFar,460)*wm.neige;
+      +Math.min(baseFar,650)*wm.pluie
+      +430*wm.brouillard+Math.min(baseFar,620)*wm.neige;
     if(!scene.fog)scene.fog=new THREE.Fog(mid.getHex(),fogNear,fogFar);
     else{scene.fog.color.copy(mid);scene.fog.near=fogNear;scene.fog.far=fogFar;}
     const farWanted=Math.max(1600,baseFar+500);
@@ -9445,6 +9589,15 @@ function applyEnvironment(dt,force){
     cloudMatRef.emissiveIntensity=0.12*(1-n);
   }
   if(waterMat)waterMat.color.setHex(0x9fd4ee).lerp(_c3.setHex(0x1c3a58),n);
+  /* Extérieur vu par les fenêtres de la maison : même jour/nuit
+     et même grisaille météo que dehors. */
+  if(typeof interiorWindowMats!=='undefined')
+    for(const mt of interiorWindowMats){
+      mt.color.setHex(mt.userData.base||0xffffff)
+        .lerp(_c3.setHex(0x16233c),n*0.88)
+        .lerp(_c3.setHex(0x8b98a4),
+          0.35*(wm.nuageux+wm.pluie+wm.brouillard));
+    }
   document.getElementById('wipers').classList.toggle('on',
     gameMode&&rainAmt>0.4);
   if(Math.abs(envNight-lastLightNight)>0.05){
@@ -9565,8 +9718,8 @@ function buildHouseFx(){
       g.fillText('🏠 Entrée pour acheter',w/2,192);
     });
     const sign=new THREE.Group();
-    const sx=hh.gateX+lat[0]*4.1+dir[0]*1.2;
-    const sz=hh.gateZ+lat[1]*4.1+dir[1]*1.2;
+    const sx=hh.gateX+lat[0]*-3.6+dir[0]*1.2;
+    const sz=hh.gateZ+lat[1]*-3.6+dir[1]*1.2;
     sign.position.set(sx,0,sz);
     sign.rotation.y=Math.atan2(dir[0],dir[1]);
     for(const sd of[-1,1]){
@@ -9603,7 +9756,14 @@ function buildHouseFx(){
 }
 /* Intérieur détaillé, fusionné par matériau (une maison à la fois,
    seulement si achetée et proche). Coordonnées locales : u latéral
-   (garage à +2,4), v vers la façade, y hauteur. */
+   (garage à +2,4), v vers la façade, y hauteur.
+   Refonte 2026.12.13-18 : meubles réorganisés par pièce (salon à
+   gauche face TV, cuisine en L + table, chambre lit au fond,
+   bureau derrière le garage), empreintes solides alignées sur
+   INTERIOR_OBSTACLES, vraies ouvertures de fenêtres avec vitres
+   transparentes et extérieur simplifié (jardin, arbres, ciel)
+   visible seulement en première personne dans la maison. */
+let interiorWindowMats=[];
 function buildHouseInterior(hh){
   const fx=houseFx[hh.id];
   if(!fx||fx.interior)return fx?fx.interior:null;
@@ -9612,8 +9772,6 @@ function buildHouseInterior(hh){
   const group=new THREE.Group();
   group.position.set(hh.x,0.18,hh.z);
   group.rotation.y=Math.atan2(dir[0],dir[1]);
-  /* Textures procédurales légères (canvas 128-256, répétées) :
-     parquet, carrelage, béton garage, tapis. Aucun chargement. */
   const texFloor=canvasTexture(256,256,(g,w,h)=>{
     g.fillStyle='#a9743f';g.fillRect(0,0,w,h);
     for(let r=0;r<8;r++){
@@ -9663,7 +9821,6 @@ function buildHouseInterior(hh){
   const mats={
     floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:0.72}),
     rug:new THREE.MeshStandardMaterial({map:texRug,roughness:0.96}),
-    floorDark:new THREE.MeshStandardMaterial({color:0x7c5228,roughness:0.78}),
     wall:new THREE.MeshStandardMaterial({color:0xf3ead9,roughness:0.94,
       side:THREE.DoubleSide}),
     wallBlue:new THREE.MeshStandardMaterial({color:0xc9d9e8,roughness:0.94,
@@ -9688,8 +9845,9 @@ function buildHouseInterior(hh){
     tile:new THREE.MeshStandardMaterial({map:texTile,roughness:0.45}),
     lamp:new THREE.MeshStandardMaterial({color:0xfff1cf,roughness:0.5,
       emissive:0xffd98a,emissiveIntensity:1.5}),
-    glass:new THREE.MeshStandardMaterial({color:0xbfe0f2,roughness:0.2,
-      emissive:0x9fd0ee,emissiveIntensity:0.55}),
+    glass:new THREE.MeshStandardMaterial({color:0xcfe8f7,roughness:0.12,
+      metalness:0.1,transparent:true,opacity:0.16,depthWrite:false,
+      emissive:0x9fd0ee,emissiveIntensity:0.10,side:THREE.DoubleSide}),
     yellow:new THREE.MeshStandardMaterial({color:0xf2c94c,roughness:0.85})
   };
   const batches=new Map();
@@ -9704,156 +9862,253 @@ function buildHouseInterior(hh){
     batches.get(mat).push(geo);
   };
   /* Sols + plafond + poutres */
-  box(mats.floor,-2.45,0.03,0,6.6,0.06,9.3);
-  box(mats.concrete,3.15,0.03,0,5.2,0.06,9.3);
-  box(mats.tile,-0.2,0.07,-2.45,1.5,0.04,3.8);
-  box(mats.ceil,0,3.08,0,11.4,0.10,9.4);
+  box(mats.floor,-2.45,0.03,0,6.6,0.06,9.4);
+  box(mats.concrete,3.30,0.03,0,4.9,0.06,9.4);
+  box(mats.floor,3.15,0.055,-3.10,4.7,0.05,3.0);   /* bureau parquet */
+  box(mats.tile,-0.20,0.07,-3.0,1.5,0.04,3.3);     /* salle de bain */
+  box(mats.ceil,0,3.08,0,11.5,0.10,9.5);
   for(const bu of[-4,-1.4,1.2,3.8])
     box(mats.wood,bu,2.94,0,0.22,0.20,9.3);
-  /* Murs intérieurs (périmètre + cloisons avec portes) */
-  const wall=(mat,u,v,w,d)=>box(mat,u,1.52,v,w,3.0,d);
-  wall(mats.wall,0,-4.62,11.4,0.14);
-  wall(mats.wall,-5.62,0,0.14,9.4);
-  wall(mats.wall,5.62,0,0.14,9.4);
-  wall(mats.wall,-2.45,4.62,6.6,0.14);
-  box(mats.wall,2.4,2.78,4.62,3.1,0.55,0.14);
-  /* cloison garage / habitation + fond garage */
-  wall(mats.wall,0.85,2.20,0.16,4.9); /* ouverture couloir au fond */
-  wall(mats.wall,2.75,-1.55,2.5,0.16); /* fond garage, porte couloir à gauche */
-  /* cloison arrière : chambre / bain / bureau, portes ouvertes */
-  wall(mats.wallBlue,-4.6,-1.35,2.0,0.14);
-  wall(mats.wallBlue,-1.9,-1.35,1.3,0.14);
-  wall(mats.wallGreen,0.15,-1.35,1.1,0.14);
-  wall(mats.wall,-3.3,-2.9,0.14,3.1);
-  wall(mats.wall,0.85,-2.9,0.14,3.1);
-  /* fenêtres intérieures lumineuses + rideaux */
-  const winIn=(u,v,ry)=>{
-    box(mats.white,u,1.85,v,1.5,1.35,0.08,ry);
-    box(mats.glass,u,1.85,v,1.32,1.17,0.10,ry);
-    box(mats.white,u,1.85,v,0.06,1.17,0.12,ry);
-    box(mats.red,u-0.86,1.85,v,0.20,1.5,0.10,ry);
-    box(mats.red,u+0.86,1.85,v,0.20,1.5,0.10,ry);
+  /* Murs avec vraies ouvertures : on segmente autour des fenêtres
+     et des portes au lieu de coller une fausse vitre lumineuse. */
+  const wallU=(mat,v,u0,u1,openings)=>{
+    const ops=(openings||[]).slice().sort((a,b)=>a.u-b.u);
+    let cur=u0;
+    for(const op of ops){
+      const a=op.u-op.w/2,b=op.u+op.w/2;
+      if(a>cur)box(mat,(cur+a)/2,1.52,v,a-cur,3.04,0.14);
+      if(op.y0>0.02)box(mat,op.u,op.y0/2,v,op.w,op.y0,0.14);
+      if(op.y1<3.02)box(mat,op.u,(op.y1+3.04)/2,v,op.w,3.04-op.y1,0.14);
+      cur=Math.max(cur,b);
+    }
+    if(cur<u1)box(mat,(cur+u1)/2,1.52,v,u1-cur,3.04,0.14);
   };
-  winIn(-3.4,4.52,0);winIn(0,4.52,0);
-  winIn(-5.52,1.8,Math.PI/2);winIn(-3.3,-4.52,0);
-  /* ---- Salon ---- */
-  box(mats.rug,-2.9,0.10,2.5,3.6,0.05,2.7);           /* tapis */
-  box(mats.fabric,-2.9,0.42,1.35,2.7,0.55,1.0);       /* canapé */
-  box(mats.fabric,-2.9,0.85,0.95,2.7,0.75,0.28);
-  box(mats.fabric,-4.35,0.68,1.35,0.32,0.85,1.0);
-  box(mats.fabric,-1.45,0.68,1.35,0.32,0.85,1.0);
-  box(mats.fabric2,-3.55,0.74,1.42,1.15,0.18,0.85);
-  box(mats.fabric2,-2.25,0.74,1.42,1.15,0.18,0.85);
-  box(mats.yellow,-4.0,0.92,1.15,0.45,0.45,0.18);
-  box(mats.wood,-2.9,0.34,2.55,1.5,0.10,0.75);        /* table basse */
-  box(mats.wood,-3.55,0.16,2.30,0.09,0.32,0.09);
-  box(mats.wood,-2.25,0.16,2.80,0.09,0.32,0.09);
-  box(mats.wood,-2.9,0.46,4.18,2.3,0.72,0.42);        /* meuble TV */
-  box(mats.black,-2.9,1.45,4.28,1.95,1.08,0.08);
-  box(mats.screen,-2.9,1.45,4.22,1.82,0.96,0.04);
-  box(mats.wood,-5.25,1.05,3.4,0.55,2.1,1.3);         /* bibliothèque */
+  const wallV=(mat,u,v0,v1,openings)=>{
+    const ops=(openings||[]).slice().sort((a,b)=>a.v-b.v);
+    let cur=v0;
+    for(const op of ops){
+      const a=op.v-op.w/2,b=op.v+op.w/2;
+      if(a>cur)box(mat,u,1.52,(cur+a)/2,0.14,3.04,a-cur);
+      if(op.y0>0.02)box(mat,u,op.y0/2,op.v,0.14,op.y0,op.w);
+      if(op.y1<3.02)box(mat,u,(op.y1+3.04)/2,op.v,0.14,3.04-op.y1,op.w);
+      cur=Math.max(cur,b);
+    }
+    if(cur<v1)box(mat,u,1.52,(cur+v1)/2,0.14,3.04,v1-cur);
+  };
+  /* Façade : porte d'entrée + fenêtre salon + fenêtre cuisine */
+  wallU(mats.wall,4.62,-5.72,0.85,[
+    {u:-4.30,w:1.50,y0:1.15,y1:2.50},
+    {u:-2.60,w:1.10,y0:0,y1:2.15},
+    {u:0.00,w:1.30,y0:1.25,y1:2.45}]);
+  /* Façade garage : ouverture porte + petite fenêtre latérale */
+  wallU(mats.wall,4.62,0.85,5.72,[
+    {u:2.40,w:3.10,y0:0,y1:2.50},
+    {u:4.80,w:1.00,y0:1.50,y1:2.30}]);
+  /* Fond : chambre, salle de bain, bureau */
+  wallU(mats.wall,-4.62,-5.72,5.72,[
+    {u:-3.90,w:1.60,y0:1.15,y1:2.50},
+    {u:-0.20,w:0.90,y0:1.60,y1:2.40},
+    {u:3.00,w:1.60,y0:1.15,y1:2.50}]);
+  wallV(mats.wall,-5.62,-4.72,4.72,[
+    {v:1.55,w:1.70,y0:1.25,y1:2.55}]);            /* salon, au-dessus canapé */
+  wallV(mats.wall,5.62,-4.72,4.72,[
+    {v:-3.20,w:1.30,y0:1.25,y1:2.45},
+    {v:2.60,w:1.00,y0:1.60,y1:2.40}]);
+  /* Cloisons intérieures avec portes alignées sur les passages */
+  wallU(mats.wallBlue,-1.35,-5.62,0.85,[
+    {u:-3.08,w:0.90,y0:0,y1:2.15},
+    {u:-0.80,w:0.80,y0:0,y1:2.15}]);
+  wallV(mats.wall,-1.10,-4.62,-1.35,[]);           /* chambre / bain */
+  wallV(mats.wall,0.85,-4.62,4.62,[
+    {v:-2.20,w:0.90,y0:0,y1:2.15},                 /* porte bureau */
+    {v:-0.80,w:1.10,y0:0,y1:2.20}]);               /* couloir / garage */
+  wallU(mats.wall,-1.55,1.35,5.62,[]);             /* fond garage / bureau */
+  /* Cadres + vitres transparentes + rideaux ouverts */
+  const winU=(u,v,w,y0,y1,curtains)=>{
+    const cy=(y0+y1)/2,hh=y1-y0;
+    box(mats.glass,u,cy,v,w,hh,0.03);
+    box(mats.white,u,y1+0.04,v,w+0.16,0.09,0.18);
+    box(mats.white,u,y0-0.04,v,w+0.22,0.09,0.26);
+    box(mats.white,u-w/2-0.04,cy,v,0.09,hh,0.18);
+    box(mats.white,u+w/2+0.04,cy,v,0.09,hh,0.18);
+    box(mats.white,u,cy,v,0.055,hh,0.10);
+    box(mats.white,u,cy,v,w,0.055,0.10);
+    if(curtains)for(const sd of[-1,1])
+      box(mats.red,u+sd*(w/2+0.17),cy,v+(v>0?-0.14:0.14),
+        0.20,hh+0.25,0.09);
+  };
+  const winV=(u,v,w,y0,y1,curtains)=>{
+    const cy=(y0+y1)/2,hh=y1-y0;
+    box(mats.glass,u,cy,v,0.03,hh,w);
+    box(mats.white,u,y1+0.04,v,0.18,0.09,w+0.16);
+    box(mats.white,u,y0-0.04,v,0.26,0.09,w+0.22);
+    box(mats.white,u,cy,v-w/2-0.04,0.18,hh,0.09);
+    box(mats.white,u,cy,v+w/2+0.04,0.18,hh,0.09);
+    box(mats.white,u,cy,v,0.10,hh,0.055);
+    box(mats.white,u,cy,v,0.10,0.055,w);
+    if(curtains)for(const sd of[-1,1])
+      box(mats.red,u+(u>0?-0.14:0.14),cy,v+sd*(w/2+0.17),
+        0.09,hh+0.25,0.20);
+  };
+  winU(-4.30,4.62,1.50,1.15,2.50,true);
+  winU(0.00,4.62,1.30,1.25,2.45,false);
+  winU(4.80,4.62,1.00,1.50,2.30,false);
+  winU(-3.90,-4.62,1.60,1.15,2.50,true);
+  winU(-0.20,-4.62,0.90,1.60,2.40,false);
+  winU(3.00,-4.62,1.60,1.15,2.50,true);
+  winV(-5.62,1.55,1.70,1.25,2.55,true);
+  winV(5.62,-3.20,1.30,1.25,2.45,false);
+  winV(5.62,2.60,1.00,1.60,2.40,false);
+  /* Porte d'entrée fermée, vitrée en haut */
+  box(mats.wood,-2.60,1.07,4.60,1.04,2.14,0.09);
+  box(mats.glass,-2.60,1.62,4.60,0.62,0.72,0.11);
+  box(mats.white,-2.60,1.62,4.58,0.72,0.82,0.05);
+  box(mats.steel,-2.18,1.02,4.52,0.16,0.05,0.06);
   const bookCols=[mats.red,mats.fabric,mats.green,mats.yellow,mats.wallBlue];
-  for(let sh=0;sh<4;sh++)for(let bk=0;bk<6;bk++)
-    box(bookCols[(sh+bk)%5],-5.22,0.42+sh*0.48,2.95+bk*0.17,
-      0.34,0.36,0.11);
-  box(mats.black,-0.85,0.75,0.75,0.09,1.5,0.09);      /* lampadaire */
-  box(mats.lamp,-0.85,1.62,0.75,0.42,0.36,0.42);
-  box(mats.green,-4.9,0.55,4.0,0.55,0.8,0.55);        /* plante */
-  box(mats.wood,-4.9,0.22,4.0,0.5,0.45,0.5);
-  box(mats.woodLight,-1.2,1.9,-1.24,1.1,0.8,0.06);    /* tableau */
-  box(mats.screen,-1.2,1.9,-1.20,0.95,0.65,0.03);
-  /* ---- Cuisine ---- */
-  box(mats.white,0.15,0.48,3.9,1.05,0.92,1.15);
-  box(mats.woodLight,0.15,0.97,3.9,1.12,0.07,1.22);
-  box(mats.steel,-0.05,1.02,3.65,0.55,0.06,0.5);      /* évier */
-  box(mats.black,0.32,1.02,4.28,0.6,0.05,0.55);       /* plaque */
-  for(const[bu,bv]of[[-0.14,4.14],[0.14,4.14],[-0.14,4.42],[0.14,4.42]])
-    box(mats.black,0.32+bu,1.06,bv,0.19,0.03,0.19);
-  box(mats.white,0.18,2.25,4.25,1.0,0.85,0.55);       /* placards hauts */
-  box(mats.steel,-0.55,1.0,2.55,0.75,2.0,0.75);       /* frigo */
-  box(mats.wood,-1.55,0.76,3.15,1.7,0.09,1.05);       /* table */
-  for(const[cu,cv]of[[-2.15,2.55],[-0.95,2.55],[-2.15,3.75],[-0.95,3.75]]){
-    box(mats.wood,cu,0.46,cv,0.46,0.08,0.46);
-    box(mats.wood,cu,0.85,cv+(cv<3.15?-0.24:0.24),0.46,0.75,0.08);
-    box(mats.wood,cu,0.23,cv,0.09,0.46,0.09);
+  const plant=(u,v,big)=>{
+    box(mats.wood,u,0.24,v,0.46,0.48,0.46);
+    box(mats.green,u,big?0.85:0.68,v,big?0.62:0.48,big?0.85:0.55,
+      big?0.62:0.48);
+  };
+  const chair=(u,v,back)=>{
+    box(mats.wood,u,0.46,v,0.46,0.08,0.46);
+    box(mats.wood,u+back[0]*0.24,0.82,v+back[1]*0.24,
+      back[0]?0.08:0.46,0.72,back[1]?0.08:0.46);
+    for(const a of[-0.17,0.17])for(const b of[-0.17,0.17])
+      box(mats.wood,u+a,0.22,v+b,0.07,0.44,0.07);
+  };
+  /* ---- Salon (gauche) : canapé contre le mur, TV en face ---- */
+  box(mats.rug,-3.80,0.09,1.55,2.95,0.045,3.05);
+  box(mats.fabric,-4.85,0.42,1.55,1.00,0.55,2.70);       /* assise */
+  box(mats.fabric,-5.20,0.82,1.55,0.30,0.95,2.70);       /* dossier */
+  box(mats.fabric,-4.85,0.68,0.32,1.00,0.85,0.28);       /* accoudoirs */
+  box(mats.fabric,-4.85,0.68,2.78,1.00,0.85,0.28);
+  for(const cv of[0.92,1.55,2.18])
+    box(mats.fabric2,-4.78,0.74,cv,0.78,0.18,0.54);      /* coussins */
+  box(mats.yellow,-4.95,0.92,0.72,0.34,0.42,0.42);
+  box(mats.red,-4.95,0.92,2.38,0.34,0.42,0.42);
+  box(mats.wood,-3.75,0.38,1.55,0.65,0.09,1.25);         /* table basse */
+  for(const a of[-0.24,0.24])for(const b of[-0.52,0.52])
+    box(mats.wood,-3.75+a,0.18,1.55+b,0.08,0.36,0.08);
+  box(mats.white,-3.75,0.46,1.35,0.42,0.05,0.55);        /* livre */
+  box(mats.red,-3.73,0.50,1.38,0.36,0.04,0.46);
+  box(mats.wood,-2.55,0.42,1.55,0.45,0.72,2.20);         /* meuble TV */
+  box(mats.black,-2.62,1.38,1.55,0.08,1.05,1.85);
+  box(mats.screen,-2.67,1.38,1.55,0.03,0.94,1.72);
+  box(mats.wood,-4.70,1.02,-0.82,1.30,2.04,0.38);        /* bibliothèque */
+  for(let sh=0;sh<4;sh++){
+    box(mats.woodLight,-4.70,0.32+sh*0.48,-0.60,1.22,0.05,0.06);
+    for(let bk=0;bk<6;bk++)
+      box(bookCols[(sh+bk)%5],-5.18+bk*0.19,0.52+sh*0.48,-0.62,
+        0.13,0.36,0.24);
   }
-  box(mats.lamp,-1.55,2.15,3.15,0.5,0.3,0.5);         /* suspension */
-  /* ---- Chambre ---- */
-  box(mats.rug,-3.4,0.10,-3.1,3.4,0.05,2.9);
-  box(mats.wood,-3.6,0.32,-3.55,2.1,0.42,2.5);        /* lit */
-  box(mats.white,-3.6,0.58,-3.55,1.95,0.24,2.35);
-  box(mats.fabric,-3.6,0.66,-3.05,1.95,0.14,1.55);    /* couette */
-  box(mats.white,-4.15,0.76,-4.35,0.72,0.18,0.5);
-  box(mats.white,-3.05,0.76,-4.35,0.72,0.18,0.5);
-  box(mats.wood,-3.6,0.85,-4.72,2.1,1.15,0.14);
-  for(const sd of[-1,1]){
-    box(mats.wood,-3.6+sd*1.35,0.42,-4.35,0.55,0.62,0.5);
-    box(mats.lamp,-3.6+sd*1.35,0.95,-4.35,0.34,0.4,0.34);
+  box(mats.black,-5.00,0.78,3.55,0.09,1.56,0.09);        /* lampadaire */
+  box(mats.lamp,-5.00,1.68,3.55,0.42,0.36,0.42);
+  plant(-5.05,4.08,true);
+  box(mats.woodLight,-1.55,1.90,-1.24,1.05,0.75,0.06);   /* tableau */
+  box(mats.screen,-1.55,1.90,-1.20,0.90,0.60,0.03);
+  /* ---- Entrée : banc + patères, passage libre ---- */
+  box(mats.woodLight,-1.72,0.46,4.28,0.95,0.10,0.38);
+  box(mats.wood,-1.72,0.22,4.28,0.85,0.38,0.30);
+  for(let i=0;i<3;i++)
+    box(mats.black,-2.02+i*0.30,1.72,4.50,0.07,0.07,0.16);
+  box(mats.fabric,-2.02,1.28,4.46,0.34,0.78,0.12);       /* manteau */
+  /* ---- Cuisine en L (droite) + table à manger ---- */
+  box(mats.white,0.00,0.45,4.02,1.10,0.90,0.62);         /* meuble bas */
+  box(mats.woodLight,0.00,0.94,4.02,1.16,0.08,0.68);     /* plan de travail */
+  box(mats.steel,-0.22,0.99,4.02,0.52,0.05,0.42);        /* évier */
+  box(mats.steel,-0.22,1.14,4.30,0.07,0.28,0.07);        /* robinet */
+  box(mats.white,0.22,0.45,2.95,0.62,0.90,1.50);         /* retour */
+  box(mats.woodLight,0.22,0.94,2.95,0.68,0.08,1.56);
+  box(mats.black,0.22,0.99,2.62,0.52,0.04,0.58);         /* plaque */
+  for(const a of[-0.13,0.13])for(const b of[-0.14,0.14])
+    box(mats.black,0.22+a,1.02,2.62+b,0.18,0.03,0.18);
+  box(mats.black,0.22,0.48,3.38,0.54,0.62,0.05);         /* four */
+  box(mats.white,-0.62,2.20,4.32,0.55,0.85,0.42);        /* placards hauts */
+  box(mats.white,0.62,2.20,4.32,0.45,0.85,0.42);
+  box(mats.steel,0.15,1.00,1.75,0.72,2.00,0.72);         /* frigo */
+  box(mats.black,-0.23,1.35,1.75,0.04,0.55,0.05);
+  box(mats.wood,-0.75,0.76,2.75,1.50,0.09,1.00);         /* table */
+  for(const a of[-0.64,0.64])for(const b of[-0.40,0.40])
+    box(mats.wood,-0.75+a,0.37,2.75+b,0.09,0.74,0.09);
+  chair(-1.05,2.02,[0,-1]);chair(-0.45,2.02,[0,-1]);
+  chair(-1.05,3.48,[0,1]);chair(-0.45,3.48,[0,1]);
+  box(mats.lamp,-0.75,2.12,2.75,0.52,0.30,0.52);         /* suspension */
+  box(mats.black,-0.75,2.55,2.75,0.05,0.60,0.05);
+  /* ---- Chambre : lit au fond, tête sous la fenêtre ---- */
+  box(mats.rug,-2.55,0.09,-3.00,1.10,0.045,2.40);
+  box(mats.wood,-3.90,0.30,-3.20,1.80,0.42,2.30);        /* cadre lit */
+  box(mats.white,-3.90,0.56,-3.20,1.68,0.24,2.16);       /* matelas */
+  box(mats.fabric,-3.90,0.66,-2.82,1.72,0.15,1.42);      /* couette */
+  box(mats.red,-3.90,0.72,-2.28,1.72,0.08,0.42);         /* plaid */
+  box(mats.white,-4.32,0.74,-4.02,0.68,0.18,0.46);       /* oreillers */
+  box(mats.white,-3.48,0.74,-4.02,0.68,0.18,0.46);
+  box(mats.wood,-3.90,0.82,-4.42,1.85,1.20,0.14);        /* tête de lit */
+  for(const nu of[-5.10,-2.70]){
+    box(mats.wood,nu,0.40,-4.05,0.50,0.62,0.55);
+    box(mats.lamp,nu,0.92,-4.05,0.32,0.38,0.32);
   }
-  box(mats.woodLight,-5.15,1.15,-2.0,0.75,2.3,1.9);   /* armoire */
-  box(mats.wood,-5.15,1.15,-2.0,0.06,2.0,0.08);
+  box(mats.woodLight,-5.15,1.15,-2.20,0.40,2.30,1.90);   /* armoire */
+  box(mats.wood,-4.94,1.15,-2.20,0.04,2.05,0.06);
+  box(mats.wood,-1.55,0.48,-3.30,0.50,0.85,1.20);        /* commode */
+  box(mats.glass,-1.28,1.55,-3.30,0.05,0.95,0.85);       /* miroir */
+  plant(-1.62,-1.95,false);
   /* ---- Salle de bain ---- */
-  box(mats.white,-0.2,0.38,-4.05,1.45,0.62,0.85);     /* baignoire */
-  box(mats.glass,-0.2,0.66,-4.05,1.28,0.08,0.68);
-  box(mats.white,0.35,0.45,-2.2,0.55,0.85,0.55);      /* vasque */
-  box(mats.glass,0.62,1.55,-2.2,0.06,0.95,0.75);      /* miroir */
-  box(mats.white,-0.55,0.42,-1.95,0.52,0.55,0.72);    /* WC */
-  box(mats.white,-0.55,0.78,-2.28,0.52,0.55,0.18);
-  /* ---- Bureau ---- */
-  box(mats.wood,3.1,0.76,-3.6,2.0,0.09,0.95);
-  box(mats.black,3.1,1.32,-3.88,1.05,0.62,0.07);
-  box(mats.screen,3.1,1.32,-3.83,0.95,0.52,0.03);
-  box(mats.black,3.1,0.84,-3.35,0.85,0.05,0.32);
-  box(mats.fabric,3.1,0.5,-2.75,0.62,0.1,0.62);
-  box(mats.fabric,3.1,0.95,-2.48,0.62,0.85,0.1);
-  box(mats.wood,5.05,1.0,-3.5,0.8,2.0,1.6);
+  box(mats.white,-0.20,0.38,-3.98,1.50,0.62,0.75);       /* baignoire */
+  box(mats.glass,-0.20,0.66,-3.98,1.32,0.07,0.58);
+  box(mats.steel,0.42,0.92,-3.98,0.07,0.42,0.07);
+  box(mats.white,0.28,0.45,-2.00,0.52,0.85,0.68);        /* vasque */
+  box(mats.steel,0.28,0.92,-2.00,0.42,0.06,0.50);
+  box(mats.glass,0.58,1.58,-2.00,0.05,0.95,0.72);        /* miroir */
+  box(mats.white,-0.65,0.40,-3.18,0.52,0.55,0.58);       /* WC */
+  box(mats.white,-0.65,0.76,-3.46,0.52,0.55,0.16);
+  box(mats.fabric2,0.05,0.10,-3.25,0.80,0.04,0.45);      /* tapis bain */
+  box(mats.yellow,-0.92,1.35,-2.45,0.06,0.72,0.42);      /* serviette */
+  /* ---- Bureau derrière le garage ---- */
+  box(mats.rug,3.00,0.10,-3.05,2.60,0.045,1.90);
+  box(mats.wood,3.00,0.76,-3.95,2.00,0.09,0.80);         /* bureau */
+  for(const a of[-0.88,0.88])
+    box(mats.wood,3.00+a,0.37,-3.95,0.09,0.74,0.70);
+  box(mats.black,3.00,1.34,-4.18,1.05,0.62,0.07);        /* écran */
+  box(mats.screen,3.00,1.34,-4.13,0.95,0.52,0.03);
+  box(mats.black,3.00,0.84,-3.72,0.85,0.05,0.32);        /* clavier */
+  box(mats.fabric,3.00,0.50,-3.20,0.62,0.10,0.60);       /* chaise */
+  box(mats.fabric,3.00,0.95,-2.94,0.62,0.85,0.10);
+  box(mats.black,3.00,0.24,-3.20,0.09,0.48,0.09);
+  box(mats.wood,5.08,1.00,-3.20,0.48,2.00,1.80);         /* bibliothèque */
   for(let sh=0;sh<3;sh++)for(let bk=0;bk<5;bk++)
-    box(bookCols[(sh*2+bk)%5],5.05,0.5+sh*0.55,-4.05+bk*0.24,
-      0.5,0.38,0.15);
-  box(mats.green,1.45,0.55,-4.0,0.55,0.85,0.55);
-  box(mats.wood,1.45,0.22,-4.0,0.5,0.45,0.5);
-  /* ---- Garage intérieur ---- */
-  box(mats.wood,2.4,1.0,-1.18,3.0,2.0,0.55);         /* étagères fond garage */
+    box(bookCols[(sh*2+bk)%5],4.82,0.52+sh*0.55,-3.85+bk*0.30,
+      0.24,0.38,0.20);
+  box(mats.fabric2,1.55,0.45,-3.85,0.80,0.55,0.80);      /* fauteuil */
+  box(mats.fabric2,1.55,0.85,-4.18,0.80,0.85,0.22);
+  plant(1.45,-2.05,true);
+  /* ---- Garage : rangements au fond et sur le côté libre ---- */
+  box(mats.wood,2.40,1.00,-1.18,2.90,2.00,0.42);         /* étagères */
   for(let sh=0;sh<3;sh++){
-    box(mats.woodLight,2.4,0.45+sh*0.6,-1.12,3.0,0.07,0.7);
-    box(bookCols[sh%5],1.7,0.72+sh*0.6,-1.12,0.8,0.45,0.55);
-    box(mats.yellow,3.1,0.72+sh*0.6,-1.12,0.8,0.45,0.55);
+    box(mats.woodLight,2.40,0.45+sh*0.60,-0.94,2.90,0.07,0.10);
+    box(bookCols[sh%5],1.70,0.72+sh*0.60,-0.98,0.80,0.45,0.36);
+    box(mats.yellow,3.10,0.72+sh*0.60,-0.98,0.80,0.45,0.36);
   }
-  box(mats.red,1.25,0.55,-0.9,0.75,1.1,0.55);         /* servante outils */
-  box(mats.black,2.4,2.62,1.6,1.6,0.12,0.5);          /* néon garage */
-  box(mats.lamp,2.4,2.55,1.6,1.45,0.06,0.38);
-  /* Détails de finition : plinthes, encadrements de portes,
-     plafonniers chauds, plantes, cadres, petits objets.
-     Tout est fusionné par matériau comme le reste. */
+  box(mats.red,5.15,0.55,0.55,0.75,1.10,0.95);           /* servante */
+  box(mats.wood,5.15,0.88,2.45,0.80,0.09,1.70);          /* établi */
+  box(mats.wood,5.15,0.42,2.45,0.70,0.84,1.55);
+  box(mats.yellow,5.00,0.35,3.95,0.72,0.70,0.72);        /* cartons */
+  box(mats.woodLight,4.95,0.95,3.90,0.56,0.50,0.56);
+  box(mats.black,5.28,0.42,1.55,0.30,0.84,0.30);         /* pneus */
+  box(mats.black,5.28,1.05,1.55,0.30,0.42,0.30);
+  box(mats.black,2.40,2.68,1.60,1.60,0.10,0.42);         /* néon */
+  box(mats.lamp,2.40,2.60,1.60,1.45,0.06,0.34);
+  /* Plinthes + plafonniers */
   for(const[pu,pv,pw,pd]of[
     [-2.45,4.50,6.5,0.06],[-5.50,0,0.06,9.3],[0,-4.50,11.3,0.06],
-    [0.74,2.2,0.06,4.8],[-2.45,-1.24,6.5,0.06]])
-    box(mats.woodLight,pu,0.12,pv,pw,0.16,pd);      /* plinthes */
-  for(const[du,dv]of[[-2.9,-1.35],[0.85,-2.2],[1.15,0.4]])
-    box(mats.woodLight,du,2.28,dv,1.15,0.12,0.20);  /* linteaux portes */
-  for(const[lu,lv]of[[-2.9,2.2],[-1.55,3.15],[-3.4,-3.1],
-      [-0.2,-2.9],[3.1,-3.4],[0.85,1.2]]){
-    box(mats.black,lu,2.96,lv,0.10,0.14,0.10);
-    box(mats.lamp,lu,2.82,lv,0.52,0.16,0.52);       /* plafonniers */
+    [5.50,0,0.06,9.3],[-2.45,-1.24,6.5,0.06]])
+    box(mats.woodLight,pu,0.12,pv,pw,0.16,pd);
+  for(const[lu,lv]of[[-3.8,1.55],[-0.75,2.75],[-3.9,-3.0],
+      [-0.2,-2.9],[3.0,-3.3],[0.85,0.8]]){
+    box(mats.black,lu,2.98,lv,0.10,0.12,0.10);
+    box(mats.lamp,lu,2.84,lv,0.52,0.16,0.52);
   }
-  box(mats.woodLight,-4.6,1.9,4.50,0.9,0.7,0.06);   /* cadres */
-  box(mats.screen,-4.6,1.9,4.46,0.76,0.56,0.03);
-  box(mats.woodLight,0.2,1.9,-4.50,0.9,0.7,0.06);
-  box(mats.green,0.2,1.9,-4.46,0.76,0.56,0.03);
-  box(mats.green,-5.0,0.62,-0.6,0.5,0.9,0.5);       /* plantes */
-  box(mats.wood,-5.0,0.24,-0.6,0.45,0.48,0.45);
-  box(mats.green,0.45,0.62,0.9,0.45,0.85,0.45);
-  box(mats.wood,0.45,0.24,0.9,0.4,0.48,0.4);
-  box(mats.white,-2.9,0.44,2.55,0.55,0.05,0.4);     /* livre table basse */
-  box(mats.red,-2.85,0.48,2.52,0.45,0.04,0.32);
-  box(mats.steel,0.15,1.10,3.9,0.07,0.22,0.07);     /* robinet */
-  box(mats.black,-0.55,1.35,3.9,0.08,0.5,0.08);
-  box(mats.lamp,-0.55,1.62,3.9,0.34,0.3,0.34);
-  box(mats.yellow,4.9,0.35,3.9,0.7,0.7,0.7);        /* cartons garage */
-  box(mats.woodLight,4.85,0.95,3.85,0.55,0.5,0.55);
-  box(mats.black,5.25,0.42,1.2,0.28,0.84,0.28);     /* pneus empilés */
-  box(mats.black,5.25,1.05,1.2,0.28,0.4,0.28);
-  /* fusion par matériau */
+  /* Fusion par matériau */
   for(const[mat,geos]of batches){
     let vTotal=0,iTotal=0;
     geos.forEach(g=>{vTotal+=g.attributes.position.count;
@@ -9876,8 +10131,69 @@ function buildHouseInterior(hh){
     geo.setIndex(new THREE.BufferAttribute(idx,1));
     const mesh=new THREE.Mesh(geo,mat);
     mesh.receiveShadow=false;mesh.castShadow=false;
+    if(mat===mats.glass)mesh.renderOrder=3;
     group.add(mesh);
   }
+  /* Extérieur simplifié vu par les fenêtres : ciel, maisons et
+     arbres au loin, pelouse et allée. 6 plans, aucun coût notable,
+     visible seulement depuis l'intérieur (première personne).
+     La teinte suit le jour, la nuit et la météo. */
+  const skyTex=canvasTexture(512,256,(g,w,h)=>{
+    const gr=g.createLinearGradient(0,0,0,h);
+    gr.addColorStop(0,'#6fb2e4');gr.addColorStop(0.55,'#bcdcf2');
+    gr.addColorStop(0.72,'#dcecc9');gr.addColorStop(1,'#7fae56');
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.85)';
+    for(const[cx,cy,cw]of[[90,42,90],[300,30,120],[440,58,80]]){
+      g.beginPath();g.ellipse(cx,cy,cw/2,15,0,0,7);g.fill();
+      g.beginPath();g.ellipse(cx+24,cy+8,cw/3,12,0,0,7);g.fill();}
+    /* maisons voisines */
+    for(const[hx,hs,hc]of[[52,1,'#e8dcc8'],[392,1.15,'#d9c6ae']]){
+      g.fillStyle=hc;g.fillRect(hx,132*hs,86*hs,58*hs);
+      g.fillStyle='#8a4a3a';g.beginPath();
+      g.moveTo(hx-8,132*hs);g.lineTo(hx+43*hs,104*hs);
+      g.lineTo(hx+94*hs,132*hs);g.closePath();g.fill();
+      g.fillStyle='#33506e';
+      g.fillRect(hx+14*hs,146*hs,18*hs,24*hs);
+      g.fillRect(hx+52*hs,146*hs,18*hs,24*hs);}
+    /* arbres + haie */
+    for(const[tx,ts]of[[180,1],[255,1.25],[335,0.9],[478,1.1],[18,0.85]]){
+      g.fillStyle='#6e5136';g.fillRect(tx-4,150,8,42);
+      g.fillStyle='#3f7a4a';g.beginPath();
+      g.arc(tx,128,34*ts,0,7);g.fill();
+      g.fillStyle='#4c8a55';g.beginPath();
+      g.arc(tx-18,142,22*ts,0,7);g.arc(tx+18,142,22*ts,0,7);g.fill();}
+    g.fillStyle='#4c7a3d';g.fillRect(0,188,w,16);
+    g.fillStyle='#8fbf62';g.fillRect(0,204,w,52);
+  });
+  const backdrop=new THREE.Group();
+  const skyMat=new THREE.MeshBasicMaterial({map:skyTex,fog:false});
+  const lawnMat=new THREE.MeshBasicMaterial({color:0x7fae56,fog:false});
+  const driveMat=new THREE.MeshBasicMaterial({color:0xb9bec4,fog:false});
+  skyMat.userData.base=0xffffff;
+  lawnMat.userData.base=0x7fae56;
+  driveMat.userData.base=0xb9bec4;
+  interiorWindowMats.push(skyMat,lawnMat,driveMat);
+  const plane=(mat,w,h,u,y,v,ry,rx)=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
+    m.position.set(s*u,y,v);
+    m.rotation.set(rx||0,(ry||0)*(s<0?-1:1),0);
+    backdrop.add(m);return m;
+  };
+  plane(skyMat,24,8,0,3.4,10.5,Math.PI);
+  plane(skyMat,24,8,0,3.4,-10.5,0);
+  plane(skyMat,24,8,-10.5,3.4,0,Math.PI/2);
+  plane(skyMat,24,8,10.5,3.4,0,-Math.PI/2);
+  const lawn=new THREE.Mesh(new THREE.PlaneGeometry(26,24),lawnMat);
+  lawn.rotation.x=-Math.PI/2;lawn.position.set(0,-0.16,0);
+  backdrop.add(lawn);
+  const drive=new THREE.Mesh(new THREE.PlaneGeometry(4.6,7),driveMat);
+  drive.rotation.x=-Math.PI/2;
+  drive.position.set(s*2.4,-0.14,8.0);
+  backdrop.add(drive);
+  backdrop.visible=false;
+  group.add(backdrop);
+  group.userData.backdrop=backdrop;
   /* Pas de PointLight : en ajouter/retirer change le nombre de
      lumières de la scène et force la recompilation de TOUS les
      shaders (gros freeze/crash ressenti près des maisons, -14).
@@ -9972,26 +10288,29 @@ function enterHouseInterior(hh){
     const interior=buildHouseInterior(hh);
     /* Intérieur séparé façon GTA : la map extérieure est masquée,
        seul l'intérieur (et la voiture si elle est au garage) reste. */
-    if(interior){scene.add(interior);interior.visible=true;}
+    if(interior){scene.add(interior);interior.visible=true;
+      if(interior.userData.backdrop)
+        interior.userData.backdrop.visible=true;}
     cityGroup.visible=false;
     if(car)car.visible=carInGarage;
-    const{dir}=houseDirLat(hh);
-    const startU=fromGarage?1.15:-2.6;
-    const startV=fromGarage?1.6:3.55;
+    const{dir,lat}=houseDirLat(hh);
+    const startU=fromGarage?1.05:-2.6;
+    const startV=fromGarage?1.6:3.85;
+    /* Première personne : regard vers l'intérieur de la maison
+       (depuis le garage, vers la porte du couloir). */
+    const lookU=fromGarage?0.85:-2.6,lookV=fromGarage?-0.8:0.5;
+    const lvx=lat[0]*(lookU-startU)+dir[0]*(lookV-startV);
+    const lvz=lat[1]*(lookU-startU)+dir[1]*(lookV-startV);
+    const startYaw=Math.atan2(-lvz,lvx);
     insideHouse={house:hh,u:startU,v:startV,
-      yaw:Math.atan2(dir[1],-dir[0]),pitch:0.30,
-      heading:Math.atan2(dir[1],-dir[0]),phase:0,speed:0};
+      yaw:startYaw,pitch:0,heading:startYaw,phase:0,speed:0,
+      vu:0,vv:0,promptT:0};
     playerMode='interior';
-    buildCharacter();
-    const{lat}=houseDirLat(hh);
-    placeCharacter(hh.x+lat[0]*startU+dir[0]*startV,0.24,
-      hh.z+lat[1]*startU+dir[1]*startV,insideHouse.heading);
-    poseCharacter(0,0,false,performance.now()/1000,0.016);
-    camera.position.set(
-      hh.x+lat[0]*startU-dir[0]*3,2.0,
-      hh.z+lat[1]*startU-dir[1]*3);
-    showPrompt('🏠 Bienvenue chez toi ! ZQSD marcher · Shift courir · '+
-      'souris caméra · Entrée ou Échap ressortir',5);
+    buildCharacter();hideCharacter(); /* FPS : pas de corps à l'écran */
+    camera.fov=68;camera.updateProjectionMatrix();
+    showPrompt('🏠 Bienvenue chez toi ! Première personne : '+
+      'souris regarder · ZQSD marcher · Shift courir · '+
+      'près du lit Entrée dormir · Échap ressortir',5.5);
     updateHouseButton();updateFootButton();
   });
 }
@@ -10018,14 +10337,42 @@ function exitHouseInterior(){
     updateHouseButton();updateFootButton();
   });
 }
+/* Dormir dans le lit de la chambre : fondu noir, le temps avance
+   jusqu'au matin, réveil à côté du lit. Les réglages forcés
+   Jour/Nuit restent respectés (on ne les change pas en douce). */
+function sleepInHouse(){
+  if(!insideHouse||fadeBusy)return;
+  const hh=insideHouse.house;
+  showPrompt('🛏️ Bonne nuit…',1.6);
+  fadeTransition(()=>{
+    envClock=sleepAdvanceClock(envClock);
+    if(SETTINGS.weatherMode==='auto'){
+      currentWeather=Math.random()<0.7?'soleil':'nuageux';
+      weatherTimer=autoWeatherDelay(Math.random);
+    }
+    applyEnvironment(0,true);
+    insideHouse.u=-2.55;insideHouse.v=-3.10;
+    insideHouse.vu=0;insideHouse.vv=0;insideHouse.speed=0;
+    const{lat}=houseDirLat(hh);
+    insideHouse.yaw=Math.atan2(-lat[1],lat[0]);
+    insideHouse.heading=insideHouse.yaw;insideHouse.pitch=0;
+    const msg=SETTINGS.timeMode==='nuit'
+      ?'🌙 Tu te réveilles… mais l’heure est forcée sur Nuit dans les Réglages.'
+      :SETTINGS.timeMode==='jour'
+      ?'☀️ Tu te réveilles, il fait jour.'
+      :'☀️ Bonjour ! Le matin est là, la maison est baignée de lumière.';
+    showPrompt(msg,4.5);
+  },null,1400);
+}
 function updateHouseButton(){
   const b=document.getElementById('btnHouse');
   if(b){
-    b.textContent=insideHouse?'🏠 Sortir (Entrée)':'🏠 Maison (Entrée)';
+    b.textContent=insideHouse?'🏠 Sortir (Échap)':'🏠 Maison (Entrée)';
     b.classList.toggle('active',!!insideHouse);
   }
   const t=document.getElementById('tHouse');
-  if(t)t.classList.toggle('active',!!insideHouse);
+  if(t){t.innerHTML=insideHouse?'🏠<br>Sortir':'🏠<br>Maison';
+    t.classList.toggle('active',!!insideHouse);}
 }
 document.getElementById('btnHouse').onclick=doHouseAction;
 document.getElementById('tHouse').addEventListener('click',e=>{
@@ -10160,22 +10507,36 @@ function updateInterior(dt){
   }
   insideHouse.speed=moving;
   insideHouse.phase+=dt*moving*(moving>2.2?2.75:4.0);
+  insideHouse.heading=insideHouse.yaw;
   const px=hh.x+lat[0]*insideHouse.u+dir[0]*insideHouse.v;
   const pz=hh.z+lat[1]*insideHouse.u+dir[1]*insideHouse.v;
-  placeCharacter(px,0.24,pz,insideHouse.heading);
-  poseCharacter(insideHouse.phase,moving,run&&moving>2.2,time,dt);
-  /* Caméra 3e personne contenue dans la maison */
-  footCamera(px,0.24,pz,insideHouse.yaw,insideHouse.pitch,3.1,
-    (cx,cy,cz)=>{
-      const cl=houseLocal(hh,cx,cz);
-      const cu=Math.max(-5.2,Math.min(5.2,cl.u));
-      const cv=Math.max(-4.2,Math.min(4.2,cl.v));
-      return[hh.x+lat[0]*cu+dir[0]*cv,
-        Math.max(0.7,Math.min(2.75,cy)),
-        hh.z+lat[1]*cu+dir[1]*cv];
-    },dt);
+  /* Première personne (2026.12.13-18) : yeux à 1,62 m, léger
+     balancement de marche, regard souris/tactile/manette.
+     Le personnage 3D est masqué dedans, il réapparaît dehors. */
+  hideCharacter();
+  const bobAmp=Math.min(1,moving/1.6)*0.028;
+  const eyeY=0.24+1.62+Math.sin(insideHouse.phase*2)*bobAmp;
+  const sway=Math.sin(insideHouse.phase)*bobAmp*0.5;
+  const rx=Math.sin(insideHouse.yaw),rz=Math.cos(insideHouse.yaw);
+  camera.position.set(px+rx*sway,eyeY,pz+rz*sway);
+  const fx2=Math.cos(insideHouse.yaw),fz2=-Math.sin(insideHouse.yaw);
+  camera.lookAt(px+fx2*4,eyeY+Math.tan(insideHouse.pitch)*4,
+    pz+fz2*4);
+  if(Math.abs(camera.fov-68)>0.1){
+    camera.fov=68;camera.updateProjectionMatrix();}
   sun.position.set(px+150,88,pz+76);
   sun.target.position.set(px,0,pz);
+  /* Invite contextuelle près du lit + bouton tactile adapté */
+  insideHouse.promptT=(insideHouse.promptT||0)-dt;
+  const nearBed=nearInteriorBed(insideHouse.u,insideHouse.v);
+  const hb=document.getElementById('btnHouse');
+  if(hb)hb.textContent=nearBed?'🛏️ Dormir (Entrée)':'🏠 Sortir (Échap)';
+  const th=document.getElementById('tHouse');
+  if(th)th.innerHTML=nearBed?'🛏️<br>Dormir':'🏠<br>Sortir';
+  if(nearBed&&insideHouse.promptT<=0&&promptTimer<=0){
+    insideHouse.promptT=1.6;
+    showPrompt('🛏️ Ton lit — Entrée pour dormir jusqu’au matin',1.5);
+  }
   if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}
 }
 
@@ -10202,7 +10563,7 @@ const CHARACTER_URLS=[
  'https://raw.githubusercontent.com/open-ribbi/velocut/1b14285a9af57d851b2f5a5c7d27a6588e3a594d/web/apps/editor/public/scene-assets/characters/suit.glb'];
 let charModel=null,charMixer=null,charActions={},charWeights={idle:1,walk:0,run:0},
   charHeadBone=null,charSpineBone=null,charLoadStarted=false,
-  charLastPoseT=0;
+  charLastPoseT=0,charPhase=0,charShadow=null;
 function loadCharacterModel(){
   if(charLoadStarted||!GLTFLoader)return;
   charLoadStarted=true;
@@ -10214,6 +10575,11 @@ function loadCharacterModel(){
         const model=gltf.scene;
         model.rotation.y=Math.PI/2; /* le modèle regarde +Z, le jeu +X */
         model.scale.setScalar(0.96); /* 1,85 m -> ~1,78 m */
+        /* Semelles mesurées sur le GLB : repos -0,001 m, marche
+           jusqu'à +0,019 m au passage. On descend le modèle de
+           1 cm pour que le pied d'appui touche vraiment le sol
+           au lieu de léviter (avec l'ancien +0,03, jusqu'à 5 cm). */
+        model.position.y=-0.010;
         model.traverse(o=>{
           if(o.isMesh){
             o.castShadow=true;o.receiveShadow=false;
@@ -10292,6 +10658,22 @@ function buildCharacter(){
   const shoeM=new THREE.MeshStandardMaterial({color:0x0d0f13,roughness:0.35,metalness:0.25});
   const glassM=new THREE.MeshStandardMaterial({color:0x0a0d12,roughness:0.12,metalness:0.7});
   const root=new THREE.Group();
+  /* Ombre de contact : ellipse sombre sous les pieds, toujours
+     présente (nuit, intérieur, ombres GPU lointaines), pour ancrer
+     le personnage au sol. Un seul mesh, aucun coût notable. */
+  const shadowTex=canvasTexture(128,128,g=>{
+    const gr=g.createRadialGradient(64,64,4,64,64,62);
+    gr.addColorStop(0,'rgba(0,0,0,0.55)');
+    gr.addColorStop(0.55,'rgba(0,0,0,0.32)');
+    gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr;g.fillRect(0,0,128,128);});
+  charShadow=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.72),
+    new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,
+      depthWrite:false}));
+  charShadow.rotation.x=-Math.PI/2;
+  charShadow.position.set(0.03,0.018,0);
+  charShadow.renderOrder=2;
+  root.add(charShadow);
   const hips=new THREE.Group();hips.position.y=0.97;root.add(hips);
   const pelvis=roundedBox(0.27,0.24,0.36,0.09,suitDark);
   pelvis.position.y=0.02;hips.add(pelvis);
@@ -10408,27 +10790,35 @@ function buildCharacter(){
 function poseCharacter(phase,speed,run,time,dt){
   const v=Math.max(0,speed||0);
   if(charModel&&charMixer){
-    /* Blend idle/walk/run par la vitesse + timeScale synchronisé
-       au sol : les pieds ne patinent plus, ni au démarrage, ni
-       en course, ni à l'arrêt. */
+    /* Foulée synchronisée à la distance au sol (2026.12.13-18) :
+       une seule phase pilote marche et course (course décalée
+       d'un demi-cycle pour aligner le pied avant), donc les clips
+       ne s'annulent plus pendant les fondus : vraie foulée, bras
+       qui balancent en opposition, pieds posés sans patinage. */
+    const step=Math.min(0.05,Math.max(0,dt||0.016));
     const target=locoWeights(v);
-    const k=1-Math.exp(-Math.max(0,dt||0.016)*10);
+    const k=1-Math.exp(-step*7);
     for(const key of['idle','walk','run'])
       charWeights[key]+=(target[key]-charWeights[key])*k;
-    const ts=locoTimeScales(v);
+    charPhase=locoPhaseAdvance(charPhase,v,step,charWeights.run);
+    const setAct=(key,phase)=>{
+      const act=charActions[key];if(!act)return;
+      act.enabled=true;act.paused=false;act.timeScale=1;
+      act.setEffectiveWeight(charWeights[key]);
+      const dur=act.getClip().duration||1;
+      act.time=((phase%1)+1)%1*dur;
+    };
     if(charActions.idle){
-      charActions.idle.setEffectiveWeight(charWeights.idle);
-      charActions.idle.timeScale=1;
+      const act=charActions.idle;
+      act.enabled=true;act.paused=false;act.timeScale=1;
+      act.setEffectiveWeight(charWeights.idle);
+      act.time=(act.time+step)%(act.getClip().duration||1);
     }
-    if(charActions.walk){
-      charActions.walk.setEffectiveWeight(charWeights.walk);
-      charActions.walk.timeScale=ts.walk;
-    }
-    if(charActions.run){
-      charActions.run.setEffectiveWeight(charWeights.run);
-      charActions.run.timeScale=ts.run;
-    }
-    charMixer.update(Math.min(0.05,Math.max(0,dt||0.016)));
+    setAct('walk',charPhase);
+    setAct('run',charPhase+0.5);
+    charMixer.update(0);
+    if(charShadow)charShadow.material.opacity=
+      0.92-0.38*(typeof envNight!=='undefined'?envNight:0);
     return;
   }
   if(!charParts)return;
@@ -10460,7 +10850,9 @@ function poseCharacter(phase,speed,run,time,dt){
 function placeCharacter(x,y,z,heading){
   buildCharacter();
   character.visible=true;
-  character.position.set(x,y+0.03,z);
+  /* Modèle GLB : semelles au sol (offset intégré au modèle).
+     Personnage code de secours : semelle à -0,024 m, compensée. */
+  character.position.set(x,y+(charModel?0:0.026),z);
   character.rotation.y=heading;
 }
 function hideCharacter(){if(character)character.visible=false;}
@@ -10475,7 +10867,7 @@ function updateFootButton(){
   document.body.classList.toggle('on-foot',playerMode!=='car');
 }
 /* Fondu noir bref façon GTA entre extérieur et intérieur */
-function fadeTransition(mid,done){
+function fadeTransition(mid,done,holdMs){
   if(fadeBusy)return;
   fadeBusy=true;
   const el=document.getElementById('fadeBlack');
@@ -10486,7 +10878,7 @@ function fadeTransition(mid,done){
       if(el)el.classList.remove('on');
       fadeBusy=false;
       if(done)done();
-    },90);
+    },holdMs||90);
   },340);
 }
 /* Position de sortie : côté conducteur, ou dans le garage si garé */
@@ -10536,6 +10928,7 @@ function exitCarToFoot(){
   if(doors.length){doorsOpen=true;}
   footAnim={t:0,dur:0.95,dir:'out',
     fromX:driveState.x,fromZ:driveState.z,
+    midX:spot.x,midZ:spot.z,
     toX:spot.x,toZ:spot.z,heading:driveState.heading};
   engineOn=false;engineCranking=false;lastGear=null;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
@@ -10586,8 +10979,10 @@ function enterCarFromFoot(){
 function startEnterCarAnim(){
   initAudio();
   if(doors.length)doorsOpen=true;
+  const spot=carExitSpot();
   footAnim={t:0,dur:0.85,dir:'in',
     fromX:foot.x,fromZ:foot.z,
+    midX:spot.x,midZ:spot.z,
     toX:driveState.x,toZ:driveState.z,heading:driveState.heading};
   garageSealedId=null; /* la porte du garage va se rouvrir */
   showPrompt('🚗 En voiture ! R démarrer si besoin, H changer de vue',3);
@@ -10658,11 +11053,20 @@ function updateFoot(dt){
     footAnim.t+=dt;
     const k=Math.min(1,footAnim.t/footAnim.dur);
     const e=k*k*(3-2*k);
-    foot.x=footAnim.fromX+(footAnim.toX-footAnim.fromX)*e;
-    foot.z=footAnim.fromZ+(footAnim.toZ-footAnim.fromZ)*e;
+    /* Trajectoire par le point de portière (courbe de Bézier) et
+       personnage visible seulement hors de la carrosserie : plus
+       de tête/épaules qui traversent le toit en sortant/rentrant. */
+    const mx=footAnim.midX!==undefined?footAnim.midX:footAnim.toX;
+    const mz=footAnim.midZ!==undefined?footAnim.midZ:footAnim.toZ;
+    const q0=(1-e)*(1-e),q1=2*(1-e)*e,q2=e*e;
+    foot.x=q0*footAnim.fromX+q1*mx+q2*footAnim.toX;
+    foot.z=q0*footAnim.fromZ+q1*mz+q2*footAnim.toZ;
     foot.y=surfaceAt(foot.x,foot.z,cityPlan).h;
     foot.phase+=dt*7.5;
     placeCharacter(foot.x,foot.y,foot.z,footAnim.heading);
+    const distCar=Math.hypot(foot.x-driveState.x,foot.z-driveState.z);
+    if(character)
+      character.visible=distCar>currentModel.W/2+0.12;
     poseCharacter(foot.phase,Math.sin(Math.PI*k)*1.25,false,time,dt);
     if(doors.length){
       doorAnim=Math.sin(Math.PI*Math.min(1,k*1.15));
@@ -10672,6 +11076,7 @@ function updateFoot(dt){
     footCamera(foot.x,foot.y,foot.z,foot.camYaw,foot.camPitch,4.8,null,dt);
     if(k>=1){
       const dir=footAnim.dir;footAnim=null;
+      if(dir==='out'&&character)character.visible=true;
       if(dir==='in'){
         playerMode='car';hideCharacter();
         camHeading=driveState.heading;
@@ -10857,9 +11262,13 @@ function restoreExteriorAfterInterior(){
   const hh=insideHouse.house;
   const fx=houseFx[hh.id];
   if(fx&&fx.interior){
+    if(fx.interior.userData.backdrop)
+      fx.interior.userData.backdrop.visible=false;
     cityGroup.add(fx.interior);
     fx.interior.visible=false;
   }
+  if(Math.abs(camera.fov-60)>0.1){
+    camera.fov=60;camera.updateProjectionMatrix();}
   cityGroup.visible=true;
   if(car)car.visible=true;
   insideHouse=null;
@@ -11086,8 +11495,8 @@ function pollGamepad(dt){
       foot.camPitch+m.rightStickY*dt*1.8));
   }else if(insideHouse){
     insideHouse.yaw-=m.rightStickX*dt*2.6;
-    insideHouse.pitch=Math.max(0.02,Math.min(1.05,
-      insideHouse.pitch+m.rightStickY*dt*1.8));
+    insideHouse.pitch=Math.max(-1.15,Math.min(1.15,
+      insideHouse.pitch-m.rightStickY*dt*1.8));
   }
   if(edge('respawn'))resetDrive();
   if(edge('camera')&&playerMode==='car')camMode=(camMode+1)%6;
@@ -11490,11 +11899,38 @@ document.getElementById("btnPhoto").onclick=()=>{
   a.href=canvas.toDataURL("image/png");a.click();
 };
 
+/* Taille réelle visible (2026.12.13-18) : sur téléphone, la barre
+   d'adresse et la rotation changent la zone visible sans toujours
+   déclencher un resize classique. On suit visualViewport, on pose
+   le canvas exactement dessus (style en px, pas de moitié noire),
+   et le HUD suit la même zone via les variables CSS. */
+let appViewW=0,appViewH=0;
 function resize(){
-  renderer.setSize(innerWidth,innerHeight);
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  const vv=window.visualViewport;
+  const w=Math.max(1,Math.round(vv?vv.width:innerWidth));
+  const h=Math.max(1,Math.round(vv?vv.height:innerHeight));
+  const ox=vv?Math.round(vv.offsetLeft||0):0;
+  const oy=vv?Math.round(vv.offsetTop||0):0;
+  appViewW=w;appViewH=h;
+  canvas.style.left=ox+'px';canvas.style.top=oy+'px';
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
+  const rootStyle=document.documentElement.style;
+  rootStyle.setProperty('--app-w',w+'px');
+  rootStyle.setProperty('--app-h',h+'px');
+  rootStyle.setProperty('--app-x',ox+'px');
+  rootStyle.setProperty('--app-y',oy+'px');
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.updateProjectionMatrix();
 }
-addEventListener("resize",resize);resize();
+addEventListener("resize",resize);
+addEventListener("orientationchange",()=>setTimeout(resize,60));
+addEventListener("pageshow",resize);
+document.addEventListener("fullscreenchange",()=>setTimeout(resize,60));
+if(window.visualViewport){
+  visualViewport.addEventListener("resize",resize);
+  visualViewport.addEventListener("scroll",resize);
+}
+resize();
 
 buildCar(currentModel);showSpec(currentModel);applyReflectionSettings();
 let last=performance.now();
@@ -11608,15 +12044,15 @@ document.querySelectorAll('#clutchChoices .btn').forEach(b=>{
 document.querySelectorAll('#timeChoices .btn').forEach(b=>{
   b.onclick=()=>{
     SETTINGS.timeMode=b.dataset.time;saveSettings();refreshSettingsUI();
-    if(gameMode)applyEnvironment(0);
+    if(gameMode)applyEnvironment(0,true); /* appliqué tout de suite */
   };
 });
 document.querySelectorAll('#weatherModeChoices .btn').forEach(b=>{
   b.onclick=()=>{
     SETTINGS.weatherMode=b.dataset.weathermode;saveSettings();refreshSettingsUI();
     if(SETTINGS.weatherMode==='manuel')currentWeather=SETTINGS.weather;
-    else weatherTimer=Math.min(weatherTimer,20);
-    if(gameMode)applyEnvironment(0);
+    else{currentWeather='soleil';weatherTimer=autoWeatherDelay(Math.random);}
+    if(gameMode)applyEnvironment(0,true); /* plus de brouillard qui persiste */
   };
 });
 document.querySelectorAll('#weatherChoices .btn').forEach(b=>{
@@ -11625,7 +12061,7 @@ document.querySelectorAll('#weatherChoices .btn').forEach(b=>{
     SETTINGS.weatherMode='manuel';
     currentWeather=SETTINGS.weather;
     saveSettings();refreshSettingsUI();
-    if(gameMode)applyEnvironment(0);
+    if(gameMode)applyEnvironment(0,true); /* appliqué tout de suite */
   };
 });
 document.querySelectorAll('#hintsChoices .btn').forEach(b=>{

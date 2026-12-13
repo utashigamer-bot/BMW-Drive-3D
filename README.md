@@ -359,6 +359,27 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   intérieur chaud** sans nouvelle lumière (aucun shader
   recompilé), intérieur toujours construit seulement pendant
   le fondu d'entrée.
+  **Version 2026.12.13-18 (test réel corrigé + maison première
+  personne)** : personnage **pieds posés au sol** (semelles
+  mesurées sur le modèle, ombre de contact), **foulée
+  synchronisée à la distance** avec marche/course en phase
+  (bras qui balancent, plus de glissement ni de jambes droites),
+  sortie/rentrée voiture sans tête à travers le toit ;
+  **portrait téléphone** plein écran réel (zone visible suivie,
+  minimap toujours visible, HUD sans chevauchement) ; **GPS
+  cohérent** (distance totale le long de la route, manœuvre
+  jamais supérieure au total, « fais demi-tour » quand la route
+  part derrière) ; **météo et heure adoucies** (cycle jour/nuit
+  d'environ 24 minutes, météo auto toutes les 4 à 7 minutes
+  surtout soleil/nuages, brouillard moins opaque, réglages
+  Jour/Soleil appliqués immédiatement) ; **piliers de portail
+  hors de l'allée du garage** (ouverture centrée sur l'allée).
+  Maison : **première personne** (souris/doigt regarder, ZQSD
+  marcher), **meubles réorganisés par pièce et solides**,
+  **vraies fenêtres** avec vitres transparentes sur jardin,
+  arbres et ciel jour/nuit, **lit utilisable** : près du lit,
+  Entrée pour **dormir jusqu'au matin** (réveil dans la
+  chambre, réglages d'heure forcés respectés).
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
