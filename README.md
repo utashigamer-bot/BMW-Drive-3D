@@ -298,6 +298,35 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   déjà achetée : panneau « Ta maison » + GPS. Le **tic-tac des
   clignotants** est rendu clairement audible (clic dès l'appui,
   volume réglable et touche M respectés).
+  **Personnage à pied, garage et maison façon GTA (version
+  2026.12.13-14)** : touche **F** (ou bouton 🚶 Sortir, bouton
+  tactile, **Y** à la manette en auto à l'arrêt) pour **sortir de
+  la voiture** à l'arrêt et y rentrer quand tu es à côté ; le
+  plein écran passe sur **O**. Tu incarnes un homme en **costume
+  cravate et lunettes de soleil** (comme Jarvis en mode pro, sans
+  casque), articulations complètes (hanches, genoux, chevilles,
+  épaules, coudes, cou), **marche fluide** bras en opposition,
+  **Shift pour courir**, respiration au repos, caméra troisième
+  personne douce à la souris/au doigt/au stick droit, collisions
+  bâtiments/arbres/voitures, trottoirs et collines suivis.
+  Personnage construit en code (formes arrondies, ~10 000
+  triangles) pour rester fluide sur iPhone 11 et petit PC — propre
+  et articulé, mais pas un modèle AAA en capture de mouvement.
+  Les portes des vrais modèles 3D n'étant pas séparables, rien
+  n'est ajouté ni découpé sur la carrosserie : le personnage
+  descend à côté de la voiture (porte animée seulement sur le
+  modèle stylisé de secours). **Garage** : rentre doucement dans
+  le garage de ta maison achetée, **petite cinématique** (la
+  voiture se gare, la porte se referme, fondu), puis tu es **à
+  pied dans le garage** : sors à pied (la porte s'ouvre quand tu
+  approches) ou reprends la voiture avec F. **Maison façon
+  GTA** : **Entrée** devant la porte (ou depuis le garage) =
+  fondu vers un **intérieur séparé** (la map extérieure est
+  déchargée de l'affichage), salon, cuisine, chambre, salle de
+  bain, bureau et garage meublés, à visiter avec le personnage
+  en troisième personne ; **Entrée/Échap** ressort à pied devant
+  la porte, map extérieure rechargée, **voiture retrouvée où tu
+  l'as garée**. Achat de maison possible aussi à pied.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -367,11 +396,13 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | **Warnings** ⚠️ | `X` | bouton ⚠️ **Warnings** |
 | Klaxon 📯 | `K` | bouton 📯 **Klaxon** |
 | Pause ⏸ | `P` ou bouton ⏸ | bouton ⏸ |
-| Plein écran | `F` | — |
+| **Sortir / rentrer voiture** 🚶 | `F` arrêté, ou bouton 🚶 Sortir (manette : `Y` en auto à l'arrêt) | bouton 🚶 **Sortir** |
+| Marcher / courir à pied | `ZQSD` / flèches, `Shift` courir, souris caméra | boutons direction + Gaz/Frein, glisser caméra |
+| Plein écran | `O` | — |
 | Respawn | `T` ou bouton ↺ | — (pas de bouton respawn sur petit écran) |
 | **Missions taxi** 🚕 | `G` ou bouton 🚕 Taxi | bouton 🚕 Taxi |
 | **Livraisons colis** 📦 | `J` ou bouton 📦 Livraison | bouton 📦 Livraison |
-| **Acheter / rentrer / sortir maison** 🏠 | `Entrée` arrêté devant, ou bouton 🏠 Maison | bouton 🏠 Maison |
+| **Acheter / rentrer / sortir maison** 🏠 | `Entrée` arrêté devant ou à pied, ou bouton 🏠 Maison | bouton 🏠 Maison |
 | **Menu Info** ℹ️ | `I` ou bouton ℹ️ Info | bouton ℹ️ Info |
 | **Carte en grand** 🗺️ (zoom molette/glisser, point GPS ou achat maison au clic) | `,` ou bouton 🗺️ Carte | bouton 🗺️ **Carte**, pincement pour zoomer |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |

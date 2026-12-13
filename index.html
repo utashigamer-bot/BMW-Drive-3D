@@ -257,6 +257,12 @@
   #bigMap .row .btn{padding:11px 18px;font-size:14px}
   @media(max-width:760px){#missionHud{top:104px;padding:7px 10px}#missionText{font-size:12px}#speedLimit{right:10px;bottom:236px;width:44px;height:44px;border-width:5px;font-size:16px}}
   @media(hover:none){#speedLimit{bottom:242px}}
+  /* Personnage à pied (2026.12.13-14) : fondu noir façon GTA,
+     combiné et limitation masqués à pied */
+  #fadeBlack{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .34s ease;z-index:44}
+  #fadeBlack.on{opacity:1;pointer-events:auto}
+  body.on-foot #speedo,body.on-foot #speedLimit{display:none}
+  #btnFoot.active{background:rgba(28,105,212,.9);border-color:#7db6ff}
 </style>
 </head>
 <body>
@@ -286,7 +292,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-13</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-14</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -317,6 +323,7 @@
       <button class="btn" id="btnTaxi">🚕 Taxi (G)</button>
       <button class="btn" id="btnDelivery">📦 Livraison (J)</button>
       <button class="btn" id="btnHouse">🏠 Maison (Entrée)</button>
+      <button class="btn" id="btnFoot">🚶 Sortir (F)</button>
       <button class="btn" id="btnInfo">ℹ️ Info (I)</button>
       <button class="btn" id="btnSettingsGame">⚙️ Réglages</button>
       <button class="btn" id="btnEngine">🔑 Moteur (R)</button>
@@ -330,7 +337,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>,</b> carte en grand (zoom molette/pincement, clique = point GPS ou maison) · <b>I</b> infos · <b>R</b> moteur</div>
+  <div id="hints"><b>F</b> sortir/rentrer voiture · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>,</b> carte en grand · <b>I</b> infos · <b>R</b> moteur</div>
   <div id="wallet">💶 0 €</div>
   <div id="missionHud"><span id="missionArrow">⬆</span><span id="missionText"></span></div>
   <div id="speedLimit" aria-label="Limitation de vitesse">50</div>
@@ -352,6 +359,7 @@
       <button class="tbtn gear" id="tMap">🗺️<br>Carte</button>
       <button class="tbtn gear" id="tTaxi">🚕<br>Taxi</button>
       <button class="tbtn gear" id="tHouse">🏠<br>Maison</button>
+      <button class="tbtn gear" id="tFoot">🚶<br>Sortir</button>
       <button class="tbtn gear" id="tManual">Auto<br>(N)</button>
       <button class="tbtn gear" id="tClutch">Embrayage</button>
       <button class="tbtn gear" id="tGearDown">Rapport<br>−</button>
@@ -369,6 +377,7 @@
     </div>
   </div>
 </div>
+<div id="fadeBlack" aria-hidden="true"></div>
 <div id="bigMap" hidden role="dialog" aria-modal="true" aria-labelledby="bigMapTitle">
   <div class="box">
     <h2 id="bigMapTitle">🗺️ Carte</h2>
@@ -400,7 +409,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-13. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-14. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -459,13 +468,15 @@
     <p><b>🧭 GPS</b> : pendant une mission, l'itinéraire restant est tracé en couleur sur la minimap en suivant les routes et chemins, et le trait déjà parcouru disparaît derrière ta voiture comme un vrai GPS, avec la prochaine direction et sa distance en haut de l'écran. Si tu prends un détour, il recalcule tout seul.</p>
     <h3>💶 Argent et maisons</h3>
     <p>Ton argent est affiché sous la minimap et sauvegardé (mode développeur provisoire : 1 000 000 € pour tester l'achat des maisons). Tu gagnes de l'argent en <b>roulant</b> (petit gain par distance), en <b>missions taxi</b> (G), en <b>livraisons de colis</b> fermes ↔ ville (J) et avec des <b>défis</b> (drift, vitesse, lieux découverts). Tu dépenses à la <b>pompe</b> : le plein est payant au prix affiché de la station (plein partiel si tu n'as pas assez, jamais bloqué : roule ou fais une mission pour regagner de l'argent).</p>
-    <p>Certaines maisons ont un panneau <b>À VENDRE</b> avec le prix. Arrête-toi devant et appuie sur <b>Entrée</b> (ou bouton 🏠 Maison) pour acheter. Une fois à toi : marqueur 🏠 sur la minimap, <b>garage qui s'ouvre tout seul</b> quand tu te mets devant (tu peux rentrer la voiture dedans), et <b>Entrée devant la porte</b> pour rentrer visiter l'intérieur à pied (ZQSD pour marcher, souris pour regarder, Entrée ou Échap pour ressortir).</p>
+    <p>Certaines maisons ont un panneau <b>À VENDRE</b> avec le prix. Arrête-toi devant et appuie sur <b>Entrée</b> (ou bouton 🏠 Maison) pour acheter, en voiture ou à pied. Une fois à toi : marqueur 🏠 sur la minimap, <b>garage qui s'ouvre tout seul</b> quand tu te mets devant.</p>
+    <h3>🚶 Personnage à pied</h3>
+    <p><b>F</b> (ou bouton 🚶 Sortir) : sortir de la voiture à l'arrêt, et rentrer dedans quand tu es à côté. Tu incarnes un homme en <b>costume cravate et lunettes de soleil</b> : <b>ZQSD / flèches</b> marcher, <b>Shift</b> courir, <b>souris ou doigt</b> pour tourner la caméra. Rentre en voiture dans le <b>garage de ta maison</b> doucement : petite cinématique, la voiture se gare, la porte se referme et tu descends à pied dans le garage. <b>Entrée</b> devant la porte de la maison (ou depuis le garage) : intérieur séparé façon GTA avec salon, cuisine, chambre, salle de bain, bureau et garage, à visiter à pied avec ton personnage. <b>Entrée ou Échap</b> pour ressortir, ta voiture t'attend où tu l'as garée.</p>
     <h3>⌨️ Clavier</h3>
-    <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>H / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>W</b> clignotant gauche · <b>C</b> clignotant droit · <b>X</b> warnings · <b>B</b> regarder derrière · <b>K</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
+    <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>H / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>W</b> clignotant gauche · <b>C</b> clignotant droit · <b>X</b> warnings · <b>B</b> regarder derrière · <b>K</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>F</b> sortir/rentrer voiture · <b>P</b> pause · <b>O</b> plein écran · <b>M</b> son · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
     <h3>🎮 Manette</h3>
-    <p>Stick gauche direction · <b>RT</b> gaz · <b>LT</b> frein · <b>A</b> turbo/embrayage · <b>B</b> frein à main · <b>X/Y</b> ou <b>LB/RB</b> rapports −/+ · <b>LB+RB</b> boîte · <b>Start</b> pause · <b>Back</b> respawn · <b>R3</b> caméra · <b>L3</b> derrière · croix haut moteur, croix bas klaxon, croix gauche/droite clignotants · stick droit caméra libre. En manuel : <b>A maintenu</b> + rapports.</p>
+    <p>Stick gauche direction · <b>RT</b> gaz · <b>LT</b> frein · <b>A</b> turbo/embrayage · <b>B</b> frein à main · <b>X/Y</b> ou <b>LB/RB</b> rapports −/+ · <b>LB+RB</b> boîte · <b>Start</b> pause · <b>Back</b> respawn · <b>R3</b> caméra · <b>L3</b> derrière · croix haut moteur, croix bas klaxon, croix gauche/droite clignotants · stick droit caméra libre · <b>Y</b> sortir/rentrer voiture (à l'arrêt, en auto ; à pied, stick gauche marcher, stick droit caméra). En manuel : <b>A maintenu</b> + rapports.</p>
     <h3>📱 Tactile</h3>
-    <p>Boutons à l'écran : direction, gaz/frein, turbo ou embrayage, rapports, boîte, moteur, phares, klaxon, clignotants, warnings, frein à main, 🚕 Taxi et 🏠 Maison.</p>
+    <p>Boutons à l'écran : direction, gaz/frein, turbo ou embrayage, rapports, boîte, moteur, phares, klaxon, clignotants, warnings, frein à main, 🚕 Taxi, 🏠 Maison et 🚶 Sortir. À pied : boutons direction/gaz/frein pour marcher, glisse sur l'écran pour la caméra.</p>
     <button class="btn" id="btnCloseInfo">Fermer</button>
   </div>
 </div>
@@ -479,7 +490,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-13";
+var APP_VERSION="2026.12.13-14";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2338,7 +2349,8 @@ function gamepadMapping(buttons,axes){
     lookBack:b(10)>0.5,      /* L3 maintenu */
     engine:b(12)>0.5,        /* croix haut, maintenu = démarreur */
     horn:b(13)>0.5,          /* croix bas */
-    rightStickX:dz(ax(2),0.15),rightStickY:dz(ax(3),0.15)
+    rightStickX:dz(ax(2),0.15),rightStickY:dz(ax(3),0.15),
+    moveX:dz(ax(0),0.14),moveY:dz(ax(1),0.14) /* stick gauche : marcher à pied */
   };
 }
 /* ===== Missions taxi + signalisation (2026.12.13-7, amendes
@@ -2563,7 +2575,7 @@ function createDeliveryMission(rand,from){
 }
 /* Intérieur maison : rectangles marchables (u = latéral, v = vers
    la façade), salon/cuisine, chambre, salle de bain, bureau et
-   couloir. Le garage n'est pas marchable à pied (voiture seulement). */
+   couloir et garage (personnage à pied, 2026.12.13-14). */
 const INTERIOR_WALK_RECTS=[
   {u0:-5.35,u1:0.55,v0:-1.05,v1:4.35},   /* salon + cuisine + entrée */
   {u0:-5.35,u1:-1.25,v0:-4.35,v1:-1.65}, /* chambre */
@@ -2571,7 +2583,8 @@ const INTERIOR_WALK_RECTS=[
   {u0:-0.95,u1:0.55,v0:-4.35,v1:-1.65},  /* salle de bain */
   {u0:-1.15,u1:-0.45,v0:-1.65,v1:-1.05}, /* porte salle de bain */
   {u0:0.95,u1:5.35,v0:-4.35,v1:-1.75},   /* bureau derrière garage */
-  {u0:0.55,u1:1.35,v0:-2.6,v1:-0.55}     /* couloir vers bureau */
+  {u0:0.35,u1:1.35,v0:-2.6,v1:-0.55},    /* couloir salon/bureau/garage */
+  {u0:0.95,u1:3.85,v0:-1.35,v1:4.35}     /* garage (personnage à pied) */
 ];
 function interiorWalkable(u,v,r){
   r=r||0; /* rectangles déjà rentrés de ~0,3 m des murs */
@@ -2611,6 +2624,93 @@ function exhaustPlan(o){
     size:0.16+cold*0.13+gas*0.10,
     speed:1.6+gas*4.5+rpm*2.2};
 }
+
+/* ===== Personnage à pied : fonctions pures (2026.12.13-14) ===== */
+// === CHARACTER TESTABLE START ===
+/* Pose de marche/course : phase en radians (0 = jambe gauche
+   devant), amp 0..1 (0 = repos), run = course.
+   Angles en radians, rotation.z des articulations (avant = +X) :
+   hanche positive = jambe vers l'avant, genou négatif = flexion
+   (talon vers l'arrière), bras en opposition des jambes. */
+function walkPose(phase,amp,run){
+  const a=Math.max(0,Math.min(1,amp||0));
+  const swing=Math.sin(phase),swing2=Math.sin(phase+Math.PI);
+  const hipAmp=(run?0.95:0.62)*a;
+  const kneeAmp=(run?1.55:0.95)*a;
+  /* Genou : flexion pendant le passage de la jambe (swing),
+     presque tendu à l'appui talon. */
+  const kneeBend=p=>Math.pow(Math.max(0,Math.sin(p-0.85)),1.35);
+  const ankleFlex=p=>Math.sin(p+0.55)*0.38*a;
+  return{
+    hipL:swing*hipAmp,hipR:swing2*hipAmp,
+    kneeL:-(0.06*a+kneeBend(phase)*kneeAmp),
+    kneeR:-(0.06*a+kneeBend(phase+Math.PI)*kneeAmp),
+    ankleL:ankleFlex(phase)-swing*0.18*a,
+    ankleR:ankleFlex(phase+Math.PI)-swing2*0.18*a,
+    shoulderL:swing2*(run?0.78:0.52)*a,
+    shoulderR:swing*(run?0.78:0.52)*a,
+    elbowL:-(run?1.15:0.38)*a-0.10-Math.max(0,swing2)*0.30*a,
+    elbowR:-(run?1.15:0.38)*a-0.10-Math.max(0,swing)*0.30*a,
+    armOut:(run?0.10:0.04)*a,
+    bob:Math.abs(Math.cos(phase))*(run?0.065:0.034)*a,
+    lean:(run?0.20:0.055)*a,
+    pelvisRoll:Math.sin(phase)*0.055*a,
+    pelvisYaw:Math.sin(phase)*0.10*a,
+    shoulderYaw:-Math.sin(phase)*0.13*a
+  };
+}
+/* Collision cercle (personnage) contre boîtes et cercles :
+   repousse hors de chaque obstacle, glissement le long des murs. */
+function footCollide(pos,r,colliders){
+  let x=pos.x,z=pos.z,hit=false;
+  for(let iter=0;iter<2;iter++){
+    for(const c of colliders||[]){
+      if(!c||c.disabled)continue;
+      if(c.circle){
+        const dx=x-c.x,dz=z-c.z,rr=r+(c.r||0.2);
+        const d2=dx*dx+dz*dz;
+        if(d2<rr*rr&&d2>1e-9){
+          const d=Math.sqrt(d2);
+          x=c.x+dx/d*rr;z=c.z+dz/d*rr;hit=true;
+        }else if(d2<=1e-9){x=c.x+rr;hit=true;}
+      }else{
+        const cx=Math.max(c.minX,Math.min(c.maxX,x));
+        const cz=Math.max(c.minZ,Math.min(c.maxZ,z));
+        const dx=x-cx,dz=z-cz,d2=dx*dx+dz*dz;
+        if(d2<r*r){
+          hit=true;
+          if(d2>1e-9){
+            const d=Math.sqrt(d2);
+            x=cx+dx/d*r;z=cz+dz/d*r;
+          }else{
+            /* centre dans la boîte : sortie par le côté le plus proche */
+            const dl=x-c.minX,dr=c.maxX-x,dn=z-c.minZ,ds=c.maxZ-z;
+            const m=Math.min(dl,dr,dn,ds);
+            if(m===dl)x=c.minX-r;else if(m===dr)x=c.maxX+r;
+            else if(m===dn)z=c.minZ-r;else z=c.maxZ+r;
+          }
+        }
+      }
+    }
+  }
+  return{x,z,hit};
+}
+/* Zone garage d'une maison à vendre : coordonnées locales
+   u (latéral, garage centré à 2,4) et v (vers la façade). */
+function garageZone(house,x,z){
+  const horiz=(house.face==='N'||house.face==='S');
+  const dir=house.face==='N'?[0,-1]:house.face==='S'?[0,1]
+    :house.face==='W'?[-1,0]:[1,0];
+  const lat=horiz?[1,0]:[0,1];
+  const dx=x-house.x,dz=z-house.z;
+  const u=dx*lat[0]+dz*lat[1];
+  const v=dx*dir[0]+dz*dir[1];
+  const half=(horiz?house.d:house.w)/2;
+  return{u,v,half,
+    inside:u>0.85&&u<3.95&&v>half-6.2&&v<half,
+    nearDoor:Math.abs(u-2.4)<1.7&&v>half-1.8&&v<half+2.2};
+}
+// === CHARACTER TESTABLE END ===
 function physicsStep(st,input,dt,params,colliders){
   const P=Object.assign({wheelbase:2.9,wheelRadius:0.36,accel:10.5,
     vmax:69.4,brakeDecel:15.8,latAccel:22,yawScale:1,mapLimit:424,
@@ -6368,6 +6468,8 @@ function setupDriveCar(){
   document.getElementById('hudSub').textContent='';
 }
 function resetDrive(){
+  if(playerMode!=='car')resetPlayerToCar();
+  camera.fov=58;camera.updateProjectionMatrix();
   /* Spawn sur le boulevard central, cap au nord, downtown devant */
   driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11,clutchEngage:1,lugTimer:0,stalled:false,clutchTime:0,biteTime:0};
   lastGear=null;
@@ -7248,7 +7350,9 @@ function buildMinimapBase(){
 let minimapRadius=95; /* rayon visible en mètres, lissé selon la vitesse */
 function drawMinimap(dt){
   if(!minimapBase)buildMinimapBase();
-  const g=minimapCtx,st=driveState;
+  const g=minimapCtx;
+  const st=(playerMode==='foot'&&foot)
+    ?{x:foot.x,z:foot.z,heading:foot.camYaw,vf:0}:driveState;
   const S=320,C=S/2,R=156;
   /* Zoomée à faible vitesse (rayon ~95 m), dézoomée en accélérant
      (rayon ~300 m à 180 km/h), transition douce. */
@@ -7635,6 +7739,7 @@ function enterDriveNow(){
   resetDrive();
   applyEnvironment(0,true);
   engineOn=true;engineCranking=false;gearboxMode='auto';manualMode=false;freeYaw=0;freePitch=0.34;
+  resetPlayerToCar();garagePrevV={};
   resetMirrorsDeployed(); /* spawn moteur allumé : rétros déployés */
   cancelStarterHold();starterButtonDown=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
@@ -7643,7 +7748,7 @@ function enterDriveNow(){
 }
 function exitDrive(){
   if(!gameMode)return;
-  insideHouse=null;updateHouseButton();
+  resetPlayerToCar();updateHouseButton();
   stopTaxi(false);closeInfo();
   paused=false;document.getElementById('pauseOverlay').hidden=true;
   document.getElementById('btnPause').textContent='⏸ Pause (P)';
@@ -8118,20 +8223,29 @@ addEventListener('keydown',e=>{
     if(!settingsEl.hidden){closeSettings();return;}
     if(insideHouse){exitHouseInterior();return;}exitDrive();return;}
   if(!settingsEl.hidden||!infoEl.hidden||bigMapOpen)return;
-  if(k==='g'){if(!e.repeat)toggleTaxi();return;}
-  if(k==='j'){if(!e.repeat)toggleDelivery();return;}
+  /* F = sortir/rentrer de la voiture (2026.12.13-14),
+     plein écran déplacé sur O. */
+  if(k==='f'){if(!e.repeat)toggleFootCar();e.preventDefault();return;}
+  if(k==='o'){if(!e.repeat)toggleFullscreen();return;}
   /* Maison sur Entrée (2026.12.13-10) : E reste aux rapports
-     (semi-auto E/A, manuel Shift+E/A), plus de conflit. */
-  if(k==='enter'&&(insideHouse||houseActionTarget())){
+     (semi-auto E/A, manuel Shift+E/A), plus de conflit.
+     À pied, la maison proche est cherchée depuis le personnage. */
+  if(k==='enter'&&(insideHouse||houseActionTarget(
+      playerMode==='foot'&&foot?foot.x:undefined,
+      playerMode==='foot'&&foot?foot.z:undefined))){
     if(!e.repeat)doHouseAction();e.preventDefault();return;}
   if(k==='i'){if(!e.repeat)openInfo();return;}
   if(k==='p'){if(!e.repeat)togglePause();return;}
   if(paused)return;
-  if(insideHouse){
+  if(playerMode!=='car'){
+    /* À pied / intérieur : ZQSD marcher, Shift courir */
+    if(k==='m'){if(!e.repeat)toggleSound();return;}
     const actionIn=KEYMAP[k];
-    if(actionIn){input[actionIn]=true;e.preventDefault();}
+    if(actionIn){input[actionIn]=true;initAudio();e.preventDefault();}
     return;
   }
+  if(k==='g'){if(!e.repeat)toggleTaxi();return;}
+  if(k==='j'){if(!e.repeat)toggleDelivery();return;}
   /* Manuel : Shift = embrayage, Shift+E/A rapports.
      Semi-auto : E/A palettes sans embrayage (A ne tourne plus à
      gauche dans ce mode, Q et les flèches restent pour tourner). */
@@ -8152,7 +8266,6 @@ addEventListener('keydown',e=>{
   if(k==='c'){if(!e.repeat)setIndicator(1);return;}  /* C = clignotant droit */
   if(k==='x'){if(!e.repeat)toggleHazards();return;}  /* X = warnings */
   if(k==='k'){if(!e.repeat)honk();return;}           /* K = klaxon */
-  if(k==='f'){if(!e.repeat)toggleFullscreen();return;}
   if(k==='m'){if(!e.repeat)toggleSound();return;}
   if(k==='l'){if(!e.repeat)toggleLights();return;}
   /* E seul ne fait plus rien (moteur passé sur R) */
@@ -8164,7 +8277,7 @@ addEventListener('keyup',e=>{
   const action=KEYMAP[e.key.toLowerCase()];
   if(action)input[action]=false;
 });
-/* Pause (P), klaxon (K), plein écran (F) */
+/* Pause (P), klaxon (K), plein écran (O, F = sortir de la voiture) */
 function togglePause(force){
   if(!gameMode)return;
   paused=force!==undefined?force:!paused;
@@ -8315,7 +8428,7 @@ document.getElementById('tGearDown').addEventListener('click',e=>{
 /* Vue libre (caméra 6) : glisser souris/tactile pour orbiter autour
    de la voiture en conduisant, angle maintenu. */
 canvas.addEventListener('pointerdown',e=>{
-  if(!gameMode||(camMode!==5&&!insideHouse))return;
+  if(!gameMode||(camMode!==5&&!insideHouse&&playerMode!=='foot'))return;
   freeDrag={id:e.pointerId,x:e.clientX,y:e.clientY};
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
 });
@@ -8323,8 +8436,12 @@ canvas.addEventListener('pointermove',e=>{
   if(!freeDrag||e.pointerId!==freeDrag.id)return;
   if(insideHouse){
     insideHouse.yaw-=(e.clientX-freeDrag.x)*0.0052;
-    insideHouse.pitch=Math.max(-0.9,Math.min(0.9,
-      insideHouse.pitch-(e.clientY-freeDrag.y)*0.004));
+    insideHouse.pitch=Math.max(0.02,Math.min(1.05,
+      insideHouse.pitch+(e.clientY-freeDrag.y)*0.004));
+  }else if(playerMode==='foot'&&foot){
+    foot.camYaw-=(e.clientX-freeDrag.x)*0.0052;
+    foot.camPitch=Math.max(0.05,Math.min(1.10,
+      foot.camPitch+(e.clientY-freeDrag.y)*0.004));
   }else{
     freeYaw-=(e.clientX-freeDrag.x)*0.0052;
     freePitch=Math.max(0.07,Math.min(1.15,freePitch+(e.clientY-freeDrag.y)*0.004));
@@ -9641,31 +9758,35 @@ function buildHouseInterior(hh){
   fx.interior=group;
   return group;
 }
-function nearestForSaleHouse(maxDist){
+function nearestForSaleHouse(maxDist,px,pz){
   if(!cityPlan||!driveState)return null;
+  const cx=px!==undefined?px:driveState.x;
+  const cz=pz!==undefined?pz:driveState.z;
   let best=null,bd=maxDist||26;
   for(const hh of cityPlan.houses||[]){
     if(!hh.forSale)continue;
-    const d=Math.hypot(driveState.x-hh.gateX,driveState.z-hh.gateZ);
-    const d2=Math.hypot(driveState.x-hh.x,driveState.z-hh.z);
+    const d=Math.hypot(cx-hh.gateX,cz-hh.gateZ);
+    const d2=Math.hypot(cx-hh.x,cz-hh.z);
     const dd=Math.min(d,d2);
     if(dd<bd){bd=dd;best=hh;}
   }
   return best?{house:best,dist:bd}:null;
 }
-function houseActionTarget(){
-  /* Maison proche pour acheter ou rentrer (arrêté devant). */
-  const near=nearestForSaleHouse(24);
+function houseActionTarget(px,pz){
+  /* Maison proche pour acheter ou rentrer (voiture ou à pied). */
+  const near=nearestForSaleHouse(24,px,pz);
   if(!near)return null;
   const hh=near.house;
-  const loc=houseLocal(hh,driveState.x,driveState.z);
+  const cx=px!==undefined?px:driveState.x;
+  const cz=pz!==undefined?pz:driveState.z;
+  const loc=houseLocal(hh,cx,cz);
   const half=((hh.face==='N'||hh.face==='S')?hh.d:hh.w)/2;
-  const nearGate=Math.hypot(driveState.x-hh.gateX,
-    driveState.z-hh.gateZ)<13;
+  const nearGate=Math.hypot(cx-hh.gateX,cz-hh.gateZ)<13;
   const nearDoor=Math.abs(loc.u+2.6)<4.2&&loc.v>half-1&&loc.v<half+9;
+  const inGarage=garageZone(hh,cx,cz).inside;
   if(!ownedHouses.has(hh.id))
     return nearGate||nearDoor?{house:hh,action:'buy'}:null;
-  return nearDoor||nearGate?{house:hh,action:'enter'}:null;
+  return nearDoor||nearGate||inGarage?{house:hh,action:'enter'}:null;
 }
 /* Achat partagé : devant la maison (Entrée) ou depuis la carte.
    Déduit, sauvegarde argent + maisons, met à jour panneau/marqueur. */
@@ -9691,17 +9812,18 @@ function completeHousePurchase(hh){
   return true;
 }
 function doHouseAction(){
-  if(!gameMode||!driveState)return;
+  if(!gameMode||!driveState||fadeBusy||garageCine)return;
   initAudio();
   if(insideHouse){exitHouseInterior();return;}
-  const stopped=Math.abs(driveState.vf||0)<0.6;
-  const target=houseActionTarget();
+  const onFoot=playerMode==='foot'&&foot;
+  const target=houseActionTarget(onFoot?foot.x:undefined,
+    onFoot?foot.z:undefined);
   if(!target){
     showPrompt('🏠 Approche-toi d’une maison À VENDRE ou de ta '+
       'maison, puis Entrée',3);
     return;
   }
-  if(!stopped){
+  if(playerMode==='car'&&Math.abs(driveState.vf||0)>=0.6){
     showPrompt('🏠 Arrête-toi devant la maison d’abord',2.6);
     return;
   }
@@ -9713,29 +9835,59 @@ function doHouseAction(){
   }
 }
 function enterHouseInterior(hh){
-  const interior=buildHouseInterior(hh);
-  if(interior)interior.visible=true;
-  const{dir}=houseDirLat(hh);
-  insideHouse={house:hh,u:-2.6,v:3.55,
-    yaw:Math.atan2(dir[1],-dir[0]),pitch:0}; /* regard vers l'intérieur */
-  showPrompt('🏠 Bienvenue chez toi ! ZQSD marcher · souris '+
-    'regarder · Entrée ou Échap ressortir',5);
-  updateHouseButton();
+  if(insideHouse||fadeBusy)return;
+  const fromGarage=playerMode==='foot'&&foot&&
+    garageZone(hh,foot.x,foot.z).inside;
+  const carInGarage=garageHouseOfCar()===hh;
+  fadeTransition(()=>{
+    const interior=buildHouseInterior(hh);
+    /* Intérieur séparé façon GTA : la map extérieure est masquée,
+       seul l'intérieur (et la voiture si elle est au garage) reste. */
+    if(interior){scene.add(interior);interior.visible=true;}
+    cityGroup.visible=false;
+    if(car)car.visible=carInGarage;
+    const{dir}=houseDirLat(hh);
+    const startU=fromGarage?1.15:-2.6;
+    const startV=fromGarage?1.6:3.55;
+    insideHouse={house:hh,u:startU,v:startV,
+      yaw:Math.atan2(dir[1],-dir[0]),pitch:0.30,
+      heading:Math.atan2(dir[1],-dir[0]),phase:0,speed:0};
+    playerMode='interior';
+    buildCharacter();
+    const{lat}=houseDirLat(hh);
+    placeCharacter(hh.x+lat[0]*startU+dir[0]*startV,0.24,
+      hh.z+lat[1]*startU+dir[1]*startV,insideHouse.heading);
+    poseCharacter(0,0,false,performance.now()/1000);
+    camera.position.set(
+      hh.x+lat[0]*startU-dir[0]*3,2.0,
+      hh.z+lat[1]*startU-dir[1]*3);
+    showPrompt('🏠 Bienvenue chez toi ! ZQSD marcher · Shift courir · '+
+      'souris caméra · Entrée ou Échap ressortir',5);
+    updateHouseButton();updateFootButton();
+  });
 }
 function exitHouseInterior(){
-  if(!insideHouse)return;
+  if(!insideHouse||fadeBusy)return;
   const hh=insideHouse.house;
-  insideHouse=null;
-  const{dir,lat}=houseDirLat(hh);
-  const half=((hh.face==='N'||hh.face==='S')?hh.d:hh.w)/2;
-  driveState.x=hh.x+lat[0]*-2.6+dir[0]*(half+7.5);
-  driveState.z=hh.z+lat[1]*-2.6+dir[1]*(half+7.5);
-  driveState.vf=0;driveState.vr=0;driveState.vx=0;driveState.vz=0;
-  driveState.heading=Math.atan2(-dir[1],dir[0]);
-  camHeading=driveState.heading;
-  placeCar(0,null);
-  showPrompt('🏠 Tu es ressorti. Ta voiture t’attend devant.',3);
-  updateHouseButton();
+  fadeTransition(()=>{
+    restoreExteriorAfterInterior();
+    /* On ressort à pied devant la porte, la voiture reste où
+       elle est garée (garage ou rue), comme dans GTA. */
+    const{dir,lat}=houseDirLat(hh);
+    const half=((hh.face==='N'||hh.face==='S')?hh.d:hh.w)/2;
+    const px=hh.x+lat[0]*-2.6+dir[0]*(half+2.2);
+    const pz=hh.z+lat[1]*-2.6+dir[1]*(half+2.2);
+    const outHeading=Math.atan2(-dir[1],dir[0]);
+    foot={x:px,z:pz,y:surfaceAt(px,pz,cityPlan).h,
+      heading:outHeading,camYaw:outHeading,camPitch:0.34,
+      vx:0,vz:0,phase:0,speed:0};
+    playerMode='foot';
+    placeCharacter(foot.x,foot.y,foot.z,foot.heading);
+    poseCharacter(0,0,false,performance.now()/1000);
+    camera.position.set(px-dir[0]*4.5,foot.y+2.2,pz-dir[1]*4.5);
+    showPrompt('🏠 Tu es ressorti. F près de ta voiture pour repartir.',3.5);
+    updateHouseButton();updateFootButton();
+  });
 }
 function updateHouseButton(){
   const b=document.getElementById('btnHouse');
@@ -9758,7 +9910,21 @@ function updateHouses(dt,phys){
     if(!fx)continue;
     const owned=ownedHouses.has(hh.id);
     const distC=Math.hypot(driveState.x-hh.x,driveState.z-hh.z);
-    const shouldOpen=garageShouldOpen(hh,driveState,owned);
+    let shouldOpen=garageShouldOpen(hh,driveState,owned);
+    /* À pied devant la porte (dedans ou dehors) : elle s'ouvre */
+    if(owned&&playerMode==='foot'&&foot&&
+       garageZone(hh,foot.x,foot.z).nearDoor)shouldOpen=true;
+    /* Garage scellé après la cinématique : il ne se rouvre que
+       si le personnage approche la porte ou si on repart en voiture */
+    if(garageSealedId===hh.id){
+      const footNearDoor=playerMode==='foot'&&foot&&
+        garageZone(hh,foot.x,foot.z).nearDoor;
+      const drivingOut=playerMode==='car'&&
+        (input.gas||input.brake||padAnalog.gas>0.1||padAnalog.brake>0.1);
+      if(footNearDoor||drivingOut)garageSealedId=null;
+      else shouldOpen=false;
+    }
+    if(garageCine&&garageCine.house===hh)shouldOpen=fx.open>0;
     const target=shouldOpen?1:0;
     if(fx.open!==target){
       fx.open+=Math.sign(target-fx.open)*
@@ -9774,16 +9940,19 @@ function updateHouses(dt,phys){
       if(hh.garageCollider)
         hh.garageCollider.disabled=fx.open>0.72;
     }
-    if(owned&&distC<42){
+    const footNear=playerMode==='foot'&&foot&&
+      Math.hypot(foot.x-hh.x,foot.z-hh.z)<42;
+    if(owned&&(distC<42||footNear)&&!insideHouse){
       const interior=buildHouseInterior(hh);
-      if(interior)interior.visible=true;
+      if(interior&&interior.parent===cityGroup)interior.visible=true;
     }else if(fx.interior&&(!insideHouse||insideHouse.house!==hh)){
       fx.interior.visible=false;
     }
   }
   /* Invite achat / entrée quand on est arrêté devant */
   housePromptTimer-=dt;
-  if(housePromptTimer<=0&&promptTimer<=0&&!insideHouse){
+  if(housePromptTimer<=0&&promptTimer<=0&&!insideHouse&&
+     playerMode==='car'){
     housePromptTimer=0.5;
     const target=houseActionTarget();
     if(target&&Math.abs(phys?phys.vf:0)<0.6){
@@ -9794,40 +9963,644 @@ function updateHouses(dt,phys){
     }
   }
 }
-/* Visite à pied : ZQSD/flèches + tactile, souris pour regarder. */
+/* Intérieur façon GTA (2026.12.13-14) : personnage en 3e personne
+   dans les pièces + garage, caméra souris/tactile/manette. */
 function updateInterior(dt){
   const hh=insideHouse.house;
   const{dir,lat}=houseDirLat(hh);
-  const fwd=(input.gas?1:0)-(input.brake?1:0);
-  const strafe=(input.right?1:0)-(input.left?1:0);
-  const speed=3.4;
+  const time=performance.now()/1000;
+  let fwd=(input.gas?1:0)-(input.brake?1:0);
+  let strafe=(input.right?1:0)-(input.left?1:0);
+  if(padAnalog.moveY!==undefined&&
+     (Math.abs(padAnalog.moveX)>0.05||Math.abs(padAnalog.moveY)>0.05)){
+    fwd=-padAnalog.moveY;strafe=padAnalog.moveX;
+  }
+  const run=input.boost||padState.boost;
+  const speed=run?3.6:1.85;
+  let moving=0;
   if(fwd||strafe){
     const sin=Math.sin(insideHouse.yaw),cos=Math.cos(insideHouse.yaw);
-    /* yaw : direction du regard en coordonnées monde (x,z) */
     let wx=cos*fwd+sin*strafe;
     let wz=(-sin)*fwd+cos*strafe;
     const len=Math.hypot(wx,wz)||1;
-    wx=wx/len*speed*dt;wz=wz/len*speed*dt;
+    wx=wx/len;wz=wz/len;
     const du=wx*lat[0]+wz*lat[1];
     const dv=wx*dir[0]+wz*dir[1];
-    const next=interiorWalkStep(insideHouse,du,dv);
-    insideHouse.u=next.u;insideHouse.v=next.v;
+    /* Voiture au garage : on ne la traverse pas */
+    const carBlock=(u,v)=>{
+      if(garageHouseOfCar()!==hh)return false;
+      const cl=houseLocal(hh,driveState.x,driveState.z);
+      return Math.abs(u-cl.u)<1.25&&Math.abs(v-cl.v)<2.65;
+    };
+    let nu=insideHouse.u,nv=insideHouse.v;
+    if(interiorWalkable(nu+du*speed*dt,nv)&&
+       !carBlock(nu+du*speed*dt,nv))nu+=du*speed*dt;
+    if(interiorWalkable(nu,nv+dv*speed*dt)&&
+       !carBlock(nu,nv+dv*speed*dt))nv+=dv*speed*dt;
+    moving=Math.hypot(nu-insideHouse.u,nv-insideHouse.v)/Math.max(dt,0.001);
+    insideHouse.u=nu;insideHouse.v=nv;
+    const targetHeading=Math.atan2(-wz,wx);
+    insideHouse.heading=smoothAngle(insideHouse.heading,targetHeading,11,dt);
   }
+  insideHouse.speed=moving;
+  if(moving>0.25)insideHouse.phase+=dt*(2.1+moving*1.55);
   const px=hh.x+lat[0]*insideHouse.u+dir[0]*insideHouse.v;
   const pz=hh.z+lat[1]*insideHouse.u+dir[1]*insideHouse.v;
-  camera.position.set(px,1.82,pz);
-  const lookX=px+Math.cos(insideHouse.yaw)*Math.cos(insideHouse.pitch);
-  const lookZ=pz-Math.sin(insideHouse.yaw)*Math.cos(insideHouse.pitch);
-  const lookY=1.82+Math.sin(insideHouse.pitch);
-  camera.lookAt(lookX,lookY,lookZ);
-  camera.fov=68;camera.updateProjectionMatrix();
+  placeCharacter(px,0.24,pz,insideHouse.heading);
+  poseCharacter(insideHouse.phase,Math.min(1,moving/1.85),
+    run&&moving>2.4,time);
+  /* Caméra 3e personne contenue dans la maison */
+  footCamera(px,0.24,pz,insideHouse.yaw,insideHouse.pitch,3.1,
+    (cx,cy,cz)=>{
+      const cl=houseLocal(hh,cx,cz);
+      const cu=Math.max(-5.2,Math.min(5.2,cl.u));
+      const cv=Math.max(-4.2,Math.min(4.2,cl.v));
+      return[hh.x+lat[0]*cu+dir[0]*cv,
+        Math.max(0.7,Math.min(2.75,cy)),
+        hh.z+lat[1]*cu+dir[1]*cv];
+    });
   sun.position.set(px+150,88,pz+76);
   sun.target.position.set(px,0,pz);
-  updateTrafficLights(performance.now()/1000);
+  if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}
+}
+
+/* ===== Personnage à pied (2026.12.13-14) =====
+   Sortir/rentrer de la voiture (F), homme en costume cravate et
+   lunettes de soleil (comme l'avatar Jarvis pro, sans casque),
+   vraies articulations hanches/genoux/chevilles/épaules/coudes/cou,
+   marche et course procédurales fluides, caméra 3e personne souris,
+   collisions monde, garage cinématique, maison façon GTA.
+   Personnage construit en code, formes arrondies, ~40 meshes
+   partagés : léger pour iPhone 11 / Intel N150, aucun chargement. */
+let playerMode='car'; /* 'car' | 'foot' | 'interior' | 'cine' */
+let foot=null;        /* {x,z,y,heading,camYaw,camPitch,vx,vz,phase,speed} */
+let character=null,charParts=null;
+let footAnim=null;    /* animation sortir/rentrer voiture */
+let garageCine=null;  /* cinématique garage en cours */
+let fadeBusy=false;
+let garageSealedId=null; /* garage refermé après cinématique */
+let garagePrevV={};
+function buildCharacter(){
+  if(character)return character;
+  const suit=new THREE.MeshStandardMaterial({color:0x1d2738,roughness:0.82});
+  const suitDark=new THREE.MeshStandardMaterial({color:0x141b28,roughness:0.86});
+  const shirt=new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:0.7});
+  const tie=new THREE.MeshStandardMaterial({color:0x8a1626,roughness:0.55});
+  const skin=new THREE.MeshStandardMaterial({color:0xdca57f,roughness:0.62});
+  const hair=new THREE.MeshStandardMaterial({color:0x2b1d13,roughness:0.9});
+  const shoeM=new THREE.MeshStandardMaterial({color:0x0d0f13,roughness:0.35,metalness:0.25});
+  const glassM=new THREE.MeshStandardMaterial({color:0x0a0d12,roughness:0.12,metalness:0.7});
+  const root=new THREE.Group();
+  const hips=new THREE.Group();hips.position.y=0.97;root.add(hips);
+  const pelvis=roundedBox(0.27,0.24,0.36,0.09,suitDark);
+  pelvis.position.y=0.02;hips.add(pelvis);
+  const belt=roundedBox(0.285,0.055,0.375,0.02,shoeM);
+  belt.position.y=0.145;hips.add(belt);
+  /* Torse : veste fuselée, chemise, cravate, revers */
+  const torso=new THREE.Group();torso.position.y=0.10;hips.add(torso);
+  const chest=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.205,0.155,0.54,20),suit);
+  chest.scale.set(0.70,1,1.08);chest.position.y=0.27;
+  chest.castShadow=true;torso.add(chest);
+  const shoulders=roundedBox(0.26,0.17,0.50,0.075,suit);
+  shoulders.position.y=0.50;torso.add(shoulders);
+  const shirtFront=roundedBox(0.05,0.42,0.17,0.02,shirt);
+  shirtFront.position.set(0.125,0.30,0);shirtFront.rotation.z=0.06;
+  torso.add(shirtFront);
+  const tieMesh=roundedBox(0.035,0.40,0.065,0.012,tie);
+  tieMesh.position.set(0.155,0.27,0);tieMesh.rotation.z=0.05;
+  torso.add(tieMesh);
+  const tieKnot=roundedBox(0.045,0.075,0.075,0.015,tie);
+  tieKnot.position.set(0.145,0.505,0);torso.add(tieKnot);
+  for(const sd of[-1,1]){
+    const lapel=roundedBox(0.035,0.30,0.10,0.012,suitDark);
+    lapel.position.set(0.135,0.40,sd*0.105);
+    lapel.rotation.x=sd*0.35;lapel.rotation.z=0.10;torso.add(lapel);
+    const pocket=roundedBox(0.03,0.035,0.11,0.01,shirt);
+    pocket.position.set(0.125,0.10,sd*0.14);torso.add(pocket);
+  }
+  /* Tête : visage, cheveux, lunettes de soleil, oreilles, nez */
+  const neck=new THREE.Group();neck.position.y=0.585;torso.add(neck);
+  const neckMesh=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.052,0.058,0.11,14),skin);
+  neckMesh.position.y=0.02;neckMesh.castShadow=true;neck.add(neckMesh);
+  const head=new THREE.Group();head.position.y=0.155;neck.add(head);
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(0.128,24,18),skin);
+  skull.scale.set(0.94,1.10,0.90);skull.castShadow=true;head.add(skull);
+  const jaw=new THREE.Mesh(new THREE.SphereGeometry(0.095,18,14),skin);
+  jaw.scale.set(0.92,0.85,0.88);jaw.position.set(0.018,-0.075,0);
+  jaw.castShadow=true;head.add(jaw);
+  const hairCap=new THREE.Mesh(
+    new THREE.SphereGeometry(0.134,24,16,0,Math.PI*2,0,Math.PI*0.58),hair);
+  hairCap.scale.set(0.96,1.08,0.93);hairCap.position.set(-0.014,0.022,0);
+  hairCap.rotation.z=0.16;hairCap.castShadow=true;head.add(hairCap);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.024,10,8),skin);
+  nose.scale.set(1.25,0.9,0.8);nose.position.set(0.118,-0.018,0);
+  head.add(nose);
+  for(const sd of[-1,1]){
+    const ear=new THREE.Mesh(new THREE.SphereGeometry(0.032,10,8),skin);
+    ear.scale.set(0.55,1,0.75);ear.position.set(-0.005,-0.01,sd*0.112);
+    head.add(ear);
+    const lens=roundedBox(0.035,0.075,0.098,0.016,glassM);
+    lens.position.set(0.108,0.028,sd*0.058);head.add(lens);
+    const temple=roundedBox(0.15,0.018,0.016,0.006,glassM);
+    temple.position.set(0.025,0.055,sd*0.108);head.add(temple);
+  }
+  const bridge=roundedBox(0.03,0.018,0.045,0.006,glassM);
+  bridge.position.set(0.112,0.045,0);head.add(bridge);
+  const mouth=roundedBox(0.02,0.014,0.055,0.006,
+    new THREE.MeshStandardMaterial({color:0x9a5a48,roughness:0.7}));
+  mouth.position.set(0.104,-0.088,0);head.add(mouth);
+  /* Bras articulés : épaule -> coude -> main */
+  function buildArm(sd){
+    const shoulder=new THREE.Group();
+    shoulder.position.set(0,0.50,sd*0.255);torso.add(shoulder);
+    const pad=new THREE.Mesh(new THREE.SphereGeometry(0.082,16,12),suit);
+    pad.castShadow=true;shoulder.add(pad);
+    const upper=new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.058,0.20,6,14),suit);
+    upper.position.y=-0.15;upper.castShadow=true;shoulder.add(upper);
+    const elbow=new THREE.Group();elbow.position.y=-0.30;
+    shoulder.add(elbow);
+    const fore=new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.047,0.18,6,14),suit);
+    fore.position.y=-0.135;fore.castShadow=true;elbow.add(fore);
+    const cuff=new THREE.Mesh(
+      new THREE.CylinderGeometry(0.052,0.052,0.045,14),shirt);
+    cuff.position.y=-0.255;elbow.add(cuff);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.052,14,11),skin);
+    hand.scale.set(0.82,1.22,0.9);hand.position.y=-0.335;
+    hand.castShadow=true;elbow.add(hand);
+    shoulder.rotation.x=sd*0.07;
+    return{shoulder,elbow};
+  }
+  /* Jambes articulées : hanche -> genou -> cheville -> chaussure */
+  function buildLeg(sd){
+    const hip=new THREE.Group();
+    hip.position.set(0,-0.03,sd*0.105);hips.add(hip);
+    const thigh=new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.082,0.30,6,16),suitDark);
+    thigh.position.y=-0.22;thigh.castShadow=true;hip.add(thigh);
+    const knee=new THREE.Group();knee.position.y=-0.45;hip.add(knee);
+    const shin=new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.060,0.30,6,16),suitDark);
+    shin.position.y=-0.21;shin.castShadow=true;knee.add(shin);
+    const ankle=new THREE.Group();ankle.position.y=-0.43;knee.add(ankle);
+    const sock=new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045,0.045,0.05,12),shirt);
+    sock.position.y=0.01;ankle.add(sock);
+    const shoe=roundedBox(0.27,0.085,0.105,0.032,shoeM);
+    shoe.position.set(0.055,-0.045,0);ankle.add(shoe);
+    return{hip,knee,ankle};
+  }
+  const armL=buildArm(-1),armR=buildArm(1);
+  const legL=buildLeg(-1),legR=buildLeg(1);
+  charParts={hips,torso,neck,head,armL,armR,legL,legR};
+  root.visible=false;
+  scene.add(root);
+  root.scale.setScalar(0.89); /* ~1,78 m à côté des voitures */
+  character=root;
+  return root;
+}
+/* Applique une pose de marche/course/repos au personnage */
+function poseCharacter(phase,amp,run,time){
+  if(!charParts)return;
+  const p=walkPose(phase,amp,run);
+  const idle=1-amp;
+  const breath=Math.sin((time||0)*1.7)*0.012*idle;
+  charParts.hips.position.y=0.97+p.bob;
+  charParts.hips.rotation.set(p.pelvisRoll,p.pelvisYaw,0);
+  charParts.torso.rotation.z=p.lean-breath;
+  charParts.torso.rotation.y=p.shoulderYaw;
+  charParts.torso.scale.set(1,1+breath*0.7,1);
+  charParts.neck.rotation.z=-p.lean*0.55;
+  charParts.neck.rotation.y=-p.shoulderYaw*0.6+
+    Math.sin((time||0)*0.45)*0.10*idle;
+  charParts.legL.hip.rotation.z=p.hipL;
+  charParts.legR.hip.rotation.z=p.hipR;
+  charParts.legL.knee.rotation.z=p.kneeL;
+  charParts.legR.knee.rotation.z=p.kneeR;
+  charParts.legL.ankle.rotation.z=p.ankleL;
+  charParts.legR.ankle.rotation.z=p.ankleR;
+  charParts.armL.shoulder.rotation.z=p.shoulderL;
+  charParts.armR.shoulder.rotation.z=p.shoulderR;
+  charParts.armL.shoulder.rotation.x=-0.07-p.armOut;
+  charParts.armR.shoulder.rotation.x=0.07+p.armOut;
+  charParts.armL.elbow.rotation.z=p.elbowL;
+  charParts.armR.elbow.rotation.z=p.elbowR;
+}
+function placeCharacter(x,y,z,heading){
+  buildCharacter();
+  character.visible=true;
+  character.position.set(x,y+0.03,z);
+  character.rotation.y=heading;
+}
+function hideCharacter(){if(character)character.visible=false;}
+function updateFootButton(){
+  const b=document.getElementById('btnFoot');
+  const label=playerMode==='car'?'🚶 Sortir (F)'
+    :playerMode==='interior'?'🚗 Voiture (F)':'🚗 Rentrer (F)';
+  if(b){b.textContent=label;b.classList.toggle('active',playerMode!=='car');}
+  const t=document.getElementById('tFoot');
+  if(t){t.innerHTML=(playerMode==='car'?'🚶<br>Sortir':'🚗<br>Rentrer');
+    t.classList.toggle('active',playerMode!=='car');}
+  document.body.classList.toggle('on-foot',playerMode!=='car');
+}
+/* Fondu noir bref façon GTA entre extérieur et intérieur */
+function fadeTransition(mid,done){
+  if(fadeBusy)return;
+  fadeBusy=true;
+  const el=document.getElementById('fadeBlack');
+  if(el)el.classList.add('on');
+  setTimeout(()=>{
+    try{if(mid)mid();}catch(e){console.error(e);}
+    setTimeout(()=>{
+      if(el)el.classList.remove('on');
+      fadeBusy=false;
+      if(done)done();
+    },90);
+  },340);
+}
+/* Position de sortie : côté conducteur, ou dans le garage si garé */
+function carExitSpot(){
+  const st=driveState;
+  const fx=Math.cos(st.heading),fz=-Math.sin(st.heading);
+  const rx=Math.sin(st.heading),rz=Math.cos(st.heading);
+  const gh=garageHouseOfCar();
+  if(gh){
+    const{dir,lat}=houseDirLat(gh);
+    const loc=houseLocal(gh,st.x,st.z);
+    const side=loc.u<2.4?1:-1; /* côté où il y a la place */
+    const u=2.4+side*1.22,v=loc.v+0.4;
+    return{x:gh.x+lat[0]*u+dir[0]*v,z:gh.z+lat[1]*u+dir[1]*v,
+      heading:st.heading,garage:gh};
+  }
+  /* conducteur à gauche : latéral -Z local */
+  return{x:st.x+fx*0.25-rx*(currentModel.W/2+0.62),
+    z:st.z+fz*0.25-rz*(currentModel.W/2+0.62),
+    heading:st.heading,garage:null};
+}
+function garageHouseOfCar(){
+  if(!cityPlan||!driveState)return null;
+  for(const hh of cityPlan.houses||[]){
+    if(!hh.forSale||!ownedHouses.has(hh.id))continue;
+    const z=garageZone(hh,driveState.x,driveState.z);
+    if(z.inside)return hh;
+  }
+  return null;
+}
+function exitCarToFoot(){
+  if(playerMode!=='car'||!driveState||footAnim||garageCine)return;
+  if(Math.abs(driveState.vf||0)>0.9){
+    showPrompt('🚶 Arrête-toi d’abord pour sortir de la voiture (F)',2.6);
+    return;
+  }
+  initAudio();
+  const spot=carExitSpot();
+  const ground=surfaceAt(spot.x,spot.z,cityPlan).h;
+  foot={x:driveState.x,z:driveState.z,y:ground,
+    heading:driveState.heading,camYaw:driveState.heading,
+    camPitch:0.34,vx:0,vz:0,phase:0,speed:0};
+  playerMode='foot';
+  buildCharacter();
+  /* Porte du modèle stylisé si elle existe ; sur les vrais modèles
+     les portes ne sont pas séparables, on n'ajoute rien. */
+  if(doors.length){doorsOpen=true;}
+  footAnim={t:0,dur:0.95,dir:'out',
+    fromX:driveState.x,fromZ:driveState.z,
+    toX:spot.x,toZ:spot.z,heading:driveState.heading};
+  engineOn=false;engineCranking=false;lastGear=null;
+  if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
+  cancelStarterHold();stopStarterSound();
+  setMirrorsFolded(true,1); /* verrouillage en sortant */
+  updateEngineHud();updateFootButton();
+  if(spot.garage){
+    garageSealedId=spot.garage.id;
+    const fx=houseFx[spot.garage.id];
+    if(fx){const interior=buildHouseInterior(spot.garage);
+      if(interior)interior.visible=true;}
+    showPrompt('🏠 Garé dans ton garage ! F reprendre la voiture · '+
+      'Entrée rentrer dans la maison · marche vers la porte pour sortir',5);
+  }else{
+    showPrompt('🚶 À pied : ZQSD marcher · Shift courir · souris '+
+      'caméra · F rentrer dans la voiture',4.5);
+  }
+}
+function enterCarFromFoot(){
+  if(playerMode==='interior'){
+    const hh=insideHouse?insideHouse.house:null;
+    if(hh&&garageHouseOfCar()===hh){
+      /* voiture dans le garage de cette maison : on la reprend */
+      fadeTransition(()=>{
+        restoreExteriorAfterInterior();
+        playerMode='foot';
+        const spot=carExitSpot();
+        foot={x:spot.x,z:spot.z,
+          y:surfaceAt(spot.x,spot.z,cityPlan).h,
+          heading:driveState.heading,camYaw:driveState.heading,
+          camPitch:0.34,vx:0,vz:0,phase:0,speed:0};
+        startEnterCarAnim();
+      });
+    }else{
+      showPrompt('🚗 Ta voiture est dehors : sors de la maison '+
+        '(Entrée), puis F près d’elle',3.5);
+    }
+    return;
+  }
+  if(playerMode!=='foot'||!foot||footAnim)return;
+  const d=Math.hypot(foot.x-driveState.x,foot.z-driveState.z);
+  if(d>3.6){
+    showPrompt('🚗 Approche-toi de ta voiture pour rentrer dedans (F)',2.6);
+    return;
+  }
+  startEnterCarAnim();
+}
+function startEnterCarAnim(){
+  initAudio();
+  if(doors.length)doorsOpen=true;
+  footAnim={t:0,dur:0.85,dir:'in',
+    fromX:foot.x,fromZ:foot.z,
+    toX:driveState.x,toZ:driveState.z,heading:driveState.heading};
+  garageSealedId=null; /* la porte du garage va se rouvrir */
+  showPrompt('🚗 En voiture ! R démarrer si besoin, H changer de vue',3);
+}
+function toggleFootCar(){
+  if(!gameMode||paused||bigMapOpen||fadeBusy||garageCine)return;
+  if(playerMode==='car')exitCarToFoot();
+  else enterCarFromFoot();
+}
+document.getElementById('btnFoot').onclick=toggleFootCar;
+document.getElementById('tFoot').addEventListener('click',e=>{
+  e.preventDefault();toggleFootCar();});
+/* Collisions personnage : grille spatiale + voiture (2 cercles) */
+function footCollidersNear(x,z){
+  const out=[];
+  if(!colliderIndex)return out;
+  const cell=colliderIndex.cell;
+  const gx=Math.floor(x/cell),gz=Math.floor(z/cell);
+  for(let ix=gx-1;ix<=gx+1;ix++)for(let iz=gz-1;iz<=iz+1;iz++){
+    const idxs=colliderIndex.grid.get(ix+','+iz);
+    if(idxs)for(const i of idxs)out.push(colliderIndex.list[i]);
+  }
+  return out;
+}
+function resolveFootCollision(pos,r,skipCar){
+  let p=footCollide(pos,r,footCollidersNear(pos.x,pos.z));
+  if(!skipCar&&driveState){
+    const fx=Math.cos(driveState.heading),fz=-Math.sin(driveState.heading);
+    const off=currentModel.L*0.30;
+    const circles=[
+      {circle:true,x:driveState.x+fx*off,z:driveState.z+fz*off,
+       r:currentModel.W*0.52},
+      {circle:true,x:driveState.x-fx*off,z:driveState.z-fz*off,
+       r:currentModel.W*0.52}];
+    p=footCollide(p,r,circles);
+  }
+  p.x=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,p.x));
+  p.z=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT_SOUTH+6,p.z));
+  return p;
+}
+/* Caméra 3e personne douce, souris/tactile pour orbiter */
+function footCamera(x,y,z,camYaw,camPitch,dist,clampFn){
+  const fx=Math.cos(camYaw),fz=-Math.sin(camYaw);
+  const cd=dist*Math.cos(camPitch);
+  let cx=x-fx*cd,cz=z-fz*cd;
+  let cy=y+1.62+dist*Math.sin(camPitch);
+  if(clampFn){const c=clampFn(cx,cy,cz);cx=c[0];cy=c[1];cz=c[2];}
+  else{
+    const floorY=cameraTerrainFloorY(cx,cz,x,z,0.45);
+    cy=Math.max(cy,floorY);
+  }
+  const blend=0.32;
+  camera.position.x+=(cx-camera.position.x)*blend;
+  camera.position.y+=(cy-camera.position.y)*blend;
+  camera.position.z+=(cz-camera.position.z)*blend;
+  camera.lookAt(x+fx*1.6,y+1.42,z+fz*1.6);
+  if(Math.abs(camera.fov-60)>0.1){camera.fov=60;camera.updateProjectionMatrix();}
+}
+/* Déplacement à pied extérieur (ville, campagne, garage) */
+function updateFoot(dt){
+  const time=performance.now()/1000;
+  if(footAnim){
+    footAnim.t+=dt;
+    const k=Math.min(1,footAnim.t/footAnim.dur);
+    const e=k*k*(3-2*k);
+    foot.x=footAnim.fromX+(footAnim.toX-footAnim.fromX)*e;
+    foot.z=footAnim.fromZ+(footAnim.toZ-footAnim.fromZ)*e;
+    foot.y=surfaceAt(foot.x,foot.z,cityPlan).h;
+    foot.phase+=dt*7.5;
+    placeCharacter(foot.x,foot.y,foot.z,footAnim.heading);
+    poseCharacter(foot.phase,Math.sin(Math.PI*k)*0.8,false,time);
+    if(doors.length){
+      doorAnim=Math.sin(Math.PI*Math.min(1,k*1.15));
+      applyDoors(false);
+      if(k>=1){doorsOpen=false;doorAnim=0;applyDoors(true);}
+    }
+    footCamera(foot.x,foot.y,foot.z,foot.camYaw,foot.camPitch,4.8);
+    if(k>=1){
+      const dir=footAnim.dir;footAnim=null;
+      if(dir==='in'){
+        playerMode='car';hideCharacter();
+        camHeading=driveState.heading;
+        engineOn=true;engineCranking=false;
+        resetMirrorsDeployed();updateEngineHud();updateFootButton();
+        starterSound();
+      }
+    }
+    updateFootHud(dt);
+    return;
+  }
+  /* Entrées : clavier/tactile + stick gauche manette */
+  let fwd=(input.gas?1:0)-(input.brake?1:0);
+  let strafe=(input.right?1:0)-(input.left?1:0);
+  if(padAnalog.moveY!==undefined&&
+     (Math.abs(padAnalog.moveX)>0.05||Math.abs(padAnalog.moveY)>0.05)){
+    fwd=-padAnalog.moveY;strafe=padAnalog.moveX;
+  }
+  const run=input.boost||padState.boost;
+  const maxSpeed=run?4.7:1.95;
+  let tx=0,tz=0;
+  if(fwd||strafe){
+    const fx=Math.cos(foot.camYaw),fz=-Math.sin(foot.camYaw);
+    const rx=Math.sin(foot.camYaw),rz=Math.cos(foot.camYaw);
+    tx=fx*fwd+rx*strafe;tz=fz*fwd+rz*strafe;
+    const len=Math.hypot(tx,tz)||1;
+    tx=tx/len*maxSpeed;tz=tz/len*maxSpeed;
+    const targetHeading=Math.atan2(-tz,tx);
+    foot.heading=smoothAngle(foot.heading,targetHeading,11,dt);
+  }
+  const accel=1-Math.exp(-dt*9);
+  foot.vx+=(tx-foot.vx)*accel;
+  foot.vz+=(tz-foot.vz)*accel;
+  foot.speed=Math.hypot(foot.vx,foot.vz);
+  let nx=foot.x+foot.vx*dt,nz=foot.z+foot.vz*dt;
+  const resolved=resolveFootCollision({x:nx,z:nz},0.30,false);
+  foot.x=resolved.x;foot.z=resolved.z;
+  const groundY=surfaceAt(foot.x,foot.z,cityPlan).h;
+  foot.y+=(groundY-foot.y)*(1-Math.exp(-dt*14));
+  if(foot.speed>0.25)
+    foot.phase+=dt*(2.1+foot.speed*1.55);
+  const amp=Math.min(1,foot.speed/1.9);
+  placeCharacter(foot.x,foot.y,foot.z,foot.heading);
+  poseCharacter(foot.phase,amp,run&&foot.speed>2.6,time);
+  footCamera(foot.x,foot.y,foot.z,foot.camYaw,foot.camPitch,
+    run&&foot.speed>2.6?5.4:4.7);
+  sun.position.set(foot.x+150,88,foot.z+76);
+  sun.target.position.set(foot.x,0,foot.z);
+  updateTrafficLights(time);
+  updateHouses(dt,{vf:0});
+  updateFootPrompts();
+  updateFootHud(dt);
+  updateAudio(0,0,false,false,0,{slip:0,braking:false,engineOn:false});
+}
+function updateFootHud(dt){
   minimapTimer+=dt;
   if(minimapTimer>=1/15){const mdt=minimapTimer;minimapTimer=0;
     drawMinimap(mdt);}
   if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}
+  dashState.kmh=0;dashState.gear='';
+}
+let footPromptTimer=0;
+function updateFootPrompts(){
+  footPromptTimer-=1/60;
+  if(footPromptTimer>0||promptTimer>0||!foot)return;
+  footPromptTimer=0.6;
+  const dCar=Math.hypot(foot.x-driveState.x,foot.z-driveState.z);
+  const target=houseActionTarget(foot.x,foot.z);
+  if(target&&target.action==='enter')
+    showPrompt('🏠 Ta maison — Entrée pour rentrer',1.5);
+  else if(target&&target.action==='buy')
+    showPrompt('🏠 Maison à vendre : '+fmtMoney(target.house.price)+
+      ' — Entrée pour acheter',1.5);
+  else if(dCar<3.6)
+    showPrompt('🚗 F pour rentrer dans la voiture',1.5);
+}
+/* Cinématique garage : la voiture se gare, la porte se referme,
+   fondu, puis personnage à pied dans le garage. */
+function checkGarageCinematic(phys){
+  if(playerMode!=='car'||garageCine||!cityPlan)return;
+  for(const hh of cityPlan.houses||[]){
+    if(!hh.forSale||!ownedHouses.has(hh.id))continue;
+    const z=garageZone(hh,driveState.x,driveState.z);
+    const prev=garagePrevV[hh.id];
+    garagePrevV[hh.id]=z.v;
+    if(prev===undefined)continue;
+    const crossed=prev>z.half-0.35&&z.v<=z.half-0.35;
+    if(!crossed||Math.abs(z.u-2.4)>1.7)continue;
+    if(Math.abs(phys.vf)>7){
+      showPrompt('🏠 Ralentis pour rentrer dans le garage',2.2);
+      continue;
+    }
+    const{dir,lat}=houseDirLat(hh);
+    const inward=Math.atan2(dir[1],-dir[0]);
+    const outward=Math.atan2(-dir[1],dir[0]);
+    const dIn=Math.abs(Math.atan2(Math.sin(driveState.heading-inward),
+      Math.cos(driveState.heading-inward)));
+    const targetHeading=dIn<Math.PI/2?inward:outward;
+    const parkU=2.4,parkV=z.half-3.05;
+    garageCine={t:0,dur:2.7,house:hh,
+      fromX:driveState.x,fromZ:driveState.z,
+      fromHeading:driveState.heading,
+      toX:hh.x+lat[0]*parkU+dir[0]*parkV,
+      toZ:hh.z+lat[1]*parkU+dir[1]*parkV,
+      toHeading:targetHeading,
+      camFrom:camera.position.clone()};
+    playerMode='cine';
+    Object.keys(input).forEach(k=>input[k]=false);
+    showPrompt('🏠 Bienvenue chez toi…',2.6);
+    updateFootButton();
+    return;
+  }
+}
+function updateGarageCinematic(dt){
+  const c=garageCine;if(!c)return;
+  c.t+=dt;
+  const k=Math.min(1,c.t/c.dur);
+  const moveK=Math.min(1,k/0.62);
+  const e=moveK*moveK*(3-2*moveK);
+  driveState.x=c.fromX+(c.toX-c.fromX)*e;
+  driveState.z=c.fromZ+(c.toZ-c.fromZ)*e;
+  driveState.heading=c.fromHeading+
+    Math.atan2(Math.sin(c.toHeading-c.fromHeading),
+      Math.cos(c.toHeading-c.fromHeading))*e;
+  driveState.vf=0;driveState.vr=0;driveState.vx=0;driveState.vz=0;
+  driveState.bodyY=0.245;
+  placeCar(dt,null);
+  /* Caméra qui glisse sur le côté du garage, regard vers la voiture */
+  const{dir,lat}=houseDirLat(c.house);
+  const half=((c.house.face==='N'||c.house.face==='S')
+    ?c.house.d:c.house.w)/2;
+  const camTX=c.house.x+lat[0]*-3.5+dir[0]*(half+8.5);
+  const camTZ=c.house.z+lat[1]*-3.5+dir[1]*(half+8.5);
+  const ce=Math.min(1,k/0.8),cee=ce*ce*(3-2*ce);
+  camera.position.set(
+    c.camFrom.x+(camTX-c.camFrom.x)*cee,
+    c.camFrom.y+(2.6-c.camFrom.y)*cee,
+    c.camFrom.z+(camTZ-c.camFrom.z)*cee);
+  camera.lookAt(driveState.x,0.8,driveState.z);
+  /* Porte qui se referme sur la fin */
+  if(k>0.62){
+    garageSealedId=c.house.id;
+    const fx=houseFx[c.house.id];
+    if(fx){
+      const interior=buildHouseInterior(c.house);
+      if(interior)interior.visible=true;
+      fx.open=Math.max(0,fx.open-dt*0.55);
+      for(const slat of fx.slats){
+        const lift=fx.open*2.30;
+        slat.position.y=slat.userData.baseY+lift;
+        const over=Math.max(0,slat.position.y-2.42);
+        slat.position.z=-over*0.85;
+        slat.rotation.x=-Math.min(1.35,over*2.4);
+      }
+      if(c.house.garageCollider)
+        c.house.garageCollider.disabled=fx.open>0.72;
+    }
+  }
+  updateAudio(0,0,false,false,0,{slip:0,braking:false,engineOn:false});
+  if(k>=1&&!fadeBusy){
+    const hh=c.house;
+    fadeTransition(()=>{
+      garageCine=null;
+      engineOn=false;engineCranking=false;lastGear=null;
+      setMirrorsFolded(true,1);updateEngineHud();
+      const spot=carExitSpot();
+      foot={x:spot.x,z:spot.z,
+        y:surfaceAt(spot.x,spot.z,cityPlan).h,
+        heading:driveState.heading,camYaw:driveState.heading,
+        camPitch:0.34,vx:0,vz:0,phase:0,speed:0};
+      playerMode='foot';
+      placeCharacter(foot.x,foot.y,foot.z,foot.heading);
+      poseCharacter(0,0,false,performance.now()/1000);
+      updateFootButton();
+      showPrompt('🏠 Garé ! F reprendre la voiture · Entrée '+
+        'rentrer dans la maison · marche vers la porte pour sortir',5.5);
+    });
+  }
+  updateFootHud(dt);
+}
+/* Restaure l'extérieur après une visite d'intérieur */
+function restoreExteriorAfterInterior(){
+  if(!insideHouse)return;
+  const hh=insideHouse.house;
+  const fx=houseFx[hh.id];
+  if(fx&&fx.interior){
+    cityGroup.add(fx.interior);
+    fx.interior.visible=false;
+  }
+  cityGroup.visible=true;
+  if(car)car.visible=true;
+  insideHouse=null;
+  updateHouseButton();
+}
+/* Nettoyage complet (retour visualiseur / respawn) */
+function resetPlayerToCar(){
+  if(insideHouse)restoreExteriorAfterInterior();
+  playerMode='car';foot=null;footAnim=null;garageCine=null;
+  garageSealedId=null;hideCharacter();
+  if(cityGroup)cityGroup.visible=true;
+  if(car)car.visible=true;
+  updateFootButton();
 }
 
 /* Gains en roulant + défis simples (2026.12.13-9). */
@@ -10001,7 +10774,8 @@ function pollGamepad(dt){
     padAnalog={gas:0,brake:0,steer:0};padPrev=m;return;
   }
   const edge=k=>!!m[k]&&!padPrev[k];
-  padAnalog={gas:m.gas,brake:m.brake,steer:m.steer};
+  padAnalog={gas:m.gas,brake:m.brake,steer:m.steer,
+    moveX:m.moveX,moveY:m.moveY};
   padState=m;
   if(!infoEl.hidden){
     if(edge('pause')||edge('hand'))closeInfo();
@@ -10025,16 +10799,30 @@ function pollGamepad(dt){
   if(paused){padPrev=m;return;}
   initAudio();
   if(edge('gearboxCombo'))toggleManual();
-  else{
+  else if(edge('gearUp')&&(playerMode!=='car'||
+      (gearboxMode==='auto'&&driveState&&
+       Math.abs(driveState.vf||0)<0.9))){
+    toggleFootCar(); /* Y : sortir/rentrer de la voiture */
+  }else{
     if(edge('gearUp'))shiftGear(1);
     if(edge('gearDown'))shiftGear(-1);
   }
+  /* À pied : stick droit = caméra 3e personne */
+  if(playerMode==='foot'&&foot){
+    foot.camYaw-=m.rightStickX*dt*2.6;
+    foot.camPitch=Math.max(0.05,Math.min(1.10,
+      foot.camPitch+m.rightStickY*dt*1.8));
+  }else if(insideHouse){
+    insideHouse.yaw-=m.rightStickX*dt*2.6;
+    insideHouse.pitch=Math.max(0.02,Math.min(1.05,
+      insideHouse.pitch+m.rightStickY*dt*1.8));
+  }
   if(edge('respawn'))resetDrive();
-  if(edge('camera'))camMode=(camMode+1)%6;
+  if(edge('camera')&&playerMode==='car')camMode=(camMode+1)%6;
   if(edge('horn'))honk();
   if(edge('indLeft'))setIndicator(-1);
   if(edge('indRight'))setIndicator(1);
-  if(m.engine&&!padEngineHeld){
+  if(m.engine&&!padEngineHeld&&playerMode==='car'){
     padEngineHeld=true;pressEngineButton(m.boost);
   }else if(!m.engine&&padEngineHeld){
     padEngineHeld=false;releaseEngineButton();
@@ -10051,11 +10839,18 @@ function pollGamepad(dt){
 function updateGame(dt){
   const st=driveState;
   applyEnvironment(dt); /* nuit, météo, adhérence, essuie-glaces */
+  if(garageCine){
+    updateGarageCinematic(dt);
+    return;
+  }
   if(insideHouse){
-    /* Visite à pied : la voiture reste garée dehors, moteur coupé
-       en silence, pas de physique voiture. */
+    /* Intérieur séparé : personnage à pied, voiture garée. */
     updateInterior(dt);
     updateAudio(0,0,false,false,0,{slip:0,braking:false,engineOn:false});
+    return;
+  }
+  if(playerMode==='foot'){
+    updateFoot(dt);
     return;
   }
   const engRunning=engineOn&&!engineCranking;
@@ -10117,6 +10912,7 @@ function updateGame(dt){
   susp.pitch=(st.tirePitch||0)+suspDyn.pitch;
   susp.roll=(st.tireRoll||0)+suspDyn.roll;
   placeCar(dt,phys);
+  checkGarageCinematic(phys);
   sun.position.set(st.x+150,88,st.z+76);
   updateTrafficLights(performance.now()/1000);
   sun.target.position.set(st.x,0,st.z);
