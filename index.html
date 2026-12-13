@@ -292,7 +292,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-16</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-17</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -409,7 +409,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-16. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-17. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -490,7 +490,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-16";
+var APP_VERSION="2026.12.13-17";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2658,6 +2658,47 @@ function walkPose(phase,amp,run){
     pelvisYaw:Math.sin(phase)*0.10*a,
     shoulderYaw:-Math.sin(phase)*0.13*a
   };
+}
+/* Locomotion synchronisée au sol (2026.12.13-17, recherche :
+   clips in-place + timeScale = vitesse sol / vitesse naturelle
+   du clip, blend idle/walk/run par la vitesse, accélération
+   limitée). Vitesses naturelles MESURÉES sur les clips du modèle
+   (excursion des pieds x2 / durée, échelle 0,96) :
+   marche 1,26 m/s, course 2,44 m/s. Avant : course au sol
+   4,7 m/s avec clip à vitesse 1 (2,44 m/s) = patinage énorme,
+   transitions discrètes, caméra dépendante du framerate. */
+const LOCO_WALK_NATURAL=1.26,LOCO_RUN_NATURAL=2.44;
+const LOCO_WALK_MAX=1.60,LOCO_RUN_MAX=3.55;
+function locoSmooth(a,b,x){
+  const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
+  return t*t*(3-2*t);
+}
+function locoWeights(speed){
+  const v=Math.max(0,speed||0);
+  const idle=1-locoSmooth(0.04,0.55,v);
+  const run=locoSmooth(1.70,2.85,v);
+  const walk=Math.max(0,(1-idle)*(1-run));
+  const sum=idle+walk+run||1;
+  return{idle:idle/sum,walk:walk/sum,run:run/sum};
+}
+function locoTimeScales(speed){
+  const v=Math.max(0,speed||0);
+  return{
+    walk:Math.max(0.18,Math.min(1.45,v/LOCO_WALK_NATURAL)),
+    run:Math.max(0.55,Math.min(1.60,v/LOCO_RUN_NATURAL))
+  };
+}
+/* Approche une vitesse cible avec accélération/décélération
+   limitées (m/s2) : démarrages et arrêts progressifs, virages
+   en arc au lieu de pivots instantanés. */
+function locoApproach(vx,vz,tx,tz,dt){
+  const dx=tx-vx,dz=tz-vz;
+  const d=Math.hypot(dx,dz);
+  if(d<1e-6)return{vx:tx,vz:tz};
+  const speeding=Math.hypot(tx,tz)>Math.hypot(vx,vz);
+  const maxDelta=(speeding?6.5:9.5)*Math.max(0,dt||0);
+  if(d<=maxDelta)return{vx:tx,vz:tz};
+  return{vx:vx+dx/d*maxDelta,vz:vz+dz/d*maxDelta};
 }
 /* Collision cercle (personnage) contre boîtes et cercles :
    repousse hors de chaque obstacle, glissement le long des murs. */
@@ -9354,15 +9395,22 @@ function applyEnvironment(dt,force){
     if(Math.abs(camera.far-farWanted)>1){
       camera.far=farWanted;camera.updateProjectionMatrix();}
   }
-  hemi.intensity=(typeof insideHouse!=='undefined'&&insideHouse)
-    ?1.30:0.95-0.62*n; /* intérieur éclairé sans PointLight */
-  hemi.color.setHex(0xe2f0fa).lerp(_c3.setHex(0x8fb0e8),n);
-  hemi.groundColor.setHex(0x77705f).lerp(_c3.setHex(0x1c2432),n);
+  const inHouse=(typeof insideHouse!=='undefined'&&insideHouse);
+  hemi.intensity=inHouse?1.55:0.95-0.62*n;
+  /* Intérieur : lumière chaude de lampes, soleil presque coupé
+     (mêmes lumières, aucun shader recompilé). */
+  if(inHouse){
+    hemi.color.setHex(0xffe3c0);hemi.groundColor.setHex(0x8a6a4a);
+  }else{
+    hemi.color.setHex(0xe2f0fa).lerp(_c3.setHex(0x8fb0e8),n);
+    hemi.groundColor.setHex(0x77705f).lerp(_c3.setHex(0x1c2432),n);
+  }
   sun.intensity=(2.35-1.85*n)*(1-0.55*wm.pluie
-    -0.38*wm.nuageux-0.38*wm.brouillard-0.22*wm.neige);
+    -0.38*wm.nuageux-0.38*wm.brouillard-0.22*wm.neige)
+    *(inHouse?0.12:1);
   sun.color.setHex(0xfff4e0).lerp(_c3.setHex(0xaec8ff),n);
   rim.intensity=1.1-0.7*n;fill.intensity=18-13*n;
-  renderer.toneMappingExposure=1.0-0.04*n;
+  renderer.toneMappingExposure=inHouse?1.06:1.0-0.04*n;
   if(sunSpriteRef)sunSpriteRef.material.opacity=
     0.75*(1-n)*(wm.soleil+0.3*wm.neige
       +0.12*(wm.nuageux+wm.pluie+wm.brouillard));
@@ -9564,8 +9612,57 @@ function buildHouseInterior(hh){
   const group=new THREE.Group();
   group.position.set(hh.x,0.18,hh.z);
   group.rotation.y=Math.atan2(dir[0],dir[1]);
+  /* Textures procédurales légères (canvas 128-256, répétées) :
+     parquet, carrelage, béton garage, tapis. Aucun chargement. */
+  const texFloor=canvasTexture(256,256,(g,w,h)=>{
+    g.fillStyle='#a9743f';g.fillRect(0,0,w,h);
+    for(let r=0;r<8;r++){
+      g.fillStyle=r%2?'#9c6836':'#b37e48';
+      g.fillRect(0,r*32,w,32);
+      g.fillStyle='rgba(60,35,15,.55)';g.fillRect(0,r*32,w,2);
+      g.fillRect((r*97)%w,r*32,2,32);
+      g.strokeStyle='rgba(80,50,20,.25)';
+      for(let i=0;i<5;i++){g.beginPath();
+        g.moveTo(0,r*32+6+i*6);
+        g.bezierCurveTo(w*0.3,r*32+4+i*6,w*0.7,r*32+8+i*6,w,r*32+6+i*6);
+        g.stroke();}
+    }
+  });
+  texFloor.wrapS=texFloor.wrapT=THREE.RepeatWrapping;
+  texFloor.repeat.set(3,4);
+  const texTile=canvasTexture(128,128,(g,w,h)=>{
+    g.fillStyle='#cfe2e8';g.fillRect(0,0,w,h);
+    g.strokeStyle='#8fb2bc';g.lineWidth=3;
+    for(let i=0;i<=4;i++){
+      g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32,h);g.stroke();
+      g.beginPath();g.moveTo(0,i*32);g.lineTo(w,i*32);g.stroke();}
+    g.fillStyle='rgba(255,255,255,.35)';
+    g.fillRect(4,4,24,10);g.fillRect(68,68,24,10);
+  });
+  texTile.wrapS=texTile.wrapT=THREE.RepeatWrapping;
+  texTile.repeat.set(2,4);
+  const texConcrete=canvasTexture(128,128,(g,w,h)=>{
+    g.fillStyle='#969ca2';g.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){
+      g.fillStyle=Math.random()<0.5?'rgba(70,76,82,.25)'
+        :'rgba(200,206,212,.22)';
+      g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+    g.strokeStyle='rgba(60,66,72,.6)';g.lineWidth=2;
+    g.strokeRect(1,1,w-2,h-2);
+  });
+  texConcrete.wrapS=texConcrete.wrapT=THREE.RepeatWrapping;
+  texConcrete.repeat.set(3,5);
+  const texRug=canvasTexture(128,128,(g,w,h)=>{
+    g.fillStyle='#9c3340';g.fillRect(0,0,w,h);
+    g.strokeStyle='#e8c98a';g.lineWidth=4;g.strokeRect(8,8,w-16,h-16);
+    g.lineWidth=2;g.strokeRect(18,18,w-36,h-36);
+    g.fillStyle='rgba(232,201,138,.8)';
+    for(let x=32;x<w-20;x+=24)for(let y=32;y<h-20;y+=24){
+      g.beginPath();g.arc(x,y,3,0,7);g.fill();}
+  });
   const mats={
-    floor:new THREE.MeshStandardMaterial({color:0xa9743f,roughness:0.72}),
+    floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:0.72}),
+    rug:new THREE.MeshStandardMaterial({map:texRug,roughness:0.96}),
     floorDark:new THREE.MeshStandardMaterial({color:0x7c5228,roughness:0.78}),
     wall:new THREE.MeshStandardMaterial({color:0xf3ead9,roughness:0.94,
       side:THREE.DoubleSide}),
@@ -9587,8 +9684,8 @@ function buildHouseInterior(hh){
       emissive:0x2a7ac9,emissiveIntensity:0.85}),
     steel:new THREE.MeshStandardMaterial({color:0xb9c1ca,roughness:0.35,
       metalness:0.65}),
-    concrete:new THREE.MeshStandardMaterial({color:0x9aa0a6,roughness:0.95}),
-    tile:new THREE.MeshStandardMaterial({color:0xd7e6ea,roughness:0.45}),
+    concrete:new THREE.MeshStandardMaterial({map:texConcrete,roughness:0.95}),
+    tile:new THREE.MeshStandardMaterial({map:texTile,roughness:0.45}),
     lamp:new THREE.MeshStandardMaterial({color:0xfff1cf,roughness:0.5,
       emissive:0xffd98a,emissiveIntensity:1.5}),
     glass:new THREE.MeshStandardMaterial({color:0xbfe0f2,roughness:0.2,
@@ -9640,7 +9737,7 @@ function buildHouseInterior(hh){
   winIn(-3.4,4.52,0);winIn(0,4.52,0);
   winIn(-5.52,1.8,Math.PI/2);winIn(-3.3,-4.52,0);
   /* ---- Salon ---- */
-  box(mats.red,-2.9,0.10,2.5,3.6,0.05,2.7);           /* tapis */
+  box(mats.rug,-2.9,0.10,2.5,3.6,0.05,2.7);           /* tapis */
   box(mats.fabric,-2.9,0.42,1.35,2.7,0.55,1.0);       /* canapé */
   box(mats.fabric,-2.9,0.85,0.95,2.7,0.75,0.28);
   box(mats.fabric,-4.35,0.68,1.35,0.32,0.85,1.0);
@@ -9682,7 +9779,7 @@ function buildHouseInterior(hh){
   }
   box(mats.lamp,-1.55,2.15,3.15,0.5,0.3,0.5);         /* suspension */
   /* ---- Chambre ---- */
-  box(mats.fabric2,-3.4,0.10,-3.1,3.4,0.05,2.9);
+  box(mats.rug,-3.4,0.10,-3.1,3.4,0.05,2.9);
   box(mats.wood,-3.6,0.32,-3.55,2.1,0.42,2.5);        /* lit */
   box(mats.white,-3.6,0.58,-3.55,1.95,0.24,2.35);
   box(mats.fabric,-3.6,0.66,-3.05,1.95,0.14,1.55);    /* couette */
@@ -9725,6 +9822,37 @@ function buildHouseInterior(hh){
   box(mats.red,1.25,0.55,-0.9,0.75,1.1,0.55);         /* servante outils */
   box(mats.black,2.4,2.62,1.6,1.6,0.12,0.5);          /* néon garage */
   box(mats.lamp,2.4,2.55,1.6,1.45,0.06,0.38);
+  /* Détails de finition : plinthes, encadrements de portes,
+     plafonniers chauds, plantes, cadres, petits objets.
+     Tout est fusionné par matériau comme le reste. */
+  for(const[pu,pv,pw,pd]of[
+    [-2.45,4.50,6.5,0.06],[-5.50,0,0.06,9.3],[0,-4.50,11.3,0.06],
+    [0.74,2.2,0.06,4.8],[-2.45,-1.24,6.5,0.06]])
+    box(mats.woodLight,pu,0.12,pv,pw,0.16,pd);      /* plinthes */
+  for(const[du,dv]of[[-2.9,-1.35],[0.85,-2.2],[1.15,0.4]])
+    box(mats.woodLight,du,2.28,dv,1.15,0.12,0.20);  /* linteaux portes */
+  for(const[lu,lv]of[[-2.9,2.2],[-1.55,3.15],[-3.4,-3.1],
+      [-0.2,-2.9],[3.1,-3.4],[0.85,1.2]]){
+    box(mats.black,lu,2.96,lv,0.10,0.14,0.10);
+    box(mats.lamp,lu,2.82,lv,0.52,0.16,0.52);       /* plafonniers */
+  }
+  box(mats.woodLight,-4.6,1.9,4.50,0.9,0.7,0.06);   /* cadres */
+  box(mats.screen,-4.6,1.9,4.46,0.76,0.56,0.03);
+  box(mats.woodLight,0.2,1.9,-4.50,0.9,0.7,0.06);
+  box(mats.green,0.2,1.9,-4.46,0.76,0.56,0.03);
+  box(mats.green,-5.0,0.62,-0.6,0.5,0.9,0.5);       /* plantes */
+  box(mats.wood,-5.0,0.24,-0.6,0.45,0.48,0.45);
+  box(mats.green,0.45,0.62,0.9,0.45,0.85,0.45);
+  box(mats.wood,0.45,0.24,0.9,0.4,0.48,0.4);
+  box(mats.white,-2.9,0.44,2.55,0.55,0.05,0.4);     /* livre table basse */
+  box(mats.red,-2.85,0.48,2.52,0.45,0.04,0.32);
+  box(mats.steel,0.15,1.10,3.9,0.07,0.22,0.07);     /* robinet */
+  box(mats.black,-0.55,1.35,3.9,0.08,0.5,0.08);
+  box(mats.lamp,-0.55,1.62,3.9,0.34,0.3,0.34);
+  box(mats.yellow,4.9,0.35,3.9,0.7,0.7,0.7);        /* cartons garage */
+  box(mats.woodLight,4.85,0.95,3.85,0.55,0.5,0.55);
+  box(mats.black,5.25,0.42,1.2,0.28,0.84,0.28);     /* pneus empilés */
+  box(mats.black,5.25,1.05,1.2,0.28,0.4,0.28);
   /* fusion par matériau */
   for(const[mat,geos]of batches){
     let vTotal=0,iTotal=0;
@@ -9858,7 +9986,7 @@ function enterHouseInterior(hh){
     const{lat}=houseDirLat(hh);
     placeCharacter(hh.x+lat[0]*startU+dir[0]*startV,0.24,
       hh.z+lat[1]*startU+dir[1]*startV,insideHouse.heading);
-    poseCharacter(0,0,false,performance.now()/1000);
+    poseCharacter(0,0,false,performance.now()/1000,0.016);
     camera.position.set(
       hh.x+lat[0]*startU-dir[0]*3,2.0,
       hh.z+lat[1]*startU-dir[1]*3);
@@ -9884,7 +10012,7 @@ function exitHouseInterior(){
       vx:0,vz:0,phase:0,speed:0};
     playerMode='foot';
     placeCharacter(foot.x,foot.y,foot.z,foot.heading);
-    poseCharacter(0,0,false,performance.now()/1000);
+    poseCharacter(0,0,false,performance.now()/1000,0.016);
     camera.position.set(px-dir[0]*4.5,foot.y+2.2,pz-dir[1]*4.5);
     showPrompt('🏠 Tu es ressorti. F près de ta voiture pour repartir.',3.5);
     updateHouseButton();updateFootButton();
@@ -9979,7 +10107,7 @@ function updateInterior(dt){
     fwd=-padAnalog.moveY;strafe=padAnalog.moveX;
   }
   const run=input.boost||padState.boost;
-  const speed=run?3.6:1.85;
+  const maxSpeed=run?3.1:LOCO_WALK_MAX;
   let moving=0;
   if(fwd||strafe){
     const sin=Math.sin(insideHouse.yaw),cos=Math.cos(insideHouse.yaw);
@@ -9987,31 +10115,55 @@ function updateInterior(dt){
     let wz=(-sin)*fwd+cos*strafe;
     const len=Math.hypot(wx,wz)||1;
     wx=wx/len;wz=wz/len;
-    const du=wx*lat[0]+wz*lat[1];
-    const dv=wx*dir[0]+wz*dir[1];
+    const du0=wx*lat[0]+wz*lat[1];
+    const dv0=wx*dir[0]+wz*dir[1];
     /* Voiture au garage : on ne la traverse pas */
     const carBlock=(u,v)=>{
       if(garageHouseOfCar()!==hh)return false;
       const cl=houseLocal(hh,driveState.x,driveState.z);
       return Math.abs(u-cl.u)<1.25&&Math.abs(v-cl.v)<2.65;
     };
-    let nu=insideHouse.u,nv=insideHouse.v;
-    if(interiorWalkable(nu+du*speed*dt,nv)&&
-       !carBlock(nu+du*speed*dt,nv))nu+=du*speed*dt;
-    if(interiorWalkable(nu,nv+dv*speed*dt)&&
-       !carBlock(nu,nv+dv*speed*dt))nv+=dv*speed*dt;
-    moving=Math.hypot(nu-insideHouse.u,nv-insideHouse.v)/Math.max(dt,0.001);
-    insideHouse.u=nu;insideHouse.v=nv;
+    const nv=locoApproach(insideHouse.vu||0,insideHouse.vv||0,
+      du0*maxSpeed,dv0*maxSpeed,dt);
+    insideHouse.vu=nv.vx;insideHouse.vv=nv.vz;
+    let nu=insideHouse.u,nv2=insideHouse.v;
+    if(interiorWalkable(nu+insideHouse.vu*dt,nv2)&&
+       !carBlock(nu+insideHouse.vu*dt,nv2))nu+=insideHouse.vu*dt;
+    else insideHouse.vu=0;
+    if(interiorWalkable(nu,nv2+insideHouse.vv*dt)&&
+       !carBlock(nu,nv2+insideHouse.vv*dt))nv2+=insideHouse.vv*dt;
+    else insideHouse.vv=0;
+    moving=Math.hypot(nu-insideHouse.u,nv2-insideHouse.v)/
+      Math.max(dt,0.001);
+    insideHouse.u=nu;insideHouse.v=nv2;
     const targetHeading=Math.atan2(-wz,wx);
-    insideHouse.heading=smoothAngle(insideHouse.heading,targetHeading,11,dt);
+    insideHouse.heading=smoothAngle(insideHouse.heading,
+      targetHeading,moving>2.2?5.5:9,dt);
+  }else{
+    const nv=locoApproach(insideHouse.vu||0,insideHouse.vv||0,0,0,dt);
+    insideHouse.vu=nv.vx;insideHouse.vv=nv.vz;
+    if(Math.hypot(insideHouse.vu,insideHouse.vv)>0.02){
+      const carBlock=(u,v)=>{
+        if(garageHouseOfCar()!==hh)return false;
+        const cl=houseLocal(hh,driveState.x,driveState.z);
+        return Math.abs(u-cl.u)<1.25&&Math.abs(v-cl.v)<2.65;
+      };
+      let nu=insideHouse.u,nv2=insideHouse.v;
+      if(interiorWalkable(nu+insideHouse.vu*dt,nv2)&&
+         !carBlock(nu+insideHouse.vu*dt,nv2))nu+=insideHouse.vu*dt;
+      if(interiorWalkable(nu,nv2+insideHouse.vv*dt)&&
+         !carBlock(nu,nv2+insideHouse.vv*dt))nv2+=insideHouse.vv*dt;
+      moving=Math.hypot(nu-insideHouse.u,nv2-insideHouse.v)/
+        Math.max(dt,0.001);
+      insideHouse.u=nu;insideHouse.v=nv2;
+    }
   }
   insideHouse.speed=moving;
-  if(moving>0.25)insideHouse.phase+=dt*(2.1+moving*1.55);
+  insideHouse.phase+=dt*moving*(moving>2.2?2.75:4.0);
   const px=hh.x+lat[0]*insideHouse.u+dir[0]*insideHouse.v;
   const pz=hh.z+lat[1]*insideHouse.u+dir[1]*insideHouse.v;
   placeCharacter(px,0.24,pz,insideHouse.heading);
-  poseCharacter(insideHouse.phase,Math.min(1,moving/1.85),
-    run&&moving>2.4,time);
+  poseCharacter(insideHouse.phase,moving,run&&moving>2.2,time,dt);
   /* Caméra 3e personne contenue dans la maison */
   footCamera(px,0.24,pz,insideHouse.yaw,insideHouse.pitch,3.1,
     (cx,cy,cz)=>{
@@ -10021,7 +10173,7 @@ function updateInterior(dt){
       return[hh.x+lat[0]*cu+dir[0]*cv,
         Math.max(0.7,Math.min(2.75,cy)),
         hh.z+lat[1]*cu+dir[1]*cv];
-    });
+    },dt);
   sun.position.set(px+150,88,pz+76);
   sun.target.position.set(px,0,pz);
   if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}
@@ -10042,10 +10194,13 @@ let character=null,charParts=null;
    CMU, course/idle) hébergé épinglé comme les voitures. Chargé en
    arrière-plan dès l'entrée en conduite ; le personnage en code
    ne sert que de secours si le chargement échoue. */
+/* Business Man Quaternius (Ultimate Modular Men, CC0) : vrai
+   costume + cravate + cheveux, 6 634 triangles, 1,5 Mo (contre
+   35 492 triangles / 6,4 Mo et chemise-jean pour l'ancien). */
 const CHARACTER_URLS=[
- 'https://cdn.jsdelivr.net/gh/kunalkushwaha/vsim@main/packages/assets/library/suited.glb',
- 'https://raw.githubusercontent.com/kunalkushwaha/vsim/main/packages/assets/library/suited.glb'];
-let charModel=null,charMixer=null,charActions={},charActionName='',
+ 'https://cdn.jsdelivr.net/gh/open-ribbi/velocut@1b14285a9af57d851b2f5a5c7d27a6588e3a594d/web/apps/editor/public/scene-assets/characters/suit.glb',
+ 'https://raw.githubusercontent.com/open-ribbi/velocut/1b14285a9af57d851b2f5a5c7d27a6588e3a594d/web/apps/editor/public/scene-assets/characters/suit.glb'];
+let charModel=null,charMixer=null,charActions={},charWeights={idle:1,walk:0,run:0},
   charHeadBone=null,charSpineBone=null,charLoadStarted=false,
   charLastPoseT=0;
 function loadCharacterModel(){
@@ -10058,7 +10213,7 @@ function loadCharacterModel(){
       try{
         const model=gltf.scene;
         model.rotation.y=Math.PI/2; /* le modèle regarde +Z, le jeu +X */
-        model.scale.setScalar(0.92); /* ~1,78 m */
+        model.scale.setScalar(0.96); /* 1,85 m -> ~1,78 m */
         model.traverse(o=>{
           if(o.isMesh){
             o.castShadow=true;o.receiveShadow=false;
@@ -10067,59 +10222,51 @@ function loadCharacterModel(){
               .forEach(mt=>{
                 mt.transparent=false;mt.side=THREE.FrontSide;
                 mt.depthWrite=true;
-                if(/casualsuit/i.test(mt.name))
-                  mt.color.setHex(0x5a6b8c); /* tenue bleu nuit pro */
-                if(/shoes/i.test(mt.name))mt.color.setHex(0x4a4a52);
+                if(/^Suit$/i.test(mt.name))mt.color.setHex(0x2a3d5c);
+                if(/^Tie$/i.test(mt.name))mt.color.setHex(0x8a1626);
+                if(/^White$/i.test(mt.name))mt.color.setHex(0xf4f6f8);
+                if(/^Skin$/i.test(mt.name))mt.color.setHex(0xe0aa7e);
+                if(/^Hair$/i.test(mt.name))mt.color.setHex(0x2b1d13);
+                if(/^Black$/i.test(mt.name))mt.color.setHex(0x14161a);
               });
           }
-          if(o.isBone&&o.name==='head')charHeadBone=o;
-          if(o.isBone&&o.name==='spine_03')charSpineBone=o;
+          if(o.isBone&&/^head$/i.test(o.name))charHeadBone=o;
+          if(o.isBone&&/^chest$/i.test(o.name))charSpineBone=o;
         });
-        /* Cheveux + lunettes de soleil sur la tête, cravate au torse */
-        const hairM=new THREE.MeshStandardMaterial({color:0x241812,
-          roughness:0.92});
+        /* Lunettes de soleil sur la tête (cheveux, costume et
+           cravate sont déjà dans le modèle) */
         const glassM=new THREE.MeshStandardMaterial({color:0x0a0d12,
           roughness:0.15,metalness:0.6});
         if(charHeadBone){
-          const hair=new THREE.Mesh(new THREE.SphereGeometry(
-            0.115,20,14,0,Math.PI*2,0,Math.PI*0.55),hairM);
-          hair.scale.set(0.92,1.05,1.0);
-          hair.position.set(0,0.045,-0.012);hair.rotation.x=-0.18;
-          charHeadBone.add(hair);
+          const glasses=new THREE.Group();
           for(const sd of[-1,1]){
             const lens=new THREE.Mesh(
-              new THREE.BoxGeometry(0.075,0.05,0.02),glassM);
-            lens.position.set(sd*0.045,0.015,0.105);
-            charHeadBone.add(lens);
+              new THREE.BoxGeometry(0.085,0.055,0.02),glassM);
+            lens.position.set(sd*0.052,0,0);
+            glasses.add(lens);
             const temple=new THREE.Mesh(
-              new THREE.BoxGeometry(0.014,0.012,0.13),glassM);
-            temple.position.set(sd*0.088,0.035,0.045);
-            charHeadBone.add(temple);
+              new THREE.BoxGeometry(0.014,0.012,0.15),glassM);
+            temple.position.set(sd*0.098,0.018,-0.07);
+            glasses.add(temple);
           }
           const bridge=new THREE.Mesh(
-            new THREE.BoxGeometry(0.03,0.012,0.016),glassM);
-          bridge.position.set(0,0.03,0.108);charHeadBone.add(bridge);
-        }
-        if(charSpineBone){
-          const tieM=new THREE.MeshStandardMaterial({color:0x8a1626,
-            roughness:0.55});
-          const knot=new THREE.Mesh(
-            new THREE.BoxGeometry(0.045,0.06,0.03),tieM);
-          knot.position.set(0,0.16,0.145);charSpineBone.add(knot);
-          const tie=new THREE.Mesh(
-            new THREE.BoxGeometry(0.055,0.34,0.018),tieM);
-          tie.position.set(0,-0.04,0.155);tie.rotation.x=0.06;
-          charSpineBone.add(tie);
-          const shirt=new THREE.Mesh(
-            new THREE.BoxGeometry(0.13,0.30,0.012),
-            new THREE.MeshStandardMaterial({color:0xf2f4f6,
-              roughness:0.75}));
-          shirt.position.set(0,0.0,0.148);shirt.rotation.x=0.06;
-          charSpineBone.add(shirt);
+            new THREE.BoxGeometry(0.035,0.012,0.016),glassM);
+          glasses.add(bridge);
+          glasses.position.set(0,0.10,0.115);
+          charHeadBone.add(glasses);
         }
         charMixer=new THREE.AnimationMixer(model);
-        for(const clip of gltf.animations)
-          charActions[clip.name]=charMixer.clipAction(clip);
+        for(const clip of gltf.animations){
+          const key=/Idle_Neutral$/i.test(clip.name)?'idle'
+            :/\|Walk$/i.test(clip.name)?'walk'
+            :/\|Run$/i.test(clip.name)?'run':null;
+          if(key&&!charActions[key]){
+            const act=charMixer.clipAction(clip);
+            act.enabled=true;act.setEffectiveWeight(key==='idle'?1:0);
+            act.play();charActions[key]=act;
+          }
+        }
+        charWeights={idle:1,walk:0,run:0};
         charModel=model;
         if(character){character.add(model);
           character.scale.setScalar(1);
@@ -10258,26 +10405,34 @@ function buildCharacter(){
   return root;
 }
 /* Applique une pose de marche/course/repos au personnage */
-function poseCharacter(phase,amp,run,time){
+function poseCharacter(phase,speed,run,time,dt){
+  const v=Math.max(0,speed||0);
   if(charModel&&charMixer){
-    const name=amp<0.08?'idle':(run?'run':'walk');
-    if(name!==charActionName&&charActions[name]){
-      const prev=charActions[charActionName];
-      const next=charActions[name];
-      next.reset().setEffectiveWeight(1).fadeIn(0.18).play();
-      if(prev&&prev!==next)prev.fadeOut(0.18);
-      charActionName=name;
+    /* Blend idle/walk/run par la vitesse + timeScale synchronisé
+       au sol : les pieds ne patinent plus, ni au démarrage, ni
+       en course, ni à l'arrêt. */
+    const target=locoWeights(v);
+    const k=1-Math.exp(-Math.max(0,dt||0.016)*10);
+    for(const key of['idle','walk','run'])
+      charWeights[key]+=(target[key]-charWeights[key])*k;
+    const ts=locoTimeScales(v);
+    if(charActions.idle){
+      charActions.idle.setEffectiveWeight(charWeights.idle);
+      charActions.idle.timeScale=1;
     }
-    const now=performance.now()/1000;
-    const dt=Math.min(0.05,Math.max(0,now-charLastPoseT||0.016));
-    charLastPoseT=now;
-    const act=charActions[charActionName];
-    if(act)act.timeScale=name==='walk'
-      ?Math.max(0.55,Math.min(1.5,amp*1.15)):1;
-    charMixer.update(dt);
+    if(charActions.walk){
+      charActions.walk.setEffectiveWeight(charWeights.walk);
+      charActions.walk.timeScale=ts.walk;
+    }
+    if(charActions.run){
+      charActions.run.setEffectiveWeight(charWeights.run);
+      charActions.run.timeScale=ts.run;
+    }
+    charMixer.update(Math.min(0.05,Math.max(0,dt||0.016)));
     return;
   }
   if(!charParts)return;
+  const amp=Math.min(1,v/LOCO_WALK_MAX);
   const p=walkPose(phase,amp,run);
   const idle=1-amp;
   const breath=Math.sin((time||0)*1.7)*0.012*idle;
@@ -10452,7 +10607,7 @@ function footCollidersNear(x,z){
   const cell=colliderIndex.cell;
   if(!(cell>0))return out;
   const gx=Math.floor(x/cell),gz=Math.floor(z/cell);
-  /* Correctif crash 2026.12.13-16 : la borne était « iz<=iz+1 »
+  /* Correctif crash 2026.12.13-17 : la borne était « iz<=iz+1 »
      (toujours vraie) au lieu de « iz<=gz+1 » : boucle infinie dès
      la première image de marche après la sortie de voiture (F),
      onglet figé/crashé. Reproduit et localisé par pile d'appel. */
@@ -10479,7 +10634,7 @@ function resolveFootCollision(pos,r,skipCar){
   return p;
 }
 /* Caméra 3e personne douce, souris/tactile pour orbiter */
-function footCamera(x,y,z,camYaw,camPitch,dist,clampFn){
+function footCamera(x,y,z,camYaw,camPitch,dist,clampFn,dt){
   const fx=Math.cos(camYaw),fz=-Math.sin(camYaw);
   const cd=dist*Math.cos(camPitch);
   let cx=x-fx*cd,cz=z-fz*cd;
@@ -10489,7 +10644,7 @@ function footCamera(x,y,z,camYaw,camPitch,dist,clampFn){
     const floorY=cameraTerrainFloorY(cx,cz,x,z,0.45);
     cy=Math.max(cy,floorY);
   }
-  const blend=0.32;
+  const blend=1-Math.exp(-Math.max(0,dt||0.016)*7); /* indépendant du framerate */
   camera.position.x+=(cx-camera.position.x)*blend;
   camera.position.y+=(cy-camera.position.y)*blend;
   camera.position.z+=(cz-camera.position.z)*blend;
@@ -10508,13 +10663,13 @@ function updateFoot(dt){
     foot.y=surfaceAt(foot.x,foot.z,cityPlan).h;
     foot.phase+=dt*7.5;
     placeCharacter(foot.x,foot.y,foot.z,footAnim.heading);
-    poseCharacter(foot.phase,Math.sin(Math.PI*k)*0.8,false,time);
+    poseCharacter(foot.phase,Math.sin(Math.PI*k)*1.25,false,time,dt);
     if(doors.length){
       doorAnim=Math.sin(Math.PI*Math.min(1,k*1.15));
       applyDoors(false);
       if(k>=1){doorsOpen=false;doorAnim=0;applyDoors(true);}
     }
-    footCamera(foot.x,foot.y,foot.z,foot.camYaw,foot.camPitch,4.8);
+    footCamera(foot.x,foot.y,foot.z,foot.camYaw,foot.camPitch,4.8,null,dt);
     if(k>=1){
       const dir=footAnim.dir;footAnim=null;
       if(dir==='in'){
@@ -10536,7 +10691,7 @@ function updateFoot(dt){
     fwd=-padAnalog.moveY;strafe=padAnalog.moveX;
   }
   const run=input.boost||padState.boost;
-  const maxSpeed=run?4.7:1.95;
+  const maxSpeed=run?LOCO_RUN_MAX:LOCO_WALK_MAX;
   let tx=0,tz=0;
   if(fwd||strafe){
     const fx=Math.cos(foot.camYaw),fz=-Math.sin(foot.camYaw);
@@ -10545,24 +10700,22 @@ function updateFoot(dt){
     const len=Math.hypot(tx,tz)||1;
     tx=tx/len*maxSpeed;tz=tz/len*maxSpeed;
     const targetHeading=Math.atan2(-tz,tx);
-    foot.heading=smoothAngle(foot.heading,targetHeading,11,dt);
+    const turnRate=foot.speed>2.2?5.5:9;
+    foot.heading=smoothAngle(foot.heading,targetHeading,turnRate,dt);
   }
-  const accel=1-Math.exp(-dt*9);
-  foot.vx+=(tx-foot.vx)*accel;
-  foot.vz+=(tz-foot.vz)*accel;
+  const nv=locoApproach(foot.vx,foot.vz,tx,tz,dt);
+  foot.vx=nv.vx;foot.vz=nv.vz;
   foot.speed=Math.hypot(foot.vx,foot.vz);
   let nx=foot.x+foot.vx*dt,nz=foot.z+foot.vz*dt;
   const resolved=resolveFootCollision({x:nx,z:nz},0.30,false);
   foot.x=resolved.x;foot.z=resolved.z;
   const groundY=surfaceAt(foot.x,foot.z,cityPlan).h;
   foot.y+=(groundY-foot.y)*(1-Math.exp(-dt*14));
-  if(foot.speed>0.25)
-    foot.phase+=dt*(2.1+foot.speed*1.55);
-  const amp=Math.min(1,foot.speed/1.9);
+  foot.phase+=dt*foot.speed*(foot.speed>2.2?2.75:4.0);
   placeCharacter(foot.x,foot.y,foot.z,foot.heading);
-  poseCharacter(foot.phase,amp,run&&foot.speed>2.6,time);
+  poseCharacter(foot.phase,foot.speed,run&&foot.speed>2.2,time,dt);
   footCamera(foot.x,foot.y,foot.z,foot.camYaw,foot.camPitch,
-    run&&foot.speed>2.6?5.4:4.7);
+    run&&foot.speed>2.2?5.4:4.7,null,dt);
   sun.position.set(foot.x+150,88,foot.z+76);
   sun.target.position.set(foot.x,0,foot.z);
   updateTrafficLights(time);
@@ -10690,7 +10843,7 @@ function updateGarageCinematic(dt){
         camPitch:0.34,vx:0,vz:0,phase:0,speed:0};
       playerMode='foot';
       placeCharacter(foot.x,foot.y,foot.z,foot.heading);
-      poseCharacter(0,0,false,performance.now()/1000);
+      poseCharacter(0,0,false,performance.now()/1000,0.016);
       updateFootButton();
       showPrompt('🏠 Garé ! F reprendre la voiture · Entrée '+
         'rentrer dans la maison · marche vers la porte pour sortir',5.5);

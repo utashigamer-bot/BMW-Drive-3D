@@ -342,6 +342,23 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   scénario complet re-testé en simulation du code réel : sortie
   F, marche, rentrée F, achat maison, intérieur, sortie, garage.
   Le HUD conduite affiche aussi la bonne version (v2026.12.13-16).
+  **Version 2026.12.13-17 (personnage et maison refaits)** :
+  nouveau personnage **Business Man de Quaternius** (Ultimate
+  Modular Men, **CC0**) : vrai costume, cravate, cheveux,
+  lunettes de soleil ajoutées, seulement ~6 600 triangles et
+  1,5 Mo (4x plus léger que l'ancien). Locomotion refaite
+  selon les méthodes pro : **blend idle/marche/course par la
+  vitesse**, **animation synchronisée au sol** (vitesse
+  naturelle des clips mesurée : marche 1,26 m/s, course
+  2,44 m/s ; timeScale = vitesse réelle / vitesse du clip,
+  les pieds ne patinent plus), accélération/décélération
+  limitées, virages en arc, caméra indépendante du framerate.
+  Maison : **textures procédurales** (parquet, carrelage,
+  béton, tapis), plinthes, plafonniers, cadres, plantes et
+  détails de finition fusionnés par matériau, **éclairage
+  intérieur chaud** sans nouvelle lumière (aucun shader
+  recompilé), intérieur toujours construit seulement pendant
+  le fondu d'entrée.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
