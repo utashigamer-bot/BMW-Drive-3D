@@ -241,7 +241,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-2</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-3</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -312,7 +312,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-2. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-3. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -365,7 +365,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-2";
+var APP_VERSION="2026.12.13-3";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -3433,26 +3433,73 @@ function buildCity(){
     }
   }
 
-  /* ---- Maisons résidentielles : murs, toit en pente, fenêtres, porte,
-     garage, allée, clôture de jardin avec portail ouvert (fusionné) ---- */
+  /* ---- Maisons résidentielles détaillées (2026.12.13-3) : murs
+     texturés (crépi/brique/pierre), toit tuiles avec débord, faîtière,
+     gouttières, lucarnes, fenêtres à cadres + croisillons + volets +
+     jardinières, porte avec porche, garage à rainures, boîte aux
+     lettres, haies et fleurs. Tout fusionné, portails ouverts et
+     collisions inchangés. Immeubles de la ville non touchés. ---- */
   {
-    const wallMats={},roofMats={};
-    const wallMat=c=>wallMats[c]||(wallMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.9}));
-    const roofMatH=c=>roofMats[c]||(roofMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.95,flatShading:true}));
-    const winMat=new THREE.MeshStandardMaterial({color:0x22384a,roughness:0.25,metalness:0.2,envMapIntensity:0.4,emissive:0xffc98a,emissiveIntensity:0});
+    const stuccoTex=groundTex('#f2ede2',['#e2dac8','#fbf7ec','#d5cbb4'],(g,w,h)=>{
+      g.strokeStyle='rgba(150,138,112,.28)';g.lineWidth=2;
+      for(let d=0;d<=512;d+=128){g.beginPath();g.moveTo(0,d);g.lineTo(w,d);g.stroke();}
+    });
+    const brickTex=groundTex('#e8d8cc',['#d8c2b0','#f4e6d8'],(g,w,h)=>{
+      g.strokeStyle='rgba(120,90,70,.55)';g.lineWidth=3;
+      for(let y=0;y<=512;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+        for(let x=((y/32)%2)*42;x<=512;x+=84){
+          g.beginPath();g.moveTo(x,y);g.lineTo(x,y+32);g.stroke();}}
+    });
+    const stoneWallTex=groundTex('#e6e0d2',['#d2c8b2','#f2ecdc','#c0b49a'],(g,w,h)=>{
+      g.strokeStyle='rgba(110,98,76,.6)';g.lineWidth=4;
+      for(let y=0;y<=512;y+=86){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+        for(let x=((y/86)%2)*90;x<=512;x+=180){
+          g.beginPath();g.moveTo(x,y);g.lineTo(x,y+86);g.stroke();}}
+    });
+    const tileTex=canvasTexture(512,512,(g,w,h)=>{
+      g.fillStyle='#cfc4bc';g.fillRect(0,0,w,h);
+      for(let y=0;y<512;y+=42){
+        for(let x=-32;x<512;x+=42){
+          const ox=x+((y/42)%2)*21;
+          const grad=g.createLinearGradient(ox,y,ox+42,y);
+          grad.addColorStop(0,'rgba(0,0,0,.38)');
+          grad.addColorStop(0.45,'rgba(255,255,255,.20)');
+          grad.addColorStop(1,'rgba(0,0,0,.42)');
+          g.fillStyle=grad;g.fillRect(ox+1,y+1,40,40);
+          g.fillStyle='rgba(0,0,0,.35)';g.fillRect(ox,y+38,42,4);
+        }
+      }
+      speckle(g,w,h,1800,['rgba(0,0,0,.5)','rgba(255,255,255,.5)'],0.10);
+    });
+    [stuccoTex,brickTex,stoneWallTex,tileTex].forEach(t=>{
+      t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;});
+    const wallTexs=[stuccoTex,brickTex,stoneWallTex,stuccoTex];
+    const wallMats={},roofMats={},shutterMats={};
+    const wallMat=(c,vi)=>{const k=c+'_'+vi;
+      return wallMats[k]||(wallMats[k]=new THREE.MeshStandardMaterial(
+        {color:c,map:wallTexs[vi%4],bumpMap:wallTexs[vi%4],bumpScale:0.35,roughness:0.92}));};
+    const roofMatH=c=>roofMats[c]||(roofMats[c]=new THREE.MeshStandardMaterial(
+      {color:c,map:tileTex,bumpMap:tileTex,bumpScale:0.8,roughness:0.95,flatShading:true}));
+    const shutterCols=[0x3f6b4f,0x3a5a7a,0x7a4038,0x5a6e46,0x44586e,0x8a6a3a];
+    const shutterMat=c=>shutterMats[c]||(shutterMats[c]=
+      new THREE.MeshStandardMaterial({color:c,roughness:0.85}));
+    const winMat=new THREE.MeshStandardMaterial({color:0x2a4258,roughness:0.22,metalness:0.25,envMapIntensity:0.45,emissive:0xffc98a,emissiveIntensity:0});
     houseWinMatRef=winMat;
-    const doorMat=new THREE.MeshStandardMaterial({color:0x5a3d28,roughness:0.8});
-    const garageMat=new THREE.MeshStandardMaterial({color:0xb8bec5,roughness:0.7,metalness:0.25});
+    const doorMats=[0x5a3d28,0x33506e,0x6e3530,0x2f5c44].map(c=>
+      new THREE.MeshStandardMaterial({color:c,roughness:0.75}));
+    const garageMat=new THREE.MeshStandardMaterial({color:0xc3c9d1,roughness:0.65,metalness:0.3});
     const fenceMat=new THREE.MeshStandardMaterial({color:0x9a7a56,roughness:0.95});
+    const flowerMats=[0xd94f6a,0xf2c94c,0xe8e2f2,0xe07840].map(c=>
+      new THREE.MeshStandardMaterial({color:c,roughness:0.9}));
     const prism=(w,d,h)=>{
-      /* toit à deux pentes, faîte le long du grand côté */
       const hw=w/2,hd=d/2,alongX=w>=d;
       const A=[-hw,0,-hd],B=[hw,0,-hd],C=[hw,0,hd],D=[-hw,0,hd];
       const R1=alongX?[-hw,h,0]:[0,h,-hd],R2=alongX?[hw,h,0]:[0,h,hd];
       const tris=alongX?[A,B,R2,A,R2,R1, C,D,R1,C,R1,R2, B,C,R2, D,A,R1]
                        :[B,C,R2,B,R2,R1, D,A,R1,D,R1,R2, C,D,R2, A,B,R1];
       const pos=[],uv=[];
-      tris.forEach(v=>{pos.push(v[0],v[1],v[2]);uv.push(0,0);});
+      tris.forEach(v=>{pos.push(v[0],v[1],v[2]);
+        uv.push((v[0]+v[2])/2.6,(v[1]+Math.abs(v[0]+v[2])*0.4)/2.6);});
       const geo=new THREE.BufferGeometry();
       geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
       geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
@@ -3460,32 +3507,142 @@ function buildCity(){
       geo.computeVertexNormals();
       return geo;
     };
+    let houseIdx=0;
     for(const hh of (cityPlan.houses||[])){
+      houseIdx++;
       const horiz=(hh.face==='N'||hh.face==='S');
       const dir=hh.face==='N'?[0,-1]:hh.face==='S'?[0,1]:hh.face==='W'?[-1,0]:[1,0];
-      addBox(wallMat(hh.col),hh.x,0.18+hh.h/2,hh.z,hh.w,hh.h,hh.d);
-      batchAdd(roofMatH(hh.roof),prism(hh.w+1.1,hh.d+1.1,2.3),mat4(hh.x,0.18+hh.h,hh.z));
-      addBox(trimMat,hh.x+hh.w*0.28,0.18+hh.h+1.7,hh.z,0.7,1.8,0.7); /* cheminée */
-      /* façade : porte, garage, fenêtres (avant + côtés) */
-      const fx=hh.x+dir[0]*((horiz?hh.d:hh.w)/2+0.07);
-      const fz=hh.z+dir[1]*((horiz?hh.d:hh.w)/2+0.07);
       const lat=horiz?[1,0]:[0,1];
-      const panel=(off,y,w2,h2,mat)=>{
-        addBox(mat,fx+lat[0]*off,y,fz+lat[1]*off,
-          horiz?w2:0.14,h2,horiz?0.14:w2);};
-      panel(-2.6,1.35,1.15,2.35,doorMat);
-      panel(2.4,1.25,2.7,2.15,garageMat);
-      panel(-3.4,3.9,1.5,1.25,winMat);panel(0,3.9,1.7,1.25,winMat);
-      panel(3.4,3.9,1.5,1.25,winMat);panel(-0.2,1.7,1.4,1.2,winMat);
-      for(const sd of[-1,1]){ /* fenêtres latérales */
-        const sx=hh.x+(horiz?sd*(hh.w/2+0.07):0),sz=hh.z+(horiz?0:sd*(hh.d/2+0.07));
-        addBox(winMat,sx,2.6,sz,horiz?0.14:1.5,1.25,horiz?1.5:0.14);
-        addBox(winMat,sx,4.3,sz,horiz?0.14:1.3,1.1,horiz?1.3:0.14);
+      const shMat=shutterMat(shutterCols[houseIdx%shutterCols.length]);
+      const doorMat=doorMats[houseIdx%doorMats.length];
+      const roofH=2.1+(houseIdx%3)*0.35;
+      /* soubassement pierre + murs texturés + bandeau d'étage + angles */
+      addBox(concreteMat,hh.x,0.42,hh.z,hh.w+0.25,0.55,hh.d+0.25,5);
+      addBox(wallMat(hh.col,houseIdx),hh.x,0.18+hh.h/2,hh.z,hh.w,hh.h,hh.d,7);
+      addBox(trimMat,hh.x,0.18+hh.h*0.56,hh.z,hh.w+0.18,0.22,hh.d+0.18);
+      addBox(trimMat,hh.x,0.18+hh.h-0.12,hh.z,hh.w+0.3,0.28,hh.d+0.3);
+      for(const cx of[-1,1])for(const cz of[-1,1])
+        addBox(trimMat,hh.x+cx*(hh.w/2-0.05),0.18+hh.h/2,hh.z+cz*(hh.d/2-0.05),
+          0.34,hh.h,0.34);
+      /* toit tuiles avec débord, faîtière, gouttières, descentes */
+      batchAdd(roofMatH(hh.roof),prism(hh.w+1.5,hh.d+1.5,roofH),
+        mat4(hh.x,0.18+hh.h,hh.z));
+      const alongX=hh.w>=hh.d;
+      addBox(roofMatH(hh.roof),hh.x,0.18+hh.h+roofH+0.06,hh.z,
+        alongX?hh.w+1.5:0.55,0.2,alongX?0.55:hh.d+1.5);
+      for(const sd of[-1,1]){
+        if(alongX)addBox(trimMat,hh.x,0.18+hh.h-0.05,hh.z+sd*(hh.d/2+0.72),
+          hh.w+1.5,0.16,0.22);
+        else addBox(trimMat,hh.x+sd*(hh.w/2+0.72),0.18+hh.h-0.05,hh.z,
+          0.22,0.16,hh.d+1.5);
       }
-      /* piliers du portail ouvert */
-      const gx=hh.gateX,gz=hh.gateZ;
+      for(const cx of[-1,1])for(const cz of[-1,1])
+        addBox(trimMat,hh.x+cx*(hh.w/2+0.12),0.18+hh.h/2,hh.z+cz*(hh.d/2+0.12),
+          0.13,hh.h,0.13);
+      /* cheminée brique + chapeau */
+      const chx=hh.x+hh.w*0.28,chz=hh.z+(alongX?0:hh.d*0.2);
+      addBox(wallMat(0xb08a76,1),chx,0.18+hh.h+roofH*0.62,chz,0.78,2.0,0.78,3);
+      addBox(concreteMat,chx,0.18+hh.h+roofH*0.62+1.06,chz,1.0,0.18,1.0);
+      /* façade : helpers panneaux orientés */
+      const half=(horiz?hh.d:hh.w)/2;
+      const fx=hh.x+dir[0]*(half+0.07),fz=hh.z+dir[1]*(half+0.07);
+      const panel=(off,y,w2,h2,mat,depth)=>{
+        const dp=depth||0.14;
+        addBox(mat,fx+lat[0]*off+dir[0]*(dp/2-0.07),y,
+          fz+lat[1]*off+dir[1]*(dp/2-0.07),
+          horiz?w2:dp,h2,horiz?dp:w2);};
+      const windowFront=(off,y,w2,h2,shutters)=>{
+        panel(off,y,w2+0.24,h2+0.24,trimMat,0.16);
+        panel(off,y,w2,h2,winMat,0.2);
+        panel(off,y,0.07,h2,trimMat,0.24);
+        panel(off,y,w2,0.07,trimMat,0.24);
+        panel(off,y-h2/2-0.1,w2+0.4,0.14,trimMat,0.34); /* appui */
+        if(shutters)for(const sd of[-1,1]){
+          panel(off+sd*(w2/2+0.34),y,0.52,h2+0.1,shMat,0.1);
+          for(let sl=-2;sl<=2;sl++)
+            panel(off+sd*(w2/2+0.34),y+sl*h2/5.4,0.44,0.06,trimMat,0.13);
+        }
+        /* jardinière fleurie sous certaines fenêtres du bas */
+        if(y<2.4){
+          panel(off,y-h2/2-0.28,w2+0.2,0.26,doorMats[0],0.42);
+          for(let fi=0;fi<5;fi++)
+            panel(off-w2/2+0.2+fi*(w2-0.4)/4,y-h2/2-0.08,0.2,0.2,
+              flowerMats[(houseIdx+fi)%4],0.46);
+        }
+      };
+      /* porte + porche sur poteaux + marches + lanterne */
+      panel(-2.6,1.45,1.4,2.6,trimMat,0.16);
+      panel(-2.6,1.4,1.15,2.4,doorMat,0.22);
+      panel(-2.6,1.95,0.8,0.85,winMat,0.26);
+      panel(-2.6,0.85,0.85,0.7,doorMat,0.27);
+      const knob=new THREE.SphereGeometry(0.07,8,6);
+      batchAdd(trimMat,knob,mat4(fx+lat[0]*-2.18+dir[0]*0.22,1.35,
+        fz+lat[1]*-2.18+dir[1]*0.22));
+      const porchC=1.05;
+      addBox(roofMatH(hh.roof),
+        fx+lat[0]*-2.6+dir[0]*porchC,3.05,fz+lat[1]*-2.6+dir[1]*porchC,
+        horiz?2.6:2.1,0.16,horiz?2.1:2.6);
       for(const sd of[-1,1])
-        addBox(trimMat,gx+lat[0]*sd*2.35,0.85,gz+lat[1]*sd*2.35,0.42,1.35,0.42);
+        addBox(trimMat,fx+lat[0]*(-2.6+sd*1.05)+dir[0]*1.85,1.55,
+          fz+lat[1]*(-2.6+sd*1.05)+dir[1]*1.85,0.16,2.9,0.16);
+      addBox(concreteMat,fx+lat[0]*-2.6+dir[0]*0.75,0.28,
+        fz+lat[1]*-2.6+dir[1]*0.75,horiz?1.9:1.5,0.22,horiz?1.5:1.9,4);
+      panel(-1.55,2.45,0.24,0.36,winMat,0.3); /* lanterne éclairée la nuit */
+      /* garage rainuré + cadre + hublots */
+      panel(2.4,1.35,3.1,2.5,trimMat,0.15);
+      panel(2.4,1.3,2.85,2.3,garageMat,0.2);
+      for(let gl=0;gl<4;gl++)panel(2.4,0.55+gl*0.52,2.85,0.07,trimMat,0.24);
+      for(let gw=0;gw<3;gw++)panel(1.65+gw*0.75,2.12,0.55,0.34,winMat,0.25);
+      /* fenêtres façade */
+      windowFront(-3.4,3.95,1.5,1.3,true);
+      windowFront(0,3.95,1.7,1.3,true);
+      windowFront(3.4,3.95,1.5,1.3,true);
+      windowFront(-0.2,1.75,1.45,1.25,true);
+      /* lucarne sur le pan avant (une maison sur deux) */
+      if(houseIdx%2===0){
+        const lx=hh.x+lat[0]*1.6+dir[0]*(half*0.52);
+        const lz=hh.z+lat[1]*1.6+dir[1]*(half*0.52);
+        const ly=0.18+hh.h+roofH*0.42;
+        addBox(wallMat(hh.col,houseIdx),lx,ly,lz,
+          horiz?1.5:1.7,1.5,horiz?1.7:1.5,4);
+        batchAdd(roofMatH(hh.roof),prism(horiz?1.9:2.1,horiz?2.1:1.9,0.65),
+          mat4(lx,ly+0.75,lz));
+        addBox(trimMat,lx+dir[0]*0.9,ly+0.05,lz+dir[1]*0.9,
+          horiz?1.0:0.14,1.15,horiz?0.14:1.0);
+        addBox(winMat,lx+dir[0]*0.95,ly+0.05,lz+dir[1]*0.95,
+          horiz?0.82:0.16,0.98,horiz?0.16:0.82);
+      }
+      /* fenêtres latérales cadrées + volets */
+      for(const sd of[-1,1])for(const[wy,ww,wh]of[[2.7,1.5,1.3],[4.35,1.3,1.15]]){
+        const sx=hh.x+(horiz?sd*(hh.w/2+0.07):0);
+        const sz=hh.z+(horiz?0:sd*(hh.d/2+0.07));
+        addBox(trimMat,sx,wy,sz,horiz?0.15:ww+0.24,wh+0.24,horiz?ww+0.24:0.15);
+        addBox(winMat,sx+(horiz?sd*0.04:0),wy,sz+(horiz?0:sd*0.04),
+          horiz?0.17:ww,wh,horiz?ww:0.17);
+        for(const shd of[-1,1])
+          addBox(shMat,sx+(horiz?0:shd*(ww/2+0.34)),wy,
+            sz+(horiz?shd*(ww/2+0.34):0),
+            horiz?0.1:0.52,wh+0.1,horiz?0.52:0.1);
+      }
+      /* haies et fleurs devant, sans bloquer allée ni portail */
+      for(const off of[-4.6,-1.2,4.9]){
+        const hx2=fx+lat[0]*off+dir[0]*1.15,hz2=fz+lat[1]*off+dir[1]*1.15;
+        addBox(hedgeMat,hx2,0.62,hz2,horiz?1.7:0.8,0.85,horiz?0.8:1.7,3);
+        for(let fi=0;fi<3;fi++)
+          addBox(flowerMats[(houseIdx+fi)%4],
+            hx2+lat[0]*(fi-1)*0.5,1.12,hz2+lat[1]*(fi-1)*0.5,0.2,0.18,0.2);
+      }
+      /* piliers du portail ouvert + boîte aux lettres */
+      const gx=hh.gateX,gz=hh.gateZ;
+      for(const sd of[-1,1]){
+        addBox(trimMat,gx+lat[0]*sd*2.35,0.9,gz+lat[1]*sd*2.35,0.46,1.45,0.46);
+        const cap=new THREE.ConeGeometry(0.42,0.4,4);
+        batchAdd(roofMatH(hh.roof),cap,
+          mat4(gx+lat[0]*sd*2.35,1.82,gz+lat[1]*sd*2.35,Math.PI/4));
+      }
+      addBox(doorMats[0],gx+lat[0]*3.1,0.62,gz+lat[1]*3.1,0.12,1.05,0.12);
+      addBox(shMat,gx+lat[0]*3.1,1.28,gz+lat[1]*3.1,
+        horiz?0.62:0.4,0.42,horiz?0.4:0.62);
     }
     for(const dv of (cityPlan.driveways||[]))
       addBox(concreteMat,dv.x,0.21,dv.z,dv.w,0.07,dv.d,6);
@@ -3940,7 +4097,7 @@ function buildCity(){
     /* ---- Fermes détaillées sur leur plateforme ---- */
     const barnMat=new THREE.MeshStandardMaterial({map:woodTex,
       color:0xc05a48,bumpMap:woodTex,bumpScale:0.5,roughness:0.9});
-    const barnRoofMat=new THREE.MeshStandardMaterial({color:0x5a4a42,roughness:0.95,flatShading:true});
+    const barnRoofMat=new THREE.MeshStandardMaterial({color:0x8a6a5c,roughness:0.95,flatShading:true});
     const farmHouseMat=new THREE.MeshStandardMaterial({color:0xe6dcc4,roughness:0.9});
     const siloMat=new THREE.MeshStandardMaterial({color:0xb9c0c7,roughness:0.45,metalness:0.55});
     const farmWinMat=new THREE.MeshStandardMaterial({color:0x22384a,roughness:0.3,
@@ -3969,12 +4126,35 @@ function buildCity(){
       addBox(trimMat,fm.x,y0+4.35,fm.z+5.72,4.7,0.28,0.1);
       addBox(farmWinMat,fm.x-5.4,y0+3.6,fm.z+5.58,1.4,1.2,0.14);
       addBox(farmWinMat,fm.x+5.4,y0+3.6,fm.z+5.58,1.4,1.2,0.14);
-      /* maison : porte, cheminée, fenêtres, auvent */
+      for(const sd of[-1,1]){
+        addBox(trimMat,fm.x+sd*7.9,y0+2.6,fm.z+5.55,0.35,5.2,0.18);
+        addBox(trimMat,fm.x+sd*5.4,y0+3.6,fm.z+5.62,1.7,0.16,0.12);
+      }
+      addBox(trimMat,fm.x,y0+6.35,fm.z+5.35,1.5,1.5,0.14);
+      addBox(farmWinMat,fm.x,y0+6.35,fm.z+5.44,1.25,1.25,0.14);
+      /* maison de ferme détaillée : soubassement, cadres, volets,
+         jardinières, porche sur poteaux, lanterne */
+      addBox(concreteMat,fm.x+15,y0+0.3,fm.z+9,9.8,0.6,8.8,5);
       addBox(farmHouseMat,fm.x+15,y0+2.1,fm.z+9,9.5,4.2,8.5);
+      addBox(trimMat,fm.x+15,y0+4.05,fm.z+9,9.85,0.3,8.85);
       slopeRoof(fm.x+15,fm.z+9,9.5,8.5,2.2,y0+4.2,barnRoofMat);
-      addBox(woodMat,fm.x+15,y0+1.25,fm.z+13.32,1.3,2.5,0.16);
-      addBox(farmWinMat,fm.x+12.4,y0+2.3,fm.z+13.32,1.5,1.3,0.14);
-      addBox(farmWinMat,fm.x+17.6,y0+2.3,fm.z+13.32,1.5,1.3,0.14);
+      addBox(trimMat,fm.x+15,y0+1.35,fm.z+13.3,1.65,2.75,0.14);
+      addBox(woodMat,fm.x+15,y0+1.3,fm.z+13.38,1.3,2.55,0.16);
+      addBox(farmWinMat,fm.x+15,y0+2.05,fm.z+13.48,0.8,0.8,0.1);
+      for(const wx of[fm.x+12.2,fm.x+17.8]){
+        addBox(trimMat,wx,y0+2.35,fm.z+13.3,1.85,1.65,0.13);
+        addBox(farmWinMat,wx,y0+2.35,fm.z+13.38,1.55,1.4,0.14);
+        addBox(trimMat,wx,y0+2.35,fm.z+13.46,0.08,1.4,0.08);
+        addBox(trimMat,wx,y0+2.35,fm.z+13.46,1.55,0.08,0.08);
+        for(const sd of[-1,1])
+          addBox(tractorMat,wx+sd*1.22,y0+2.35,fm.z+13.34,0.55,1.55,0.1);
+        addBox(woodMat,wx,y0+1.38,fm.z+13.55,1.8,0.3,0.45);
+        for(let fi=0;fi<4;fi++)
+          addBox(barnMat,wx-0.6+fi*0.4,y0+1.62,fm.z+13.58,0.22,0.2,0.22);
+      }
+      for(const sd of[-1,1])
+        addBox(trimMat,fm.x+15+sd*2.2,y0+1.5,fm.z+14.85,0.18,3.0,0.18);
+      addBox(farmWinMat,fm.x+16.15,y0+2.6,fm.z+13.42,0.26,0.4,0.2);
       addBox(barnMat,fm.x+17.8,y0+5.6,fm.z+7.6,0.9,2.2,0.9); /* cheminée */
       const awn=new THREE.BoxGeometry(5.4,0.14,1.9);awn.rotateX(0.32);
       batchAdd(barnRoofMat,awn,mat4(fm.x+15,y0+2.95,fm.z+14.1));

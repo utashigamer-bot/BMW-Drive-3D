@@ -128,6 +128,16 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   plongée ferme façon sport au freinage (et léger cabrage au gaz,
   roulis contenu en virage), roues toujours posées sur leur sol,
   jamais sous le terrain, même en pente.
+  **Maisons détaillées (version 2026.12.13-3)** : les maisons des
+  quartiers résidentiels et les maisons de ferme sont refaites en
+  code très détaillé (pas de modèle externe ajouté, pour garder le
+  chargement léger) : murs texturés crépi/brique/pierre, toit en
+  tuiles avec débord, faîtière, gouttières et lucarnes, fenêtres à
+  cadres et croisillons avec volets colorés et jardinières fleuries,
+  porte avec porche sur poteaux et lanterne, garage rainuré à
+  hublots, haies, fleurs, boîte aux lettres, fenêtres éclairées la
+  nuit. Portails ouverts et entrée en voiture inchangés, immeubles
+  de la ville inchangés.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -296,7 +306,7 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-2`) :
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-3`) :
   si tu ne la vois pas, recharge la page ou ajoute `?v=20261213-2`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
