@@ -380,6 +380,16 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   arbres et ciel jour/nuit, **lit utilisable** : près du lit,
   Entrée pour **dormir jusqu'au matin** (réveil dans la
   chambre, réglages d'heure forcés respectés).
+  **Version 2026.12.13-19 (garage visible porte ouverte)** :
+  le « cadre » de la porte de garage des maisons à vendre
+  était un panneau plein derrière les lames animées — porte
+  ouverte, il restait un mur et on ne voyait pas la voiture
+  garée dedans. Remplacé par de vrais montants + linteau,
+  soubassement segmenté autour de l'ouverture, et coque du
+  garage (cloisons + dalle alignées sur l'intérieur) toujours
+  dessinée : porte ouverte, on voit l'intérieur du garage et
+  la voiture depuis l'allée ; porte fermée, fermée proprement,
+  animation et collisions inchangées.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
