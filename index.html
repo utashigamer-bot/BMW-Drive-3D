@@ -266,7 +266,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-9</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-10</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -296,7 +296,7 @@
     <div class="btns">
       <button class="btn" id="btnTaxi">🚕 Taxi (G)</button>
       <button class="btn" id="btnDelivery">📦 Livraison (J)</button>
-      <button class="btn" id="btnHouse">🏠 Maison (E)</button>
+      <button class="btn" id="btnHouse">🏠 Maison (Entrée)</button>
       <button class="btn" id="btnInfo">ℹ️ Info (I)</button>
       <button class="btn" id="btnSettingsGame">⚙️ Réglages</button>
       <button class="btn" id="btnEngine">🔑 Moteur (R)</button>
@@ -309,7 +309,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>G</b> taxi · <b>J</b> livraison · <b>E</b> maison · <b>I</b> infos · <b>R</b> moteur</div>
+  <div id="hints"><b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>I</b> infos · <b>R</b> moteur</div>
   <div id="wallet">💶 0 €</div>
   <div id="missionHud"><span id="missionArrow">⬆</span><span id="missionText"></span></div>
   <div id="speedLimit" aria-label="Limitation de vitesse">50</div>
@@ -347,7 +347,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-9. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-10. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -403,12 +403,12 @@
     <h3>🚕 Missions taxi</h3>
     <p><b>G</b> ou bouton <b>🚕 Taxi</b> : démarrer / annuler. Va chercher le client (marqueur jaune sur la minimap, flèche et distance en haut), arrête-toi à côté de lui, puis dépose-le au marqueur vert avant la fin du chrono. Récompense selon distance et rapidité ; l'argent total est sauvegardé. Les missions s'enchaînent toutes seules, G pour arrêter.</p>
     <p><b>Signalisation</b> : panneaux STOP et limitations (30 rues, 50 avenues/boulevard, 70 rocade, 80 routes de campagne, 30 chemins de terre) ; la limite actuelle est affichée en bas à droite. Aucune amende, même en mission : conduis comme tu veux.</p>
-    <p><b>🧭 GPS</b> : pendant une mission, l'itinéraire est tracé en couleur sur la minimap en suivant les routes et chemins, avec la prochaine direction et sa distance en haut de l'écran. Si tu prends un détour, il recalcule tout seul.</p>
+    <p><b>🧭 GPS</b> : pendant une mission, l'itinéraire restant est tracé en couleur sur la minimap en suivant les routes et chemins, et le trait déjà parcouru disparaît derrière ta voiture comme un vrai GPS, avec la prochaine direction et sa distance en haut de l'écran. Si tu prends un détour, il recalcule tout seul.</p>
     <h3>💶 Argent et maisons</h3>
-    <p>Ton argent est affiché sous la minimap et sauvegardé. Tu gagnes de l'argent en <b>roulant</b> (petit gain par distance), en <b>missions taxi</b> (G), en <b>livraisons de colis</b> fermes ↔ ville (J) et avec des <b>défis</b> (drift, vitesse, lieux découverts). Tu dépenses à la <b>pompe</b> : le plein est payant au prix affiché de la station (plein partiel si tu n'as pas assez, jamais bloqué : roule ou fais une mission pour regagner de l'argent).</p>
-    <p>Certaines maisons ont un panneau <b>À VENDRE</b> avec le prix. Arrête-toi devant et appuie sur <b>E</b> (ou bouton 🏠 Maison) pour acheter. Une fois à toi : marqueur 🏠 sur la minimap, <b>garage qui s'ouvre tout seul</b> quand tu te mets devant (tu peux rentrer la voiture dedans), et <b>E devant la porte</b> pour rentrer visiter l'intérieur à pied (ZQSD pour marcher, souris pour regarder, E ou Échap pour ressortir).</p>
+    <p>Ton argent est affiché sous la minimap et sauvegardé (mode développeur provisoire : 1 000 000 € pour tester l'achat des maisons). Tu gagnes de l'argent en <b>roulant</b> (petit gain par distance), en <b>missions taxi</b> (G), en <b>livraisons de colis</b> fermes ↔ ville (J) et avec des <b>défis</b> (drift, vitesse, lieux découverts). Tu dépenses à la <b>pompe</b> : le plein est payant au prix affiché de la station (plein partiel si tu n'as pas assez, jamais bloqué : roule ou fais une mission pour regagner de l'argent).</p>
+    <p>Certaines maisons ont un panneau <b>À VENDRE</b> avec le prix. Arrête-toi devant et appuie sur <b>Entrée</b> (ou bouton 🏠 Maison) pour acheter. Une fois à toi : marqueur 🏠 sur la minimap, <b>garage qui s'ouvre tout seul</b> quand tu te mets devant (tu peux rentrer la voiture dedans), et <b>Entrée devant la porte</b> pour rentrer visiter l'intérieur à pied (ZQSD pour marcher, souris pour regarder, Entrée ou Échap pour ressortir).</p>
     <h3>⌨️ Clavier</h3>
-    <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>C / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> regarder derrière · <b>H</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>E</b> acheter/rentrer maison · <b>I</b> infos · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
+    <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>C / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> regarder derrière · <b>H</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
     <h3>🎮 Manette</h3>
     <p>Stick gauche direction · <b>RT</b> gaz · <b>LT</b> frein · <b>A</b> turbo/embrayage · <b>B</b> frein à main · <b>X/Y</b> ou <b>LB/RB</b> rapports −/+ · <b>LB+RB</b> boîte · <b>Start</b> pause · <b>Back</b> respawn · <b>R3</b> caméra · <b>L3</b> derrière · croix haut moteur, croix bas klaxon, croix gauche/droite direction · stick droit caméra libre. En manuel : <b>A maintenu</b> + rapports.</p>
     <h3>📱 Tactile</h3>
@@ -426,7 +426,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-9";
+var APP_VERSION="2026.12.13-10";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -3085,24 +3085,49 @@ function planGpsRoute(start,target){
     length+=Math.hypot(simp[i].x-simp[i-1].x,simp[i].z-simp[i-1].z);
   return{points:simp,length};
 }
+/* Progression GPS (2026.12.13-10) : comme un vrai GPS, le trait
+   déjà parcouru disparaît derrière la voiture. On projette la
+   voiture sur l'itinéraire et on ne garde que la partie devant.
+   La recherche repart du dernier segment atteint (avec un segment
+   de recul toléré) pour ne pas sauter sur un tronçon parallèle
+   ou déjà passé quand la route se replie sur elle-même. */
+function gpsProgress(route,pos){
+  if(!route||route.points.length<2)return null;
+  const pts=route.points;
+  const from=Math.max(0,Math.min(pts.length-2,(route._seg||0)-1));
+  let bestI=from,bestD=1e18,bestT=0;
+  for(let i=from;i<pts.length-1;i++){
+    const a=pts[i],b=pts[i+1];
+    const dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz||1;
+    let t=((pos.x-a.x)*dx+(pos.z-a.z)*dz)/len2;
+    t=Math.max(0,Math.min(1,t));
+    const d=Math.hypot(pos.x-(a.x+dx*t),pos.z-(a.z+dz*t));
+    if(d<bestD){bestD=d;bestI=i;bestT=t;}
+  }
+  route._seg=bestI;route._t=bestT;
+  const a=pts[bestI],b=pts[bestI+1];
+  const proj={x:a.x+(b.x-a.x)*bestT,z:a.z+(b.z-a.z)*bestT};
+  /* itinéraire restant : de la voiture, par sa projection sur la
+     route, jusqu'à la destination. Rien derrière. */
+  const remaining=[{x:pos.x,z:pos.z},proj,...pts.slice(bestI+1)];
+  let remainLength=0;
+  for(let i=1;i<remaining.length;i++)
+    remainLength+=Math.hypot(remaining[i].x-remaining[i-1].x,
+      remaining[i].z-remaining[i-1].z);
+  return{seg:bestI,t:bestT,proj,offRoute:bestD,remaining,remainLength};
+}
 /* Prochain virage : premier vrai changement de direction à plus
-   de 18 m, avec distance le long de l'itinéraire. */
+   de 18 m, avec distance le long de l'itinéraire restant. */
 function gpsNextTurn(route,pos){
   if(!route||route.points.length<2)return null;
   const pts=route.points;
-  /* point le plus proche sur l'itinéraire + avancement */
-  let bestI=0,bestD=1e18;
-  for(let i=0;i<pts.length-1;i++){
-    const d=distToSegment(pos.x,pos.z,pts[i].x,pts[i].z,
-      pts[i+1].x,pts[i+1].z);
-    if(d<bestD){bestD=d;bestI=i;}
-  }
+  const prog=gpsProgress(route,pos);
+  const bestI=prog.seg,bestD=prog.offRoute;
   let acc=0;
   for(let i=bestI;i<pts.length-1;i++){
     const a=pts[i],b=pts[i+1];
     const segLen=Math.hypot(b.x-a.x,b.z-a.z);
-    const fromPos=i===bestI
-      ?Math.max(0,segLen-Math.hypot(pos.x-b.x,pos.z-b.z)):segLen;
+    const fromPos=i===bestI?(1-prog.t)*segLen:segLen;
     if(i+2<pts.length){
       const c=pts[i+2];
       const a1=Math.atan2(-(b.z-a.z),b.x-a.x);
@@ -6955,7 +6980,9 @@ function drawMinimap(dt){
       g.strokeStyle=col;g.lineWidth=wd;
       g.lineJoin='round';g.lineCap='round';
       g.beginPath();
-      gpsRoute.points.forEach((pt,i)=>{
+      /* seulement l'itinéraire restant devant la voiture */
+      const remain=gpsProgress(gpsRoute,st).remaining;
+      remain.forEach((pt,i)=>{
         const q=worldToMap(pt.x,pt.z,S);
         if(i===0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);
       });
@@ -7094,54 +7121,56 @@ let flameGroup=null,flameMats=[];
 let exhaustOutlets=[],exhaustSmokePool=[],exhaustSmokeIdx=0;
 let exhaustEmitAcc=0,flameTimer=0,flameStrength=0;
 let prevGasExhaust=0,prevGearNumExhaust=null,prevBoostExhaust=false;
+/* Sorties d'échappement MESURÉES sur chaque vrai modèle
+   (2026.12.13-10, retour Léo-Paul : sur la M4 la fumée sortait
+   à côté des pots). Cause : aucun modèle sauf la M3 n'a de
+   pièce nommée « exhaust », donc on tombait sur un repli
+   générique (±0,32×largeur, y 0,34) trop écarté et trop haut
+   pour la M4, et sur la M3 on prenait les silencieux sous la
+   voiture au lieu des embouts. Positions ci-dessous relevées
+   sur la géométrie des GLB (projection arrière, anneaux des
+   embouts), en coordonnées locales voiture : x vers l'avant,
+   arrière à -L/2, y hauteur du centre de l'embout, z latéral.
+   Électriques (i4, iX) : aucune sortie. */
+const EXHAUST_OUTLETS={
+  m2:[[-2.28,0.33,-0.41],[-2.28,0.33,-0.31],
+      [-2.28,0.33,0.31],[-2.28,0.33,0.41]],
+  m3:[[-2.39,0.34,-0.39],[-2.39,0.34,-0.27],
+      [-2.39,0.34,0.27],[-2.39,0.34,0.39]],
+  m4:[[-2.38,0.28,-0.40],[-2.38,0.28,-0.27],
+      [-2.38,0.28,0.27],[-2.38,0.28,0.40]],
+  /* M4 Competition : quatre embouts centraux en diagonale
+     sur ce modèle (intérieurs plus hauts que les extérieurs) */
+  m4c:[[-2.39,0.29,-0.17],[-2.40,0.35,-0.10],
+       [-2.40,0.35,0.10],[-2.39,0.29,0.17]],
+  m5:[[-2.50,0.30,-0.47],[-2.55,0.30,-0.32],
+      [-2.55,0.30,0.32],[-2.50,0.30,0.47]],
+  m8:[[-2.39,0.28,-0.54],[-2.39,0.28,-0.42],
+      [-2.39,0.28,0.42],[-2.39,0.28,0.54]],
+  x5m:[[-2.33,0.41,-0.80],[-2.40,0.41,-0.66],
+       [-2.40,0.41,0.66],[-2.33,0.41,0.80]],
+  x6m:[[-2.33,0.38,-0.76],[-2.40,0.38,-0.63],
+       [-2.40,0.38,0.63],[-2.33,0.38,0.76]],
+  xm:[[-2.47,0.46,-0.70],[-2.50,0.46,-0.58],
+      [-2.50,0.46,0.58],[-2.47,0.46,0.70]],
+  i4:[],ix:[]
+};
+function exhaustOutletsFor(model,real){
+  if(real&&EXHAUST_OUTLETS[model.id])
+    return EXHAUST_OUTLETS[model.id].map(a=>({x:a[0],y:a[1],z:a[2]}));
+  /* Modèle stylisé de secours : embouts construits dans
+     buildProcedural à x=-L/2-0,02 (face arrière -L/2-0,10),
+     z=±(W/2-0,32)±0,11, y=0,12+garde au sol+0,17.
+     Électriques stylisées : pas d'embout, pas d'émission. */
+  const p=bodyParams(model);
+  if(p.ev)return[];
+  const y=0.12+p.clearance+0.17,out=[];
+  for(const sd of[-1,1])for(const o of[-0.11,0.11])
+    out.push({x:-model.L/2-0.10,y,z:sd*(model.W/2-0.32)+o});
+  return out;
+}
 function findExhaustOutlets(){
-  const found=[];
-  try{
-    car.updateWorldMatrix(true,true);
-    const inv=new THREE.Matrix4().copy(car.matrixWorld).invert();
-    car.traverse(o=>{
-      if(!o.isMesh||!o.geometry)return;
-      const names=((o.name||'')+' '+
-        (o.material&&o.material.name?o.material.name:'')).toLowerCase();
-      if(!/exhaust|tailpipe|tail_pipe|muffler|silencer|echapp/.test(names))
-        return;
-      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
-      const bb=o.geometry.boundingBox;
-      if(!bb)return;
-      const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
-      const corners=[];
-      for(const cx of[bb.min.x,bb.max.x])
-        for(const cy of[bb.min.y,bb.max.y])
-          for(const cz of[bb.min.z,bb.max.z])
-            corners.push(new THREE.Vector3(cx,cy,cz).applyMatrix4(m));
-      const xs=corners.map(c=>c.x),ys=corners.map(c=>c.y),
-        zs=corners.map(c=>c.z);
-      const center={x:(Math.min(...xs)+Math.max(...xs))/2,
-        y:(Math.min(...ys)+Math.max(...ys))/2,
-        z:(Math.min(...zs)+Math.max(...zs))/2};
-      /* arrière bas de la voiture seulement */
-      if(center.x<-currentModel.L*0.22&&center.y<0.85&&
-         Math.abs(center.z)<currentModel.W*0.62)
-        found.push(center);
-    });
-  }catch(e){/* repli ci-dessous */}
-  if(!found.length){
-    return[{x:-currentModel.L/2+0.04,y:0.34,z:-currentModel.W*0.32},
-           {x:-currentModel.L/2+0.04,y:0.34,z:currentModel.W*0.32}];
-  }
-  /* regrouper les pièces proches en sorties (max 4, quad tips) */
-  found.sort((a,b)=>a.z-b.z);
-  const clusters=[];
-  for(const c of found){
-    const last=clusters[clusters.length-1];
-    if(last&&Math.abs(c.z-last.z)<0.24){
-      last.x=Math.min(last.x,c.x);
-      last.y=(last.y+c.y)/2;last.z=(last.z+c.z)/2;
-    }else clusters.push({...c});
-  }
-  return clusters.slice(0,4).map(c=>({
-    x:Math.max(-currentModel.L/2-0.05,c.x),
-    y:Math.max(0.18,Math.min(0.65,c.y)),z:c.z}));
+  return exhaustOutletsFor(currentModel,realLoaded);
 }
 function setupExhaust(){
   exhaustOutlets=findExhaustOutlets();
@@ -7275,7 +7304,7 @@ function enterDriveNow(){
   hidePrompt();
   applyEnvironment(0,true); /* jour/nuit + météo selon les réglages */
   lightsOn=true;applyLights(); /* phares allumés par défaut en jeu (touche L) */
-  initAudio();ensureFlames();ensureSmoke();
+  initAudio();setupExhaust();ensureSmoke(); /* sorties du modèle actuel */
   const _se=QUALITY_TIERS[qualityIdx].shadowExtent;Object.assign(sun.shadow.camera,{left:-_se,right:_se,top:_se,bottom:-_se});
   sun.shadow.camera.updateProjectionMatrix();
   camera.fov=58;camera.near=0.05;camera.far=1900;camera.updateProjectionMatrix();
@@ -7423,7 +7452,9 @@ addEventListener('keydown',e=>{
   if(!settingsEl.hidden||!infoEl.hidden)return;
   if(k==='g'){if(!e.repeat)toggleTaxi();return;}
   if(k==='j'){if(!e.repeat)toggleDelivery();return;}
-  if(k==='e'&&!e.shiftKey&&(insideHouse||houseActionTarget())){
+  /* Maison sur Entrée (2026.12.13-10) : E reste aux rapports
+     (semi-auto E/A, manuel Shift+E/A), plus de conflit. */
+  if(k==='enter'&&(insideHouse||houseActionTarget())){
     if(!e.repeat)doHouseAction();e.preventDefault();return;}
   if(k==='i'){if(!e.repeat)openInfo();return;}
   if(k==='p'){if(!e.repeat)togglePause();return;}
@@ -7982,11 +8013,19 @@ let taxiOn=false,taxiMission=null,taxiPhase='off',taxiTimer=0;
 let missionKind='taxi';
 let gpsRoute=null,gpsTargetKey='',gpsCheckTimer=0,gpsTurn=null;
 let taxiTimeLeft=0,taxiLateWarned=false,taxiAnim=null;
-let taxiMoney=900; /* capital de départ, seulement la 1re fois */
+let taxiMoney=1000000; /* mode développeur provisoire (2026.12.13-10) */
 try{
   const savedMoney=localStorage.getItem('bmwDrive3dTaxiMoney');
   if(savedMoney!==null)
     taxiMoney=Math.max(0,Number(savedMoney)||0);
+  /* Migration une seule fois : solde porté à 1 000 000 € pour tester
+     l'achat des maisons. Le drapeau évite tout reset aux chargements
+     suivants : les dépenses faites ensuite sont conservées. */
+  if(localStorage.getItem('bmwDrive3dDevMillionV1')===null){
+    taxiMoney=1000000;
+    localStorage.setItem('bmwDrive3dDevMillionV1','1');
+    localStorage.setItem('bmwDrive3dTaxiMoney','1000000');
+  }
 }catch(e){}
 const walletEl=document.getElementById('wallet');
 function fmtMoney(n){
@@ -8667,7 +8706,7 @@ function buildHouseFx(){
       g.font='900 58px system-ui,sans-serif';
       g.fillText(fmtMoney(hh.price),w/2,148);
       g.font='700 27px system-ui,sans-serif';g.fillStyle='#44506a';
-      g.fillText('🏠 E pour acheter',w/2,192);
+      g.fillText('🏠 Entrée pour acheter',w/2,192);
     });
     const sign=new THREE.Group();
     const sx=hh.gateX+lat[0]*4.1+dir[0]*1.2;
@@ -8947,7 +8986,7 @@ function doHouseAction(){
   const target=houseActionTarget();
   if(!target){
     showPrompt('🏠 Approche-toi d’une maison À VENDRE ou de ta '+
-      'maison, puis E',3);
+      'maison, puis Entrée',3);
     return;
   }
   if(!stopped){
@@ -8970,7 +9009,7 @@ function doHouseAction(){
     buildHouseInterior(hh);
     refuelBeep();
     showPrompt('🎉 Maison achetée pour '+fmtMoney(hh.price)+
-      ' ! Garage auto devant la porte, E devant la porte '+
+      ' ! Garage auto devant la porte, Entrée devant la porte '+
       'd’entrée pour visiter l’intérieur',6);
   }else{
     enterHouseInterior(hh);
@@ -8983,7 +9022,7 @@ function enterHouseInterior(hh){
   insideHouse={house:hh,u:-2.6,v:3.55,
     yaw:Math.atan2(dir[1],-dir[0]),pitch:0}; /* regard vers l'intérieur */
   showPrompt('🏠 Bienvenue chez toi ! ZQSD marcher · souris '+
-    'regarder · E ou Échap ressortir',5);
+    'regarder · Entrée ou Échap ressortir',5);
   updateHouseButton();
 }
 function exitHouseInterior(){
@@ -9004,7 +9043,7 @@ function exitHouseInterior(){
 function updateHouseButton(){
   const b=document.getElementById('btnHouse');
   if(b){
-    b.textContent=insideHouse?'🏠 Sortir (E)':'🏠 Maison (E)';
+    b.textContent=insideHouse?'🏠 Sortir (Entrée)':'🏠 Maison (Entrée)';
     b.classList.toggle('active',!!insideHouse);
   }
   const t=document.getElementById('tHouse');
@@ -9053,8 +9092,8 @@ function updateHouses(dt,phys){
     if(target&&Math.abs(phys?phys.vf:0)<0.6){
       showPrompt(target.action==='buy'
         ?'🏠 Maison à vendre : '+fmtMoney(target.house.price)+
-          ' — E pour acheter (tu as '+fmtMoney(taxiMoney)+')'
-        :'🏠 Ta maison — E pour rentrer visiter',1.4);
+          ' — Entrée pour acheter (tu as '+fmtMoney(taxiMoney)+')'
+         :'🏠 Ta maison — Entrée pour rentrer visiter',1.4);
     }
   }
 }

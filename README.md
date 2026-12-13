@@ -236,18 +236,19 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   d'argent, jamais bloqué définitivement) et **achat de maisons**.
   Certaines maisons résidentielles ont un panneau **À VENDRE**
   avec le prix (environ 1 700 à 7 100 €) : arrêté devant, touche
-  **E** ou bouton 🏠 Maison pour acheter (sauvegardé). Maison à
+  **Entrée** ou bouton 🏠 Maison pour acheter (sauvegardé). Maison à
   toi : marqueur 🏠 sur la minimap et au-dessus du toit, **garage
   sectionnel qui s'ouvre tout seul** quand tu te mets devant
   (voiture rentrable dedans, il se referme quand tu t'éloignes),
-  et **E devant la porte d'entrée** pour visiter l'**intérieur
+  et **Entrée devant la porte d'entrée** pour visiter l'**intérieur
   détaillé à pied** (salon, cuisine, chambre, salle de bain,
   bureau, meubles et lumières ; ZQSD marcher, souris regarder,
-  E/Échap ressortir ; intérieur chargé seulement pour une maison
-  achetée proche). **GPS de mission** : itinéraire tracé en
-  couleur sur la minimap suivant les routes et chemins, prochaine
-  direction + distance en haut de l'écran, recalcul si détour,
-  pour le client/colis puis la destination. **Frein à main
+  Entrée/Échap ressortir ; intérieur chargé seulement pour une maison
+  achetée proche). **GPS de mission** : itinéraire restant tracé en
+  couleur sur la minimap suivant les routes et chemins, le trait
+  déjà parcouru disparaît derrière la voiture comme un vrai GPS,
+  prochaine direction + distance en haut de l'écran, recalcul si
+  détour, pour le client/colis puis la destination. **Frein à main
   réaliste** : maintenu à l'arrêt avec gaz à fond, la voiture
   n'avance pas (arrière bloqué, moteur qui force, calage possible
   en manuel réaliste sans gaz) ; en roulant il reste l'outil du
@@ -258,6 +259,15 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   thermiques sport, rien sur les électriques. **Toits finis** :
   pignons en mur (plus de tuiles sur le triangle), faîtière
   arrondie, bandeaux de rive sous les égouts.
+  **Corrections (version 2026.12.13-10)** : fumée et flammes
+  d'échappement recalées sur les **vraies sorties mesurées de
+  chaque modèle** (la M4 émettait à côté de ses pots, la M3
+  depuis ses silencieux) ; maison acheter/rentrer/sortir sur
+  **Entrée** au lieu de E, qui reste aux rapports ; mode
+  développeur provisoire : solde porté à **1 000 000 €** (migration
+  une seule fois, dépenses ensuite conservées, pas de reset) pour
+  tester l'achat des maisons ; GPS qui ne
+  dessine plus que l'itinéraire restant devant la voiture.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -329,7 +339,7 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Respawn | `T` ou bouton ↺ | — (pas de bouton respawn sur petit écran) |
 | **Missions taxi** 🚕 | `G` ou bouton 🚕 Taxi | bouton 🚕 Taxi |
 | **Livraisons colis** 📦 | `J` ou bouton 📦 Livraison | bouton 📦 Livraison |
-| **Acheter / rentrer maison** 🏠 | `E` arrêté devant, ou bouton 🏠 Maison | bouton 🏠 Maison |
+| **Acheter / rentrer / sortir maison** 🏠 | `Entrée` arrêté devant, ou bouton 🏠 Maison | bouton 🏠 Maison |
 | **Menu Info** ℹ️ | `I` ou bouton ℹ️ Info | bouton ℹ️ Info |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
