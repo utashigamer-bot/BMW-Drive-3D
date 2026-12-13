@@ -241,7 +241,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.12-19</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-1</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -312,7 +312,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.12-19. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-1. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -365,7 +365,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.12-19";
+var APP_VERSION="2026.12.13-1";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -392,7 +392,7 @@ window.addEventListener("unhandledrejection",function(e){
 /* Écran de chargement : étapes honnêtes, pourcentage réel quand le
    modèle se télécharge, fondu à la fin, et garde-fou anti-blocage
    (jamais d'écran figé muet : retrait + message après 20 s).
-   Durée minimale d'affichage (2026.12.12-19, demande de Léo-Paul) :
+   Durée minimale d'affichage (2026.12.13-1, demande de Léo-Paul) :
    ~1,8 s au premier chargement, ~2,8 s à l'entrée en mode Conduire,
    pour avoir le temps de voir l'écran pendant que la map se génère
    derrière. La barre avance régulièrement pendant ce temps (petite
@@ -1414,21 +1414,102 @@ function weatherGrip(weather){
 const SURFACE_GRIP={road:1,intersection:1,sidewalk:0.92,plaza:0.94,
   parking:0.95,driveway:0.95,path:0.90,grass:0.62,median:0.80,far:0.55,
   dirt:0.72,field:0.66};
+
+/* ===== Campagne détaillée (2026.12.13-1) : relief roulable =====
+   Hauteur analytique partagée par la physique (par roue) et le rendu :
+   collines douces hors ville, aplanie près de la ville et sur les
+   plateformes de fermes/moulin/étang, ruisseau creusé au nord que les
+   chemins franchissent en pont. Aucune discontinuité, aucun NaN. */
+const COUNTRY_FARMS=[[-560,-560,0.4],[255,-770,-0.3],[585,-255,1.2],
+  [-585,120,-1.1],[600,235,0.2],[-255,-770,0.9],[760,-560,-0.6],
+  [-760,-300,1.5]];
+const STREAM_PTS=[[-860,-622],[-680,-586],[-500,-626],[-330,-590],
+  [-160,-632],[0,-596],[170,-636],[330,-600],[500,-642],[680,-600],
+  [860,-632]];
+function smoothstep(a,b,x){
+  const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);
+}
+function streamDistance(x,z){
+  let d=1e9;
+  for(let i=0;i<STREAM_PTS.length-1;i++){
+    const a=STREAM_PTS[i],b=STREAM_PTS[i+1];
+    d=Math.min(d,distToSegment(x,z,a[0],a[1],b[0],b[1]));
+  }
+  return d;
+}
+const HILLS=[[-640,-760,9.5,210],[-240,-700,6.5,180],[300,-760,8,200],
+  [700,-720,10,220],[-720,-260,7.5,190],[730,-300,8.5,200],
+  [-700,220,6,180],[720,300,7,190],[-560,-470,4.5,150],[560,-470,5,150],
+  [-520,330,4,140],[540,360,4.5,140],[0,-800,7,230]];
+function terrainBaseHeight(x,z){
+  /* facteur d'éloignement de la ville : 0 en ville, 1 en pleine campagne */
+  const dx=Math.max(Math.abs(x)-452,0),dz=z<-452?-452-z:0;
+  let f=smoothstep(0,185,Math.hypot(dx,dz));
+  if(z>452)f=0; /* mer au sud : plat */
+  if(f<=0)return 0;
+  let h=2.1*Math.sin(x*0.0062+1.7)*Math.cos(z*0.0054-0.6)
+       +1.5*Math.sin((x+z)*0.0041-2.0)
+       +0.9*Math.sin(x*0.013-z*0.009+0.8);
+  for(const[hx,hz,amp,r]of HILLS){
+    const d2=(x-hx)*(x-hx)+(z-hz)*(z-hz);
+    h+=amp*Math.exp(-d2/(r*r));
+  }
+  h*=f;
+  /* plateformes plates : fermes, moulin, étang */
+  const pads=COUNTRY_FARMS.map(fm=>[fm[0]+2,fm[1]+6,26,92]);
+  pads.push([-745,-745,18,74],[745,120,30,88]);
+  for(const[px,pz,r0,r1]of pads){
+    const d=Math.hypot(x-px,z-pz);
+    if(d<r1){
+      const padH=terrainPadHeight(px,pz);
+      const t=smoothstep(r0,r1,d);
+      h=padH*(1-t)+h*t;
+    }
+  }
+  return h;
+}
+/* hauteur de plateforme = relief brut au centre, sans récursion */
+function terrainPadHeight(px,pz){
+  const dx=Math.max(Math.abs(px)-452,0),dz=pz<-452?-452-pz:0;
+  const f=smoothstep(0,185,Math.hypot(dx,dz));
+  let h=2.1*Math.sin(px*0.0062+1.7)*Math.cos(pz*0.0054-0.6)
+       +1.5*Math.sin((px+pz)*0.0041-2.0)
+       +0.9*Math.sin(px*0.013-pz*0.009+0.8);
+  for(const[hx,hz,amp,r]of HILLS){
+    const d2=(px-hx)*(px-hx)+(pz-hz)*(pz-hz);
+    h+=amp*Math.exp(-d2/(r*r));
+  }
+  return h*f;
+}
+function terrainHeight(x,z){
+  let h=terrainBaseHeight(x,z);
+  if(z<-470&&Math.abs(x)<870){ /* lit du ruisseau creusé */
+    const d=streamDistance(x,z);
+    if(d<26)h-=1.55*Math.exp(-(d*d)/72);
+  }
+  return h;
+}
+/* hauteur d'un chemin : suit le relief, pont au-dessus du ruisseau */
+function pathHeight(x,z,kind){
+  return terrainBaseHeight(x,z)+(kind==='asphalt'?0.06:0.045);
+}
 function surfaceAt(x,z,plan){
   /* Campagne (2026.12.12-17) : hors ville, chemins de terre et
      routes de campagne d'abord, sinon champ/prairie. Hauteurs basses
      et continues avec la ville (route 0,06 / terre 0,04 / champ 0). */
   if(Math.abs(x)>430||z<-430){
     let best=null;
-    for(const seg of COUNTRY_PATHS){
+    for(let i=0;i<COUNTRY_PATHS.length;i++){
+      const seg=COUNTRY_PATHS[i],bb=COUNTRY_PATH_BBOX[i];
+      if(x<bb[0]||x>bb[1]||z<bb[2]||z>bb[3])continue;
       const d=distToSegment(x,z,seg[0],seg[1],seg[2],seg[3]);
       if(d<=seg[4]/2&&(!best||seg[5]==='asphalt'))best=seg;
     }
-    if(best)return best[5]==='asphalt'
-      ?{h:0.06,surface:'road',grip:SURFACE_GRIP.road}
-      :{h:0.04,surface:'dirt',grip:SURFACE_GRIP.dirt};
+    if(best)return{h:pathHeight(x,z,best[5]),
+      surface:best[5]==='asphalt'?'road':'dirt',
+      grip:best[5]==='asphalt'?SURFACE_GRIP.road:SURFACE_GRIP.dirt};
     if(Math.abs(x)<=WORLD_HALF&&z>=-WORLD_HALF&&z<=452)
-      return{h:0,surface:'field',grip:SURFACE_GRIP.field};
+      return{h:terrainHeight(x,z),surface:'field',grip:SURFACE_GRIP.field};
   }
   /* Terre-plein planté du boulevard (solide, mais hauteur réelle) */
   const onRoadX=CITY_ROADS.some(r=>Math.abs(x-r.p)<=r.w/2);
@@ -2016,21 +2097,64 @@ const CITY_SIZE=880,CITY_HALF=440;
 /* Campagne (2026.12.12-17) : monde de 1 760 m de côté, ville de 880 m
    au centre, campagne au nord/est/ouest, mer conservée au sud. */
 const WORLD_SIZE=1760,WORLD_HALF=880,MAP_LIMIT=856,MAP_LIMIT_SOUTH=452;
-/* Chemins et routes de campagne : [x1,z1,x2,z2,largeur,type].
-   3 routes asphaltées prolongent le boulevard (nord) et l'avenue
-   centrale (est/ouest) ; les chemins de terre bouclent autour de la
-   ville et rejoignent la rocade au sud-est/sud-ouest (z=330). */
-const COUNTRY_PATHS=[
-  [0,-430,0,-705,9,'asphalt'],[430,0,705,0,9,'asphalt'],
-  [-430,0,-705,0,9,'asphalt'],
-  [-650,330,-650,-650,7,'dirt'],[-650,-650,650,-650,7,'dirt'],
-  [650,-650,650,330,7,'dirt'],[650,330,435,330,7,'dirt'],
-  [-650,330,-435,330,7,'dirt'],
-  [-435,-330,-650,-520,6.5,'dirt'],[435,-330,650,-520,6.5,'dirt'],
-  [-650,-180,-470,-180,6,'dirt'],[650,-180,470,-180,6,'dirt'],
-  [-330,-650,-330,-455,6,'dirt'],[330,-650,330,-455,6,'dirt'],
-  [-650,120,-520,120,6,'dirt'],[650,220,520,220,6,'dirt']
+/* Chemins et routes de campagne (2026.12.13-1) : tracés courbes
+   définis par points de passage, échantillonnés en Catmull-Rom.
+   COUNTRY_PATHS = segments [x1,z1,x2,z2,largeur,type] pour la
+   physique et la minimap ; COUNTRY_ROUTE_PTS = polylignes pour le
+   rendu en rubans qui suivent le relief. */
+const COUNTRY_ROUTES=[
+  {w:9,kind:'asphalt',pts:[[0,-428],[7,-505],[-13,-592],[9,-672],[-4,-742]]},
+  {w:9,kind:'asphalt',pts:[[428,0],[520,11],[612,-13],[700,7],[762,-6]]},
+  {w:9,kind:'asphalt',pts:[[-428,0],[-522,-10],[-614,13],[-702,-7],[-762,6]]},
+  {w:7,kind:'dirt',pts:[[-650,332],[-670,150],[-641,-60],[-664,-300],
+    [-638,-520],[-565,-626],[-380,-660],[-150,-640],[90,-666],[330,-642],
+    [555,-664],[648,-545],[641,-300],[666,-40],[643,170],[650,332]]},
+  {w:7,kind:'dirt',pts:[[650,332],[560,318],[468,338],[433,330]]},
+  {w:7,kind:'dirt',pts:[[-650,332],[-558,344],[-466,322],[-433,330]]},
+  {w:6.5,kind:'dirt',pts:[[-433,-330],[-505,-408],[-585,-468],[-650,-520]]},
+  {w:6.5,kind:'dirt',pts:[[433,-330],[508,-402],[588,-474],[650,-520]]},
+  {w:6,kind:'dirt',pts:[[-650,-180],[-580,-164],[-512,-192],[-468,-180]]},
+  {w:6,kind:'dirt',pts:[[650,-180],[578,-196],[510,-168],[468,-180]]},
+  {w:6,kind:'dirt',pts:[[-330,-650],[-316,-575],[-344,-505],[-330,-453]]},
+  {w:6,kind:'dirt',pts:[[330,-650],[346,-572],[316,-508],[330,-453]]},
+  {w:6,kind:'dirt',pts:[[-650,120],[-588,104],[-540,134],[-518,120]]},
+  {w:6,kind:'dirt',pts:[[650,220],[586,236],[540,206],[518,220]]},
+  /* pistes de fermes */
+  {w:5.5,kind:'dirt',pts:[[-640,-520],[-612,-540],[-578,-548]]},
+  {w:5.5,kind:'dirt',pts:[[612,-300],[600,-278],[592,-262]]},
+  {w:5.5,kind:'dirt',pts:[[-518,120],[-548,118],[-572,120]]},
+  {w:5.5,kind:'dirt',pts:[[640,220],[622,230],[606,234]]},
+  {w:5.5,kind:'dirt',pts:[[9,-672],[120,-712],[238,-756]]},
+  {w:5.5,kind:'dirt',pts:[[-4,-742],[-130,-728],[-242,-758]]}
 ];
+function sampleRoute(pts){
+  const out=[];
+  const P=[pts[0],...pts,pts[pts.length-1]];
+  for(let i=1;i<P.length-2;i++){
+    const p0=P[i-1],p1=P[i],p2=P[i+1],p3=P[i+2];
+    const len=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);
+    const n=Math.max(2,Math.ceil(len/24));
+    for(let j=0;j<n;j++){
+      const t=j/n,t2=t*t,t3=t2*t;
+      out.push([0.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+                0.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);
+    }
+  }
+  out.push(pts[pts.length-1].slice());
+  return out;
+}
+const COUNTRY_ROUTE_PTS=COUNTRY_ROUTES.map(r=>({
+  w:r.w,kind:r.kind,pts:sampleRoute(r.pts)}));
+const COUNTRY_PATHS=[];
+for(const r of COUNTRY_ROUTE_PTS)
+  for(let i=0;i<r.pts.length-1;i++)
+    COUNTRY_PATHS.push([r.pts[i][0],r.pts[i][1],r.pts[i+1][0],
+      r.pts[i+1][1],r.w,r.kind]);
+const COUNTRY_PATH_BBOX=COUNTRY_PATHS.map(seg=>{
+  const m=seg[4]/2+1;
+  return[Math.min(seg[0],seg[2])-m,Math.max(seg[0],seg[2])+m,
+         Math.min(seg[1],seg[3])-m,Math.max(seg[1],seg[3])+m];
+});
 function distToSegment(x,z,x1,z1,x2,z2){
   const dx=x2-x1,dz=z2-z1,len2=dx*dx+dz*dz||1;
   let t=((x-x1)*dx+(z-z1)*dz)/len2;t=Math.max(0,Math.min(1,t));
@@ -2056,7 +2180,9 @@ function planCity(seed){
   const plan={roads:CITY_ROADS,blocks:[],buildings:[],colliders:[],
     parked:[],trees:[],palms:[],lamps:[],traffic:[],signs:[],benches:[],
     houses:[],fences:[],driveways:[],stations:[],
-    fields:[],farms:[],bales:[],hedges:[],countryTrees:[]};
+    fields:[],farms:[],bales:[],hedges:[],countryTrees:[],
+    countryFences:[],bushes:[],rocks:[],tufts:[],flowers:[],reeds:[],
+    poles:[],countrySigns:[]};
   const addCollider=(x,z,w,d,building)=>{
     plan.colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,
       building:!!building});
@@ -2279,14 +2405,13 @@ function planCity(seed){
      au rendu, aucun objet lourd. ---- */
   const nearPath=(x,z,m)=>COUNTRY_PATHS.some(seg=>
     distToSegment(x,z,seg[0],seg[1],seg[2],seg[3])<seg[4]/2+m);
-  const FARMS=[[-560,-560,0.4],[255,-770,-0.3],[585,-255,1.2],
-    [-585,120,-1.1],[600,235,0.2],[-255,-770,0.9],[760,-560,-0.6],
-    [-760,-300,1.5]];
+  const FARMS=COUNTRY_FARMS;
   for(const[fx,fz,rot]of FARMS){
     plan.farms.push({x:fx,z:fz,rot});
     addCollider(fx,fz,17,12,true);            /* grange */
     addCollider(fx+15,fz+9,10,9,true);        /* maison de ferme */
     addCollider(fx-13,fz+8,4.6,4.6,false);    /* silo */
+    addCollider(fx+9,fz+17,5.4,3.0,false);    /* tracteur garé */
   }
   addCollider(-745,-745,15,15,false);         /* moulin */
   addCollider(745,120,34,24,false);           /* étang clôturé */
@@ -2300,8 +2425,11 @@ function planCity(seed){
     if(nearPath(cx,cz,14))return;
     if(FARMS.some(f=>Math.hypot(cx-f[0],cz-f[1])<46))return;
     if(Math.hypot(cx+745,cz+745)<42||Math.hypot(cx-745,cz-120)<46)return;
-    plan.fields.push({x:cx,z:cz,w:w-5,d:d-5,
-      col:fieldCols[Math.floor(rand()*fieldCols.length)]});
+    const col=fieldCols[Math.floor(rand()*fieldCols.length)];
+    const type=(col===0xd9b84a||col===0xb5a04e)?'wheat'
+      :(col===0xc98f3e)?'ploughed':(rand()<0.5?'crop':'meadow');
+    plan.fields.push({x:cx,z:cz,w:w-5,d:d-5,col,type,
+      rowsAcross:rand()<0.5});
   };
   for(let cx=-795;cx<=795;cx+=159)for(let cz=-795;cz<=-540;cz+=128)
     addField(cx+(rand()-0.5)*14,cz+(rand()-0.5)*10,159,128);
@@ -2314,7 +2442,7 @@ function planCity(seed){
     const horiz=rand()<0.5,len=(horiz?f.w:f.d)*0.72;
     const hx=f.x+(horiz?0:(rand()<0.5?-f.w/2:f.w/2));
     const hz=f.z+(horiz?(rand()<0.5?-f.d/2:f.d/2):0);
-    if(nearPath(hx,hz,9))continue;
+    if(nearPath(hx,hz,9)||streamDistance(hx,hz)<13)continue;
     plan.hedges.push({x:hx,z:hz,w:horiz?len:1.1,d:horiz?1.1:len});
     addCollider(hx,hz,horiz?len:1.1,horiz?1.1:len,false);
   }
@@ -2324,7 +2452,7 @@ function planCity(seed){
     const n=2+Math.floor(rand()*4);
     for(let i=0;i<n;i++){
       const bx=f.x+(rand()-0.5)*(f.w-18),bz=f.z+(rand()-0.5)*(f.d-18);
-      if(nearPath(bx,bz,7))continue;
+      if(nearPath(bx,bz,7)||streamDistance(bx,bz)<12)continue;
       plan.bales.push([bx,bz,rand()*Math.PI]);
       addCollider(bx,bz,1.9,1.9,false);
     }
@@ -2335,7 +2463,7 @@ function planCity(seed){
   while(plan.countryTrees.length<460&&guard++<6000){
     const x=(rand()*2-1)*845,z=-845+rand()*1280; /* z jusqu'à 435 */
     if(Math.abs(x)<468&&z>-468)continue;        /* ville + rocade */
-    if(nearPath(x,z,11))continue;
+    if(nearPath(x,z,11)||streamDistance(x,z)<13)continue;
     if(FARMS.some(f=>Math.hypot(x-f[0],z-f[1])<42))continue;
     if(Math.hypot(x+745,z+745)<30||Math.hypot(x-745,z-120)<42)continue;
     /* densité en grappes : on accepte plus près des bords/forêts */
@@ -2343,6 +2471,91 @@ function planCity(seed){
     if(!edge&&rand()<0.55)continue;
     plan.countryTrees.push([x,z,0.85+rand()*0.8]);
   }
+  /* ---- Détails campagne (2026.12.13-1) : clôtures bois, buissons,
+     rochers, herbes hautes, fleurs, roseaux du ruisseau, poteaux
+     électriques, panneaux directionnels. Données pures, rendu
+     instancié/fusionné, colliders seulement là où ça compte. ---- */
+  const inCountry=(x,z)=>Math.abs(x)<=845&&z>=-845&&z<=435&&
+    !(Math.abs(x)<468&&z>-468);
+  const clearSpot=(x,z,m)=>inCountry(x,z)&&!nearPath(x,z,m)&&
+    streamDistance(x,z)>11&&
+    !FARMS.some(f=>Math.hypot(x-f[0],z-f[1])<34)&&
+    Math.hypot(x+745,z+745)>26&&Math.hypot(x-745,z-120)>36;
+  /* clôtures bois le long de certains champs, avec passages */
+  for(const f of plan.fields){
+    if(rand()<0.42)continue;
+    const horiz=rand()<0.5,side=rand()<0.5?-1:1;
+    const len=(horiz?f.w:f.d)*0.86,gapAt=(rand()-0.5)*len*0.6,gap=7;
+    const cx=f.x+(horiz?0:side*f.w/2),cz=f.z+(horiz?side*f.d/2:0);
+    if(nearPath(cx,cz,8)||streamDistance(cx,cz)<12)continue;
+    for(const[off,segLen]of[[-len/2,(len/2+gapAt-gap/2)],
+                            [gapAt+gap/2,(len/2-gapAt-gap/2)]]){
+      if(segLen<8)continue;
+      const sx=horiz?cx+off:cx,sz=horiz?cz:cz+off;
+      const ex=horiz?cx+off+segLen:cx,ez=horiz?cz:cz+off+segLen;
+      plan.countryFences.push([sx,sz,ex,ez]);
+      addCollider((sx+ex)/2,(sz+ez)/2,
+        horiz?segLen:0.5,horiz?0.5:segLen,false);
+    }
+  }
+  /* enclos près des fermes (3 côtés, ouvert sur la cour) */
+  for(const[fx,fz]of FARMS){
+    const ex=fx-24,ez=fz+16,w=26,d=20;
+    plan.countryFences.push([ex-w/2,ez-d/2,ex+w/2,ez-d/2]);
+    plan.countryFences.push([ex-w/2,ez-d/2,ex-w/2,ez+d/2]);
+    plan.countryFences.push([ex+w/2,ez-d/2,ex+w/2,ez+d/2]);
+    addCollider(ex,ez-d/2,w,0.5,false);
+    addCollider(ex-w/2,ez,0.5,d,false);
+    addCollider(ex+w/2,ez,0.5,d,false);
+  }
+  const scatter=(list,n,m,make)=>{
+    let g2=0;
+    while(list.length<n&&g2++<n*14){
+      const x=(rand()*2-1)*845,z=-845+rand()*1280;
+      if(!clearSpot(x,z,m))continue;
+      list.push(make(x,z));
+    }
+  };
+  scatter(plan.bushes,250,7,(x,z)=>[x,z,0.7+rand()*1.1,rand()*Math.PI*2]);
+  scatter(plan.rocks,150,6,(x,z)=>[x,z,0.35+rand()*1.15,rand()*Math.PI*2]);
+  scatter(plan.tufts,950,4.5,(x,z)=>[x,z,0.7+rand()*0.9,rand()*Math.PI]);
+  scatter(plan.flowers,420,4.5,(x,z)=>[x,z,Math.floor(rand()*4)]);
+  /* roseaux et pierres le long du ruisseau */
+  for(let i=0;i<STREAM_PTS.length-1;i++){
+    const a=STREAM_PTS[i],b=STREAM_PTS[i+1];
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    for(let d=4;d<len;d+=5+rand()*7){
+      const t=d/len,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
+      const sd=rand()<0.5?-1:1,off=5.2+rand()*2.4;
+      const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len;
+      plan.reeds.push([x-uz*off*sd,z+ux*off*sd,0.8+rand()*0.7]);
+      if(rand()<0.4)plan.rocks.push([x-uz*(off+1.6)*sd,
+        z+ux*(off+1.6)*sd,0.3+rand()*0.7,rand()*Math.PI*2]);
+    }
+  }
+  /* poteaux électriques le long des 3 routes asphaltées */
+  for(const r of COUNTRY_ROUTE_PTS){
+    if(r.kind!=='asphalt')continue;
+    let acc=0;
+    for(let i=1;i<r.pts.length;i++){
+      const a=r.pts[i-1],b=r.pts[i];
+      acc+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      if(acc<56)continue;acc=0;
+      const ux=b[0]-a[0],uz=b[1]-a[1],L=Math.hypot(ux,uz)||1;
+      const px=b[0]-uz/L*8.5,pz=b[1]+ux/L*8.5;
+      if(streamDistance(px,pz)<10)continue;
+      plan.poles.push([px,pz,Math.atan2(uz,ux)]);
+      addCollider(px,pz,0.6,0.6,false);
+    }
+  }
+  /* panneaux directionnels aux croisements */
+  plan.countrySigns.push(
+    {x:11,z:-468,rot:-0.4,lines:['Campagne →','← Ville']},
+    {x:468,z:11,rot:Math.PI/2-0.4,lines:['Fermes →','← Ville']},
+    {x:-468,z:-11,rot:-Math.PI/2+0.4,lines:['← Fermes','Ville →']},
+    {x:-638,z:318,rot:0.5,lines:['Chemins →','Moulin ↑']},
+    {x:638,z:-512,rot:-2.6,lines:['← Ruisseau','Fermes ↓']});
+  for(const sg of plan.countrySigns)addCollider(sg.x,sg.z,0.5,0.5,false);
   return plan;
 }
 /* Index spatial uniforme pour les collisions */
@@ -3399,142 +3612,549 @@ function buildCity(){
     }
   }
 
-  /* ---- Campagne (2026.12.12-17) : sol, champs, chemins de terre,
-     routes de campagne, fermes, haies, bottes, bosquets, moulin,
-     étang, haie de limite. Tout fusionné ou instancié, textures
-     canvas partagées : quelques draw calls, ville inchangée. ---- */
+  /* ---- Campagne détaillée (2026.12.13-1) : relief roulable, chemins
+     courbes en rubans suivant le terrain, champs à sillons/rangées,
+     ruisseau + ponts, fermes détaillées, végétation variée.
+     Tout fusionné ou instancié, textures canvas partagées. ---- */
   {
+    const th=(x,z)=>terrainHeight(x,z);
+    /* textures champs : sillons, rangées, blé, prairie fleurie */
+    const fieldTex=(base,cols,draw)=>{const t=groundTex(base,cols,draw);
+      t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;};
+    const ploughedTex=fieldTex('#6e5136',['#5d422a','#7f6040'],(g,w,h)=>{
+      for(let y=0;y<h;y+=32){g.fillStyle='rgba(40,26,14,.55)';
+        g.fillRect(0,y,w,13);g.fillStyle='rgba(190,150,105,.35)';
+        g.fillRect(0,y+16,w,7);}
+    });
+    const cropTex=fieldTex('#5d8a42',['#4c7434','#6f9c50'],(g,w,h)=>{
+      for(let y=0;y<h;y+=36){g.fillStyle='rgba(38,66,26,.6)';
+        g.fillRect(0,y,w,10);
+        for(let x=6;x<w;x+=18){g.strokeStyle='rgba(140,190,95,.85)';
+          g.lineWidth=3;g.beginPath();g.moveTo(x,y+24);
+          g.lineTo(x-4,y+8);g.moveTo(x,y+24);g.lineTo(x+4,y+8);g.stroke();}}
+    });
+    const wheatTex=fieldTex('#c9a84a',['#b8943a','#dec06a'],(g,w,h)=>{
+      for(let i=0;i<5200;i++){const x=rand()*w,y=rand()*h;
+        g.strokeStyle=rand()<0.5?'rgba(160,125,45,.8)':'rgba(235,205,120,.8)';
+        g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);
+        g.lineTo(x+(rand()-0.5)*4,y-8-rand()*8);g.stroke();}
+      for(let y=0;y<h;y+=64){g.fillStyle='rgba(120,90,35,.28)';
+        g.fillRect(0,y,w,7);}
+    });
+    const meadowTex=fieldTex('#6d9a4e',['#5a8440','#82b05e'],(g,w,h)=>{
+      for(let i=0;i<3400;i++){const x=rand()*w,y=rand()*h;
+        g.strokeStyle='rgba(90,140,60,.8)';g.lineWidth=1.4;
+        g.beginPath();g.moveTo(x,y);g.lineTo(x+(rand()-0.5)*5,y-6-rand()*6);
+        g.stroke();}
+      for(let i=0;i<220;i++){g.fillStyle=['#f5eeda','#f2c94c','#e8a0b4'][i%3];
+        g.beginPath();g.arc(rand()*w,rand()*h,2.2,0,7);g.fill();}
+    });
+    const fieldMatsByType={
+      ploughed:new THREE.MeshStandardMaterial({map:ploughedTex,bumpMap:ploughedTex,bumpScale:0.9,roughness:1}),
+      crop:new THREE.MeshStandardMaterial({map:cropTex,bumpMap:cropTex,bumpScale:0.7,roughness:1}),
+      wheat:new THREE.MeshStandardMaterial({map:wheatTex,bumpMap:wheatTex,bumpScale:0.6,roughness:1}),
+      meadow:new THREE.MeshStandardMaterial({map:meadowTex,bumpMap:meadowTex,bumpScale:0.5,roughness:1})};
     const dirtTex=groundTex('#8a6b48',['#75582f','#9c7f56','#654a2a'],(g,w,h)=>{
-      /* deux traces de roues assombries le long du chemin */
-      g.fillStyle='rgba(70,50,28,.45)';
-      g.fillRect(w*0.20,0,w*0.13,h);g.fillRect(w*0.67,0,w*0.13,h);
-      g.fillStyle='rgba(180,150,105,.35)';g.fillRect(w*0.45,0,w*0.10,h);
-      for(let i=0;i<700;i++){g.fillStyle='rgba(60,44,24,.5)';
-        g.fillRect(rand()*w,rand()*h,3+rand()*6,2+rand()*3);}
+      /* ornières : deux traces creusées + bande centrale herbeuse */
+      const rut=(x)=>{const gr=g.createLinearGradient(x-34,0,x+34,0);
+        gr.addColorStop(0,'rgba(70,50,28,0)');
+        gr.addColorStop(0.5,'rgba(58,40,20,.62)');
+        gr.addColorStop(1,'rgba(70,50,28,0)');
+        g.fillStyle=gr;g.fillRect(x-34,0,68,h);};
+      rut(w*0.27);rut(w*0.73);
+      g.fillStyle='rgba(105,135,70,.38)';g.fillRect(w*0.455,0,w*0.09,h);
+      g.fillStyle='rgba(120,150,80,.30)';
+      g.fillRect(0,0,w*0.05,h);g.fillRect(w*0.95,0,w*0.05,h);
+      for(let i=0;i<1100;i++){ /* cailloux */
+        g.fillStyle=rand()<0.5?'rgba(165,155,140,.75)':'rgba(90,75,58,.7)';
+        g.beginPath();g.ellipse(rand()*w,rand()*h,2+rand()*5,1.5+rand()*3,
+          rand()*3,0,7);g.fill();}
+      for(let i=0;i<260;i++){ /* touffes dans les ornières */
+        const x=rand()*w,y=rand()*h;
+        g.strokeStyle='rgba(95,130,62,.8)';g.lineWidth=1.5;
+        g.beginPath();g.moveTo(x,y);g.lineTo(x+(rand()-0.5)*6,y-6);g.stroke();}
     });
     dirtTex.wrapS=dirtTex.wrapT=THREE.RepeatWrapping;dirtTex.anisotropy=4;
     const dirtMat=new THREE.MeshStandardMaterial({map:dirtTex,
-      bumpMap:dirtTex,bumpScale:0.5,roughness:1});
+      bumpMap:dirtTex,bumpScale:0.7,roughness:1});
+    const shoulderMat=new THREE.MeshStandardMaterial({map:meadowTex,
+      color:0xb9a06a,roughness:1});
     const countryAsphaltMat=new THREE.MeshStandardMaterial({color:0x33373d,
       roughness:0.92,envMapIntensity:0.15});
     const dashMat=new THREE.MeshStandardMaterial({color:0xe8ecf0,roughness:0.8});
-    /* Sol de base prairie (nord/est/ouest, la mer reste au sud) */
-    const baseGeo=scaleUV(new THREE.PlaneGeometry(WORLD_SIZE,1345),220,168);
-    baseGeo.rotateX(-Math.PI/2);
-    batchAdd(grassMat,baseGeo,mat4(0,-0.02,-207.5));
-    /* Champs colorés */
-    const fieldMats={};
-    for(const f of (cityPlan.fields||[])){
-      const mat=fieldMats[f.col]||(fieldMats[f.col]=
-        new THREE.MeshStandardMaterial({map:grassTex,color:f.col,roughness:1}));
-      const fg=scaleUV(new THREE.PlaneGeometry(f.w,f.d),f.w/9,f.d/9);
-      fg.rotateX(-Math.PI/2);
-      batchAdd(mat,fg,mat4(f.x,0.005,f.z));
-    }
-    /* Chemins + routes : un quad par segment, orienté */
-    for(const seg of COUNTRY_PATHS){
-      const[x1,z1,x2,z2,w,kind]=seg;
-      const len=Math.hypot(x2-x1,z2-z1),cx=(x1+x2)/2,cz=(z1+z2)/2;
-      const ang=Math.atan2(-(z2-z1),x2-x1);
-      const geo=scaleUV(new THREE.PlaneGeometry(len+w*0.7,w),
-        (len+w*0.7)/11,1);
+    const woodTex=groundTex('#7a5c3e',['#66492c','#8d6f4c'],(g,w,h)=>{
+      for(let x=0;x<w;x+=64){g.fillStyle='rgba(40,26,14,.6)';
+        g.fillRect(x,0,4,h);}
+      g.strokeStyle='rgba(50,34,18,.45)';g.lineWidth=1.4;
+      for(let i=0;i<90;i++){const x=rand()*w;g.beginPath();g.moveTo(x,0);
+        g.bezierCurveTo(x+6,h*0.3,x-6,h*0.6,x+3,h);g.stroke();}
+    });
+    woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;
+    const woodMat=new THREE.MeshStandardMaterial({map:woodTex,
+      bumpMap:woodTex,bumpScale:0.5,roughness:0.95});
+    const rockMat=new THREE.MeshStandardMaterial({color:0x8d8d88,
+      roughness:1,flatShading:true});
+    /* ---- Terrain : maillage déplacé, couleurs par sommet ---- */
+    {
+      const W=WORLD_SIZE,D=1345,segX=118,segZ=90;
+      const geo=new THREE.PlaneGeometry(W,D,segX,segZ);
       geo.rotateX(-Math.PI/2);
-      batchAdd(kind==='asphalt'?countryAsphaltMat:dirtMat,geo,
-        mat4(cx,kind==='asphalt'?0.045:0.03,cz,ang));
-      if(kind==='asphalt'){ /* pointillés centraux */
-        const ux=(x2-x1)/len,uz=(z2-z1)/len;
-        for(let d=8;d<len-6;d+=14)
-          addBox(dashMat,x1+ux*d,0.065,z1+uz*d,
-            Math.abs(ux)>0.5?3.2:0.22,0.02,Math.abs(uz)>0.5?3.2:0.22);
+      const pos=geo.attributes.position;
+      const cols=new Float32Array(pos.count*3);
+      const cLow=new THREE.Color(0x5d7f47),cHigh=new THREE.Color(0x8aa860),
+        cDry=new THREE.Color(0xa8a05e),cBank=new THREE.Color(0x7a6a4c),
+        tmpC=new THREE.Color();
+      for(let i=0;i<pos.count;i++){
+        const x=pos.getX(i),z=pos.getZ(i)-207.5;
+        const h=th(x,z);
+        pos.setY(i,h-0.03);pos.setZ(i,z);
+        tmpC.copy(cLow).lerp(cHigh,Math.max(0,Math.min(1,h/9)));
+        const n=Math.sin(x*0.021+2)*Math.cos(z*0.017-1);
+        if(n>0.45)tmpC.lerp(cDry,(n-0.45)*0.9);
+        if(z<-470&&streamDistance(x,z)<10)tmpC.lerp(cBank,0.65);
+        cols[i*3]=tmpC.r;cols[i*3+1]=tmpC.g;cols[i*3+2]=tmpC.b;
+      }
+      geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
+      scaleUV(geo,220,168);
+      geo.computeVertexNormals();
+      const terrainMat=new THREE.MeshStandardMaterial({map:grassTex,
+        bumpMap:grassTex,bumpScale:0.5,roughness:1,vertexColors:true});
+      const terrain=new THREE.Mesh(geo,terrainMat);
+      terrain.receiveShadow=true;terrain.frustumCulled=false;
+      cityGroup.add(terrain);
+    }
+    /* ---- Champs déplacés sur le relief, sillons orientés ---- */
+    for(const f of (cityPlan.fields||[])){
+      const mat=fieldMatsByType[f.type]||fieldMatsByType.meadow;
+      const sx=Math.max(4,Math.round(f.w/11)),sz=Math.max(4,Math.round(f.d/11));
+      const fg=new THREE.PlaneGeometry(f.w,f.d,sx,sz);
+      fg.rotateX(-Math.PI/2);
+      const pos=fg.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const x=f.x+pos.getX(i),z=f.z+pos.getZ(i);
+        pos.setY(i,th(x,z)+0.035);
+      }
+      if(f.rowsAcross)scaleUV(fg,f.d/7,f.w/7);else scaleUV(fg,f.w/7,f.d/7);
+      fg.computeVertexNormals();
+      batchAdd(mat,fg,mat4(f.x,0,f.z));
+    }
+    /* ---- Chemins courbes : rubans suivant le relief ---- */
+    const ribbon=(pts,width,yOff,mat,uvScale)=>{
+      const n=pts.length;
+      const pos=new Float32Array(n*2*3),uv=new Float32Array(n*2*2);
+      const idx=[];
+      let dist=0;
+      for(let i=0;i<n;i++){
+        const p=pts[i];
+        const q=pts[Math.min(n-1,i+1)],o=pts[Math.max(0,i-1)];
+        let ux=q[0]-o[0],uz=q[1]-o[1];
+        const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
+        if(i>0)dist+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);
+        for(const sd of[-1,1]){
+          const vx=p[0]-uz*width/2*sd,vz=p[1]+ux*width/2*sd;
+          const k=(i*2+(sd<0?0:1));
+          pos[k*3]=vx;pos[k*3+1]=terrainBaseHeight(vx,vz)+yOff;
+          pos[k*3+2]=vz;
+          uv[k*2]=sd<0?0:1;uv[k*2+1]=dist/(uvScale||11);
+        }
+        if(i<n-1){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+      geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      batchAdd(mat,geo);
+    };
+    const bridgeWoodMat=woodMat;
+    for(const r of COUNTRY_ROUTE_PTS){
+      if(r.kind==='dirt')ribbon(r.pts,r.w+2.6,0.022,shoulderMat,13);
+      ribbon(r.pts,r.w,r.kind==='asphalt'?0.055:0.04,
+        r.kind==='asphalt'?countryAsphaltMat:dirtMat,11);
+      if(r.kind==='asphalt'){ /* pointillés suivant la courbe */
+        let acc=0;
+        for(let i=1;i<r.pts.length;i++){
+          const a=r.pts[i-1],b=r.pts[i];
+          acc+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+          if(acc<14)continue;acc=0;
+          const ang=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
+          const dg=new THREE.BoxGeometry(3.2,0.025,0.24);
+          batchAdd(dashMat,dg,mat4(b[0],
+            terrainBaseHeight(b[0],b[1])+0.075,b[1],ang));
+        }
+      }
+      /* ponts : garde-corps bois là où le tracé franchit le ruisseau */
+      for(let i=1;i<r.pts.length;i++){
+        const a=r.pts[i-1],b=r.pts[i];
+        if(streamDistance(a[0],a[1])>15||streamDistance(b[0],b[1])>17)continue;
+        const ux=b[0]-a[0],uz=b[1]-a[1],L=Math.hypot(ux,uz)||1;
+        const ang=Math.atan2(-uz,ux);
+        for(const sd of[-1,1]){
+          const mx=(a[0]+b[0])/2-uz/L*(r.w/2+0.25)*sd;
+          const mz=(a[1]+b[1])/2+ux/L*(r.w/2+0.25)*sd;
+          const my=terrainBaseHeight(mx,mz);
+          const rail=new THREE.BoxGeometry(L+0.4,0.14,0.14);
+          batchAdd(bridgeWoodMat,rail,mat4(mx,my+0.95,mz,ang));
+          const rail2=new THREE.BoxGeometry(L+0.4,0.11,0.11);
+          batchAdd(bridgeWoodMat,rail2,mat4(mx,my+0.55,mz,ang));
+          for(const t of[0.08,0.5,0.92]){
+            const px=a[0]+ux*t-uz/L*(r.w/2+0.25)*sd;
+            const pz=a[1]+uz*t+ux/L*(r.w/2+0.25)*sd;
+            addBox(bridgeWoodMat,px,terrainBaseHeight(px,pz)+0.35,pz,
+              0.18,1.5,0.18);
+          }
+        }
+        /* tablier renforcé sous le ruban */
+        const deck=new THREE.BoxGeometry(L+0.6,0.32,r.w+0.8);
+        batchAdd(bridgeWoodMat,deck,mat4((a[0]+b[0])/2,
+          terrainBaseHeight((a[0]+b[0])/2,(a[1]+b[1])/2)-0.12,
+          (a[1]+b[1])/2,ang));
       }
     }
-    /* Haies de champs + haie de limite de map (lisible, pas de vide) */
-    for(const hd of (cityPlan.hedges||[]))
-      addBox(hedgeMat,hd.x,0.62,hd.z,hd.w,1.25,hd.d);
-    addBox(hedgeMat,0,0.85,-866,WORLD_SIZE,1.7,2.2);
-    addBox(hedgeMat,-866,0.85,-207,2.2,1.7,1320);
-    addBox(hedgeMat,866,0.85,-207,2.2,1.7,1320);
-    /* Fermes : grange rouge, toit en pente, maison, silo */
-    const barnMat=new THREE.MeshStandardMaterial({color:0x9c4034,roughness:0.9});
+    /* ---- Ruisseau : ruban d'eau dans le lit creusé ---- */
+    {
+      const pts=[];
+      for(let i=0;i<STREAM_PTS.length-1;i++){
+        const a=STREAM_PTS[i],b=STREAM_PTS[i+1];
+        const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/22);
+        for(let j=0;j<n;j++)pts.push([a[0]+(b[0]-a[0])*j/n,
+          a[1]+(b[1]-a[1])*j/n]);
+      }
+      pts.push(STREAM_PTS[STREAM_PTS.length-1].slice());
+      const waterMat=new THREE.MeshPhysicalMaterial({color:0x2e7ab0,
+        roughness:0.15,metalness:0.02,envMapIntensity:0.55,clearcoat:0.35,
+        transparent:true,opacity:0.92});
+      const n=pts.length,pos=new Float32Array(n*2*3),
+        uv=new Float32Array(n*2*2),idx=[];
+      let dist=0;
+      for(let i=0;i<n;i++){
+        const p=pts[i],q=pts[Math.min(n-1,i+1)],o=pts[Math.max(0,i-1)];
+        let ux=q[0]-o[0],uz=q[1]-o[1];const L=Math.hypot(ux,uz)||1;
+        ux/=L;uz/=L;
+        if(i>0)dist+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);
+        for(const sd of[-1,1]){
+          const vx=p[0]-uz*4.1*sd,vz=p[1]+ux*4.1*sd;
+          const k=i*2+(sd<0?0:1);
+          pos[k*3]=vx;
+          pos[k*3+1]=terrainBaseHeight(p[0],p[1])-0.72;
+          pos[k*3+2]=vz;uv[k*2]=sd<0?0:1;uv[k*2+1]=dist/9;
+        }
+        if(i<n-1){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+      geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      batchAdd(waterMat,geo);
+    }
+    /* Haies de champs (sur le relief) + haie de limite segmentée */
+    for(const hd of (cityPlan.hedges||[])){
+      const horiz=hd.w>hd.d,len=Math.max(hd.w,hd.d);
+      const nSeg=Math.max(1,Math.round(len/16));
+      for(let i=0;i<nSeg;i++){
+        const t=(i+0.5)/nSeg-0.5;
+        const hx=hd.x+(horiz?t*len:0),hz=hd.z+(horiz?0:t*len);
+        addBox(hedgeMat,hx,th(hx,hz)+0.62,hz,
+          horiz?len/nSeg+0.3:hd.w,1.25,horiz?hd.d:len/nSeg+0.3);
+      }
+    }
+    const boundary=(x0,z0,x1,z1)=>{
+      const len=Math.hypot(x1-x0,z1-z0),nSeg=Math.round(len/44);
+      for(let i=0;i<nSeg;i++){
+        const t=(i+0.5)/nSeg;
+        const hx=x0+(x1-x0)*t,hz=z0+(z1-z0)*t;
+        addBox(hedgeMat,hx,th(hx,hz)+0.85,hz,
+          Math.abs(x1-x0)>Math.abs(z1-z0)?len/nSeg+0.5:2.2,1.7,
+          Math.abs(x1-x0)>Math.abs(z1-z0)?2.2:len/nSeg+0.5);
+      }
+    };
+    boundary(-880,-866,880,-866);
+    boundary(-866,-866,-866,452);
+    boundary(866,-866,866,452);
+    /* Clôtures bois : poteaux instanciés + lisses fusionnées */
+    {
+      const posts=[];
+      for(const[sx,sz,ex,ez]of (cityPlan.countryFences||[])){
+        const len=Math.hypot(ex-sx,ez-sz);
+        const ang=Math.atan2(-(ez-sz),ex-sx);
+        const nSeg=Math.max(1,Math.round(len/13));
+        for(let i=0;i<nSeg;i++){
+          const t0=i/nSeg,t1=(i+1)/nSeg;
+          const mx=sx+(ex-sx)*(t0+t1)/2,mz=sz+(ez-sz)*(t0+t1)/2;
+          const my=th(mx,mz);
+          for(const ry of[0.55,0.95]){
+            const rail=new THREE.BoxGeometry(len/nSeg+0.15,0.09,0.06);
+            batchAdd(woodMat,rail,mat4(mx,my+ry,mz,ang));
+          }
+        }
+        for(let d=0;d<=len;d+=4.3){
+          const t=d/len;posts.push([sx+(ex-sx)*t,sz+(ez-sz)*t]);
+        }
+      }
+      addInstanced(new THREE.BoxGeometry(0.16,1.25,0.16),woodMat,posts,
+        (pt)=>{dummy.position.set(pt[0],th(pt[0],pt[1])+0.6,pt[1]);
+          dummy.rotation.set((rand()-0.5)*0.06,rand()*0.4,(rand()-0.5)*0.06);
+          dummy.scale.set(1,1,1);});
+    }
+    /* ---- Fermes détaillées sur leur plateforme ---- */
+    const barnMat=new THREE.MeshStandardMaterial({map:woodTex,
+      color:0xc05a48,bumpMap:woodTex,bumpScale:0.5,roughness:0.9});
     const barnRoofMat=new THREE.MeshStandardMaterial({color:0x5a4a42,roughness:0.95,flatShading:true});
     const farmHouseMat=new THREE.MeshStandardMaterial({color:0xe6dcc4,roughness:0.9});
     const siloMat=new THREE.MeshStandardMaterial({color:0xb9c0c7,roughness:0.45,metalness:0.55});
     const farmWinMat=new THREE.MeshStandardMaterial({color:0x22384a,roughness:0.3,
       emissive:0xffc98a,emissiveIntensity:0.12});
+    const tractorMat=new THREE.MeshStandardMaterial({color:0x2e6b34,roughness:0.55,metalness:0.25});
+    const tractorDark=new THREE.MeshStandardMaterial({color:0x1c1e20,roughness:0.9});
     const slopeRoof=(x,z,w,d,h,y,mat)=>{
       for(const sd of[-1,1]){
         const g2=new THREE.BoxGeometry(w+0.8,0.22,Math.hypot(d/2,h)+0.5);
         g2.rotateX(sd*Math.atan2(h,d/2));
         batchAdd(mat,g2,mat4(x,y+h/2,z+sd*d/4));
       }
+      addBox(mat,x,y+h+0.08,z,w+0.9,0.18,0.5); /* faîtière */
     };
     for(const fm of (cityPlan.farms||[])){
-      addBox(barnMat,fm.x,2.6,fm.z,16,5.2,11);
-      slopeRoof(fm.x,fm.z,16,11,2.8,5.2,barnRoofMat);
-      addBox(trimMat,fm.x,2.2,fm.z+5.58,4.6,4.4,0.16); /* grande porte */
-      addBox(farmHouseMat,fm.x+15,2.1,fm.z+9,9.5,4.2,8.5);
-      slopeRoof(fm.x+15,fm.z+9,9.5,8.5,2.2,4.2,barnRoofMat);
-      addBox(farmWinMat,fm.x+12.6,2.3,fm.z+13.32,1.5,1.3,0.14);
-      addBox(farmWinMat,fm.x+17.4,2.3,fm.z+13.32,1.5,1.3,0.14);
+      const y0=th(fm.x+2,fm.z+6);
+      addBox(barnMat,fm.x,y0+2.6,fm.z,16,5.2,11);
+      slopeRoof(fm.x,fm.z,16,11,2.8,y0+5.2,barnRoofMat);
+      /* grande porte avec croix blanche */
+      addBox(woodMat,fm.x,y0+2.2,fm.z+5.58,4.6,4.4,0.16);
+      for(const sd of[-1,1]){
+        const diag=new THREE.BoxGeometry(0.28,5.6,0.1);
+        diag.rotateZ(sd*0.82);
+        batchAdd(trimMat,diag,mat4(fm.x,y0+2.2,fm.z+5.72));
+      }
+      addBox(trimMat,fm.x,y0+4.35,fm.z+5.72,4.7,0.28,0.1);
+      addBox(farmWinMat,fm.x-5.4,y0+3.6,fm.z+5.58,1.4,1.2,0.14);
+      addBox(farmWinMat,fm.x+5.4,y0+3.6,fm.z+5.58,1.4,1.2,0.14);
+      /* maison : porte, cheminée, fenêtres, auvent */
+      addBox(farmHouseMat,fm.x+15,y0+2.1,fm.z+9,9.5,4.2,8.5);
+      slopeRoof(fm.x+15,fm.z+9,9.5,8.5,2.2,y0+4.2,barnRoofMat);
+      addBox(woodMat,fm.x+15,y0+1.25,fm.z+13.32,1.3,2.5,0.16);
+      addBox(farmWinMat,fm.x+12.4,y0+2.3,fm.z+13.32,1.5,1.3,0.14);
+      addBox(farmWinMat,fm.x+17.6,y0+2.3,fm.z+13.32,1.5,1.3,0.14);
+      addBox(barnMat,fm.x+17.8,y0+5.6,fm.z+7.6,0.9,2.2,0.9); /* cheminée */
+      const awn=new THREE.BoxGeometry(5.4,0.14,1.9);awn.rotateX(0.32);
+      batchAdd(barnRoofMat,awn,mat4(fm.x+15,y0+2.95,fm.z+14.1));
+      /* silo avec anneaux */
       const silo=new THREE.CylinderGeometry(2.2,2.2,10.5,12);
-      batchAdd(siloMat,silo,mat4(fm.x-13,5.25,fm.z+8));
+      batchAdd(siloMat,silo,mat4(fm.x-13,y0+5.25,fm.z+8));
+      for(let i=1;i<5;i++){
+        const ring=new THREE.CylinderGeometry(2.28,2.28,0.22,12);
+        batchAdd(tractorDark,ring,mat4(fm.x-13,y0+i*2.1,fm.z+8));
+      }
       const siloTop=new THREE.ConeGeometry(2.5,1.8,12);
-      batchAdd(barnRoofMat,siloTop,mat4(fm.x-13,11.4,fm.z+8));
-      /* cour de terre devant la grange */
-      const yard=scaleUV(new THREE.PlaneGeometry(30,20),3,2);
+      batchAdd(barnRoofMat,siloTop,mat4(fm.x-13,y0+11.4,fm.z+8));
+      /* cour de terre déplacée + caisses et tonneaux */
+      const yard=new THREE.PlaneGeometry(34,24,8,6);
       yard.rotateX(-Math.PI/2);
-      batchAdd(dirtMat,yard,mat4(fm.x+2,0.02,fm.z+12));
+      {const pos=yard.attributes.position;
+       for(let i=0;i<pos.count;i++)
+         pos.setY(i,th(fm.x+2+pos.getX(i),fm.z+12+pos.getZ(i))+0.045);}
+      scaleUV(yard,3,2);yard.computeVertexNormals();
+      batchAdd(dirtMat,yard,mat4(fm.x+2,0,fm.z+12));
+      for(let i=0;i<4;i++)
+        addBox(woodMat,fm.x-7.5+(i%2)*1.3,y0+0.55+Math.floor(i/2)*1.1,
+          fm.z+7.2,1.15,1.1,1.15);
+      for(let i=0;i<3;i++){
+        const barrel=new THREE.CylinderGeometry(0.42,0.42,1.05,9);
+        batchAdd(tractorMat,barrel,mat4(fm.x+7.6+i*1.05,y0+0.53,fm.z+6.8));
+      }
+      /* tracteur statique : capot, cabine, grosses roues arrière */
+      const tx=fm.x+9,tz=fm.z+17;
+      addBox(tractorMat,tx+0.9,y0+1.25,tz,2.9,0.95,1.35);   /* capot */
+      addBox(tractorMat,tx-1.15,y0+1.95,tz,1.7,1.9,1.7);    /* cabine */
+      addBox(farmWinMat,tx-1.15,y0+2.25,tz,1.74,0.95,1.74);
+      addBox(tractorDark,tx+2.0,y0+2.05,tz-0.45,0.14,1.15,0.14); /* pot */
+      const wheel=(wx,wz,r,w)=>{
+        const g2=new THREE.CylinderGeometry(r,r,w,12);
+        g2.rotateX(Math.PI/2);
+        batchAdd(tractorDark,g2,mat4(wx,y0+r,wz));
+        const hub=new THREE.CylinderGeometry(r*0.45,r*0.45,w+0.06,9);
+        hub.rotateX(Math.PI/2);
+        batchAdd(trimMat,hub,mat4(wx,y0+r,wz));
+      };
+      wheel(tx-1.35,tz-0.95,0.92,0.5);wheel(tx-1.35,tz+0.95,0.92,0.5);
+      wheel(tx+1.75,tz-0.8,0.55,0.38);wheel(tx+1.75,tz+0.8,0.55,0.38);
     }
     /* Moulin à vent au nord-ouest */
     {
+      const y0=th(-745,-745);
       const tower=new THREE.CylinderGeometry(2.6,4.2,15,10);
-      batchAdd(farmHouseMat,tower,mat4(-745,7.5,-745));
+      batchAdd(farmHouseMat,tower,mat4(-745,y0+7.5,-745));
       const cap=new THREE.ConeGeometry(3.4,3.4,10);
-      batchAdd(barnRoofMat,cap,mat4(-745,16.6,-745));
+      batchAdd(barnRoofMat,cap,mat4(-745,y0+16.6,-745));
+      addBox(woodMat,-745,y0+1.3,-740.6,1.5,2.6,0.2);
+      addBox(farmWinMat,-745,y0+8.5,-741.9,1.1,1.4,0.16);
       for(let i=0;i<4;i++){
         const blade=new THREE.BoxGeometry(0.28,9.5,1.7);
         blade.translate(0,4.2,0);blade.rotateZ(i*Math.PI/2+0.5);
-        batchAdd(trimMat,blade,mat4(-745,14.2,-741.2));
+        batchAdd(trimMat,blade,mat4(-745,y0+14.2,-741.2));
       }
     }
-    /* Étang à l'est, bordure de haie (collider dans le plan) */
+    /* Étang à l'est, bordure de haie + roseaux */
     {
+      const y0=th(745,120);
       const pond=new THREE.CircleGeometry(15,22);pond.rotateX(-Math.PI/2);
       const pondMat=new THREE.MeshPhysicalMaterial({color:0x2e7ab0,
         roughness:0.18,metalness:0.02,envMapIntensity:0.5,clearcoat:0.3});
-      batchAdd(pondMat,pond,mat4(745,0.03,120));
+      batchAdd(pondMat,pond,mat4(745,y0+0.05,120));
       for(let i=0;i<14;i++){
         const a=i/14*Math.PI*2;
-        addBox(hedgeMat,745+Math.cos(a)*16.5,0.5,120+Math.sin(a)*13,
-          3.4,1.0,1.2);
+        const hx=745+Math.cos(a)*16.5,hz=120+Math.sin(a)*13;
+        addBox(hedgeMat,hx,th(hx,hz)+0.5,hz,3.4,1.0,1.2);
       }
     }
-    /* Bottes de foin instanciées */
+    /* Bottes de foin instanciées, posées sur le relief */
     const baleMat=new THREE.MeshStandardMaterial({color:0xd9b84a,roughness:1});
     addInstanced(new THREE.CylinderGeometry(0.85,0.85,1.25,11),baleMat,
-      cityPlan.bales||[],(b)=>{dummy.position.set(b[0],0.85,b[1]);
+      cityPlan.bales||[],(b)=>{dummy.position.set(b[0],th(b[0],b[1])+0.85,b[1]);
         dummy.rotation.set(Math.PI/2,0,b[2]);dummy.scale.set(1,1,1);});
-    /* Arbres de campagne allégés : tronc + 1 couronne basse résolution,
-       instanciés (460 arbres ≈ quelques dizaines de milliers de tris) */
+    /* Arbres de campagne variés : 2 couronnes décalées, tailles variées */
     const cTrunkMat=new THREE.MeshStandardMaterial({color:0x5a4230,roughness:1});
     const cLeafMat=new THREE.MeshStandardMaterial({color:0x4a7a3c,
       roughness:1,flatShading:true});
     const cLeaf2Mat=new THREE.MeshStandardMaterial({color:0x67984e,
       roughness:1,flatShading:true});
-    addInstanced(new THREE.CylinderGeometry(0.20,0.34,2.8,6),cTrunkMat,
-      cityPlan.countryTrees||[],(t)=>{dummy.position.set(t[0],1.4*t[2],t[1]);
-        dummy.rotation.set(0,rand()*Math.PI*2,0);
+    const cLeaf3Mat=new THREE.MeshStandardMaterial({color:0x87a04a,
+      roughness:1,flatShading:true});
+    addInstanced(new THREE.CylinderGeometry(0.20,0.36,3.1,6),cTrunkMat,
+      cityPlan.countryTrees||[],(t)=>{
+        dummy.position.set(t[0],th(t[0],t[1])+1.55*t[2],t[1]);
+        dummy.rotation.set((rand()-0.5)*0.07,rand()*Math.PI*2,(rand()-0.5)*0.07);
         dummy.scale.set(t[2],t[2],t[2]);});
-    const half=cityPlan.countryTrees.filter((t,i)=>i%2===0);
-    const half2=cityPlan.countryTrees.filter((t,i)=>i%2===1);
-    addInstanced(new THREE.IcosahedronGeometry(2.7,1),cLeafMat,half,
-      (t)=>{dummy.position.set(t[0],4.6*t[2],t[1]);
-        dummy.rotation.set(rand()*0.7,rand()*Math.PI*2,rand()*0.7);
-        dummy.scale.set(t[2]*(1.05+rand()*0.3),t[2]*0.9,t[2]*(1.05+rand()*0.3));});
-    addInstanced(new THREE.IcosahedronGeometry(2.7,1),cLeaf2Mat,half2,
-      (t)=>{dummy.position.set(t[0],4.6*t[2],t[1]);
-        dummy.rotation.set(rand()*0.7,rand()*Math.PI*2,rand()*0.7);
-        dummy.scale.set(t[2]*(1.05+rand()*0.3),t[2]*0.9,t[2]*(1.05+rand()*0.3));});
+    const thirds=[[],[],[]];
+    (cityPlan.countryTrees||[]).forEach((t,i)=>thirds[i%3].push(t));
+    [cLeafMat,cLeaf2Mat,cLeaf3Mat].forEach((mat,mi)=>{
+      addInstanced(new THREE.IcosahedronGeometry(2.7,1),mat,thirds[mi],
+        (t)=>{dummy.position.set(t[0],th(t[0],t[1])+4.9*t[2],t[1]);
+          dummy.rotation.set(rand()*0.7,rand()*Math.PI*2,rand()*0.7);
+          dummy.scale.set(t[2]*(1.05+rand()*0.4),t[2]*(0.8+rand()*0.35),
+            t[2]*(1.05+rand()*0.4));});
+      addInstanced(new THREE.IcosahedronGeometry(1.7,1),mat,thirds[mi],
+        (t)=>{dummy.position.set(t[0]+1.5*t[2],th(t[0],t[1])+6.1*t[2],
+            t[1]+0.7*t[2]);
+          dummy.rotation.set(rand()*0.8,rand()*Math.PI*2,rand()*0.8);
+          dummy.scale.set(t[2],t[2]*0.85,t[2]);});
+    });
+    /* Buissons, rochers, herbes hautes, fleurs, roseaux : instanciés */
+    addInstanced(new THREE.IcosahedronGeometry(0.95,1),cLeaf2Mat,
+      cityPlan.bushes||[],(b)=>{
+        dummy.position.set(b[0],th(b[0],b[1])+0.55*b[2],b[1]);
+        dummy.rotation.set(0,b[3],0);
+        dummy.scale.set(b[2]*(1.1+rand()*0.5),b[2]*0.72,b[2]);});
+    addInstanced(new THREE.DodecahedronGeometry(0.8,0),rockMat,
+      cityPlan.rocks||[],(r)=>{
+        dummy.position.set(r[0],th(r[0],r[1])+0.32*r[2],r[1]);
+        dummy.rotation.set(rand()*0.6,r[3],rand()*0.6);
+        dummy.scale.set(r[2]*(1+rand()*0.6),r[2]*0.75,r[2]);});
+    const tuftTex=canvasTexture(128,128,(g,w,h)=>{
+      g.clearRect(0,0,w,h);
+      for(let i=0;i<70;i++){const x=14+rand()*(w-28);
+        g.strokeStyle=['rgba(70,115,45,.95)','rgba(110,155,70,.95)',
+          'rgba(150,175,90,.9)'][i%3];
+        g.lineWidth=2.4;g.beginPath();g.moveTo(x,h);
+        g.quadraticCurveTo(x+(rand()-0.5)*22,h*0.5,
+          x+(rand()-0.5)*44,rand()*h*0.35);g.stroke();}
+    });
+    const tuftMat=new THREE.MeshStandardMaterial({map:tuftTex,
+      alphaTest:0.25,roughness:1,side:THREE.DoubleSide});
+    const tuftGeo=(()=>{ /* deux plans croisés fusionnés */
+      const a=new THREE.PlaneGeometry(1.5,0.95);a.translate(0,0.45,0);
+      const b=a.clone();b.rotateY(Math.PI/2);
+      const pos=new Float32Array(8*3),nor=new Float32Array(8*3),
+        uv=new Float32Array(8*2),idx=new Uint32Array(12);
+      [a,b].forEach((g2,k)=>{
+        pos.set(g2.attributes.position.array,k*12);
+        nor.set(g2.attributes.normal.array,k*12);
+        uv.set(g2.attributes.uv.array,k*8);
+        const gi=g2.index.array;
+        for(let i=0;i<6;i++)idx[k*6+i]=gi[i]+k*4;
+      });
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+      geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+      geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      geo.setIndex(new THREE.BufferAttribute(idx,1));
+      return geo;
+    })();
+    addInstanced(tuftGeo,tuftMat,cityPlan.tufts||[],(t)=>{
+      dummy.position.set(t[0],th(t[0],t[1]),t[1]);
+      dummy.rotation.set(0,t[3],0);dummy.scale.set(t[2],t[2],t[2]);},false);
+    const flowerMats=[0xf5eeda,0xf2c94c,0xe8a0b4,0xb48ce8].map(c=>
+      new THREE.MeshStandardMaterial({color:c,roughness:0.8}));
+    flowerMats.forEach((mat,mi)=>{
+      addInstanced(new THREE.IcosahedronGeometry(0.17,0),mat,
+        (cityPlan.flowers||[]).filter(f=>f[2]===mi),(f)=>{
+          dummy.position.set(f[0],th(f[0],f[1])+0.34,f[1]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,0.8,1);},false);
+    });
+    const reedMat=new THREE.MeshStandardMaterial({color:0x5f7f3a,
+      roughness:1,flatShading:true});
+    addInstanced(new THREE.ConeGeometry(0.42,1.7,6),reedMat,
+      cityPlan.reeds||[],(r)=>{
+        dummy.position.set(r[0],th(r[0],r[1])+0.75*r[2],r[1]);
+        dummy.rotation.set((rand()-0.5)*0.16,rand()*3,(rand()-0.5)*0.16);
+        dummy.scale.set(r[2],r[2],r[2]);},false);
+    /* Poteaux électriques + fils */
+    {
+      const poleMat=new THREE.MeshStandardMaterial({color:0x4c3d2c,roughness:1});
+      addInstanced(new THREE.CylinderGeometry(0.14,0.2,8.2,7),poleMat,
+        cityPlan.poles||[],(pl)=>{
+          dummy.position.set(pl[0],th(pl[0],pl[1])+4.1,pl[1]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
+      addInstanced(new THREE.BoxGeometry(2.5,0.14,0.14),poleMat,
+        cityPlan.poles||[],(pl)=>{
+          dummy.position.set(pl[0],th(pl[0],pl[1])+7.7,pl[1]);
+          dummy.rotation.set(0,-pl[2]+Math.PI/2,0);
+          dummy.scale.set(1,1,1);});
+      /* fils entre poteaux proches d'une même route */
+      const wirePts=[];
+      const poles=cityPlan.poles||[];
+      for(let i=0;i<poles.length;i++)for(let j=i+1;j<poles.length;j++){
+        const a=poles[i],b=poles[j];
+        const d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+        if(d<40||d>78)continue;
+        const ya=th(a[0],a[1])+7.7,yb=th(b[0],b[1])+7.7;
+        for(const off of[-1.05,1.05]){
+          const ax=a[0]+Math.cos(a[2]+Math.PI/2)*off,
+            az=a[1]-Math.sin(a[2]+Math.PI/2)*off;
+          const bx=b[0]+Math.cos(b[2]+Math.PI/2)*off,
+            bz=b[1]-Math.sin(b[2]+Math.PI/2)*off;
+          let prev=[ax,ya,az];
+          for(let k=1;k<=5;k++){
+            const t=k/5,sag=Math.sin(t*Math.PI)*0.85;
+            const cur=[ax+(bx-ax)*t,ya+(yb-ya)*t-sag,az+(bz-az)*t];
+            wirePts.push(...prev,...cur);prev=cur;
+          }
+        }
+      }
+      if(wirePts.length){
+        const wg=new THREE.BufferGeometry();
+        wg.setAttribute('position',
+          new THREE.BufferAttribute(new Float32Array(wirePts),3));
+        const wires=new THREE.LineSegments(wg,
+          new THREE.LineBasicMaterial({color:0x22262c}));
+        wires.frustumCulled=false;cityGroup.add(wires);
+      }
+    }
+    /* Panneaux directionnels */
+    for(const sg of (cityPlan.countrySigns||[])){
+      const y0=th(sg.x,sg.z);
+      addBox(woodMat,sg.x,y0+1.35,sg.z,0.18,2.7,0.18);
+      const signTex=canvasTexture(512,256,(g,w,h)=>{
+        g.fillStyle='#5d4630';g.fillRect(0,0,w,h);
+        g.strokeStyle='#e8dcc4';g.lineWidth=7;g.strokeRect(10,10,w-20,h-20);
+        g.fillStyle='#f5eeda';g.textAlign='center';
+        g.font='900 64px system-ui,sans-serif';
+        g.fillText(sg.lines[0],w/2,102);
+        g.fillText(sg.lines[1],w/2,196);
+      });
+      const signMat=new THREE.MeshStandardMaterial({map:signTex,
+        roughness:0.85,side:THREE.DoubleSide});
+      batchAdd(signMat,new THREE.PlaneGeometry(3.4,1.7),
+        mat4(sg.x,y0+2.35,sg.z,sg.rot));
+    }
     /* Collines douces en arrière-plan, hors zone jouable */
     const hillMat2=new THREE.MeshStandardMaterial({color:0x6d8a58,roughness:1,flatShading:true});
     const hillSpots=[];
@@ -4730,6 +5350,12 @@ function buildMinimapBase(){
     p=worldToMap(0,r.p-r.w/2,S);
     g.fillRect(cityTL[0],p[1],CITY_SIZE*sc,r.w*sc);
   }
+  /* ruisseau au nord */
+  g.strokeStyle='#3d8fc2';g.lineWidth=3.2;g.lineCap='round';
+  g.beginPath();
+  STREAM_PTS.forEach((pt,i)=>{const q=worldToMap(pt[0],pt[1],S);
+    if(i===0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);});
+  g.stroke();
   /* chemins de terre + routes de campagne */
   for(const seg of COUNTRY_PATHS){
     const a=worldToMap(seg[0],seg[1],S),b=worldToMap(seg[2],seg[3],S);

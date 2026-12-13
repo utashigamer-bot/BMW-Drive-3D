@@ -101,18 +101,24 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   au frein à main. Ville **originale construite en code**, inspirée de
   l'ambiance d'un centre-ville type GTA : aucun asset, aucune texture et
   aucune carte de GTA/Rockstar n'est copiée.
-  **Campagne (version 2026.12.12-17)** : la map passe à **1 760 m de
+  **Campagne détaillée (version 2026.12.13-1)** : map de **1 760 m de
   côté** — autour de la ville (nord, est, ouest ; la mer reste au sud),
-  champs colorés, prairies, bosquets et forêts, haies, 8 fermes avec
-  grange, silo et bottes de foin, un moulin à vent, un étang, collines
-  en arrière-plan. **Routes de campagne** asphaltées en prolongeant le
-  boulevard vers le nord et l'avenue centrale vers l'est/ouest, et
-  **chemins de terre** qui bouclent autour de la ville (adhérence
-  réduite, poussière légère, freinage plus long que sur asphalte) et
-  rejoignent la rocade. La mini-carte montre champs, chemins, fermes
-  et la limite de map (haie au bord, pas de chute dans le vide).
-  Géométries fusionnées/instanciées pour rester fluide sur petit PC
-  et téléphone.
+  **relief roulable** (collines et vallons que la voiture monte et
+  descend pour de vrai, suspension par roue), **chemins de terre
+  courbes** avec ornières, bords herbeux et cailloux, champs avec
+  sillons, rangées de cultures, blé et prairies fleuries, clôtures
+  en bois, haies, buissons, rochers, herbes hautes et fleurs,
+  8 fermes détaillées (grange à porte en croix, maison, silo,
+  enclos, tracteur garé, caisses et tonneaux), un **ruisseau au
+  nord franchi par des ponts en bois**, poteaux électriques avec
+  fils, panneaux directionnels, un moulin à vent et un étang.
+  **Routes de campagne** asphaltées en prolongeant le boulevard vers
+  le nord et l'avenue centrale vers l'est/ouest ; les chemins de
+  terre bouclent autour de la ville (adhérence réduite, poussière
+  légère) et des pistes rejoignent les fermes. La mini-carte montre
+  champs, ruisseau, chemins, fermes et la limite de map (haie au
+  bord, pas de chute dans le vide). Géométries fusionnées/instanciées
+  pour rester fluide sur petit PC et téléphone.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -281,7 +287,7 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.12-19`) :
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-1`) :
   si tu ne la vois pas, recharge la page ou ajoute `?v=20261212-18`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
