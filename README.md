@@ -633,3 +633,5 @@ En jeu, tu as aussi :
 - [ ] Comparateur de deux modèles côte à côte
 
 - Version simple et propre : barre de feux ajoutée retirée (feux d'origine seulement), HUD épuré, conduite arcade unique et cohérente, graphismes allégés en jour clair, performance légère par défaut (Auto qui démarre bas, plus de clone-reflet du podium, photo PNG sans buffer permanent).
+
+<!-- Redéploiement Pages 2026.12.13-14 (échec transitoire du déploiement précédent) -->
