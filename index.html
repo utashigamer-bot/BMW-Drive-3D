@@ -266,7 +266,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-10</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-11</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -303,7 +303,7 @@
       <button class="btn" id="btnManual">⚙️ Auto (N)</button>
       <button class="btn active" id="btnLightsGame">💡 Phares (L)</button>
       <button class="btn" id="btnSound">🔊 Son</button>
-      <button class="btn" id="btnCam">📷 Caméra (C)</button>
+      <button class="btn" id="btnCam">📷 Caméra (H)</button>
       <button class="btn" id="btnPause">⏸ Pause (P)</button>
       <button class="btn" id="btnRespawn">↺ Respawn (T)</button>
       <button class="btn" id="btnExit">✕ Retour</button>
@@ -326,6 +326,8 @@
     <div class="side wrap">
       <button class="tbtn" id="tLeft" aria-label="Tourner à gauche">◀</button>
       <button class="tbtn" id="tRight" aria-label="Tourner à droite">▶</button>
+      <button class="tbtn gear" id="tIndL" aria-label="Clignotant gauche">🟠◀<br>Cligno</button>
+      <button class="tbtn gear" id="tIndR" aria-label="Clignotant droit">▶🟠<br>Cligno</button>
       <button class="tbtn gear" id="tTaxi">🚕<br>Taxi</button>
       <button class="tbtn gear" id="tHouse">🏠<br>Maison</button>
       <button class="tbtn gear" id="tManual">Auto<br>(N)</button>
@@ -337,6 +339,7 @@
       <button class="tbtn small" id="tEngine">🔑<br>Moteur</button>
       <button class="tbtn small" id="tLights">💡<br>Phares</button>
       <button class="tbtn small" id="tHorn">📯<br>Klaxon</button>
+      <button class="tbtn small" id="tHaz" aria-label="Warnings">⚠️<br>Warnings</button>
       <button class="tbtn small" id="tBoost">🔥<br>Turbo</button>
       <button class="tbtn small" id="tHand">Frein<br>à main</button>
       <button class="tbtn pedal" id="tBrake">Frein</button>
@@ -347,7 +350,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-10. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-11. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -408,11 +411,11 @@
     <p>Ton argent est affiché sous la minimap et sauvegardé (mode développeur provisoire : 1 000 000 € pour tester l'achat des maisons). Tu gagnes de l'argent en <b>roulant</b> (petit gain par distance), en <b>missions taxi</b> (G), en <b>livraisons de colis</b> fermes ↔ ville (J) et avec des <b>défis</b> (drift, vitesse, lieux découverts). Tu dépenses à la <b>pompe</b> : le plein est payant au prix affiché de la station (plein partiel si tu n'as pas assez, jamais bloqué : roule ou fais une mission pour regagner de l'argent).</p>
     <p>Certaines maisons ont un panneau <b>À VENDRE</b> avec le prix. Arrête-toi devant et appuie sur <b>Entrée</b> (ou bouton 🏠 Maison) pour acheter. Une fois à toi : marqueur 🏠 sur la minimap, <b>garage qui s'ouvre tout seul</b> quand tu te mets devant (tu peux rentrer la voiture dedans), et <b>Entrée devant la porte</b> pour rentrer visiter l'intérieur à pied (ZQSD pour marcher, souris pour regarder, Entrée ou Échap pour ressortir).</p>
     <h3>⌨️ Clavier</h3>
-    <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>C / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> regarder derrière · <b>H</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
+    <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>H / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>W</b> clignotant gauche · <b>C</b> clignotant droit · <b>X</b> warnings · <b>B</b> regarder derrière · <b>K</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
     <h3>🎮 Manette</h3>
-    <p>Stick gauche direction · <b>RT</b> gaz · <b>LT</b> frein · <b>A</b> turbo/embrayage · <b>B</b> frein à main · <b>X/Y</b> ou <b>LB/RB</b> rapports −/+ · <b>LB+RB</b> boîte · <b>Start</b> pause · <b>Back</b> respawn · <b>R3</b> caméra · <b>L3</b> derrière · croix haut moteur, croix bas klaxon, croix gauche/droite direction · stick droit caméra libre. En manuel : <b>A maintenu</b> + rapports.</p>
+    <p>Stick gauche direction · <b>RT</b> gaz · <b>LT</b> frein · <b>A</b> turbo/embrayage · <b>B</b> frein à main · <b>X/Y</b> ou <b>LB/RB</b> rapports −/+ · <b>LB+RB</b> boîte · <b>Start</b> pause · <b>Back</b> respawn · <b>R3</b> caméra · <b>L3</b> derrière · croix haut moteur, croix bas klaxon, croix gauche/droite clignotants · stick droit caméra libre. En manuel : <b>A maintenu</b> + rapports.</p>
     <h3>📱 Tactile</h3>
-    <p>Boutons à l'écran : direction, gaz/frein, turbo ou embrayage, rapports, boîte, moteur, phares, klaxon, frein à main, 🚕 Taxi et 🏠 Maison.</p>
+    <p>Boutons à l'écran : direction, gaz/frein, turbo ou embrayage, rapports, boîte, moteur, phares, klaxon, clignotants, warnings, frein à main, 🚕 Taxi et 🏠 Maison.</p>
     <button class="btn" id="btnCloseInfo">Fermer</button>
   </div>
 </div>
@@ -426,7 +429,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-10";
+var APP_VERSION="2026.12.13-11";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -784,7 +787,8 @@ function profileMesh(pts,width,bevel,mat){
 let car=null,doors=[],headlights=[],currentModel=MODELS[3],reflection=null,reflPaint=[],procWheels=[],procMirrors=[];
 let lightsOn=false,doorsOpen=false,doorAnim=0;
 let curPaint=COLORS[0][1],curWheel=WHEEL_COLORS[0][1],curGlass=GLASS[1];
-let realMats={paint:[],glass:[],rim:[],tail:[],head:[]},realLoaded=false;
+let realMats={paint:[],glass:[],rim:[],tail:[],head:[],indicator:{L:[],R:[]}},realLoaded=false;
+let procIndMats={L:[],R:[]}; /* optiques par côté du modèle stylisé */
 const realCache={},chargementEl=document.getElementById("chargement");
 
 /* Phare : SpotLight puissant (portée 45 m, éclaire vraiment la route).
@@ -842,7 +846,7 @@ function buildWheel(r){
 
 function buildProcedural(m){
   if(car){scene.remove(car);}
-  doors=[];headlights=[];procWheels=[];procMirrors=[];
+  doors=[];headlights=[];procWheels=[];procMirrors=[];procIndMats={L:[],R:[]};
   const p=bodyParams(m),L=m.L,W=m.W,H=m.H;
   car=new THREE.Group();
   const baseY=0.12; /* dessus du podium */
@@ -909,7 +913,9 @@ function buildProcedural(m){
     kidney.position.set(L/2-0.01,baseY+p.belt*0.58,s*0.21);car.add(kidney);
     const frame=roundedBox(0.05,(p.suv?0.34:0.28)+0.07,0.37,0.07,chromeMat);
     frame.position.set(L/2-0.035,baseY+p.belt*0.58,s*0.21);car.add(frame);
-    const hl=roundedBox(0.08,0.13,0.52,0.04,headMat);
+    const hlMat=headMat.clone();
+    procIndMats[s<0?'L':'R'].push({mt:hlMat,kind:'head'});
+    const hl=roundedBox(0.08,0.13,0.52,0.04,hlMat);
     hl.position.set(L/2-0.03,baseY+p.belt*0.80,s*(W/2-0.38));hl.rotation.y=s*-0.16;car.add(hl);
     const hl2=makeHeadlight(car,L/2,baseY+p.belt*0.8,s*(W/2-0.38));
     headlights.push(hl2.spot);
@@ -918,8 +924,12 @@ function buildProcedural(m){
   intake.position.set(L/2-0.02,y0+0.16,0);car.add(intake);
 
   /* Arrière : bandeau lumineux, échappements ou diffuseur */
-  const tail=roundedBox(0.07,0.11,W*0.80,0.04,tailMat);
-  tail.position.set(-L/2+0.02,baseY+p.belt*0.82,0);car.add(tail);
+  for(const s of[-1,1]){
+    const tlMat=tailMat.clone();
+    procIndMats[s<0?'L':'R'].push({mt:tlMat,kind:'tail'});
+    const tail=roundedBox(0.07,0.11,W*0.40,0.04,tlMat);
+    tail.position.set(-L/2+0.02,baseY+p.belt*0.82,s*W*0.20);car.add(tail);
+  }
   const diffuser=roundedBox(0.10,0.18,W*0.78,0.04,blackMat);
   diffuser.position.set(-L/2+0.03,y0+0.14,0);car.add(diffuser);
   if(!p.ev)for(const s of[-1,1])for(const o of[-0.11,0.11]){
@@ -1476,7 +1486,7 @@ async function loadReal(m){
         }
       });
       const outer=normalizeReal(gltf.scene,m);
-      const mats={paint:[],glass:[],rim:[],tail:[],head:[]};
+      const mats={paint:[],glass:[],rim:[],tail:[],head:[],indicator:{L:[],R:[]}};
       outer.traverse(o=>{if(o.isMesh){
         o.castShadow=true;o.receiveShadow=true;
         (Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
@@ -1495,6 +1505,7 @@ async function loadReal(m){
         spots.push(hl.spot);
       }
       identifyRealLights(outer,m,mats);
+      identifyIndicators(outer,m,mats);
       const mirrors=setupMirrorsReal(outer,m);
       const entry={group:outer,mats,spots,mirrors};
       realCache[m.id]=entry;return entry;
@@ -1503,7 +1514,7 @@ async function loadReal(m){
   throw lastErr||new Error("chargement impossible");
 }
 function buildCar(m){
-  realLoaded=false;realMats={paint:[],glass:[],rim:[],tail:[],head:[]};loadState='loading';
+  realLoaded=false;realMats={paint:[],glass:[],rim:[],tail:[],head:[],indicator:{L:[],R:[]}};loadState='loading';
   buildProcedural(m);applyReflectionSettings(true);refreshModelOptions(); /* affichage immédiat, remplacé par le vrai modèle dès qu'il arrive */
   if(!REAL[m.id]){loadState='fallback';refreshModelOptions();loadingFinishInitial();return;}
   chargementEl.hidden=false;
@@ -1529,6 +1540,223 @@ function buildCar(m){
   });
 }
 
+/* Clignotants (2026.12.13-11) : W gauche, C droit, X warnings.
+   Rien n'est ajouté sur la carrosserie : on allume en orange les
+   pièces EXISTANTES. Si le modèle a de vraies pièces « signal »
+   (M3, M5, M8), ce sont elles qui clignotent ; sinon ce sont les
+   optiques avant/arrière existantes du côté concerné (clones par
+   côté), comme les DRL ambrés des vraies BMW. */
+function identifyIndicators(outer,m,mats){
+  outer.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(outer.matrixWorld).invert();
+  /* Une vraie pièce clignotant très fine (M5) a pu être masquée par
+     l'heuristique anti-plan-parasite de normalizeReal : on la
+     réaffiche, c'est une pièce d'origine du modèle. */
+  outer.traverse(o=>{
+    if(!o.isMesh||o.visible||!o.geometry)return;
+    const nm=((o.name||'')+' '+((Array.isArray(o.material)
+      ?o.material[0]:o.material)||{}).name||'').toLowerCase();
+    if(/indicator|turn.?signal|blinker|clignot/.test(nm))o.visible=true;
+  });
+  const dedicated={L:[],R:[]};
+  const headTail=new Set([...mats.head,...mats.tail]);
+  /* Optiques fusionnées sur toute la largeur (un seul mesh phares
+     ou feux arrière) : on découpe leurs triangles EXISTANTS par
+     côté, sinon impossible de faire clignoter un seul côté. */
+  const wide=[];
+  outer.traverse(o=>{
+    if(!o.isMesh||!o.visible||!o.geometry||Array.isArray(o.material))return;
+    const nm=((o.name||'')+' '+(o.material.name||'')).toLowerCase();
+    const isSig=/indicator|turn.?signal|blinker|clignot|signal/.test(nm)&&
+      !/dash|interior|stalk|seat/.test(nm);
+    if(!headTail.has(o.material)&&!isSig)return;
+    o.geometry.computeBoundingBox();
+    if(!o.geometry.boundingBox)return;
+    const box=o.geometry.boundingBox.clone().applyMatrix4(
+      new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    if(box.max.z-box.min.z>m.W*0.45)wide.push(o);
+  });
+  for(const o of wide){
+    const geo=dequantizeGeometry(o.geometry);
+    const pos=geo.attributes.position;
+    const idx=geo.index?geo.index.array:null;
+    const triCount=Math.floor((idx?idx.length:pos.count)/3);
+    const mat4=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+    const v=new THREE.Vector3();
+    const buckets=[[],[]]; /* gauche z<0, droite z>0 */
+    for(let t=0;t<triCount;t++){
+      let cz=0;
+      for(let k=0;k<3;k++){
+        const vi=idx?idx[t*3+k]:t*3+k;
+        v.set(pos.getX(vi),pos.getY(vi),pos.getZ(vi)).applyMatrix4(mat4);
+        cz+=v.z/3;
+      }
+      buckets[cz<0?0:1].push(t);
+    }
+    if(!buckets[0].length||!buckets[1].length)continue;
+    const parent=o.parent;if(!parent)continue;
+    buckets.forEach((tris,b)=>{
+      const g2=new THREE.BufferGeometry();
+      for(const attrName in geo.attributes){
+        const attr=geo.attributes[attrName],itemSize=attr.itemSize;
+        const arr=new Float32Array(tris.length*3*itemSize);
+        let w=0;
+        for(const t of tris)for(let k=0;k<3;k++){
+          const vi=idx?idx[t*3+k]:t*3+k;
+          for(let c=0;c<itemSize;c++)arr[w++]=attr.array[vi*itemSize+c];
+        }
+        g2.setAttribute(attrName,new THREE.BufferAttribute(arr,itemSize));
+      }
+      const mesh=new THREE.Mesh(g2,o.material);
+      mesh.name=(o.name||'lights')+(b===0?' ind-left':' ind-right');
+      mesh.position.copy(o.position);mesh.quaternion.copy(o.quaternion);
+      mesh.scale.copy(o.scale);mesh.castShadow=o.castShadow;
+      mesh.receiveShadow=o.receiveShadow;
+      parent.add(mesh);
+    });
+    parent.remove(o);
+  }
+  outer.updateMatrixWorld(true);
+  const perSideClone=new Map(); /* matériau d'origine+side -> clone */
+  const sideEntries={L:[],R:[]};
+  outer.traverse(o=>{
+    if(!o.isMesh||!o.visible||!o.geometry)return;
+    o.geometry.computeBoundingBox();
+    if(!o.geometry.boundingBox)return;
+    const box=o.geometry.boundingBox.clone().applyMatrix4(
+      new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    const size=box.getSize(new THREE.Vector3());
+    const center=box.getCenter(new THREE.Vector3());
+    /* côté : suffixe du découpage d'abord (la bbox d'une moitié peut
+       encore enjamber le centre), sinon signe du centre */
+    const side=/ind-left/.test(o.name||'')?'L'
+      :/ind-right/.test(o.name||'')?'R'
+      :Math.abs(center.z)<0.07?null:(center.z<0?'L':'R');
+    if(!side)return;
+    if(size.z>m.W*0.9&&!/ind-(left|right)/.test(o.name||''))return;
+    const isArray=Array.isArray(o.material);
+    const list=isArray?o.material:[o.material];
+    let changed=false;
+    const next=list.map(mt=>{
+      if(!mt||!mt.isMeshStandardMaterial)return mt;
+      const name=((o.name||'')+' '+(mt.name||'')).toLowerCase();
+      const c=mt.color||new THREE.Color(0xffffff);
+      const orangeMat=c.r>0.55&&c.g>0.18&&c.g<0.75&&c.b<0.25&&
+        c.r-c.b>0.45;
+      const isSignal=(/indicator|turn.?signal|blinker|clignot|signal/
+          .test(name)&&!/dash|interior|stalk|seat/.test(name))||orangeMat;
+      if(isSignal&&center.y>0.25&&center.y<m.H*0.95&&
+         size.x<1.1&&size.y<0.55){
+        const clone=mt.clone();
+        clone.emissive=new THREE.Color(0xff8a1e);
+        clone.emissiveIntensity=0.06;
+        dedicated[side].push({mt:clone,kind:'signal'});
+        changed=true;return clone;
+      }
+      if(headTail.has(mt)){
+        const key=mt.uuid+side;
+        if(!perSideClone.has(key)){
+          const clone=mt.clone();
+          perSideClone.set(key,clone);
+          const kind=mats.head.includes(mt)?'head':'tail';
+          sideEntries[side].push({mt:clone,kind});
+          /* le clone remplace l'original dans les listes phares/stop
+             pour que applyLights/applyBrakeLights le pilotent aussi */
+          const arr=kind==='head'?mats.head:mats.tail;
+          if(!arr.includes(clone))arr.push(clone);
+        }
+        changed=true;return perSideClone.get(key);
+      }
+      return mt;
+    });
+    if(changed)o.material=isArray?next:next[0];
+  });
+  /* vraies pièces signal si présentes des deux côtés, sinon optiques
+     existantes du côté (avant + arrière) */
+  const useDedicated=dedicated.L.length>0&&dedicated.R.length>0;
+  mats.indicator=useDedicated?dedicated:sideEntries;
+  mats.indicatorDedicated=useDedicated;
+  return mats.indicator;
+}
+let indicator=0; /* -1 gauche, 0 aucun, +1 droite */
+let hazardsOn=false,blinkT=0,blinkOn=false,indSteerAcc=0;
+function indicatorMats(side){
+  if(realLoaded&&realMats.indicator)return realMats.indicator[side]||[];
+  return procIndMats[side]||[];
+}
+function restoreIndicatorSide(side){
+  for(const e of indicatorMats(side)){
+    if(!e.mt.emissive)continue;
+    if(e.kind==='signal'){e.mt.emissive.setHex(0xff8a1e);
+      e.mt.emissiveIntensity=0.06;}
+    else if(e.kind==='head'){e.mt.emissive.setHex(
+        realLoaded?0xdcecff:0x8fc2ff);
+      e.mt.emissiveIntensity=lightsOn?(realLoaded?1.65:1.7)
+        :(realLoaded?0.28:0.22);}
+    else{e.mt.emissive.setHex(0xff0018);
+      e.mt.emissiveIntensity=(lightsOn?0.75:0.30)+brakeGlow*2.4;}
+  }
+}
+function setIndicator(dir){
+  indicator=indicator===dir?0:dir; /* réappui = arrêt */
+  if(indicator!==0)hazardsOn=false;
+  blinkT=0;blinkOn=indicator!==0;indSteerAcc=0;
+  restoreIndicatorSide('L');restoreIndicatorSide('R');
+  updateIndicatorButtons();
+}
+function toggleHazards(){
+  hazardsOn=!hazardsOn;
+  if(hazardsOn)indicator=0;
+  blinkT=0;blinkOn=hazardsOn;indSteerAcc=0;
+  restoreIndicatorSide('L');restoreIndicatorSide('R');
+  updateIndicatorButtons();
+}
+function cancelIndicators(){
+  indicator=0;hazardsOn=false;blinkOn=false;
+  restoreIndicatorSide('L');restoreIndicatorSide('R');
+  updateIndicatorButtons();
+}
+function updateIndicatorButtons(){
+  const l=document.getElementById('tIndL'),
+    r=document.getElementById('tIndR'),h=document.getElementById('tHaz');
+  if(l)l.classList.toggle('active',indicator===-1||hazardsOn);
+  if(r)r.classList.toggle('active',indicator===1||hazardsOn);
+  if(h)h.classList.toggle('active',hazardsOn);
+}
+function indicatorTick(on){
+  if(typeof noiseBurst!=='function')return;
+  noiseBurst({dur:0.03,f0:on?2400:1900,f1:on?1600:1300,
+    type:'bandpass',q:7,gain:0.045});
+}
+function updateIndicators(dt,steer){
+  const active=indicator!==0||hazardsOn;
+  dashState.indL=active&&blinkOn&&(hazardsOn||indicator===-1);
+  dashState.indR=active&&blinkOn&&(hazardsOn||indicator===1);
+  if(!active)return;
+  blinkT+=dt;
+  const phase=blinkT%0.85<0.45;
+  if(phase!==blinkOn){blinkOn=phase;indicatorTick(phase);
+    dashState.indL=blinkOn&&(hazardsOn||indicator===-1);
+    dashState.indR=blinkOn&&(hazardsOn||indicator===1);}
+  for(const side of['L','R']){
+    const sideActive=hazardsOn||(side==='L'&&indicator===-1)||
+      (side==='R'&&indicator===1);
+    if(sideActive&&blinkOn){
+      for(const e of indicatorMats(side)){
+        if(e.mt.emissive){e.mt.emissive.setHex(0xff8a1e);
+          e.mt.emissiveIntensity=2.4;}
+      }
+    }else restoreIndicatorSide(side);
+  }
+  /* arrêt auto après le virage : braquage franc dans le sens du
+     clignotant, puis volant revenu au centre */
+  if(indicator!==0&&steer!==undefined){
+    const steerDir=indicator===-1?1:-1; /* gauche = steer positif */
+    if(steer*steerDir>0.35)indSteerAcc+=dt;
+    else if(indSteerAcc>0.55&&Math.abs(steer)<0.15)setIndicator(indicator);
+  }
+}
+
 function applyLights(){
   headMat.emissiveIntensity=lightsOn?1.7:0.22;
   tailMat.color.setHex(0x8f0a14);tailMat.emissive.setHex(0xd80f22);
@@ -1536,6 +1764,12 @@ function applyLights(){
   headlights.forEach(s=>s.intensity=lightsOn?(650+420*(typeof envNight!=='undefined'?envNight:0)):0);
   realMats.head.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xdcecff);mt.emissiveIntensity=lightsOn?1.65:0.28;}});
   realMats.tail.forEach(mt=>{if(mt.emissive){mt.emissive.setHex(0xd80f22);mt.emissiveIntensity=lightsOn?0.75:0.30;}});
+  for(const sd of['L','R'])for(const e of procIndMats[sd]){
+    if(e.kind==='head'){e.mt.emissive.setHex(0x8fc2ff);
+      e.mt.emissiveIntensity=lightsOn?1.7:0.22;}
+    else{e.mt.color.setHex(0x8f0a14);e.mt.emissive.setHex(0xd80f22);
+      e.mt.emissiveIntensity=lightsOn?0.75:0.30;}
+  }
   document.getElementById("btnLights").classList.toggle("active",lightsOn);
   const bg=document.getElementById("btnLightsGame");
   if(bg)bg.classList.toggle("active",lightsOn);
@@ -1551,6 +1785,9 @@ function applyBrakeLights(braking,dt){
     if(mt.emissive){mt.emissive.setHex(0xff0018);
       mt.emissiveIntensity=(lightsOn?0.75:0.30)+brakeGlow*2.4;}
   });
+  for(const sd of['L','R'])for(const e of procIndMats[sd])
+    if(e.kind==='tail'){e.mt.emissive.setHex(0xff0018);
+      e.mt.emissiveIntensity=(lightsOn?0.75:0.30)+brakeGlow*2.4;}
 }
 function refreshModelOptions(){
   const doorsBtn=document.getElementById('btnDoors');
@@ -2025,9 +2262,10 @@ function gamepadMapping(buttons,axes){
     return a<=d?0:Math.sign(v)*Math.min(1,(a-d)/(1-d));};
   const stick=dz(ax(0),0.12);
   const steerCurve=Math.sign(stick)*Math.pow(Math.abs(stick),1.25);
-  const dpad=(b(14)>0.5?1:0)-(b(15)>0.5?1:0);
   return{
-    steer:Math.max(-1,Math.min(1,dpad!==0?dpad:-steerCurve)),
+    steer:Math.max(-1,Math.min(1,-steerCurve)),
+    indLeft:b(14)>0.5,       /* croix gauche : clignotant gauche */
+    indRight:b(15)>0.5,      /* croix droite : clignotant droit */
     gas:Math.max(0,Math.min(1,dz(b(7),0.04))),
     brake:Math.max(0,Math.min(1,dz(b(6),0.04))),
     boost:b(0)>0.5,          /* A : turbo / embrayage */
@@ -7329,6 +7567,7 @@ function exitDrive(){
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   stopStarterSound();
   engineCranking=false;engineOn=true;
+  cancelIndicators(); /* clignotants/warnings éteints en sortant */
   resetMirrorsDeployed(); /* sortie propre : rétros déployés */
   document.body.classList.remove('game');
   hidePrompt();
@@ -7430,8 +7669,9 @@ btnDrive.onclick=()=>{
 document.getElementById('btnExit').onclick=exitDrive;
 document.getElementById('btnRespawn').onclick=()=>{if(gameMode)resetDrive();};
 document.getElementById('btnCam').onclick=()=>{camMode=(camMode+1)%6;};
-/* Clavier : ZQSD, WASD et flèches */
-const KEYMAP={arrowup:'gas',z:'gas',w:'gas',arrowdown:'brake',s:'brake',
+/* Clavier : ZQSD et flèches (W = clignotant gauche depuis
+   2026.12.13-11, Z reste avancer) */
+const KEYMAP={arrowup:'gas',z:'gas',arrowdown:'brake',s:'brake',
   arrowleft:'left',q:'left',a:'left',arrowright:'right',d:'right', ' ' :'hand',
   shift:'boost',b:'lookBack'};
 addEventListener('keydown',e=>{
@@ -7478,9 +7718,12 @@ addEventListener('keydown',e=>{
   if(k==='n'){if(!e.repeat)toggleManual();return;}
   if(k==='r'){if(!e.repeat)pressEngineButton(e.shiftKey);return;} /* R = moteur (maintenir = démarreur) */
   if(k==='t'){if(!e.repeat)resetDrive();return;}   /* T = respawn */
-  if(k==='c'){if(!e.repeat)camMode=(camMode+1)%6;return;}
+  if(k==='h'){if(!e.repeat)camMode=(camMode+1)%6;return;} /* H = vue */
   if(k>='1'&&k<='6'){camMode=Number(k)-1;return;}
-  if(k==='h'){if(!e.repeat)honk();return;}
+  if(k==='w'){if(!e.repeat)setIndicator(-1);return;} /* W = clignotant gauche */
+  if(k==='c'){if(!e.repeat)setIndicator(1);return;}  /* C = clignotant droit */
+  if(k==='x'){if(!e.repeat)toggleHazards();return;}  /* X = warnings */
+  if(k==='k'){if(!e.repeat)honk();return;}           /* K = klaxon */
   if(k==='f'){if(!e.repeat)toggleFullscreen();return;}
   if(k==='m'){if(!e.repeat)toggleSound();return;}
   if(k==='l'){if(!e.repeat)toggleLights();return;}
@@ -7493,7 +7736,7 @@ addEventListener('keyup',e=>{
   const action=KEYMAP[e.key.toLowerCase()];
   if(action)input[action]=false;
 });
-/* Pause (P), klaxon (H), plein écran (F) */
+/* Pause (P), klaxon (K), plein écran (F) */
 function togglePause(force){
   if(!gameMode)return;
   paused=force!==undefined?force:!paused;
@@ -7528,6 +7771,15 @@ function honk(){
 }
 document.getElementById('tHorn').addEventListener('click',e=>{
   e.preventDefault();honk();
+});
+document.getElementById('tIndL').addEventListener('click',e=>{
+  e.preventDefault();setIndicator(-1);
+});
+document.getElementById('tIndR').addEventListener('click',e=>{
+  e.preventDefault();setIndicator(1);
+});
+document.getElementById('tHaz').addEventListener('click',e=>{
+  e.preventDefault();toggleHazards();
 });
 function toggleFullscreen(){
   try{
@@ -7842,7 +8094,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
 }
 const dashEl=document.getElementById('dash');
 const dashCtx=dashEl.getContext('2d');
-const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,gearbox:'auto',clutch:false,fuel:100,electric:false};
+const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,gearbox:'auto',clutch:false,fuel:100,electric:false,indL:false,indR:false};
 function drawDashboard(){
   const g=dashCtx,W=636,H=358;
   const on=engineOn&&!engineCranking,crank=engineCranking;
@@ -7907,6 +8159,15 @@ function drawDashboard(){
   }
   dial(148,158,124,320,20,40,dashState.kmh,'#3d9bff',null,'km/h',on);
   dial(488,158,124,8,0.5,1,dashState.rpm*8,'#ffb02e',6.5,'x1000 tr/min',on||crank);
+  /* voyants clignotants : flèches orange en haut du combiné */
+  g.font='900 44px system-ui';g.textAlign='center';g.textBaseline='middle';
+  for(const [lit,arrow,x] of [[dashState.indL,'◀',W/2-92],
+      [dashState.indR,'▶',W/2+92]]){
+    g.save();g.globalAlpha=lit?1:0.16;
+    g.fillStyle=lit?'#37c978':'#dbe7f5';
+    if(lit){g.shadowColor='#37c978';g.shadowBlur=16;}
+    g.fillText(arrow,x,44);g.restore();
+  }
   /* centre : vitesse numérique + rapport + turbo */
   g.textAlign='center';g.textBaseline='middle';
   if(on){
@@ -9256,7 +9517,8 @@ let shownSpeed=-1,shownGear='',camFov=58,prevHit=false,minimapTimer=1,dashTimer=
    stick gauche direction analogique, RT gaz, LT frein, A turbo/
    embrayage, B frein à main, X/Y ou LB/RB rapports, LB+RB cycle
    boîte, Start pause, Back respawn, R3 caméra, L3 derrière,
-   croix haut moteur (maintenir = démarreur), croix bas klaxon.
+   croix haut moteur (maintenir = démarreur), croix bas klaxon,
+   croix gauche/droite clignotants.
    Dans le visualiseur : A/Start conduit, stick orbite, RT/LT zoom. */
 let padState={steer:0,gas:0,brake:0,boost:false,hand:false,lookBack:false};
 let padAnalog={gas:0,brake:0,steer:0};
@@ -9334,6 +9596,8 @@ function pollGamepad(dt){
   if(edge('respawn'))resetDrive();
   if(edge('camera'))camMode=(camMode+1)%6;
   if(edge('horn'))honk();
+  if(edge('indLeft'))setIndicator(-1);
+  if(edge('indRight'))setIndicator(1);
   if(m.engine&&!padEngineHeld){
     padEngineHeld=true;pressEngineButton(m.boost);
   }else if(!m.engine&&padEngineHeld){
@@ -9604,6 +9868,7 @@ function updateGame(dt){
   updateSmoke(dt);
   applyBrakeLights(effBrake>0.05,dt); /* stop allumé dès la pédale, même à l'arrêt */
   updateMirrors(dt); /* rétros rabattables + flash verrouillage */
+  updateIndicators(dt,effSteer); /* clignotants W/C, warnings X */
   minimapTimer+=dt;
   if(minimapTimer>=1/15){const mdt=minimapTimer;minimapTimer=0;drawMinimap(mdt);} /* minimap 15 i/s : assez fluide, moins de CPU */
   const kmh=Math.round(Math.abs(phys.vf)*3.6);

@@ -170,7 +170,7 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   auto/manuel/semi-auto, **Start** pause, **Back** respawn, **R3**
   caméra, **L3** regarder derrière, **croix haut** moteur (maintenir
   = démarreur), **croix bas** klaxon, **croix gauche/droite**
-  direction, **stick droit** caméra libre (vue 6). En manuel,
+  clignotants, **stick droit** caméra libre (vue 6). En manuel,
   **A maintenu** = embrayage, puis **X/Y** ou **LB/RB** rapports.
   Dans le visualiseur : A/Start conduit, stick orbite, RT/LT zoom.
   Message à la connexion, vibrations légères (choc, calage) si la
@@ -268,6 +268,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   une seule fois, dépenses ensuite conservées, pas de reset) pour
   tester l'achat des maisons ; GPS qui ne
   dessine plus que l'itinéraire restant devant la voiture.
+  **Clignotants et touches (version 2026.12.13-11)** : **W**
+  clignotant gauche (W ne fait plus avancer, Z reste avancer),
+  **C** clignotant droit, **X** warnings, **H** changer de vue,
+  **K** klaxon. Les optiques orange existantes du modèle clignotent
+  (rien ajouté sur la carrosserie ; pièces « signal » d'origine
+  quand le modèle en a, sinon optiques avant/arrière du côté),
+  voyants flèches au combiné, tic-tac léger, arrêt auto après le
+  virage ou au réappui ; boutons tactiles 🟠◀ ▶🟠 ⚠️ et croix
+  gauche/droite de la manette. Exception : le XM, modèle en un
+  seul bloc sans optique identifiable, n'a que les voyants du
+  combiné et le tic-tac.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -320,7 +331,7 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 
 | Action | PC (clavier) | Mobile |
 |---|---|---|
-| Accélérer | `Z` / `W` / `↑` | bouton **Gaz** |
+| Accélérer | `Z` / `↑` | bouton **Gaz** |
 | Freiner / marche arrière | `S` / `↓` | bouton **Frein** |
 | Tourner | `Q` `D` / `A` `D` / `←` `→` | boutons **◀ ▶** |
 | Frein à main (dérive) | `Espace` | bouton **Frein à main** |
@@ -331,9 +342,11 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | **Démarrer / éteindre le moteur** 🔑 | `R` ou bouton 🔑 | bouton 🔑 **Moteur** |
 | **Phares** 💡 (allumés par défaut en jeu) | `L` ou bouton 💡 | bouton 💡 **Phares** |
 | Couper le son | `M` ou bouton 🔊 | — (pas de bouton son sur petit écran) |
-| Changer de caméra (loin / proche / capot / haute / **verrouillée proche** / **libre souris**) | `C`, `1` à `6` ou bouton 📷 ; vue libre : glisser la souris | — (pas de bouton caméra sur petit écran) ; vue libre : glisser le doigt si elle était active |
+| Changer de caméra (loin / proche / capot / haute / **verrouillée proche** / **libre souris**) | `H`, `1` à `6` ou bouton 📷 ; vue libre : glisser la souris | — (pas de bouton caméra sur petit écran) ; vue libre : glisser le doigt si elle était active |
 | Regarder derrière (maintenir) | `B` | — |
-| Klaxon 📯 | `H` | bouton 📯 **Klaxon** |
+| **Clignotants** 🟠 gauche / droit | `W` / `C` (réappui = arrêt, arrêt auto après virage) | boutons 🟠◀ ▶🟠 **Cligno** |
+| **Warnings** ⚠️ | `X` | bouton ⚠️ **Warnings** |
+| Klaxon 📯 | `K` | bouton 📯 **Klaxon** |
 | Pause ⏸ | `P` ou bouton ⏸ | bouton ⏸ |
 | Plein écran | `F` | — |
 | Respawn | `T` ou bouton ↺ | — (pas de bouton respawn sur petit écran) |
@@ -447,7 +460,7 @@ En jeu, tu as aussi :
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter jusqu'à 100 %, et ce choix est
   sauvegardé tel quel
-- 📷 **6 caméras** (`C` ou `1` à `6`) : loin, proche, capot, haute,
+- 📷 **6 caméras** (`H` ou `1` à `6`) : loin, proche, capot, haute,
   **verrouillée proche** (collée à la voiture, distance fixe, elle ne
   s'éloigne pas quand tu accélères) et **libre** (glisse la souris ou le
   doigt pour regarder devant, les côtés et derrière en conduisant)
