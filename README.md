@@ -333,6 +333,15 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   en troisième personne ; **Entrée/Échap** ressort à pied devant
   la porte, map extérieure rechargée, **voiture retrouvée où tu
   l'as garée**. Achat de maison possible aussi à pied.
+  **Version 2026.12.13-16 (correctif crash sortie de voiture)** :
+  en -14/-15, sortir de la voiture (F) figeait/crashait l'onglet
+  dès la première image de marche. Cause exacte : dans la
+  recherche des collisions du personnage, la borne de boucle
+  était `iz<=iz+1` (toujours vraie) au lieu de `iz<=gz+1` —
+  boucle infinie. Corrigée (+ garde positions non finies) ;
+  scénario complet re-testé en simulation du code réel : sortie
+  F, marche, rentrée F, achat maison, intérieur, sortie, garage.
+  Le HUD conduite affiche aussi la bonne version (v2026.12.13-16).
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo

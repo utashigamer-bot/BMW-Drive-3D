@@ -292,7 +292,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-15</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-16</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -409,7 +409,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-14. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-16. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -490,7 +490,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-14";
+var APP_VERSION="2026.12.13-16";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -10448,10 +10448,15 @@ document.getElementById('tFoot').addEventListener('click',e=>{
 /* Collisions personnage : grille spatiale + voiture (2 cercles) */
 function footCollidersNear(x,z){
   const out=[];
-  if(!colliderIndex)return out;
+  if(!colliderIndex||!Number.isFinite(x)||!Number.isFinite(z))return out;
   const cell=colliderIndex.cell;
+  if(!(cell>0))return out;
   const gx=Math.floor(x/cell),gz=Math.floor(z/cell);
-  for(let ix=gx-1;ix<=gx+1;ix++)for(let iz=gz-1;iz<=iz+1;iz++){
+  /* Correctif crash 2026.12.13-16 : la borne était « iz<=iz+1 »
+     (toujours vraie) au lieu de « iz<=gz+1 » : boucle infinie dès
+     la première image de marche après la sortie de voiture (F),
+     onglet figé/crashé. Reproduit et localisé par pile d'appel. */
+  for(let ix=gx-1;ix<=gx+1;ix++)for(let iz=gz-1;iz<=gz+1;iz++){
     const idxs=colliderIndex.grid.get(ix+','+iz);
     if(idxs)for(const i of idxs)out.push(colliderIndex.list[i]);
   }
