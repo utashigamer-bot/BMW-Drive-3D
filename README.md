@@ -309,9 +309,15 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   **Shift pour courir**, respiration au repos, caméra troisième
   personne douce à la souris/au doigt/au stick droit, collisions
   bâtiments/arbres/voitures, trottoirs et collines suivis.
-  Personnage construit en code (formes arrondies, ~10 000
-  triangles) pour rester fluide sur iPhone 11 et petit PC — propre
-  et articulé, mais pas un modèle AAA en capture de mouvement.
+  **Version 2026.12.13-15** : le personnage en code est remplacé
+  par un **vrai modèle humain animé** (MakeHuman, licence CC0,
+  tenue bleu nuit, cheveux, lunettes de soleil et cravate
+  ajoutés ; marche en capture de mouvement CMU, course et repos
+  animés, ~35 000 triangles, chargé en arrière-plan). Correctifs
+  crash/perf près des maisons : l'intérieur n'est plus construit
+  ni affiché en approchant en voiture (seulement pendant le fondu
+  d'entrée), et ses lumières ponctuelles sont supprimées (elles
+  forçaient la recompilation de tous les shaders = freeze).
   Les portes des vrais modèles 3D n'étant pas séparables, rien
   n'est ajouté ni découpé sur la carrosserie : le personnage
   descend à côté de la voiture (porte animée seulement sur le
