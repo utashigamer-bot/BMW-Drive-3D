@@ -197,6 +197,33 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   stick droit caméra libre) ; message manette connectée en bleu
   (plus en rouge d'erreur) ; braquage visuel plein angle à
   l'arrêt ; moins d'allocations par image dans l'environnement.
+  **Missions taxi, signalisation, parkings, toits (version
+  2026.12.13-7)** : touche **G** ou bouton **🚕 Taxi** pour démarrer
+  / annuler les missions. Un client attend en ville ou en campagne
+  (marqueur jaune sur la minimap, flèche + distance en haut de
+  l'écran) : arrête-toi à côté, il monte, dépose-le au marqueur
+  vert avant la fin du chrono. Récompense selon distance, rapidité
+  et conduite propre (+15 € sans amende), argent total sauvegardé,
+  missions enchaînées. **Signalisation** : 128 panneaux **STOP**
+  aux intersections sans feux et panneaux de **limitation**
+  (30 rues, 50 avenues/boulevard, 70 rocade, 80 routes de
+  campagne, 30 chemins de terre), limite actuelle affichée en bas
+  à droite. **Amendes uniquement pendant une mission taxi** —
+  jamais en conduite libre : stop grillé (−45 €), feu rouge
+  grillé (−60 €), gros excès de vitesse prolongé, choc violent,
+  avec seuils tolérants et délais anti-spam. **Menu ℹ️ Info**
+  (touche **I**) : toutes les commandes clavier/manette/tactile et
+  les règles des missions ; le rappel en bas à gauche est minimal
+  et masquable dans Réglages → Affichage. **Vraies places de
+  parking** : rangées de places 2,7 × 5,4 m marquées au sol
+  (lignes blanches, places handicapées bleues avec symbole,
+  flèches de sens et hachures jaunes dans les allées, contours de
+  places le long des rues), voitures garées alignées dans leur
+  place et solides. **Toits des maisons corrigés** : les triangles
+  du toit étaient enroulés à l'envers (normales vers le bas, pans
+  invisibles) ; géométrie refaite, tuiles en rangées régulières,
+  sous-face de débord et planches de rive propres. Immeubles non
+  touchés.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -266,6 +293,8 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Pause ⏸ | `P` ou bouton ⏸ | bouton ⏸ |
 | Plein écran | `F` | — |
 | Respawn | `T` ou bouton ↺ | — (pas de bouton respawn sur petit écran) |
+| **Missions taxi** 🚕 | `G` ou bouton 🚕 Taxi | bouton 🚕 Taxi |
+| **Menu Info** ℹ️ | `I` ou bouton ℹ️ Info | bouton ℹ️ Info |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
 En jeu, tu as aussi :
@@ -366,8 +395,8 @@ En jeu, tu as aussi :
   Auto au redémarrage (il ne s'applique que s'il est re-choisi dans
   la session, pour éviter tout écran blanc). La version est
   affichée en haut du visualiseur et dans le HUD du jeu
-  (ex. `version 2026.12.13-6`) : si tu ne la vois pas, recharge la
-  page ou ajoute `?v=20261213-6` à l'adresse pour contourner le
+  (ex. `version 2026.12.13-7`) : si tu ne la vois pas, recharge la
+  page ou ajoute `?v=20261213-7` à l'adresse pour contourner le
   cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
   le curseur permet de les remonter jusqu'à 100 %, et ce choix est
