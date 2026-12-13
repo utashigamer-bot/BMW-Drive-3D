@@ -87,9 +87,9 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
 - 🏁 Studio propre : podium, anneau lumineux, ombres, reflets sobres
   (sans clone-reflet coûteux). Le bouton **🏁 Conduire** est en grand
   **en haut à droite**, et le bouton **🙈 Masquer l'interface** cache
-  le panneau du bas (Carrosserie → Options) pour voir la voiture en
-  plein écran — Conduire reste visible, **👁 Afficher l'interface**
-  le fait revenir
+  toute l'interface du visualiseur (titre, modèles, fiche et panneau
+  du bas) pour voir la voiture en plein écran — Conduire reste
+  visible, **👁 Afficher l'interface** la fait revenir
 - 🎮 **Mode jeu** : le bouton **Conduire** fait apparaître la voiture choisie
   (avec sa couleur) dans un **downtown de 880 m de côté** à échelle réaliste —
   boulevard central avec terre-plein planté, avenues de 4 voies, rues
@@ -169,10 +169,34 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   ou **LB/RB** rapports −/+, **LB+RB** cycle boîte
   auto/manuel/semi-auto, **Start** pause, **Back** respawn, **R3**
   caméra, **L3** regarder derrière, **croix haut** moteur (maintenir
-  = démarreur), **croix bas** klaxon, croix gauche/droite direction.
+  = démarreur), **croix bas** klaxon, **croix gauche/droite**
+  direction, **stick droit** caméra libre (vue 6). En manuel,
+  **A maintenu** = embrayage, puis **X/Y** ou **LB/RB** rapports.
   Dans le visualiseur : A/Start conduit, stick orbite, RT/LT zoom.
   Message à la connexion, vibrations légères (choc, calage) si la
   manette les supporte.
+  **Corrections ciblées (version 2026.12.13-6)** : en boîte
+  manuelle à la manette, **A maintenu** (embrayage) + **X/Y** ou
+  **LB/RB** passe enfin les rapports ; pendant l'écran de
+  chargement, la conduite est **gelée** (clavier, tactile et
+  manette, plus d'accélération à l'aveugle) ; les **troncs
+  d'arbres sont solides** en ville et en campagne (collider
+  circulaire au vrai rayon du tronc, on glisse le long, aucun
+  blocage invisible plus large que l'arbre — lampadaires, feux,
+  bancs et voitures de parking restent traversables) ; plein
+  d'essence seulement **vraiment arrêté** dans la zone jaune et
+  message station seulement arrêté ou dans la zone ; turbo qui ne
+  se vide plus au freinage et ne se recharge plus moteur éteint ;
+  **fondu météo/ciel** au lieu de changements brutaux, pluie et
+  neige qui suivent la voiture après un long trajet ; visualiseur
+  qui ne reste plus sombre après une session de nuit ; étiquettes
+  Pause/Rotation auto/Masquer l'interface synchronisées ; réglages
+  exacts (seul Ultra repart en Auto au redémarrage, reflets
+  sauvegardés jusqu'à 100 %, Échap ferme les réglages dans le
+  visualiseur) ; aide manette complète (croix gauche/droite,
+  stick droit caméra libre) ; message manette connectée en bleu
+  (plus en rouge d'erreur) ; braquage visuel plein angle à
+  l'arrêt ; moins d'allocations par image dans l'environnement.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -235,13 +259,13 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | **Rapport supérieur / inférieur** | manuel : `Shift+E` / `Shift+A` (embrayage appuyé) · semi-auto : `E` / `A` palettes sans embrayage | boutons **Rapport + / −** |
 | **Démarrer / éteindre le moteur** 🔑 | `R` ou bouton 🔑 | bouton 🔑 **Moteur** |
 | **Phares** 💡 (allumés par défaut en jeu) | `L` ou bouton 💡 | bouton 💡 **Phares** |
-| Couper le son | `M` ou bouton 🔊 | bouton 🔊 |
-| Changer de caméra (loin / proche / capot / haute / **verrouillée proche** / **libre souris**) | `C`, `1` à `6` ou bouton 📷 ; vue libre : glisser la souris | bouton 📷 ; vue libre : glisser le doigt |
+| Couper le son | `M` ou bouton 🔊 | — (pas de bouton son sur petit écran) |
+| Changer de caméra (loin / proche / capot / haute / **verrouillée proche** / **libre souris**) | `C`, `1` à `6` ou bouton 📷 ; vue libre : glisser la souris | — (pas de bouton caméra sur petit écran) ; vue libre : glisser le doigt si elle était active |
 | Regarder derrière (maintenir) | `B` | — |
 | Klaxon 📯 | `H` | bouton 📯 **Klaxon** |
 | Pause ⏸ | `P` ou bouton ⏸ | bouton ⏸ |
 | Plein écran | `F` | — |
-| Respawn | `T` ou bouton ↺ | bouton ↺ |
+| Respawn | `T` ou bouton ↺ | — (pas de bouton respawn sur petit écran) |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
 En jeu, tu as aussi :
@@ -307,7 +331,7 @@ En jeu, tu as aussi :
 - 🎛️ **Combiné d'instruments** en bas à droite, style sobre sans logo :
   cadran de vitesse à aiguille + **km/h numérique**, compte-tours,
   rapport, jauge turbo et **voyants fonctionnels** (moteur, phares,
-  turbo, frein à main). **Moteur éteint = combiné éteint** : aiguilles
+  mode de boîte AUTO/MANUEL/SEMI-AUTO, embrayage, frein à main). **Moteur éteint = combiné éteint** : aiguilles
   au repos, aucune indication de vitesse ni de rapport, comme un vrai
   tableau de bord. Compact sur mobile, au-dessus des pédales tactiles
 - 🗺️ **Minimap ronde** en haut à gauche, plus petite : elle **tourne avec la voiture** (flèche fixe vers le haut), lettres **N / E / S / O** sur les côtés qui tournent avec la carte, **zoomée à faible vitesse et dézoomée quand tu accélères**
@@ -338,14 +362,16 @@ En jeu, tu as aussi :
   brouillard, neige)**, **embrayage réaliste Oui/Non**, **reflets réglables en %** et **volume en %**. Tes choix sont
   sauvegardés sur l'appareil ; en Auto, on démarre léger et la qualité
   monte seulement si le FPS suit (jamais jusqu'en Ultra tout seul).
-  Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
-  Ultra ne s'applique que s'il est re-choisi dans la session, pour
-  éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-5`) :
-  si tu ne la vois pas, recharge la page ou ajoute `?v=20261213-5`
-  à l'adresse pour contourner le cache du navigateur.
+  Ton choix de qualité est sauvegardé ; seul **Ultra** repart en
+  Auto au redémarrage (il ne s'applique que s'il est re-choisi dans
+  la session, pour éviter tout écran blanc). La version est
+  affichée en haut du visualiseur et dans le HUD du jeu
+  (ex. `version 2026.12.13-6`) : si tu ne la vois pas, recharge la
+  page ou ajoute `?v=20261213-6` à l'adresse pour contourner le
+  cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;
-  le curseur permet de les remonter si tu veux
+  le curseur permet de les remonter jusqu'à 100 %, et ce choix est
+  sauvegardé tel quel
 - 📷 **6 caméras** (`C` ou `1` à `6`) : loin, proche, capot, haute,
   **verrouillée proche** (collée à la voiture, distance fixe, elle ne
   s'éloigne pas quand tu accélères) et **libre** (glisse la souris ou le
@@ -456,7 +482,7 @@ En jeu, tu as aussi :
 - Sons 100 % synthèse WebAudio grave (impulsions d'échappement,
   harmoniques basses, bruits filtrés, pops, souffle turbo, pneus, vent)
   avec un profil sonore par véhicule et compresseur de mixage ; aucun
-  fichier audio externe. Touche `E` pour démarrer/éteindre le moteur
+  fichier audio externe. Touche `R` pour démarrer/éteindre le moteur
 - Interface en français, pensée pour mobile et PC
 
 ## Idées d'améliorations

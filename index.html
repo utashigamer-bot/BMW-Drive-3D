@@ -47,7 +47,8 @@
   /* Bouton masquer/afficher l'interface du bas : juste au-dessus
      du panneau, puis en bas à droite quand il est masqué */
   #btnTogglePanel{position:fixed;right:14px;bottom:calc(var(--panelH,220px) + 24px);z-index:8;border:1px solid rgba(255,255,255,.3);background:rgba(13,18,30,.82);color:#eef2f8;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:bottom .25s ease}
-  body.panel-hidden #panel{display:none}
+  body.panel-hidden #panel,body.panel-hidden header,
+  body.panel-hidden #models,body.panel-hidden #spec{display:none}
   body.panel-hidden #btnTogglePanel{bottom:calc(14px + env(safe-area-inset-bottom))}
   body.game header,body.game #models,body.game #spec,body.game #panel,
   body.game #btnDrive,body.game #btnTogglePanel{display:none}
@@ -167,6 +168,7 @@
   #pauseOverlay h2{margin:0;font-size:34px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
   #pauseOverlay p{margin:0;color:#dbe7f5;font-size:14px}
   #pauseOverlay button{background:#1c69d4;border:1px solid #7db6ff;color:#fff;border-radius:12px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer}
+  #diag.info{background:rgba(18,62,110,.94);border-color:#7db6ff}
   #diagClose{position:absolute;top:6px;right:8px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 7px}
   /* Message contextuel en jeu : essence, station, panne, calage */
   #gamePrompt{pointer-events:none;position:absolute;left:50%;bottom:196px;transform:translateX(-50%);z-index:13;max-width:min(560px,92vw);background:rgba(10,16,28,.82);border:1px solid rgba(255,210,110,.65);color:#fff7e0;border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:800;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.45)}
@@ -241,7 +243,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-5</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-6</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -279,7 +281,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel : <b>Shift+E/A</b> rapports · semi-auto : <b>E</b> rapport + / <b>A</b> rapport − (palettes, sans embrayage) · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge ; moteur éteint = verrouillage, rétroviseurs rabattus) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour · <b>🎮 Manette</b> : stick gauche direction, <b>RT</b> gaz, <b>LT</b> frein, <b>A</b> turbo/embrayage, <b>B</b> frein à main, <b>X/Y</b> ou <b>LB/RB</b> rapports −/+, <b>LB+RB</b> boîte auto/manuel/semi-auto, <b>Start</b> pause, <b>Back</b> respawn, <b>R3</b> caméra, <b>L3</b> derrière, <b>croix haut</b> moteur (maintenir = démarreur), <b>croix bas</b> klaxon</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel : <b>Shift+E/A</b> rapports · semi-auto : <b>E</b> rapport + / <b>A</b> rapport − (palettes, sans embrayage) · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge ; moteur éteint = verrouillage, rétroviseurs rabattus) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour · <b>🎮 Manette</b> : stick gauche direction, <b>RT</b> gaz, <b>LT</b> frein, <b>A</b> turbo/embrayage, <b>B</b> frein à main, <b>X/Y</b> ou <b>LB/RB</b> rapports −/+, <b>LB+RB</b> boîte auto/manuel/semi-auto, <b>Start</b> pause, <b>Back</b> respawn, <b>R3</b> caméra, <b>L3</b> derrière, <b>croix haut</b> moteur (maintenir = démarreur), <b>croix bas</b> klaxon, <b>croix gauche/droite</b> direction, <b>stick droit</b> caméra libre (vue 6) ; en manuel, <b>A maintenu</b> (embrayage) + <b>X/Y</b> ou <b>LB/RB</b> pour passer les rapports</div>
   <div id="gamePrompt" hidden></div>
   <div id="starterHold" hidden><span>🔑 Démarreur — relâche avant le rouge !</span><div id="starterHoldBar"><div id="starterHoldFill"></div></div></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
@@ -312,7 +314,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-5. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-6. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -322,7 +324,7 @@
       <button class="btn" data-quality="haut">Haut</button>
       <button class="btn" data-quality="ultra">Ultra</button>
     </div>
-    <p class="note">Auto adapte la qualité tout seul pour rester fluide. Ultra = résolution et ombres au maximum, toujours en rendu direct simple. Au redémarrage, le jeu repart en Auto pour éviter tout écran blanc.</p>
+    <p class="note">Auto adapte la qualité tout seul pour rester fluide. Ultra = résolution et ombres au maximum, toujours en rendu direct simple. Ton choix est sauvegardé ; seul Ultra repart en Auto au redémarrage pour éviter tout écran blanc.</p>
     <h3>Heure</h3>
     <div class="choiceGrid" id="timeChoices">
       <button class="btn" data-time="jour">☀️ Jour</button>
@@ -365,17 +367,27 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-5";
+var APP_VERSION="2026.12.13-6";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
   if(!d)return;
+  d.classList.remove("info");
   document.getElementById("diagTexte").textContent=
     "⚠️ "+texte+" (version "+APP_VERSION+")";
   d.hidden=false;diagShown=true;
 }
+/* Message d'info neutre (ex. manette connectée) : pas rouge, et il
+   ne bloque pas l'affichage d'une vraie erreur ensuite. */
+function afficherInfo(texte){
+  var d=document.getElementById("diag");
+  if(!d)return;
+  d.classList.add("info");
+  document.getElementById("diagTexte").textContent=texte;
+  d.hidden=false;
+}
 document.getElementById("diagClose").onclick=function(){
-  document.getElementById("diag").hidden=true;};
+  document.getElementById("diag").hidden=true;diagShown=false;};
 window.addEventListener("error",function(e){
   if(diagShown)return;
   afficherDiag("Une erreur a été détectée : "+
@@ -484,6 +496,12 @@ function loadingFinish(){
 function loadingFinishInitial(){
   if(loadingMode==="initial")loadingFinish();
 }
+/* Écran de chargement encore à l'écran (fondu compris) : la
+   conduite est gelée tant qu'il est visible (bug 3). */
+function loadingIsVisible(){
+  var el=document.getElementById("loadingScreen");
+  return !!(el&&!el.hidden);
+}
 function afficherErreur(texte){
   loadingHideNow();
   var e=document.getElementById("erreur");
@@ -550,7 +568,7 @@ const SETTINGS=(()=>{const d={quality:'auto',reflections:35,volume:80,soberRefle
           d.quality=v.quality;
         /* v.quality==='ultra' volontairement ignoré au démarrage */
         if(Number.isFinite(v.reflections))
-          d.reflections=Math.max(0,Math.min(70,v.reflections));
+          d.reflections=Math.max(0,Math.min(100,v.reflections));
         if(['jour','nuit','auto'].includes(v.timeMode))d.timeMode=v.timeMode;
         if(['auto','manuel'].includes(v.weatherMode))d.weatherMode=v.weatherMode;
         if(['soleil','nuageux','pluie','brouillard','neige'].includes(v.weather))
@@ -1616,6 +1634,23 @@ function engineBrakingDecel(o){
 function weatherGrip(weather){
   return {soleil:1,nuageux:0.98,pluie:0.72,brouillard:0.95,neige:0.55}[weather]||1;
 }
+/* Fondu météo : poids de chaque météo lissés vers la météo cible,
+   ciel/brouillard/soleil interpolés au lieu de changer d'un coup. */
+function blendWeatherWeights(weights,current,dt,force){
+  const keys=['soleil','nuageux','pluie','brouillard','neige'];
+  const w=weights||{};
+  for(const k of keys)if(!Number.isFinite(w[k]))w[k]=0;
+  if(force){for(const k of keys)w[k]=k===current?1:0;return w;}
+  const f=dt>0?1-Math.exp(-dt*0.55):0;
+  for(const k of keys)w[k]+=((k===current?1:0)-w[k])*f;
+  return w;
+}
+/* Recentre une particule météo autour de la caméra (pluie/neige
+   suivent la voiture même après un long trajet). */
+function wrapAroundCamera(v,center,half){
+  const size=half*2;
+  return center+(((v-center+half)%size)+size)%size-half;
+}
 /* Physique des pneus (2026.12.12-8) : contact au sol PAR ROUE.
    Chaque pneu échantillonne la hauteur réelle du sol sous lui
    (route, intersection, trottoir surélevé de 0,18 m, allée, pelouse,
@@ -1655,6 +1690,8 @@ const HILLS=[[-640,-760,9.5,210],[-240,-700,6.5,180],[300,-760,8,200],
   [700,-720,10,220],[-720,-260,7.5,190],[730,-300,8.5,200],
   [-700,220,6,180],[720,300,7,190],[-560,-470,4.5,150],[560,-470,5,150],
   [-520,330,4,140],[540,360,4.5,140],[0,-800,7,230]];
+const TERRAIN_PADS=COUNTRY_FARMS.map(fm=>[fm[0]+2,fm[1]+6,26,92])
+  .concat([[-745,-745,18,74],[745,120,30,88]]);
 function terrainBaseHeight(x,z){
   /* facteur d'éloignement de la ville : 0 en ville, 1 en pleine campagne */
   const dx=Math.max(Math.abs(x)-452,0),dz=z<-452?-452-z:0;
@@ -1670,8 +1707,7 @@ function terrainBaseHeight(x,z){
   }
   h*=f;
   /* plateformes plates : fermes, moulin, étang */
-  const pads=COUNTRY_FARMS.map(fm=>[fm[0]+2,fm[1]+6,26,92]);
-  pads.push([-745,-745,18,74],[745,120,30,88]);
+  const pads=TERRAIN_PADS;
   for(const[px,pz,r0,r1]of pads){
     const d=Math.hypot(x-px,z-pz);
     if(d<r1){
@@ -2118,10 +2154,14 @@ function physicsStep(st,input,dt,params,colliders){
     const driftTarget=(hand&&Math.abs(vf)>6)?1:0;
     st.drift+=(driftTarget-st.drift)*(1-Math.exp(-h*(driftTarget>st.drift?7:3.2)));
 
-    /* --- Turbo : coup de pouce net, pas de fusée --- */
-    boosting=(!manual||semi)&&engineOn&&!!input.boost&&gasRaw>0.1&&st.boost>0.01&&vf>1;
+    /* --- Turbo : coup de pouce net, pas de fusée. Il ne se vide
+       pas au freinage (pédale de frein = pas de boost) et ne se
+       recharge pas moteur éteint. --- */
+    boosting=(!manual||semi)&&engineOn&&!!input.boost&&gasRaw>0.1&&
+      brakeRaw<0.05&&st.boost>0.01&&vf>1;
     if(boosting)st.boost=Math.max(0,st.boost-h/5);
-    else st.boost=Math.min(1,st.boost+h/8);
+    else if(engineOn&&brakeRaw<0.05)
+      st.boost=Math.min(1,st.boost+h/8);
     const vmaxEff=P.vmax*(boosting?1.12:1);
 
     /* --- Longitudinal --- */
@@ -2248,10 +2288,15 @@ function physicsStep(st,input,dt,params,colliders){
     const yawResponse=st.drift>0.3?6.0:12.0;
     st.yawRate+=(yawTarget-st.yawRate)*(1-Math.exp(-h*yawResponse));
     st.heading+=st.yawRate*h;
-    /* Angle visuel des roues avant, déduit du modèle bicyclette. */
+    /* Angle visuel des roues avant : plein braquage visible à
+       l'arrêt (~31°), puis déduit du modèle bicyclette en roulant. */
+    const steerDyn=Math.atan2(st.yawRate*P.wheelbase,
+      Math.max(speedAbs,3.5))*(vf<0?-1:1)
+      +st.steerInput*0.10*(1-Math.min(1,speedAbs/25));
+    const steerLow=st.steerInput*0.55;
+    const steerW=Math.min(1,speedAbs/8);
     st.steer=Math.max(-0.62,Math.min(0.62,
-      Math.atan2(st.yawRate*P.wheelbase,Math.max(speedAbs,3.5))*
-      (vf<0?-1:1)+st.steerInput*0.10*(1-Math.min(1,speedAbs/25))));
+      steerLow*(1-steerW)+steerDyn*steerW));
 
     /* --- Latéral : adhérence franche, chute en drift --- */
     /* En contact avec un mur, l'adhérence latérale chute brièvement :
@@ -2354,9 +2399,25 @@ function physicsStep(st,input,dt,params,colliders){
         for(const b of boxes){
           if(!b||!Number.isFinite(b.minX)||!Number.isFinite(b.maxX)||
              !Number.isFinite(b.minZ)||!Number.isFinite(b.maxZ))continue;
+          let dx,dz;
+          if(b.circle){
+            /* Tronc d'arbre : cercle contre cercle, sortie le long
+               de la normale puis glissement (code commun ci-dessous). */
+            if(!Number.isFinite(b.x)||!Number.isFinite(b.z)||
+               !Number.isFinite(b.r))continue;
+            dx=cx-b.x;dz=cz-b.z;
+            const rr=rad+b.r,d2=dx*dx+dz*dz;
+            if(!(d2<rr*rr))continue; /* exclut aussi NaN */
+            hit=true;
+            let d=Math.sqrt(d2);
+            if(d<1e-6){dx=-fx;dz=-fz;d=1;}
+            else{dx/=d;dz/=d;}
+            st.x+=dx*(rr-d);st.z+=dz*(rr-d);
+          }else{
           const nx=Math.max(b.minX,Math.min(b.maxX,cx));
           const nz=Math.max(b.minZ,Math.min(b.maxZ,cz));
-          let dx=cx-nx,dz=cz-nz,d2=dx*dx+dz*dz;
+          dx=cx-nx;dz=cz-nz;
+          const d2=dx*dx+dz*dz;
           if(!(d2<rad*rad))continue; /* exclut aussi NaN */
           hit=true;
           let d=Math.sqrt(d2);
@@ -2372,6 +2433,7 @@ function physicsStep(st,input,dt,params,colliders){
           }else{
             dx/=d;dz/=d;
             st.x+=dx*(rad-d);st.z+=dz*(rad-d);
+          }
           }
           /* Glisser le long du mur : on annule la vitesse vers
              l'obstacle (petit rebond seulement si choc violent),
@@ -2457,7 +2519,11 @@ function gearForSpeed(vf,vmax,electric,profile){
   if(f<0.008)return{gear:'N',rpm:0.11};
   const base=(profile&&profile.gears===6)?GEAR_TOPS_6:GEAR_TOPS;
   const scale=(profile&&profile.gearScale)||1;
-  const tops=base.map((v,i)=>i===base.length-1?v:v*scale);
+  if(gearForSpeed._base!==base||gearForSpeed._scale!==scale){
+    gearForSpeed._base=base;gearForSpeed._scale=scale;
+    gearForSpeed._tops=base.map((v,i)=>i===base.length-1?v:v*scale);
+  }
+  const tops=gearForSpeed._tops;
   let g=0;while(g<tops.length-1&&f>tops[g])g++;
   const lo=g===0?0:tops[g-1]*0.80,hi=tops[g];
   const t=Math.max(0,Math.min(1,(f-lo)/(hi-lo)));
@@ -2564,6 +2630,12 @@ function planCity(seed){
   const addCollider=(x,z,w,d,building)=>{
     plan.colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,
       building:!!building});
+  };
+  /* Tronc d'arbre : cercle au vrai rayon du tronc (pas une boîte
+     invisible plus large), indexé dans la même grille spatiale. */
+  const addTreeCollider=(x,z,r)=>{
+    plan.colliders.push({circle:true,tree:true,x,z,r,
+      minX:x-r,maxX:x+r,minZ:z-r,maxZ:z+r,building:false});
   };
   const SIGN_TEXTS=['CAFÉ','HOTEL','BANQUE','MALL','PARKING','CINÉMA',
     'RESTO','GYM','PHARMA','LIBRAIRIE'];
@@ -2934,6 +3006,14 @@ function planCity(seed){
     {x:-638,z:318,rot:0.5,lines:['Chemins →','Moulin ↑']},
     {x:638,z:-512,rot:-2.6,lines:['← Ruisseau','Fermes ↓']});
   for(const sg of plan.countrySigns)addCollider(sg.x,sg.z,0.5,0.5,false);
+  /* Troncs solides (ville + campagne) : rayon = base réelle du
+     tronc dessiné (ville 0,28 m, palmier 0,21 m, campagne
+     0,36 m x échelle de l'arbre). On glisse le long du tronc,
+     aucun blocage invisible plus large que l'arbre. */
+  for(const t of plan.trees)addTreeCollider(t[0],t[1],0.28);
+  for(const t of plan.palms)addTreeCollider(t[0],t[1],0.21);
+  for(const t of plan.countryTrees)
+    addTreeCollider(t[0],t[1],0.36*(t[2]||1));
   return plan;
 }
 /* Index spatial uniforme pour les collisions */
@@ -3164,7 +3244,7 @@ let cityPlan=null,colliderIndex=null,waterMat=null,fountainMat=null,cloudMeshRef
 /* Références pour le mode nuit / météo (2026.12.12-11) */
 let skyMatRef=null,sunSpriteRef=null,moonSpriteRef=null,starsRef=null;
 let lampHeadMatRef=null,facadeMatsRef=[],storefrontMatRef=null;
-let signGlowMats=[],houseWinMatRef=null,roadMatsRef=null,cloudMatRef=null;
+let signGlowMats=[],houseWinMatRef=null,roadMatsRef=null,roadMatsList=[],cloudMatRef=null;
 const stationGlowMats=[];
 let trafficLampMesh=null,trafficData=[],trafficPhase=-1;
 function updateTrafficLights(nowSec){
@@ -3671,7 +3751,7 @@ function buildCity(){
     ring:new THREE.MeshStandardMaterial({map:roadTexture(20,4,false),roughness:0.88,envMapIntensity:0.18})
   };
   Object.values(roadMats).forEach(mt=>{mt.bumpMap=mt.map;mt.bumpScale=0.3;mt.roughnessMap=mt.map;});
-  roadMatsRef=roadMats;
+  roadMatsRef=roadMats;roadMatsList=Object.values(roadMats);
   for(const road of CITY_ROADS){
     for(const axis of['ns','ew']){
       const mesh=new THREE.Mesh(new THREE.PlaneGeometry(road.w,CITY_SIZE),
@@ -5592,11 +5672,11 @@ function updateAudio(rpm,load,boosting,electric,speedFrac,extra){
   const params=soundParamsFor(p,{rpm:clamp01(rpm+idleWobble),load:loadS,
     boosting,speedFrac,slip:extra.slip||0,braking:extra.braking});
   if(!engOn){ /* moteur éteint : silence moteur, seuls vent/route/pneus */
-    params.gains=params.gains.map(()=>0);
+    for(let i=0;i<params.gains.length;i++)params.gains[i]=0;
     params.engineGain=0;params.exhaustGain=0;params.intakeGain=0;
     params.turboGain=0;params.assistGain=0;
   }else if(engineMix<1){ /* fondu d'entrée du moteur normal */
-    params.gains=params.gains.map(g=>g*engineMix);
+    for(let i=0;i<params.gains.length;i++)params.gains[i]*=engineMix;
     params.engineGain*=engineMix;params.exhaustGain*=engineMix;
     params.intakeGain*=engineMix;params.turboGain*=engineMix;
     params.assistGain*=engineMix;
@@ -6183,6 +6263,7 @@ function enterDriveNow(){
 function exitDrive(){
   if(!gameMode)return;
   paused=false;document.getElementById('pauseOverlay').hidden=true;
+  document.getElementById('btnPause').textContent='⏸ Pause (P)';
   gameMode=false;
   cancelStarterHold();starterButtonDown=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
@@ -6201,6 +6282,7 @@ function exitDrive(){
   scene.fog=new THREE.Fog(0x0b0e14,18,42);
   hemi.intensity=0.95;hemi.color.setHex(0xd8ecff);hemi.groundColor.setHex(0x554a38);
   sun.color.setHex(0xfff1dc);sun.intensity=2.45;
+  rim.intensity=1.1;fill.intensity=18;
   renderer.toneMappingExposure=1.0;
   applyBrakeLights(false,1);
   sun.position.set(6,9,4);sun.target.position.set(0,0,0);
@@ -6292,8 +6374,17 @@ const KEYMAP={arrowup:'gas',z:'gas',w:'gas',arrowdown:'brake',s:'brake',
   arrowleft:'left',q:'left',a:'left',arrowright:'right',d:'right', ' ' :'hand',
   shift:'boost',b:'lookBack'};
 addEventListener('keydown',e=>{
-  if(!gameMode)return;
   const k=e.key.toLowerCase();
+  /* Réglages ouverts dans le visualiseur : Échap les ferme. */
+  const settingsBox=document.getElementById('settings');
+  if(k==='escape'&&settingsBox&&!settingsBox.hidden){
+    settingsBox.hidden=true;return;}
+  if(!gameMode)return;
+  /* Écran de chargement visible : aucune conduite à l'aveugle. */
+  if(loadingIsVisible()){
+    Object.keys(input).forEach(key=>input[key]=false);
+    return;
+  }
   if(k==='escape'){if(!settingsEl.hidden){closeSettings();return;}exitDrive();return;}
   if(!settingsEl.hidden)return;
   if(k==='p'){if(!e.repeat)togglePause();return;}
@@ -6440,7 +6531,10 @@ function toggleManual(){
 }
 function shiftGear(dir){
   if(!gameMode||!manualMode||!driveState)return false;
-  const ok=manualShift(driveState,dir,input.boost,driveParams.gearCount||8,
+  /* Embrayage fusionné : Shift clavier, bouton tactile et bouton A
+     de la manette comptent tous (bug 1 : A+Y/X refusé avant). */
+  const clutchHeld=!!(input.boost||padState.boost);
+  const ok=manualShift(driveState,dir,clutchHeld,driveParams.gearCount||8,
     {semi:gearboxMode==='semi',
      realistic:gearboxMode==='manual'&&SETTINGS.realisticClutch,
      vf:driveState.vf||0,vmax:driveParams.vmax,gas:Math.max(input.gas?1:0,padAnalog.gas)});
@@ -6451,8 +6545,8 @@ function shiftGear(dir){
     showPrompt(driveState.shiftRefusedGas
       ?'⚙️ Lève le pied du gaz pour passer le rapport !'
       :'⚙️ Rapport incompatible avec la vitesse : la boîte refuse',2.6);
-  }else if(gearboxMode==='manual'&&SETTINGS.realisticClutch&&!input.boost){
-    showPrompt('⚙️ Embrayage d’abord (Shift maintenu) pour changer de rapport',2.2);
+  }else if(gearboxMode==='manual'&&SETTINGS.realisticClutch&&!clutchHeld){
+    showPrompt('⚙️ Embrayage d’abord (Shift, bouton tactile ou A manette maintenu) pour changer de rapport',2.2);
   }
   return ok;
 }
@@ -6641,7 +6735,7 @@ addEventListener('blur',()=>{
 /* Boutons tactiles */
 function bindTouch(id,action){
   const el=document.getElementById(id);
-  const on=e=>{e.preventDefault();input[action]=true;el.classList.add('on');initAudio();};
+  const on=e=>{e.preventDefault();if(loadingIsVisible())return;input[action]=true;el.classList.add('on');initAudio();};
   const off=e=>{e.preventDefault();input[action]=false;el.classList.remove('on');};
   el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId);}catch(_){}on(e);});
   el.addEventListener('pointerup',off);
@@ -6811,6 +6905,7 @@ function drawDashboard(){
 let envNight=0,envClock=0,lastLightNight=-1;
 let currentWeather=SETTINGS.weatherMode==='manuel'?SETTINGS.weather:'soleil';
 let weatherTimer=80,rainAmt=0,snowAmt=0,envGrip=1;
+let weatherMix=blendWeatherWeights({},currentWeather,0,true);
 let fuelLevel=100,refueling=false,reserveWarned=false,fullBeepDone=false;
 let weatherFx=null;
 const promptEl=document.getElementById('gamePrompt');
@@ -6820,6 +6915,7 @@ function showPrompt(txt,secs){
 }
 function hidePrompt(){promptEl.hidden=true;promptTimer=0;}
 const _c1=new THREE.Color(),_c2=new THREE.Color(),_c3=new THREE.Color();
+const _cMid=new THREE.Color(),_cBot=new THREE.Color(),_envBg=new THREE.Color();
 function smooth01(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
 function nightTarget(){
   if(SETTINGS.timeMode==='jour')return 0;
@@ -6886,7 +6982,8 @@ function updateWeatherFx(dt){
       d.y-=d.v*dt;d.x+=3.2*dt;
       if(d.y<cy-3){d.y=cy+26+Math.random()*14;
         d.x=cx+(Math.random()-0.5)*76;d.z=cz+(Math.random()-0.5)*76;}
-      if(d.x>cx+40)d.x-=80;
+      d.x=wrapAroundCamera(d.x,cx,40);
+      d.z=wrapAroundCamera(d.z,cz,40);
       const o=i*6;
       u.rainPos[o]=d.x;u.rainPos[o+1]=d.y;u.rainPos[o+2]=d.z;
       u.rainPos[o+3]=d.x-0.13;u.rainPos[o+4]=d.y+1.15;u.rainPos[o+5]=d.z;
@@ -6899,6 +6996,8 @@ function updateWeatherFx(dt){
     const t=performance.now()/1000;
     u.snowFlakes.forEach((d,i)=>{
       d.y-=d.v*dt;d.x+=Math.sin(t*1.4+d.ph)*dt*1.6;
+      d.x=wrapAroundCamera(d.x,cx,40);
+      d.z=wrapAroundCamera(d.z,cz,40);
       if(d.y<cy-3){d.y=cy+24+Math.random()*14;
         d.x=cx+(Math.random()-0.5)*76;d.z=cz+(Math.random()-0.5)*76;}
       const o=i*3;
@@ -6914,9 +7013,11 @@ function applyEnvironment(dt,force){
   envNight+=(nt-envNight)*(force?1:(dt>0?1-Math.exp(-dt*0.22):0));
   if(SETTINGS.weatherMode==='manuel')currentWeather=SETTINGS.weather;
   else if(gameMode&&dt>0){weatherTimer-=dt;if(weatherTimer<=0)pickAutoWeather();}
+  blendWeatherWeights(weatherMix,currentWeather,dt,force);
+  const wm=weatherMix;
   const rainT=currentWeather==='pluie'?1:0;
   const snowT=currentWeather==='neige'?1:0;
-  const wk=force?1:(dt>0?1-Math.exp(-dt*0.45):0);
+  const wk=force?1:(dt>0?1-Math.exp(-dt*0.8):0);
   rainAmt+=(rainT-rainAmt)*wk;
   snowAmt+=(snowT-snowAmt)*wk;
   const gripT=weatherGrip(currentWeather);
@@ -6925,20 +7026,23 @@ function applyEnvironment(dt,force){
   const n=envNight;
   /* Ciel : jour clair -> nuit étoilée, teinté par la météo */
   const top=_c1.setHex(0x7fb6dd).lerp(_c2.setHex(0x050a1c),n);
-  const mid=new THREE.Color(0xb9d9ec).lerp(new THREE.Color(0x0d1830),n);
-  const bot=new THREE.Color(0xd9e6ec).lerp(new THREE.Color(0x182740),n);
-  if(currentWeather==='nuageux'||currentWeather==='pluie'){
-    const grey=currentWeather==='pluie'?0.55:0.38;
-    top.lerp(_c3.setHex(0x5a6672),grey);mid.lerp(_c3.setHex(0x8b98a4),grey);
-    bot.lerp(_c3.setHex(0xa7b2ba),grey);
+  const mid=_cMid.setHex(0xb9d9ec).lerp(_c2.setHex(0x0d1830),n);
+  const bot=_cBot.setHex(0xd9e6ec).lerp(_c2.setHex(0x182740),n);
+  const greyAmt=0.38*wm.nuageux+0.55*wm.pluie;
+  if(greyAmt>0.001){
+    top.lerp(_c3.setHex(0x5a6672),greyAmt);
+    mid.lerp(_c3.setHex(0x8b98a4),greyAmt);
+    bot.lerp(_c3.setHex(0xa7b2ba),greyAmt);
   }
-  if(currentWeather==='brouillard'){
-    top.lerp(_c3.setHex(0xaebbc2),0.75);mid.lerp(_c3.setHex(0xc3ced2),0.85);
-    bot.lerp(_c3.setHex(0xd2dbdd),0.85);
+  if(wm.brouillard>0.001){
+    top.lerp(_c3.setHex(0xaebbc2),0.75*wm.brouillard);
+    mid.lerp(_c3.setHex(0xc3ced2),0.85*wm.brouillard);
+    bot.lerp(_c3.setHex(0xd2dbdd),0.85*wm.brouillard);
   }
-  if(currentWeather==='neige'){
-    top.lerp(_c3.setHex(0x9fb4c4),0.45);mid.lerp(_c3.setHex(0xd7e2ea),0.5);
-    bot.lerp(_c3.setHex(0xe8eef2),0.5);
+  if(wm.neige>0.001){
+    top.lerp(_c3.setHex(0x9fb4c4),0.45*wm.neige);
+    mid.lerp(_c3.setHex(0xd7e2ea),0.5*wm.neige);
+    bot.lerp(_c3.setHex(0xe8eef2),0.5*wm.neige);
   }
   if(skyMatRef){
     skyMatRef.uniforms.top.value.copy(top);
@@ -6946,33 +7050,39 @@ function applyEnvironment(dt,force){
     skyMatRef.uniforms.bot.value.copy(bot);
   }
   if(gameMode){
-    scene.background=mid.clone();
+    _envBg.copy(mid);scene.background=_envBg;
     const baseFar=(typeof QUALITY_TIERS!=='undefined'&&QUALITY_TIERS[qualityIdx])
       ?QUALITY_TIERS[qualityIdx].fogFar:850;
-    let fogNear=Math.min(300,baseFar*0.35),fogFar=baseFar;
-    if(currentWeather==='brouillard'){fogNear=18;fogFar=230;}
-    else if(currentWeather==='pluie'){fogNear=70;fogFar=Math.min(baseFar,540);}
-    else if(currentWeather==='neige'){fogNear=55;fogFar=Math.min(baseFar,460);}
-    else if(currentWeather==='nuageux'){fogNear=200;fogFar=Math.min(baseFar,780);}
-    if(n>0.5&&currentWeather==='soleil')fogFar=Math.min(baseFar,760);
-    scene.fog=new THREE.Fog(mid.getHex(),fogNear,fogFar);
-    camera.far=Math.max(1600,baseFar+500);camera.updateProjectionMatrix();
+    const soleilFar=n>0.5?Math.min(baseFar,760):baseFar;
+    const fogNear=Math.min(300,baseFar*0.35)*wm.soleil
+      +200*wm.nuageux+70*wm.pluie+18*wm.brouillard+55*wm.neige;
+    const fogFar=soleilFar*wm.soleil
+      +Math.min(baseFar,780)*wm.nuageux
+      +Math.min(baseFar,540)*wm.pluie
+      +230*wm.brouillard+Math.min(baseFar,460)*wm.neige;
+    if(!scene.fog)scene.fog=new THREE.Fog(mid.getHex(),fogNear,fogFar);
+    else{scene.fog.color.copy(mid);scene.fog.near=fogNear;scene.fog.far=fogFar;}
+    const farWanted=Math.max(1600,baseFar+500);
+    if(Math.abs(camera.far-farWanted)>1){
+      camera.far=farWanted;camera.updateProjectionMatrix();}
   }
   hemi.intensity=0.95-0.62*n;
   hemi.color.setHex(0xe2f0fa).lerp(_c3.setHex(0x8fb0e8),n);
   hemi.groundColor.setHex(0x77705f).lerp(_c3.setHex(0x1c2432),n);
-  sun.intensity=(2.35-1.85*n)*(currentWeather==='pluie'?0.45:
-    currentWeather==='nuageux'||currentWeather==='brouillard'?0.62:
-    currentWeather==='neige'?0.78:1);
+  sun.intensity=(2.35-1.85*n)*(1-0.55*wm.pluie
+    -0.38*wm.nuageux-0.38*wm.brouillard-0.22*wm.neige);
   sun.color.setHex(0xfff4e0).lerp(_c3.setHex(0xaec8ff),n);
   rim.intensity=1.1-0.7*n;fill.intensity=18-13*n;
   renderer.toneMappingExposure=1.0-0.04*n;
   if(sunSpriteRef)sunSpriteRef.material.opacity=
-    0.75*(1-n)*(currentWeather==='soleil'?1:currentWeather==='neige'?0.3:0.12);
+    0.75*(1-n)*(wm.soleil+0.3*wm.neige
+      +0.12*(wm.nuageux+wm.pluie+wm.brouillard));
   if(moonSpriteRef)moonSpriteRef.material.opacity=
-    n*(currentWeather==='brouillard'?0.15:currentWeather==='pluie'?0.3:0.95);
+    n*(0.95*(wm.soleil+wm.nuageux+wm.neige)
+      +0.15*wm.brouillard+0.3*wm.pluie);
   if(starsRef)starsRef.material.opacity=
-    n*(currentWeather==='soleil'?0.95:currentWeather==='neige'?0.25:0.08);
+    n*(0.95*wm.soleil+0.25*wm.neige
+      +0.08*(wm.nuageux+wm.pluie+wm.brouillard));
   if(lampHeadMatRef)lampHeadMatRef.emissiveIntensity=0.35+3.4*n;
   facadeMatsRef.forEach(mt=>mt.emissiveIntensity=0.42*n);
   if(storefrontMatRef)storefrontMatRef.emissiveIntensity=0.05+0.85*n;
@@ -6982,7 +7092,7 @@ function applyEnvironment(dt,force){
     if(mt.userData.baseGlow===undefined)mt.userData.baseGlow=mt.emissiveIntensity;
     mt.emissiveIntensity=mt.userData.baseGlow*(1+1.9*n);
   });
-  if(roadMatsRef)Object.values(roadMatsRef).forEach(mt=>{
+  if(roadMatsRef)roadMatsList.forEach(mt=>{
     mt.roughness=0.88-0.56*rainAmt+0.04*snowAmt;
     mt.envMapIntensity=0.18+0.62*rainAmt;
     const shade=1-0.30*rainAmt+0.16*snowAmt;
@@ -6990,10 +7100,11 @@ function applyEnvironment(dt,force){
   });
   if(cloudMatRef){
     cloudMatRef.color.setHex(0xffffff)
-      .lerp(_c3.setHex(currentWeather==='pluie'?0x6a7682:0xb9c2ca),
-        currentWeather==='soleil'?0:0.8)
+      .lerp(_c3.setHex(0xb9c2ca),
+        0.8*(wm.nuageux+wm.brouillard+wm.neige))
+      .lerp(_c3.setHex(0x6a7682),0.8*wm.pluie)
       .lerp(_c3.setHex(0x2a3648),n*0.85);
-    cloudMatRef.opacity=currentWeather==='soleil'?0.82:0.96;
+    cloudMatRef.opacity=0.82+0.14*(1-wm.soleil);
     cloudMatRef.emissiveIntensity=0.12*(1-n);
   }
   if(waterMat)waterMat.color.setHex(0x9fd4ee).lerp(_c3.setHex(0x1c3a58),n);
@@ -7056,7 +7167,7 @@ function updateFuel(dt,phys,rpmShow){
      la jauge remonte. Hors zone, pas de plein : message clair. */
   const near=nearestStation(driveState);
   const inZone=refuelZoneAt(cityPlan,driveState.x,driveState.z);
-  const stopped=Math.abs(phys.vf)<0.6;
+  const stopped=Math.abs(phys.vf)<0.08; /* vraiment arrêté */
   refueling=false;
   if(inZone&&stopped){
     refueling=true;
@@ -7073,14 +7184,14 @@ function updateFuel(dt,phys,rpmShow){
     if(fuelLevel>22)reserveWarned=false;
   }else{
     fullBeepDone=fuelLevel>=99.5;
-    if(near&&near.dist<26&&promptTimer<=0){
-      if(stopped)
-        showPrompt(icon+' Mal garé : place-toi dans la zone jaune'+
-          ' à côté d’une pompe pour faire le plein',2.8);
-      else
-        showPrompt(icon+' Station '+near.station.name+
-          ' : gare-toi dans une zone jaune à côté d’une pompe',2.4);
+    if(promptTimer<=0&&inZone&&!stopped){
+      showPrompt(icon+' Arrête-toi complètement dans la zone jaune'+
+        ' pour faire le plein',2.4);
+    }else if(promptTimer<=0&&stopped&&near&&near.dist<26){
+      showPrompt(icon+' Mal garé : place-toi dans la zone jaune'+
+        ' à côté d’une pompe pour faire le plein',2.8);
     }
+    /* En roulant hors zone : aucun message station parasite. */
   }
   dashState.fuel=fuelLevel;dashState.electric=electric;
   if(promptTimer>0){promptTimer-=dt;if(promptTimer<=0)hidePrompt();}
@@ -7115,7 +7226,7 @@ addEventListener('gamepadconnected',e=>{
   padIndex=e.gamepad.index;
   const name=(e.gamepad.id||'Manette').slice(0,60);
   if(gameMode)showPrompt('🎮 Manette connectée : '+name,4);
-  else afficherDiag('🎮 Manette connectée : '+name+
+  else afficherInfo('🎮 Manette connectée : '+name+
     ' — A ou Start pour conduire');
 });
 addEventListener('gamepaddisconnected',e=>{
@@ -7138,6 +7249,10 @@ function pollGamepad(dt){
     return;
   }
   const m=gamepadMapping(gp.buttons,gp.axes);
+  if(gameMode&&loadingIsVisible()){
+    padState={steer:0,gas:0,brake:0,boost:false,hand:false,lookBack:false};
+    padAnalog={gas:0,brake:0,steer:0};padPrev=m;return;
+  }
   const edge=k=>!!m[k]&&!padPrev[k];
   padAnalog={gas:m.gas,brake:m.brake,steer:m.steer};
   padState=m;
@@ -7148,7 +7263,8 @@ function pollGamepad(dt){
   if(!gameMode){
     /* Visualiseur : A/Start conduit, stick orbite, gâchettes zoom */
     if(edge('boost')||edge('pause'))enterDrive();
-    if(Math.abs(m.steer)>0.02){theta+=m.steer*dt*1.9;spin=false;}
+    if(Math.abs(m.steer)>0.02){theta+=m.steer*dt*1.9;spin=false;
+      document.getElementById('btnSpin').classList.remove('active');}
     if(Math.abs(m.rightStickY)>0.02)
       phi=Math.max(0.18,Math.min(1.45,phi+m.rightStickY*dt*1.4));
     dist=Math.max(5,Math.min(22,dist+(m.brake-m.gas)*dt*9));
@@ -7654,13 +7770,13 @@ document.querySelectorAll('#clutchChoices .btn').forEach(b=>{
     SETTINGS.realisticClutch=b.dataset.realclutch==='oui';
     saveSettings();refreshSettingsUI();
     if(driveState){driveState.stalled=false;driveState.lugTimer=0;
-      driveState.clutchEngage=input.boost?0:1;}
+      driveState.clutchEngage=(input.boost||padState.boost)?0:1;}
   };
 });
 document.querySelectorAll('#timeChoices .btn').forEach(b=>{
   b.onclick=()=>{
     SETTINGS.timeMode=b.dataset.time;saveSettings();refreshSettingsUI();
-    if(gameMode)applyEnvironment(0,true);
+    if(gameMode)applyEnvironment(0);
   };
 });
 document.querySelectorAll('#weatherModeChoices .btn').forEach(b=>{
@@ -7668,7 +7784,7 @@ document.querySelectorAll('#weatherModeChoices .btn').forEach(b=>{
     SETTINGS.weatherMode=b.dataset.weathermode;saveSettings();refreshSettingsUI();
     if(SETTINGS.weatherMode==='manuel')currentWeather=SETTINGS.weather;
     else weatherTimer=Math.min(weatherTimer,20);
-    if(gameMode)applyEnvironment(0,true);
+    if(gameMode)applyEnvironment(0);
   };
 });
 document.querySelectorAll('#weatherChoices .btn').forEach(b=>{
@@ -7677,7 +7793,7 @@ document.querySelectorAll('#weatherChoices .btn').forEach(b=>{
     SETTINGS.weatherMode='manuel';
     currentWeather=SETTINGS.weather;
     saveSettings();refreshSettingsUI();
-    if(gameMode)applyEnvironment(0,true);
+    if(gameMode)applyEnvironment(0);
   };
 });
 reflectionRange.addEventListener('input',()=>{
@@ -7699,7 +7815,11 @@ function loop(now){
   adaptQuality(Math.min(rawDt,0.25));
   pollGamepad(dt);
   if(gameMode){
-    if(paused||!settingsEl.hidden){renderFrame();return;}
+    if(paused||!settingsEl.hidden||loadingIsVisible()){
+      if(loadingIsVisible())
+        Object.keys(input).forEach(k=>input[k]=false);
+      renderFrame();return;
+    }
     updateGame(dt);renderFrame();return;
   }
   if(spin&&pointers.size===0&&!inside&&!camGoal)theta+=dt*0.25;
