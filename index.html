@@ -235,6 +235,15 @@
   #infoPanel h3{margin:16px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#93a2ba}
   #infoPanel p{margin:5px 0;color:#dbe7f5}
   #btnCloseInfo{width:100%;margin-top:18px;background:#1c69d4;border-color:#7db6ff;color:#fff;padding:12px;font-size:15px}
+  #bigMap{position:fixed;inset:0;z-index:41;display:flex;align-items:center;justify-content:center;background:rgba(4,7,12,.72);padding:14px;backdrop-filter:blur(5px)}
+  #bigMap[hidden]{display:none}
+  #bigMap .box{background:rgba(15,21,34,.97);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.55);max-width:min(94vw,760px);max-height:96vh;overflow-y:auto;text-align:center}
+  #bigMap h2{margin:0 0 4px;font-size:21px;color:#fff}
+  #bigMap .sub{margin:0 0 10px;color:#b9c8de;font-size:13px}
+  #bigMapCanvas{width:min(88vw,62vh,680px);height:min(88vw,62vh,680px);border-radius:14px;border:1px solid rgba(255,255,255,.25);cursor:crosshair;touch-action:manipulation}
+  #bigMap .legend{color:#dbe7f5;font-size:13px;margin:10px 0 4px;line-height:1.5}
+  #bigMap .row{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  #bigMap .row .btn{padding:11px 18px;font-size:14px}
   @media(max-width:760px){#missionHud{top:104px;padding:7px 10px}#missionText{font-size:12px}#speedLimit{right:10px;bottom:236px;width:44px;height:44px;border-width:5px;font-size:16px}}
   @media(hover:none){#speedLimit{bottom:242px}}
 </style>
@@ -266,7 +275,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-11</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-12</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -304,12 +313,13 @@
       <button class="btn active" id="btnLightsGame">💡 Phares (L)</button>
       <button class="btn" id="btnSound">🔊 Son</button>
       <button class="btn" id="btnCam">📷 Caméra (H)</button>
+      <button class="btn" id="btnMap">🗺️ Carte (,)</button>
       <button class="btn" id="btnPause">⏸ Pause (P)</button>
       <button class="btn" id="btnRespawn">↺ Respawn (T)</button>
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>I</b> infos · <b>R</b> moteur</div>
+  <div id="hints"><b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>,</b> carte en grand (clique un endroit = point GPS) · <b>I</b> infos · <b>R</b> moteur</div>
   <div id="wallet">💶 0 €</div>
   <div id="missionHud"><span id="missionArrow">⬆</span><span id="missionText"></span></div>
   <div id="speedLimit" aria-label="Limitation de vitesse">50</div>
@@ -328,6 +338,7 @@
       <button class="tbtn" id="tRight" aria-label="Tourner à droite">▶</button>
       <button class="tbtn gear" id="tIndL" aria-label="Clignotant gauche">🟠◀<br>Cligno</button>
       <button class="tbtn gear" id="tIndR" aria-label="Clignotant droit">▶🟠<br>Cligno</button>
+      <button class="tbtn gear" id="tMap">🗺️<br>Carte</button>
       <button class="tbtn gear" id="tTaxi">🚕<br>Taxi</button>
       <button class="tbtn gear" id="tHouse">🏠<br>Maison</button>
       <button class="tbtn gear" id="tManual">Auto<br>(N)</button>
@@ -347,10 +358,22 @@
     </div>
   </div>
 </div>
+<div id="bigMap" hidden role="dialog" aria-modal="true" aria-labelledby="bigMapTitle">
+  <div class="box">
+    <h2 id="bigMapTitle">🗺️ Carte</h2>
+    <p class="sub">Clique ou touche un endroit pour poser un point GPS. Le jeu est en pause.</p>
+    <canvas id="bigMapCanvas" width="1024" height="1024" aria-label="Carte en grand : cliquer pour poser un point GPS"></canvas>
+    <p class="legend">🔺 ta voiture · 📍 point GPS · 🏷️ maison à vendre (prix) · 🏠 ta maison · ⛽ station-service</p>
+    <div class="row">
+      <button class="btn" id="btnClearGps">🗑️ Effacer le point</button>
+      <button class="btn" id="btnCloseMap">✕ Fermer (,)</button>
+    </div>
+  </div>
+</div>
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-11. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-12. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -429,7 +452,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-11";
+var APP_VERSION="2026.12.13-12";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -7210,7 +7233,21 @@ function drawMinimap(dt){
   g.translate(C,C);g.rotate(rot);g.scale(zoom,zoom);
   g.translate(-p[0],-p[1]);
   g.drawImage(minimapBase,0,0,S,S);
-  /* Itinéraire GPS : ligne colorée suivant les routes */
+  /* Point GPS posé sur la carte en grand (touche ,) : itinéraire
+     restant en violet, le trait parcouru disparaît derrière. */
+  if(userGpsTarget&&userGpsRoute&&userGpsRoute.points.length>1){
+    for(const[wd,col]of[[10/zoom,'rgba(8,12,20,.75)'],[6/zoom,'#c05aff']]){
+      g.strokeStyle=col;g.lineWidth=wd;
+      g.lineJoin='round';g.lineCap='round';
+      g.beginPath();
+      gpsProgress(userGpsRoute,st).remaining.forEach((pt,i)=>{
+        const q=worldToMap(pt.x,pt.z,S);
+        if(i===0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);
+      });
+      g.stroke();
+    }
+  }
+  /* Itinéraire GPS mission : ligne colorée suivant les routes */
   if(taxiOn&&gpsRoute&&gpsRoute.points.length>1){
     const dest=taxiPhase==='toDest'||taxiPhase==='exiting';
     for(const[wd,col]of[[10/zoom,'rgba(8,12,20,.75)'],
@@ -7275,6 +7312,18 @@ function drawMinimap(dt){
     g.beginPath();g.arc(px2,py2,11,0,Math.PI*2);g.fill();g.stroke();
     g.font='bold 12px system-ui';g.textAlign='center';g.textBaseline='middle';
     g.fillText(dest?'🏁':missionKind==='delivery'?'📦':'🚕',px2,py2+0.5);
+  }
+  /* Marqueur du point GPS utilisateur, collé au bord si hors portée */
+  if(userGpsTarget){
+    const q=worldToMap(userGpsTarget.x,userGpsTarget.z,S);
+    const mx=(q[0]-p[0])*zoom,my=(q[1]-p[1])*zoom;
+    const rx2=mx*Math.cos(rot)-my*Math.sin(rot);
+    const ry2=mx*Math.sin(rot)+my*Math.cos(rot);
+    const len=Math.hypot(rx2,ry2),maxR=R-24;
+    const k=len>maxR?maxR/len:1;
+    g.font='bold 17px system-ui';g.textAlign='center';
+    g.textBaseline='middle';
+    g.fillText('📍',C+rx2*k,C+ry2*k);
   }
   /* Flèche fixe vers le haut, au centre */
   g.fillStyle='rgba(28,105,212,.30)';
@@ -7568,6 +7617,7 @@ function exitDrive(){
   stopStarterSound();
   engineCranking=false;engineOn=true;
   cancelIndicators(); /* clignotants/warnings éteints en sortant */
+  closeBigMap();
   resetMirrorsDeployed(); /* sortie propre : rétros déployés */
   document.body.classList.remove('game');
   hidePrompt();
@@ -7668,6 +7718,160 @@ btnDrive.onclick=()=>{
 };
 document.getElementById('btnExit').onclick=exitDrive;
 document.getElementById('btnRespawn').onclick=()=>{if(gameMode)resetDrive();};
+
+/* ===== Carte en grand (2026.12.13-12) : touche virgule (à droite
+   du N sur AZERTY), bouton 🗺️ ou bouton tactile. Ville + campagne
+   + mer, maisons à vendre/achetées, stations, position voiture.
+   Clic/tactile = point GPS posé, itinéraire violet sur la minimap
+   (trait parcouru effacé), recalcul si détour. Jeu en pause carte
+   ouverte. Échap ou virgule referme. ===== */
+let bigMapOpen=false,userGpsTarget=null,userGpsRoute=null,
+  userGpsTurn=null,userGpsTimer=0;
+const bigMapEl=document.getElementById('bigMap');
+const bigMapCanvas=document.getElementById('bigMapCanvas');
+function drawBigMap(){
+  if(!minimapBase)buildMinimapBase();
+  const g=bigMapCanvas.getContext('2d'),S=1024;
+  g.clearRect(0,0,S,S);
+  g.drawImage(minimapBase,0,0,S,S);
+  const pt=(x,z)=>worldToMap(x,z,S);
+  /* itinéraire restant vers le point GPS */
+  if(userGpsTarget&&userGpsRoute&&userGpsRoute.points.length>1){
+    for(const[wd,col]of[[11,'rgba(8,12,20,.8)'],[7,'#c05aff']]){
+      g.strokeStyle=col;g.lineWidth=wd;
+      g.lineJoin='round';g.lineCap='round';g.beginPath();
+      gpsProgress(userGpsRoute,driveState).remaining.forEach((q,i)=>{
+        const m=pt(q.x,q.z);
+        if(i===0)g.moveTo(m[0],m[1]);else g.lineTo(m[0],m[1]);
+      });
+      g.stroke();
+    }
+  }
+  g.textAlign='center';g.textBaseline='middle';
+  /* stations */
+  if(cityPlan)for(const stn of cityPlan.stations||[]){
+    const m=pt(stn.x,stn.z);
+    g.fillStyle='#ff8a1e';g.strokeStyle='#fff';g.lineWidth=3;
+    g.beginPath();g.arc(m[0],m[1],21,0,Math.PI*2);g.fill();g.stroke();
+    g.font='24px system-ui';g.fillText('⛽',m[0],m[1]+1);
+  }
+  /* maisons à vendre (prix) et achetées */
+  if(cityPlan)for(const hh of cityPlan.houses||[]){
+    if(ownedHouses.has(hh.id)){
+      const m=pt(hh.x,hh.z);
+      g.fillStyle='rgba(20,90,45,.92)';g.strokeStyle='#37c978';
+      g.lineWidth=2.5;
+      g.beginPath();g.arc(m[0],m[1],19,0,Math.PI*2);g.fill();g.stroke();
+      g.font='22px system-ui';g.fillText('🏠',m[0],m[1]+1);
+    }else if(hh.forSale){
+      const m=pt(hh.x,hh.z);
+      g.fillStyle='rgba(10,16,28,.88)';g.strokeStyle='#ffd23e';
+      g.lineWidth=2.5;
+      g.beginPath();g.roundRect(m[0]-44,m[1]-17,88,34,10);
+      g.fill();g.stroke();
+      g.fillStyle='#ffd23e';g.font='800 17px system-ui';
+      g.fillText('🏷️ '+fmtMoney(hh.price),m[0],m[1]+1);
+    }
+  }
+  /* point GPS */
+  if(userGpsTarget){
+    const m=pt(userGpsTarget.x,userGpsTarget.z);
+    g.font='44px system-ui';g.fillText('📍',m[0],m[1]-16);
+  }
+  /* voiture : flèche orientée dans le sens de conduite, nord en haut */
+  const st=driveState,m=pt(st.x,st.z);
+  const ang=Math.atan2(-Math.sin(st.heading),Math.cos(st.heading));
+  g.save();g.translate(m[0],m[1]);g.rotate(ang);
+  g.fillStyle='#e22739';g.strokeStyle='#fff';g.lineWidth=3.5;
+  g.beginPath();g.moveTo(24,0);g.lineTo(-15,-14);g.lineTo(-7,0);
+  g.lineTo(-15,14);g.closePath();g.fill();g.stroke();
+  g.restore();
+  /* nord */
+  g.fillStyle='rgba(8,12,20,.7)';
+  g.beginPath();g.arc(S-44,44,30,0,Math.PI*2);g.fill();
+  g.fillStyle='#ff5a5a';g.font='900 30px system-ui';
+  g.fillText('N',S-44,46);
+}
+function openBigMap(){
+  if(!gameMode||insideHouse)return;
+  bigMapOpen=true;bigMapEl.hidden=false;
+  Object.keys(input).forEach(k=>input[k]=false);
+  drawBigMap();
+}
+function closeBigMap(){
+  bigMapOpen=false;bigMapEl.hidden=true;
+}
+function toggleBigMap(){if(bigMapOpen)closeBigMap();else openBigMap();}
+function setUserGpsPoint(x,z){
+  userGpsTarget={
+    x:Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,x)),
+    z:Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT_SOUTH,z))};
+  userGpsRoute=planGpsRoute(driveState,userGpsTarget);
+  userGpsTurn=userGpsRoute?gpsNextTurn(userGpsRoute,driveState):null;
+  userGpsTimer=1;
+  const d=Math.hypot(userGpsTarget.x-driveState.x,
+    userGpsTarget.z-driveState.z);
+  showPrompt('📍 Point GPS posé à '+(d>=1000?(d/1000).toFixed(1)+' km'
+    :Math.round(d)+' m')+' — suis le trait violet sur la minimap',4);
+}
+function clearUserGps(){
+  userGpsTarget=null;userGpsRoute=null;userGpsTurn=null;
+  if(!taxiOn)missionHudEl.classList.remove('on');
+  if(bigMapOpen)drawBigMap();
+}
+bigMapCanvas.addEventListener('click',e=>{
+  const r=bigMapCanvas.getBoundingClientRect();
+  const mx=(e.clientX-r.left)/r.width,my=(e.clientY-r.top)/r.height;
+  setUserGpsPoint(mx*WORLD_SIZE-WORLD_HALF,my*WORLD_SIZE-WORLD_HALF);
+  drawBigMap();
+});
+document.getElementById('btnClearGps').onclick=()=>{
+  clearUserGps();showPrompt('📍 Point GPS effacé',2.5);};
+document.getElementById('btnCloseMap').onclick=closeBigMap;
+document.getElementById('btnMap').onclick=toggleBigMap;
+document.getElementById('tMap').addEventListener('click',e=>{
+  e.preventDefault();toggleBigMap();});
+/* Suivi du point GPS : recalcul si détour, guidage en haut de
+   l'écran quand aucune mission n'est active, arrivée = point effacé. */
+function updateUserGps(dt){
+  if(!userGpsTarget)return;
+  const dist=Math.hypot(userGpsTarget.x-driveState.x,
+    userGpsTarget.z-driveState.z);
+  if(dist<14){
+    clearUserGps();
+    showPrompt('📍 Tu es arrivé à ton point GPS !',4);
+    return;
+  }
+  userGpsTimer-=dt;
+  if(userGpsTimer<=0){
+    userGpsTimer=1;
+    userGpsTurn=userGpsRoute?gpsNextTurn(userGpsRoute,driveState):null;
+    if(!userGpsRoute||(userGpsTurn&&userGpsTurn.offRoute>48)){
+      userGpsRoute=planGpsRoute(driveState,userGpsTarget);
+      userGpsTurn=userGpsRoute?gpsNextTurn(userGpsRoute,driveState):null;
+    }
+  }else if(userGpsRoute){
+    userGpsTurn=gpsNextTurn(userGpsRoute,driveState);
+  }
+  if(!taxiOn){
+    missionHudEl.classList.add('on');
+    const aim=userGpsTurn&&userGpsTurn.waypoint
+      ?userGpsTurn.waypoint:userGpsTarget;
+    const dirAngle=Math.atan2(-(aim.z-driveState.z),aim.x-driveState.x);
+    let rel=dirAngle-driveState.heading;
+    rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+    missionArrowEl.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
+    const distTxt=dist>=1000?(dist/1000).toFixed(1)+' km'
+      :Math.round(dist)+' m';
+    const gpsTxt=userGpsTurn?' · 🧭 '+userGpsTurn.arrow+' '+
+      userGpsTurn.label+' dans '+(userGpsTurn.dist>=1000
+        ?(userGpsTurn.dist/1000).toFixed(1)+' km'
+        :Math.round(userGpsTurn.dist)+' m'):'';
+    missionTextEl.innerHTML='📍 Point GPS · '+distTxt+
+      '<small>Suis le trait violet'+gpsTxt+'</small>';
+  }
+}
+
 document.getElementById('btnCam').onclick=()=>{camMode=(camMode+1)%6;};
 /* Clavier : ZQSD et flèches (W = clignotant gauche depuis
    2026.12.13-11, Z reste avancer) */
@@ -7687,9 +7891,11 @@ addEventListener('keydown',e=>{
     Object.keys(input).forEach(key=>input[key]=false);
     return;
   }
-  if(k==='escape'){if(!settingsEl.hidden){closeSettings();return;}
+  if(k===','){if(!e.repeat)toggleBigMap();return;} /* , = carte en grand */
+  if(k==='escape'){if(bigMapOpen){closeBigMap();return;}
+    if(!settingsEl.hidden){closeSettings();return;}
     if(insideHouse){exitHouseInterior();return;}exitDrive();return;}
-  if(!settingsEl.hidden||!infoEl.hidden)return;
+  if(!settingsEl.hidden||!infoEl.hidden||bigMapOpen)return;
   if(k==='g'){if(!e.repeat)toggleTaxi();return;}
   if(k==='j'){if(!e.repeat)toggleDelivery();return;}
   /* Maison sur Entrée (2026.12.13-10) : E reste aux rapports
@@ -9802,6 +10008,7 @@ function updateGame(dt){
     +((effHand&&Math.abs(phys.vf)>7)?0.30:0);
   updateFuel(dt,phys,rpmShow);
   updateTaxi(dt,phys,impactKmh,hitEdge);
+  updateUserGps(dt);
   updateEconomy(dt,phys);
   updateHouses(dt,phys);
   updateExhaust(dt,{electric,engineOn:engRunning,gas:effGas,
@@ -10148,7 +10355,7 @@ function loop(now){
   adaptQuality(Math.min(rawDt,0.25));
   pollGamepad(dt);
   if(gameMode){
-    if(paused||!settingsEl.hidden||!infoEl.hidden||loadingIsVisible()){
+    if(paused||bigMapOpen||!settingsEl.hidden||!infoEl.hidden||loadingIsVisible()){
       if(loadingIsVisible())
         Object.keys(input).forEach(k=>input[k]=false);
       renderFrame();return;
