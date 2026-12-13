@@ -203,15 +203,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   (marqueur jaune sur la minimap, flèche + distance en haut de
   l'écran) : arrête-toi à côté, il monte, dépose-le au marqueur
   vert avant la fin du chrono. Récompense selon distance, rapidité
-  et conduite propre (+15 € sans amende), argent total sauvegardé,
+  argent total sauvegardé,
   missions enchaînées. **Signalisation** : 128 panneaux **STOP**
   aux intersections sans feux et panneaux de **limitation**
   (30 rues, 50 avenues/boulevard, 70 rocade, 80 routes de
   campagne, 30 chemins de terre), limite actuelle affichée en bas
-  à droite. **Amendes uniquement pendant une mission taxi** —
-  jamais en conduite libre : stop grillé (−45 €), feu rouge
-  grillé (−60 €), gros excès de vitesse prolongé, choc violent,
-  avec seuils tolérants et délais anti-spam. **Menu ℹ️ Info**
+  à droite. **Aucune amende** (retirées en version 2026.12.13-8
+  à la demande de Léo-Paul, même en mission) : la signalisation
+  est décorative, et les **feux de circulation** ont été refaits
+  bien visibles (gros boîtier noir face aux voitures, lampes
+  franches, plaque claire) ainsi que les **panneaux STOP et de
+  limitation**, plus grands et lumineux. **Menu ℹ️ Info**
   (touche **I**) : toutes les commandes clavier/manette/tactile et
   les règles des missions ; le rappel en bas à gauche est minimal
   et masquable dans Réglages → Affichage. **Vraies places de
