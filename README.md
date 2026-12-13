@@ -138,6 +138,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   hublots, haies, fleurs, boîte aux lettres, fenêtres éclairées la
   nuit. Portails ouverts et entrée en voiture inchangés, immeubles
   de la ville inchangés.
+  **Rétroviseurs rabattables (version 2026.12.13-4)** : éteindre le
+  moteur avec R verrouille la voiture comme une vraie : les
+  rétroviseurs DÉJÀ présents dans le modèle se rabattent en douceur
+  contre la porte (environ 0,8 s), petit bruit de verrouillage et
+  un flash orange des optiques existantes. Redémarrer avec R les
+  déploie avec un double flash. Aucun rétroviseur n'est ajouté sur
+  la carrosserie : sur les modèles détaillés, les triangles
+  existants du rétro sont découpés des meshes fusionnés et mis sur
+  un pivot à sa base (vérifié sur les 11 modèles : géométrie
+  déployée identique, aucun triangle perdu). Au spawn moteur
+  allumé et à la sortie du mode Conduire, rétros déployés.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -306,7 +317,7 @@ En jeu, tu as aussi :
   Au redémarrage, le jeu repart toujours en Auto ou en qualité sûre :
   Ultra ne s'applique que s'il est re-choisi dans la session, pour
   éviter tout écran blanc. La version est affichée en haut du
-  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-3`) :
+  visualiseur et dans le HUD du jeu (ex. `version 2026.12.13-4`) :
   si tu ne la vois pas, recharge la page ou ajoute `?v=20261213-2`
   à l'adresse pour contourner le cache du navigateur.
   **Reflets sobres par défaut (35 %)** pour garder une image lisible ;

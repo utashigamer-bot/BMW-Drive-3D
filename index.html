@@ -241,7 +241,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-3</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.13-4</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -279,7 +279,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel : <b>Shift+E/A</b> rapports · semi-auto : <b>E</b> rapport + / <b>A</b> rapport − (palettes, sans embrayage) · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel : <b>Shift+E/A</b> rapports · semi-auto : <b>E</b> rapport + / <b>A</b> rapport − (palettes, sans embrayage) · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge ; moteur éteint = verrouillage, rétroviseurs rabattus) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour</div>
   <div id="gamePrompt" hidden></div>
   <div id="starterHold" hidden><span>🔑 Démarreur — relâche avant le rouge !</span><div id="starterHoldBar"><div id="starterHoldFill"></div></div></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
@@ -312,7 +312,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.13-3. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.13-4. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -365,7 +365,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.13-3";
+var APP_VERSION="2026.12.13-4";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -703,7 +703,7 @@ function profileMesh(pts,width,bevel,mat){
   const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m;
 }
 
-let car=null,doors=[],headlights=[],currentModel=MODELS[3],reflection=null,reflPaint=[],procWheels=[];
+let car=null,doors=[],headlights=[],currentModel=MODELS[3],reflection=null,reflPaint=[],procWheels=[],procMirrors=[];
 let lightsOn=false,doorsOpen=false,doorAnim=0;
 let curPaint=COLORS[0][1],curWheel=WHEEL_COLORS[0][1],curGlass=GLASS[1];
 let realMats={paint:[],glass:[],rim:[],tail:[],head:[]},realLoaded=false;
@@ -764,7 +764,7 @@ function buildWheel(r){
 
 function buildProcedural(m){
   if(car){scene.remove(car);}
-  doors=[];headlights=[];procWheels=[];
+  doors=[];headlights=[];procWheels=[];procMirrors=[];
   const p=bodyParams(m),L=m.L,W=m.W,H=m.H;
   car=new THREE.Group();
   const baseY=0.12; /* dessus du podium */
@@ -856,10 +856,14 @@ function buildProcedural(m){
       leg.position.set(-L/2+0.20,tailY+0.05,s*W*0.30);car.add(leg);
     }
   }
-  /* Rétroviseurs, poignées, bas de caisse */
+  /* Rétroviseurs existants sur pivot (rabattables au verrouillage,
+     aucun rétro ajouté : on regroupe juste les pièces d'origine) */
   for(const s of[-1,1]){
+    const pivot=new THREE.Group();
+    pivot.position.set(cx+cl/2-0.18,beltY+0.14,s*(W/2-0.02));
     const mir=roundedBox(0.20,0.11,0.09,0.04,paintMat);
-    mir.position.set(cx+cl/2-0.28,beltY+0.14,s*(W/2+0.07));car.add(mir);
+    mir.position.set(-0.10,0,s*0.09);pivot.add(mir);
+    car.add(pivot);procMirrors.push({pivot,side:s});
     const skirt=roundedBox(p.wheelbase*0.92,0.10,0.05,0.03,blackMat);
     skirt.position.set(0,y0+0.05,s*(W/2-0.01));car.add(skirt);
   }
@@ -893,9 +897,11 @@ function buildProcedural(m){
     const winTrim=roundedBox(cl*0.9,0.03,0.025,0.01,chromeMat);
     winTrim.position.set(cx,beltY+0.015,s*(W*0.43));car.add(winTrim);
     const stalk=roundedBox(0.16,0.035,0.10,0.015,blackMat);
-    stalk.position.set(cx+cl/2-0.28,beltY+0.08,s*(W/2+0.02));car.add(stalk);
+    stalk.position.set(-0.10,-0.06,s*0.04);
+    procMirrors[s<0?0:1].pivot.add(stalk);
     const mirGlass=roundedBox(0.03,0.09,0.075,0.02,chromeMat);
-    mirGlass.position.set(cx+cl/2-0.37,beltY+0.14,s*(W/2+0.07));car.add(mirGlass);
+    mirGlass.position.set(-0.19,0,s*0.09);
+    procMirrors[s<0?0:1].pivot.add(mirGlass);
   }
   for(const s of[-1,1]){ /* nervures de capot */
     const hood=roundedBox(L*0.30,0.02,0.035,0.01,blackMat);
@@ -1172,6 +1178,209 @@ function normalizePaint(outer,m,mats){
     });
   });
 }
+
+/* Rétroviseurs rabattables (2026.12.13-4) : seuls les rétros DÉJÀ
+   présents dans le modèle bougent, rien n'est ajouté sur la
+   carrosserie. Sur les GLB, le rétro est souvent fusionné dans les
+   meshes de porte/carrosserie : on découpe alors ses triangles
+   EXISTANTS (zone serrée autour du point le plus saillant du flanc,
+   vérifiée par projections sur les 11 modèles) et on les met sur un
+   pivot à la base du rétro, comme le découpage des roues. Si la zone
+   ne donne pas un rétro plausible des deux côtés, on ne touche à
+   rien et le modèle garde ses rétros fixes. */
+function setupMirrorsReal(outer,m){
+  outer.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(outer.matrixWorld).invert();
+  const meshes=[];
+  outer.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&
+    !Array.isArray(o.material)&&o.material)meshes.push(o);});
+  /* 1) triangles candidats dans la zone large des rétros */
+  const perMesh=new Map(),cand={L:[],R:[]};
+  for(const o of meshes){
+    o.geometry.computeBoundingBox();
+    if(!o.geometry.boundingBox)continue;
+    const b=o.geometry.boundingBox.clone().applyMatrix4(
+      new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    if(b.max.x<0.22||b.min.x>0.88||b.max.y<m.H*0.56||b.min.y>m.H*0.88||
+       (b.max.z<m.W/2-0.16&&b.min.z>-(m.W/2-0.16)))continue;
+    let geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+    geo=dequantizeGeometry(geo);
+    const pos=geo.attributes.position;if(!pos)continue;
+    const mat4=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+    const v=new THREE.Vector3(),pts=new Float32Array(pos.count*3);
+    for(let i=0;i<pos.count;i++){
+      v.set(pos.getX(i),pos.getY(i),pos.getZ(i)).applyMatrix4(mat4);
+      pts[i*3]=v.x;pts[i*3+1]=v.y;pts[i*3+2]=v.z;
+    }
+    const tris=[];
+    for(let t=0;t+2<pos.count;t+=3){
+      const cx=(pts[t*3]+pts[(t+1)*3]+pts[(t+2)*3])/3;
+      const cy=(pts[t*3+1]+pts[(t+1)*3+1]+pts[(t+2)*3+1])/3;
+      const cz=(pts[t*3+2]+pts[(t+1)*3+2]+pts[(t+2)*3+2])/3;
+      if(cx>0.22&&cx<0.88&&cy>m.H*0.56&&cy<m.H*0.88&&
+         Math.abs(cz)>m.W/2-0.16){
+        tris.push(t);
+        cand[cz<0?'L':'R'].push([cx,cy,cz]);
+      }
+    }
+    if(tris.length)perMesh.set(o,{geo,pts,tris});
+  }
+  /* 2) centre réel de chaque rétro (point le plus saillant du flanc)
+        puis zone serrée autour : porte/montant exclus */
+  const centers={};
+  for(const side of['L','R']){
+    const p=cand[side];if(p.length<80)return[];
+    const zmax=Math.max(...p.map(q=>Math.abs(q[2])));
+    if(zmax<m.W/2-0.02)return[];
+    const outerPts=p.filter(q=>Math.abs(q[2])>zmax-0.05);
+    const med=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
+    centers[side]={x:med(outerPts.map(q=>q[0])),
+      y:med(outerPts.map(q=>q[1])),zmax};
+  }
+  const inMirror=(cx,cy,cz)=>{
+    const side=cz<0?'L':'R',c=centers[side];
+    return Math.abs(cx-c.x)<0.17&&Math.abs(cy-c.y)<0.15&&
+      Math.abs(cz)>m.W/2-0.17?side:null;
+  };
+  /* Tous les sommets doivent être dans la zone : un grand triangle
+     de porte/montant dont seul le centre passe par là est exclu,
+     sinon un bout de carrosserie partirait avec le rétro. */
+  const triInMirror=(data,t)=>{
+    const side=data.pts[t*3+2]<0?'L':'R',c=centers[side];
+    for(let k=0;k<3;k++){
+      const x=data.pts[(t+k)*3],y=data.pts[(t+k)*3+1],
+        z=data.pts[(t+k)*3+2];
+      if((side==='L')!==(z<0)||Math.abs(x-c.x)>0.23||
+         Math.abs(y-c.y)>0.21||Math.abs(z)<m.W/2-0.21)return null;
+    }
+    return side;
+  };
+  /* 3) validation AVANT de couper quoi que ce soit */
+  const counts={L:0,R:0},boxes={L:new THREE.Box3(),R:new THREE.Box3()};
+  const plan=[];
+  for(const[o,data]of perMesh){
+    const keep=[],take={L:[],R:[]};
+    const total=data.geo.attributes.position.count;
+    const takeSet=new Set();
+    for(const t of data.tris){
+      const cx=(data.pts[t*3]+data.pts[(t+1)*3]+data.pts[(t+2)*3])/3;
+      const cy=(data.pts[t*3+1]+data.pts[(t+1)*3+1]+data.pts[(t+2)*3+1])/3;
+      const cz=(data.pts[t*3+2]+data.pts[(t+1)*3+2]+data.pts[(t+2)*3+2])/3;
+      const side=inMirror(cx,cy,cz)&&triInMirror(data,t);
+      if(side){take[side].push(t);takeSet.add(t);counts[side]++;
+        boxes[side].expandByPoint(new THREE.Vector3(cx,cy,cz));}
+    }
+    if(!take.L.length&&!take.R.length)continue;
+    for(let t=0;t+2<total;t+=3)if(!takeSet.has(t))keep.push(t);
+    plan.push({o,data,keep,take});
+  }
+  for(const side of['L','R']){
+    if(counts[side]<80)return[];
+    const sz=boxes[side].getSize(new THREE.Vector3());
+    if(sz.x>0.45||sz.y>0.35||sz.z>0.42)return[];
+  }
+  /* 4) découpage : le reste du mesh garde sa place, les triangles du
+        rétro partent sur un pivot à sa base (avant, côté carrosserie) */
+  const mirrors=[];
+  const pivots={};
+  for(const side of['L','R']){
+    const sd=side==='L'?-1:1,c=centers[side];
+    const pivot=new THREE.Group();
+    pivot.position.set(c.x+0.15,c.y,sd*(m.W/2-0.14));
+    outer.add(pivot);pivots[side]=pivot;
+    mirrors.push({pivot,side:sd});
+  }
+  for(const{o,data,keep,take}of plan){
+    if(keep.length)o.geometry=sliceGeometry(data.geo,keep);
+    else if(o.parent)o.parent.remove(o);
+    for(const side of['L','R']){
+      if(!take[side].length)continue;
+      /* géométrie en coordonnées voiture, relative au pivot */
+      const g2=sliceGeometry(data.geo,take[side]);
+      const pos=g2.attributes.position;
+      const mat4=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+      const v=new THREE.Vector3(),pv=pivots[side].position;
+      for(let i=0;i<pos.count;i++){
+        v.set(pos.getX(i),pos.getY(i),pos.getZ(i)).applyMatrix4(mat4);
+        pos.setXYZ(i,v.x-pv.x,v.y-pv.y,v.z-pv.z);
+      }
+      /* normales : même rotation que le mesh d'origine */
+      if(g2.attributes.normal){
+        const nm=new THREE.Matrix3().getNormalMatrix(mat4);
+        const n=g2.attributes.normal;
+        for(let i=0;i<n.count;i++){
+          v.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(nm).normalize();
+          n.setXYZ(i,v.x,v.y,v.z);
+        }
+      }
+      const mesh=new THREE.Mesh(g2,o.material);
+      mesh.name=(o.name||'mirror')+'-retro-'+side;
+      mesh.castShadow=true;mesh.receiveShadow=true;
+      pivots[side].add(mesh);
+    }
+  }
+  outer.updateMatrixWorld(true);
+  return mirrors;
+}
+/* État des rétros : 0 = déployés, 1 = rabattus contre la porte.
+   Animation douce ~0,8 s, flash des feux existants (orange) et
+   petit bruit de verrouillage, comme une vraie fermeture. */
+let mirrorFold=0,mirrorFoldTarget=0,lockFlash=null;
+function currentMirrors(){
+  if(realLoaded){
+    const e=realCache[currentModel.id];
+    return e&&e.mirrors?e.mirrors:[];
+  }
+  return procMirrors;
+}
+function applyMirrorFold(){
+  const e=mirrorFold*mirrorFold*(3-2*mirrorFold); /* smoothstep */
+  for(const mr of currentMirrors())
+    mr.pivot.rotation.y=-mr.side*e*1.05;
+}
+function lockSound(unlock){
+  /* clac de verrouillage + petit moteur de rétro, en synthèse */
+  noiseBurst({dur:0.07,f0:2100,f1:700,type:'bandpass',q:3,gain:0.10});
+  thump({f0:150,f1:70,dur:0.10,gain:0.10});
+  noiseBurst({dur:0.55,f0:520,f1:380,type:'bandpass',q:6,gain:0.018,
+    delay:0.05});
+  if(unlock){
+    noiseBurst({dur:0.07,f0:2300,f1:800,type:'bandpass',q:3,gain:0.09,
+      delay:0.16});
+    thump({f0:160,f1:75,dur:0.10,gain:0.09,delay:0.16});
+  }
+}
+function setMirrorsFolded(folded,flashCount){
+  mirrorFoldTarget=folded?1:0;
+  if(flashCount)lockFlash={t:0,count:flashCount};
+  lockSound(!folded);
+}
+function resetMirrorsDeployed(){
+  mirrorFold=0;mirrorFoldTarget=0;lockFlash=null;applyMirrorFold();
+  applyLights();
+}
+function updateMirrors(dt){
+  if(mirrorFold!==mirrorFoldTarget){
+    const step=dt/0.8;
+    mirrorFold+=Math.sign(mirrorFoldTarget-mirrorFold)*
+      Math.min(Math.abs(mirrorFoldTarget-mirrorFold),step);
+    applyMirrorFold();
+  }
+  if(lockFlash){
+    lockFlash.t+=dt;
+    const cycle=0.34,idx=Math.floor(lockFlash.t/cycle);
+    if(idx>=lockFlash.count){lockFlash=null;applyLights();}
+    else if(lockFlash.t-idx*cycle<0.18){
+      /* flash orange des optiques existantes, rien d'ajouté */
+      headMat.emissive.setHex(0xff8a1e);headMat.emissiveIntensity=2.2;
+      tailMat.emissive.setHex(0xff8a1e);tailMat.emissiveIntensity=2.2;
+      realMats.head.forEach(mt=>{if(mt.emissive){
+        mt.emissive.setHex(0xff8a1e);mt.emissiveIntensity=2.2;}});
+      realMats.tail.forEach(mt=>{if(mt.emissive){
+        mt.emissive.setHex(0xff8a1e);mt.emissiveIntensity=2.2;}});
+    }else applyLights();
+  }
+}
 async function loadReal(m){
   const cfg=REAL[m.id];if(!cfg)return null;
   if(realCache[m.id])return realCache[m.id];
@@ -1208,7 +1417,8 @@ async function loadReal(m){
         spots.push(hl.spot);
       }
       identifyRealLights(outer,m,mats);
-      const entry={group:outer,mats,spots};
+      const mirrors=setupMirrorsReal(outer,m);
+      const entry={group:outer,mats,spots,mirrors};
       realCache[m.id]=entry;return entry;
     }catch(e){lastErr=e;console.warn("Modèle 3D non chargé:",url,e);}
   }
@@ -1225,7 +1435,7 @@ function buildCar(m){
     if(car)scene.remove(car);
     car=entry.group;doors=[];headlights=entry.spots;realMats=entry.mats;realLoaded=true;
     loadState='real';
-    scene.add(car);makeReflection();applyRealColors();applyLights();applyReflectionSettings(true);refreshModelOptions();showSpec(m);
+    scene.add(car);makeReflection();applyRealColors();applyLights();applyMirrorFold();applyReflectionSettings(true);refreshModelOptions();showSpec(m);
     chargementEl.hidden=true;
     if(gameMode){if(reflection)reflection.visible=false;setupDriveCar();placeCar(0,null);}
     else if(pendingDrive){pendingDrive=false;enterDrive();}
@@ -5802,6 +6012,7 @@ function enterDriveNow(){
   resetDrive();
   applyEnvironment(0,true);
   engineOn=true;engineCranking=false;gearboxMode='auto';manualMode=false;freeYaw=0;freePitch=0.34;
+  resetMirrorsDeployed(); /* spawn moteur allumé : rétros déployés */
   cancelStarterHold();starterButtonDown=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   updateEngineHud();updateManualHud();
@@ -5815,6 +6026,7 @@ function exitDrive(){
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   stopStarterSound();
   engineCranking=false;engineOn=true;
+  resetMirrorsDeployed(); /* sortie propre : rétros déployés */
   document.body.classList.remove('game');
   hidePrompt();
   document.getElementById('wipers').classList.remove('on');
@@ -6150,6 +6362,7 @@ function finishEngineStart(){
 }
 function forceStarterOff(){
   cancelStarterHold();
+  mirrorFoldTarget=1; /* moteur coupé : rétros restent rabattus */
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   engineOn=false;engineCranking=false;lastGear=null;
   stopStarterSound();
@@ -6185,6 +6398,8 @@ function pressEngineButton(shiftHeld){
     noiseBurst({dur:0.35,f0:420,f1:70,type:'lowpass',q:0.7,gain:0.12,
       brown:true});
     thump({f0:88,f1:36,dur:0.30,gain:0.13});
+    setMirrorsFolded(true,1); /* verrouillage : rétros rabattus, 1 flash */
+    showPrompt('🔒 Voiture verrouillée — rétroviseurs rabattus',2.6);
     updateEngineHud();
     return;
   }
@@ -6199,6 +6414,7 @@ function pressEngineButton(shiftHeld){
     return;
   }
   if(driveState){driveState.stalled=false;driveState.lugTimer=0;}
+  setMirrorsFolded(false,2); /* déverrouillage : rétros déployés, double flash */
   const profile=soundProfileFor(currentModel.id);
   const plan=starterPlanFor(currentModel.id,profile);
   engineCranking=true;
@@ -6667,6 +6883,7 @@ function updateFuel(dt,phys,rpmShow){
     if(fuelLevel>22)reserveWarned=false;
     if(fuelLevel<=0){
       engineOn=false;engineCranking=false;lastGear=null;
+      mirrorFoldTarget=1;
       updateEngineHud();
       showPrompt(icon+' Panne '+(electric?'de batterie':'d’essence')+
         ' ! Respawne (T) pour un dépannage, ou pousse jusqu’à une station',6);
@@ -6737,6 +6954,7 @@ function updateGame(dt){
   /* Calage (embrayage réaliste) : le moteur s'arrête, R pour repartir */
   if(phys.stalled&&engineOn){
     engineOn=false;engineCranking=false;lastGear=null;
+    mirrorFoldTarget=1; /* moteur calé : rétros rabattus en douceur */
     if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
     noiseBurst({dur:0.4,f0:420,f1:60,type:'lowpass',q:0.7,gain:0.14,brown:true});
     thump({f0:82,f1:34,dur:0.34,gain:0.15});
@@ -6934,6 +7152,7 @@ function updateGame(dt){
   }else lastSkid=null;
   updateSmoke(dt);
   applyBrakeLights(!!input.brake,dt); /* stop allumé dès la pédale, même à l'arrêt */
+  updateMirrors(dt); /* rétros rabattables + flash verrouillage */
   minimapTimer+=dt;
   if(minimapTimer>=1/15){const mdt=minimapTimer;minimapTimer=0;drawMinimap(mdt);} /* minimap 15 i/s : assez fluide, moins de CPU */
   const kmh=Math.round(Math.abs(phys.vf)*3.6);
@@ -7214,6 +7433,7 @@ function loop(now){
     theta+=dTheta*k;phi+=(camGoal.phi-phi)*k;dist+=(camGoal.dist-dist)*k;
     if(Math.abs(dTheta)<0.01&&Math.abs(camGoal.phi-phi)<0.01)camGoal=null;
   }
+  updateMirrors(dt);
   const goal=doorsOpen?1:0;
   if(doorAnim!==goal){
     doorAnim+=Math.sign(goal-doorAnim)*Math.min(Math.abs(goal-doorAnim),dt*2.2);
