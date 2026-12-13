@@ -279,7 +279,7 @@
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto) / embrayage (manuel) · <b>N</b> auto/manuel · <b>Shift+E</b> rapport + · <b>Shift+A</b> rapport − · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour</div>
+  <div id="hints"><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel : <b>Shift+E/A</b> rapports · semi-auto : <b>E</b> rapport + / <b>A</b> rapport − (palettes, sans embrayage) · <b>Espace</b> frein à main · <b>C</b>/<b>1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>B</b> derrière · <b>H</b> klaxon · <b>R</b> moteur (maintenir au démarrage = démarreur plus fort, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>⛽</b> gare-toi dans la zone jaune d’une station pour faire le plein · <b>P</b> pause · <b>F</b> plein écran · <b>M</b> son · <b>🌾 Campagne</b> : sors par le boulevard nord ou l'avenue est/ouest, chemins de terre en boucle autour de la ville · <b>Échap</b> retour</div>
   <div id="gamePrompt" hidden></div>
   <div id="starterHold" hidden><span>🔑 Démarreur — relâche avant le rouge !</span><div id="starterHoldBar"><div id="starterHoldFill"></div></div></div>
   <div id="wipers" aria-hidden="true"><span></span><span></span></div>
@@ -348,7 +348,7 @@
       <button class="btn" data-realclutch="non">Embrayage réaliste : Non</button>
       <button class="btn" data-realclutch="oui">Embrayage réaliste : Oui</button>
     </div>
-    <p class="note">En boîte manuelle (N) : point de patinage, démarrage progressif, moteur qui broute sur un rapport trop haut et qui <b>cale</b> si tu démarres en 2e sans gaz ni patinage soigné (en 4e et plus, départ impossible), si tu freines jusqu'à l'arrêt en prise sans embrayer, et la boîte refuse les rapports gaz à fond. En <b>1ère et marche arrière</b>, pas de calage au démarrage : petit à-coup si tu relâches d'un coup, puis la voiture part au ralenti ou avec un peu de gaz (clavier tout-ou-rien). Redémarrage avec R (point mort ou embrayage appuyé). Désactivé : conduite simple et tolérante. Sans effet en automatique.</p>
+    <p class="note">En boîte manuelle (N) : point de patinage, démarrage progressif, moteur qui broute sur un rapport trop haut et qui <b>cale</b> si tu démarres en 2e sans gaz ni patinage soigné (en 4e et plus, départ impossible), si tu freines jusqu'à l'arrêt en prise sans embrayer, et la boîte refuse les rapports gaz à fond. En <b>1ère et marche arrière</b>, pas de calage au démarrage : petit à-coup si tu relâches d'un coup, puis la voiture part au ralenti ou avec un peu de gaz (clavier tout-ou-rien). Redémarrage avec R (point mort ou embrayage appuyé). Désactivé : conduite simple et tolérante. Sans effet en automatique ni en semi-automatique (palettes E/A, aucun calage).</p>
     <h3>Reflets et son</h3>
     <div class="settingRow"><label for="reflectionRange">✨ Reflets</label><input id="reflectionRange" type="range" min="0" max="100" step="1" value="100"><output id="reflectionValue">100 %</output></div>
     <div class="settingRow"><label for="volumeRange">🔊 Volume</label><input id="volumeRange" type="range" min="0" max="100" step="1" value="80"><output id="volumeValue">80 %</output></div>
@@ -1316,10 +1316,14 @@ function applyDoors(instant){
    input={gas,brake,hand,boost,engineOn,steer:-1..1 (1=gauche)}
    Les variables slip/longSlip/latSlip/muUse sont conservées pour les sons. */
 /* Boîte manuelle (2026.12.12-7) : rapports -1 (R), 0 (N), 1..max.
-   Changement de rapport UNIQUEMENT embrayage appuyé (Shift). */
+   Manuel : changement UNIQUEMENT embrayage appuyé (Shift).
+   Semi-automatique (2026.12.13-2) : palettes E/A sans embrayage,
+   refus seulement si le rapport est incompatible avec la vitesse
+   (marche arrière en roulant, rétrogradage qui sur-régimerait). */
 function manualShift(st,dir,clutch,maxGear,opts){
   st.shiftRefused=false;
-  if(!clutch)return false;
+  const semi=!!(opts&&opts.semi);
+  if(!semi&&!clutch)return false;
   if(st.manualGear===undefined)st.manualGear=1;
   const before=st.manualGear;
   const target=Math.max(-1,Math.min(maxGear||8,before+(dir>0?1:-1)));
@@ -1334,9 +1338,9 @@ function manualShift(st,dir,clutch,maxGear,opts){
     st.shiftRefused=true;st.shiftRefusedGas=true;return false;
   }
   st.shiftRefusedGas=false;
-  if(opts&&opts.realistic&&dir<0&&target!==before){
+  if(opts&&(opts.realistic||semi)&&dir<0&&target!==before){
     const vf=opts.vf||0,vmax=opts.vmax||69.4;
-    if(target===-1&&vf>2){st.shiftRefused=true;return false;}
+    if(target===-1&&vf>(semi?1:2)){st.shiftRefused=true;return false;}
     if(target>=1&&vf>vmax*gearTopFrac(target,maxGear||8)*1.03){
       st.shiftRefused=true;return false;}
   }
@@ -1639,8 +1643,9 @@ function physicsStep(st,input,dt,params,colliders){
   const powerFactor=input.powerFactor===undefined?1
     :Math.max(0,Math.min(1,input.powerFactor));
   const manual=!!input.manual;
-  const clutch=manual&&!!input.clutch;
-  const realisticClutch=manual&&!!input.realisticClutch;
+  const semi=manual&&!!input.semi;
+  const clutch=manual&&!semi&&!!input.clutch;
+  const realisticClutch=manual&&!semi&&!!input.realisticClutch;
   let clutchEngage=st.clutchEngage,engageFactor=1,lugging=false;
   const maxGear=Math.max(1,P.gearCount||8);
   st.manualGear=Math.max(-1,Math.min(maxGear,st.manualGear));
@@ -1694,17 +1699,26 @@ function physicsStep(st,input,dt,params,colliders){
        tout-ou-rien, 2026.12.12-12) ; les rapports supérieurs restent
        stricts (voir plus bas).
        Désactivé : engagement instantané, comportement tolérant. --- */
-    if(!manual)st.clutchEngage=1;
+    if(!manual||semi)st.clutchEngage=1;
     else if(!realisticClutch)st.clutchEngage=clutch?0:1;
     else{
       const target=clutch?0:1,rate=clutch?2.6:1.7;
       st.clutchEngage+=Math.max(-rate*h,Math.min(rate*h,target-st.clutchEngage));
     }
     clutchEngage=st.clutchEngage;
-    engageFactor=realisticClutch
+    engageFactor=semi
+      /* Semi-auto : embrayage géré par la boîte, engagement doux au
+         départ, coupé à l'arrêt frein appuyé, jamais de calage. */
+      ?(st.manualGear===0?0
+        :(brakeRaw>0.05&&Math.abs(vf)<0.5)?0
+        :Math.min(1,0.45+Math.abs(vf)/5))
+      :realisticClutch
       ?(()=>{const t=Math.max(0,Math.min(1,(clutchEngage-0.15)/0.62));
           return t*t*(3-2*t);})()
       :(clutch?0:1);
+    /* Semi-auto à l'arrêt : la boîte redescend toute seule en 1ère,
+       comme une vraie boîte à double embrayage. */
+    if(semi&&engineOn&&Math.abs(vf)<0.4&&st.manualGear>1)st.manualGear=1;
     /* Départ sec en 1ère/marche arrière (2026.12.12-12) : au clavier
        on ne peut pas relâcher doucement en accélérant, donc plus de
        calage ici — juste un bref à-coup/broutage quand l'engagement
@@ -1765,7 +1779,7 @@ function physicsStep(st,input,dt,params,colliders){
     st.drift+=(driftTarget-st.drift)*(1-Math.exp(-h*(driftTarget>st.drift?7:3.2)));
 
     /* --- Turbo : coup de pouce net, pas de fusée --- */
-    boosting=!manual&&engineOn&&!!input.boost&&gasRaw>0.1&&st.boost>0.01&&vf>1;
+    boosting=(!manual||semi)&&engineOn&&!!input.boost&&gasRaw>0.1&&st.boost>0.01&&vf>1;
     if(boosting)st.boost=Math.max(0,st.boost-h/5);
     else st.boost=Math.min(1,st.boost+h/8);
     const vmaxEff=P.vmax*(boosting?1.12:1);
@@ -1788,7 +1802,9 @@ function physicsStep(st,input,dt,params,colliders){
           /* Rapport long à basse vitesse : presque pas de couple au
              démarrage (la 8e ne peut pas lancer la voiture). */
           const launch=realisticClutch&&vf<9
-            ?[1,0.72,0.42,0.22,0.13,0.09,0.06,0.04][gear-1]||0.04:1;
+            ?[1,0.72,0.42,0.22,0.13,0.09,0.06,0.04][gear-1]||0.04
+            :semi&&vf<9
+            ?[1,0.85,0.65,0.50,0.40,0.32,0.26,0.22][gear-1]||0.22:1;
           aLong+=gas*P.accel*torque*taper*engageFactor*launch;
           /* Ralenti au point de patinage : la voiture avance doucement
              toute seule en 1ère si on relâche progressivement. */
@@ -1831,7 +1847,9 @@ function physicsStep(st,input,dt,params,colliders){
           if(st.launchJudder>0)rpmTarget*=1+Math.sin(st.clutchTime*42)*0.18*
             Math.min(1,st.launchJudder/0.38); /* à-coup de départ 1ère/R */
           rpmTarget=Math.max(0.08,Math.min(1,rpmTarget));
-        }else rpmTarget=(clutch||gear===0)?freeRpm:engagedRpm;
+        }else if(semi)rpmTarget=gear===0?freeRpm
+          :freeRpm*(1-engageFactor)+engagedRpm*engageFactor;
+        else rpmTarget=(clutch||gear===0)?freeRpm:engagedRpm;
       }
       st.manualRpm+=(rpmTarget-st.manualRpm)*(1-Math.exp(-h*
         (st.stalled?7:rpmTarget>st.manualRpm?5.5:3.2)));
@@ -2063,7 +2081,7 @@ function physicsStep(st,input,dt,params,colliders){
     loadFront:Math.max(0.3,Math.min(0.72,0.52-ax*0.012)),
     alphaFront:st.steer-Math.atan2(vr,Math.abs(vf)+2),
     alphaRear:-Math.atan2(vr,Math.abs(vf)+2),
-    ax,ay,engineOn,manual,clutch,clutchEngage,engageFactor,
+    ax,ay,engineOn,manual,semi,clutch,clutchEngage,engageFactor,
     realisticClutch,lugging,launchJudder:st.launchJudder>0,stalled:st.stalled,
     tire,bodyY:st.bodyY,tirePitch:st.tirePitch,tireRoll:st.tireRoll,
     surfaceGrip:tire.grip,surfaces:tire.surfaces,
@@ -2745,7 +2763,7 @@ let cityGroup=null,colliders=[],driveWheels=[],driveState=null,driveParams=null;
 let viewerY=0,groundY=0,camMode=0,camHeading=0,susp={pitch:0,roll:0};
 let engineOn=true,engineCranking=false,engineTimer=null;
 let starterButtonDown=false,starterHoldState=null; /* maintien R / bouton Moteur */
-let manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
+let gearboxMode='auto',manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
 const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false,lookBack:false};
 let paused=false;
 const camLook={x:0,y:1,z:0};
@@ -4592,10 +4610,29 @@ function resetDrive(){
   camLook.x=st.x+fx*4.5;camLook.y=1.05;camLook.z=st.z+fz*4.5;
   camera.lookAt(camLook.x,camLook.y,camLook.z);
 }
+/* Tangage/roulis caisse (2026.12.13-2) : plongée de freinage et
+   cabrage fermes façon sport (max ~1,7° au freinage, ~1,4° au gaz,
+   roulis max ~2,6°), plus l'alignement au terrain (pentes). Avant :
+   ~5° de plongée et les roues avant passaient sous le sol. */
+function bodyPitchRoll(ax,ay,tirePitch,tireRoll){
+  const dynPitch=Math.max(-0.030,Math.min(0.024,(ax||0)*0.0019));
+  const dynRoll=Math.max(-0.045,Math.min(0.045,-(ay||0)*0.0022));
+  return{pitch:(tirePitch||0)+dynPitch,roll:(tireRoll||0)+dynRoll,
+    dynPitch,dynRoll};
+}
+/* Débattement roue compensé du tangage/roulis de caisse : la roue
+   reste posée sur SON sol (contact par roue) même en plongée,
+   roulis ou pente, jamais sous le terrain. */
+function wheelGroundOffset(o){
+  const off=(o.tireH-o.bodyY)-(o.groundY+o.baseY-o.radius)
+    -o.radius*o.comp;
+  const rot=o.x*Math.sin(o.pitch)-o.z*Math.sin(o.roll);
+  return Math.max(-0.60,Math.min(0.70,off-rot));
+}
 function placeCar(dt,phys){
   const st=driveState;
   const speed=phys?Math.abs(phys.vf):0;
-  const bounce=Math.sin((st.x+st.z)*1.7)*0.004*Math.min(speed/12,1);
+  const bounce=Math.abs(Math.sin((st.x+st.z)*1.7))*0.004*Math.min(speed/12,1);
   const bodyY=(st.bodyY!==undefined&&Number.isFinite(st.bodyY))?st.bodyY:0.06;
   car.position.set(st.x,groundY+bodyY+bounce,st.z);
   car.rotation.order='YXZ';
@@ -4611,8 +4648,10 @@ function placeCar(dt,phys){
     const tw=st.tire&&st.tire.wheels?st.tire.wheels[i]:null;
     if(tw&&w.baseY!==undefined){
       const comp=tw.compression||0.03;
-      const off=(tw.h-bodyY)-(groundY+w.baseY-w.radius)-w.radius*comp;
-      w.steer.position.y=w.baseY+Math.max(-0.13,Math.min(0.17,off));
+      w.steer.position.y=w.baseY+wheelGroundOffset({
+        tireH:tw.h,bodyY,groundY,baseY:w.baseY,radius:w.radius,comp,
+        x:w.steer.position.x,z:w.steer.position.z,
+        pitch:susp.pitch,roll:susp.roll});
       w.steer.scale.y=1-comp;
     }
   });
@@ -5582,7 +5621,7 @@ function enterDriveNow(){
   setupDriveCar();
   resetDrive();
   applyEnvironment(0,true);
-  engineOn=true;engineCranking=false;manualMode=false;freeYaw=0;freePitch=0.34;
+  engineOn=true;engineCranking=false;gearboxMode='auto';manualMode=false;freeYaw=0;freePitch=0.34;
   cancelStarterHold();starterButtonDown=false;
   if(engineTimer){clearTimeout(engineTimer);engineTimer=null;}
   updateEngineHud();updateManualHud();
@@ -5705,9 +5744,14 @@ addEventListener('keydown',e=>{
   if(!settingsEl.hidden)return;
   if(k==='p'){if(!e.repeat)togglePause();return;}
   if(paused)return;
-  /* Manuel : Shift = embrayage. Shift+E rapport +, Shift+A rapport −.
-     Sans embrayage, E/A ne changent pas de rapport. */
-  if(manualMode&&e.shiftKey&&(k==='e'||k==='a')){
+  /* Manuel : Shift = embrayage, Shift+E/A rapports.
+     Semi-auto : E/A palettes sans embrayage (A ne tourne plus à
+     gauche dans ce mode, Q et les flèches restent pour tourner). */
+  if(gearboxMode==='manual'&&e.shiftKey&&(k==='e'||k==='a')){
+    if(!e.repeat)shiftGear(k==='e'?1:-1);
+    e.preventDefault();return;
+  }
+  if(gearboxMode==='semi'&&(k==='e'||k==='a')){
     if(!e.repeat)shiftGear(k==='e'?1:-1);
     e.preventDefault();return;
   }
@@ -5779,44 +5823,73 @@ function toggleSound(){
   if(soundOn)initAudio();
 }
 btnSound.onclick=toggleSound;
-/* Mode manuel (N) : Shift devient l'embrayage (le turbo Shift ne
-   s'applique qu'en automatique), Shift+E / Shift+A changent de rapport
-   uniquement embrayage appuyé. */
+/* Boîte (N) : cycle Automatique → Manuel → Semi-automatique.
+   Manuel : Shift = embrayage, Shift+E/A rapports.
+   Semi-auto : palettes E/A sans embrayage, Shift = turbo, pas de
+   calage, marche arrière par A jusqu'à R à l'arrêt. */
 function updateManualHud(){
+  const label=gearboxMode==='manual'?'Manuel'
+    :gearboxMode==='semi'?'Semi-auto':'Auto';
   const b=document.getElementById('btnManual');
-  if(b){b.textContent=manualMode?'⚙️ Manuel (N)':'⚙️ Auto (N)';
-    b.classList.toggle('active',manualMode);}
+  if(b){b.textContent='⚙️ '+label+' (N)';
+    b.classList.toggle('active',gearboxMode!=='auto');}
   const tm=document.getElementById('tManual');
-  if(tm){tm.innerHTML=manualMode?'Manuel<br>(N)':'Auto<br>(N)';
-    tm.classList.toggle('active',manualMode);}
+  if(tm){tm.innerHTML=label+'<br>(N)';
+    tm.classList.toggle('active',gearboxMode!=='auto');}
   const tb=document.getElementById('tBoost');
-  if(tb)tb.innerHTML=manualMode?'Embrayage<br>(Shift)':'🔥<br>Turbo';
+  if(tb)tb.innerHTML=gearboxMode==='manual'
+    ?'Embrayage<br>(Shift)':'🔥<br>Turbo';
+  /* Tactile : embrayage seulement en manuel, rapports +/− en
+     manuel et semi-auto (sans embrayage en semi-auto). */
+  const tc=document.getElementById('tClutch');
+  if(tc)tc.style.display=gearboxMode==='manual'?'':'none';
+  for(const id of['tGearUp','tGearDown']){
+    const g=document.getElementById(id);
+    if(g)g.style.display=gearboxMode==='auto'?'none':'';
+  }
+  const gu=document.getElementById('tGearUp');
+  if(gu)gu.innerHTML=gearboxMode==='semi'?'Rapport +<br>(E)':'Rapport<br>+';
+  const gd=document.getElementById('tGearDown');
+  if(gd)gd.innerHTML=gearboxMode==='semi'?'Rapport −<br>(A)':'Rapport<br>−';
   if(typeof drawDashboard==='function')drawDashboard();
 }
 function toggleManual(){
   if(!gameMode)return;
-  manualMode=!manualMode;
+  const prev=gearboxMode;
+  gearboxMode=prev==='auto'?'manual':prev==='manual'?'semi':'auto';
+  manualMode=gearboxMode!=='auto';
   if(manualMode&&driveState){
-    /* on reprend le rapport que l'auto avait engagé */
-    const gb=gearForSpeed(driveState.vf||0,driveParams.vmax,
-      currentModel.body==='ev'||currentModel.body==='evsuv',
-      soundProfileFor(currentModel.id));
-    driveState.manualGear=gb.gear==='R'?-1:gb.gear==='N'||gb.gear==='D'?1
-      :Math.min(driveParams.gearCount||8,Number(gb.gear)||1);
-    /* Embrayage réaliste à l'arrêt : on part au point mort, comme
-       dans une vraie voiture, pour ne pas caler d'entrée. */
-    if(SETTINGS.realisticClutch&&Math.abs(driveState.vf||0)<2){
+    if(prev==='auto'){
+      /* on reprend le rapport que l'auto avait engagé */
+      const gb=gearForSpeed(driveState.vf||0,driveParams.vmax,
+        currentModel.body==='ev'||currentModel.body==='evsuv',
+        soundProfileFor(currentModel.id));
+      driveState.manualGear=gb.gear==='R'?-1:gb.gear==='N'||gb.gear==='D'?1
+        :Math.min(driveParams.gearCount||8,Number(gb.gear)||1);
+    }
+    if(gearboxMode==='manual'&&SETTINGS.realisticClutch&&
+       Math.abs(driveState.vf||0)<2){
+      /* Embrayage réaliste à l'arrêt : point mort, comme en vrai. */
       driveState.manualGear=0;driveState.clutchEngage=input.boost?0:1;
       showPrompt('⚙️ Manuel + embrayage réaliste : Shift+E pour passer la 1ère, relâche Shift, petit gaz et ça part',4);
+    }else if(gearboxMode==='semi'){
+      if(driveState.manualGear===0&&Math.abs(driveState.vf||0)<2)
+        driveState.manualGear=1;
+      showPrompt('⚙️ Semi-automatique : E rapport +, A rapport − (palettes), Shift turbo, pas d’embrayage ni de calage',4);
+    }else{
+      showPrompt('⚙️ Manuel : Shift embrayage, Shift+E rapport +, Shift+A rapport −',3.2);
     }
+  }else{
+    showPrompt('⚙️ Automatique : la boîte gère les rapports, Shift turbo',3.2);
   }
   updateManualHud();
 }
 function shiftGear(dir){
   if(!gameMode||!manualMode||!driveState)return false;
   const ok=manualShift(driveState,dir,input.boost,driveParams.gearCount||8,
-    {realistic:SETTINGS.realisticClutch,vf:driveState.vf||0,
-     vmax:driveParams.vmax,gas:input.gas?1:0});
+    {semi:gearboxMode==='semi',
+     realistic:gearboxMode==='manual'&&SETTINGS.realisticClutch,
+     vf:driveState.vf||0,vmax:driveParams.vmax,gas:input.gas?1:0});
   if(ok){initAudio();shiftBlip(dir>0);lastGear=null;drawDashboard();}
   else if(driveState.shiftRefused){
     initAudio();
@@ -5824,7 +5897,7 @@ function shiftGear(dir){
     showPrompt(driveState.shiftRefusedGas
       ?'⚙️ Lève le pied du gaz pour passer le rapport !'
       :'⚙️ Rapport incompatible avec la vitesse : la boîte refuse',2.6);
-  }else if(SETTINGS.realisticClutch&&!input.boost){
+  }else if(gearboxMode==='manual'&&SETTINGS.realisticClutch&&!input.boost){
     showPrompt('⚙️ Embrayage d’abord (Shift maintenu) pour changer de rapport',2.2);
   }
   return ok;
@@ -5939,7 +6012,7 @@ function pressEngineButton(shiftHeld){
     showPrompt('⛽ Réservoir vide : respawne (T) pour un dépannage',4);
     return;
   }
-  if(SETTINGS.realisticClutch&&manualMode&&driveState&&
+  if(SETTINGS.realisticClutch&&gearboxMode==='manual'&&driveState&&
      driveState.manualGear!==0&&!input.boost&&!shiftHeld&&
      Math.abs(driveState.vf||0)<2){
     showPrompt('🔑 Point mort ou embrayage appuyé (Shift) pour démarrer',3.2);
@@ -6036,7 +6109,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
 }
 const dashEl=document.getElementById('dash');
 const dashCtx=dashEl.getContext('2d');
-const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,clutch:false,fuel:100,electric:false};
+const dashState={kmh:0,rpm:0,gear:'N',boost:1,boosting:false,hand:false,manual:false,gearbox:'auto',clutch:false,fuel:100,electric:false};
 function drawDashboard(){
   const g=dashCtx,W=636,H=358;
   const on=engineOn&&!engineCranking,crank=engineCranking;
@@ -6154,7 +6227,9 @@ function drawDashboard(){
   const lamps=[
     ['MOTEUR',on?'#37c978':(blink?'#ffd98a':'#e22739'),true],
     ['PHARES','#7db6ff',on&&lightsOn],
-    [dashState.manual?'MANUEL':'AUTO','#ffb02e',on&&dashState.manual],
+    [dashState.gearbox==='manual'?'MANUEL'
+      :dashState.gearbox==='semi'?'SEMI-AUTO':'AUTO','#ffb02e',
+      on&&dashState.gearbox!=='auto'],
     ['EMBRAYAGE','#ffd23e',on&&dashState.clutch],
     ['FREIN MAIN','#ff4657',on&&dashState.hand]
   ];
@@ -6462,9 +6537,10 @@ function updateGame(dt){
   const engRunning=engineOn&&!engineCranking;
   const phys=physicsStep(st,{
     gas:input.gas,brake:input.brake,hand:input.hand,
-    boost:!manualMode&&input.boost,manual:manualMode,
-    clutch:manualMode&&input.boost,
-    realisticClutch:SETTINGS.realisticClutch,
+    boost:gearboxMode!=='manual'&&input.boost,manual:manualMode,
+    semi:gearboxMode==='semi',
+    clutch:gearboxMode==='manual'&&input.boost,
+    realisticClutch:gearboxMode==='manual'&&SETTINGS.realisticClutch,
     engineOn:engRunning,
     powerFactor:fuelPowerFactor(fuelLevel),
     steer:(input.left?1:0)-(input.right?1:0)
@@ -6493,10 +6569,9 @@ function updateGame(dt){
   prevSpeedAbs=Math.abs(phys.vf);
   /* Amortisseurs : plongée, roulis, petits rebonds */
   const k=1-Math.exp(-dt*7);
-  const pitchT=Math.max(-0.10,Math.min(0.11,
-    (phys.ax||phys.accel)*0.0058+(st.tirePitch||0)));
-  const rollT=Math.max(-0.13,Math.min(0.13,
-    -(phys.ay||0)*0.0085+(st.tireRoll||0)));
+  const pr=bodyPitchRoll(phys.ax||phys.accel,phys.ay,
+    st.tirePitch,st.tireRoll);
+  const pitchT=pr.pitch,rollT=pr.roll;
   susp.pitch+=(pitchT-susp.pitch)*k;
   susp.roll+=(rollT-susp.roll)*k;
   placeCar(dt,phys);
@@ -6623,7 +6698,7 @@ function updateGame(dt){
           soundProfileFor(currentModel.id),coldElapsed,normalRpmFrac))
     :rpmShow;
   const gearNow=manualMode?phys.gear:gb.gear;
-  if(!manualMode&&engRunning&&lastGear!==null&&gb.gear!==lastGear
+  if(gearboxMode==='auto'&&engRunning&&lastGear!==null&&gb.gear!==lastGear
       &&/^\d$/.test(gb.gear)&&/^\d$/.test(lastGear))
     shiftBlip(Number(gb.gear)>Number(lastGear));
   lastGear=engRunning?gearNow:null;
@@ -6635,7 +6710,8 @@ function updateGame(dt){
     {slip:Math.min(1,slip),braking:!!input.brake&&phys.vf>2,
      engineOn:engRunning});
   const gearShown=engRunning?gearNow:'';dashState.gear=gearShown;
-  dashState.manual=manualMode;dashState.clutch=!!phys.clutch||
+  dashState.manual=manualMode;dashState.gearbox=gearboxMode;
+  dashState.clutch=!!phys.clutch||
     (phys.realisticClutch&&phys.engageFactor>0.05&&phys.engageFactor<0.95);
   if(gearShown!==shownGear){shownGear=gearShown;gearVal.textContent=gearShown;}
   dashState.rpm=rpmShow;dashState.boost=st.boost;

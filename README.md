@@ -124,6 +124,10 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   hauteur réelle de la voiture et restent toujours au-dessus du
   terrain, montée rapide et descente douce dans les pentes — fini
   la caméra qui passait sous les collines. Vue capot inchangée.
+  **Plongée de freinage réaliste (version 2026.12.13-2)** : petite
+  plongée ferme façon sport au freinage (et léger cabrage au gaz,
+  roulis contenu en virage), roues toujours posées sur leur sol,
+  jamais sous le terrain, même en pente.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
@@ -180,10 +184,10 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | Freiner / marche arrière | `S` / `↓` | bouton **Frein** |
 | Tourner | `Q` `D` / `A` `D` / `←` `→` | boutons **◀ ▶** |
 | Frein à main (dérive) | `Espace` | bouton **Frein à main** |
-| **Turbo** 🔥 (boost + flammes, auto seulement) | `Shift` | bouton **🔥 Turbo** |
-| **Auto / Manuel** ⚙️ | `N` ou bouton ⚙️ | bouton **Auto/Manuel** |
+| **Turbo** 🔥 (boost + flammes, auto et semi-auto) | `Shift` | bouton **🔥 Turbo** |
+| **Boîte Auto → Manuel → Semi-auto** ⚙️ | `N` ou bouton ⚙️ | bouton **Auto/Manuel/Semi-auto** |
 | **Embrayage** (manuel, maintenir) | `Shift` | bouton **Embrayage** |
-| **Rapport supérieur / inférieur** (manuel) | `Shift+E` / `Shift+A` (embrayage appuyé) | boutons **Rapport + / −** (embrayage maintenu) |
+| **Rapport supérieur / inférieur** | manuel : `Shift+E` / `Shift+A` (embrayage appuyé) · semi-auto : `E` / `A` palettes sans embrayage | boutons **Rapport + / −** |
 | **Démarrer / éteindre le moteur** 🔑 | `R` ou bouton 🔑 | bouton 🔑 **Moteur** |
 | **Phares** 💡 (allumés par défaut en jeu) | `L` ou bouton 💡 | bouton 💡 **Phares** |
 | Couper le son | `M` ou bouton 🔊 | bouton 🔊 |
@@ -304,13 +308,21 @@ En jeu, tu as aussi :
 - 🏡 **Quartiers résidentiels** sur les côtés de la map : maisons avec
   toits en pente, jardins clôturés et **portails ouverts sur des allées —
   tu peux entrer en voiture** dans les jardins (murs et clôtures solides)
-- ⚙️ **Boîte manuelle** (`N` pour basculer auto/manuel) : en manuel,
+- ⚙️ **Boîte 3 modes** (`N` en cycle : **Automatique → Manuel →
+  Semi-automatique**, version 2026.12.13-2) : en manuel,
   **`Shift` = embrayage** (maintenu, le gaz fait monter le régime dans le
   vide avec un long bruit, la voiture n'avance pas), **`Shift+E`** rapport
   supérieur, **`Shift+A`** rapport inférieur, uniquement embrayage appuyé.
-  Le turbo `Shift` ne s'applique qu'en automatique. Voyants MANUEL et
-  EMBRAYAGE au combiné. Sur mobile : boutons Auto/Manuel, Embrayage et
-  Rapport +/−.
+  En **semi-automatique**, pas d'embrayage : **`E`** rapport supérieur,
+  **`A`** rapport inférieur comme des palettes (en semi-auto, `A` ne
+  tourne plus à gauche, utilise `Q` ou les flèches), **aucun calage**,
+  arrêt en prise sans problème, la boîte redescend toute seule en 1ère
+  à l'arrêt, marche arrière en descendant les rapports jusqu'à `R` à
+  l'arrêt (refusée en roulant, comme un rétrogradage incompatible).
+  Le turbo `Shift` marche en automatique et en semi-automatique.
+  Voyants AUTO / MANUEL / SEMI-AUTO et EMBRAYAGE au combiné. Sur
+  mobile : bouton de mode, Rapport +/− en manuel et semi-auto,
+  bouton Embrayage seulement en manuel.
   **Embrayage réaliste strict** (versions 2026.12.12-12/-13, dans
   **⚙️ Réglages → Conduite**, désactivé par défaut) : point de
   patinage avec démarrage progressif (la voiture avance doucement au
@@ -329,7 +341,7 @@ En jeu, tu as aussi :
   « Moteur calé », redémarrage avec `R` au point mort ou embrayage
   appuyé. Rétrograder sur un rapport incompatible avec la vitesse est
   refusé avec un grincement. Désactivé : conduite simple et
-  tolérante, aucun calage. Sans effet en automatique
+  tolérante, aucun calage. Sans effet en automatique ni en semi-automatique
 - ⛽ **Stations-service détaillées et jauge d'essence**
   (version 2026.12.12-11) : 4 stations réparties dans la ville
   (icône orange ⛽ sur la minimap, enseignes et **prix fictifs
