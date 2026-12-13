@@ -66,8 +66,10 @@ voitures simples construites en code si le chargement échoue.
 
 Modifications : mise à l'échelle, recentrage, teinte de carrosserie/jantes/vitres,
 éclairage de studio, roues mises sur pivots pour le mode jeu (détection
-géométrique et découpage des meshes de roues fusionnés, sans changer l'aspect). Les portes des modèles détaillés ne s'ouvrent pas (le bouton Portes
-n'apparaît que sur la version stylisée de secours) ; la couleur
+géométrique et découpage des meshes de roues fusionnés, sans changer l'aspect). La portière conducteur de la M4 et de la M4 Competition
+s'ouvre vraiment (pièces d'origine du modèle mises sur pivot,
+rien d'ajouté) ; sur les autres modèles détaillés, elle ne
+s'ouvre pas et le bouton Portes n'apparaît pas ; la couleur
 ne s'applique pas au X7 (matériau unique texturé), et les boutons
 non applicables sont grisés. Les feux allumés sont ceux du modèle
 d'origine, repérés par nom, position et couleur : rien n'est ajouté
@@ -82,7 +84,7 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
 - 📷 **Vues prédéfinies** : 3/4 avant, avant, profil, arrière, dessus, intérieur
 - 💡 **Phares et feux arrière d'origine allumables** (émission douce,
   stop rouge franc au freinage sur la petite partie rouge d'origine, éclairage de la route sans faisceau visible)
-- 🚪 **Portes ouvrantes** animées sur la version stylisée de secours
+- 🚪 **Portière conducteur ouvrante** sur la M4 et la M4 Competition (visualiseur et animation F sortir/rentrer avec geste du personnage), portes animées sur la version stylisée de secours
 - 📸 **Photo PNG** du rendu à télécharger
 - 🏁 Studio propre : podium, anneau lumineux, ombres, reflets sobres
   (sans clone-reflet coûteux). Le bouton **🏁 Conduire** est en grand
@@ -390,6 +392,18 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.13-20 (TEST portière M4 / M4 Competition)** :
+  la portière conducteur existe déjà en pièces séparées dans ces
+  deux modèles (peau, vitre, poignée, panneau intérieur, joints),
+  fusionnées par matériau : composants d'origine repérés par
+  connexité géométrique et mis sur un pivot aux charnières avant,
+  rétroviseur conducteur solidaire, aucun triangle ajouté ni
+  perdu, voiture identique portière fermée. F : le personnage
+  ouvre la portière, descend/s'assoit, la referme avec le geste
+  du bras (clip Interact du modèle), claquement de serrure ;
+  bouton 🚪 Portes dans le visualiseur pour ces deux modèles.
+  Autres modèles inchangés. Réversible en un commit si le test
+  ne plaît pas.
   **Écran de chargement (versions 2026.12.12-18 et -19)** : au premier
   chargement et à l'entrée en mode Conduire, un écran plein écran
   « BMW Drive 3D » (logo original dessiné en SVG, pas de logo
