@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-11</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-12</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-11. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-12. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -519,6 +519,8 @@
     <p>La grande tour vitrée près du boulevard, au centre de la ville (icône 🏨 sur la carte, le GPS sait t'y emmener) : parvis avec parking devant, entrée sous l'auvent. Arrête-toi devant et appuie sur <b>Entrée</b> pour acheter la <b>suite panoramique</b> du dernier étage (4 500 €, sauvegardée), puis <b>Entrée</b> pour monter dedans : <b>première personne</b> comme dans ta maison (clic = souris verrouillée), baie vitrée tout autour avec <b>vue sur toute la ville</b>, grand lit pour <b>dormir jusqu'au matin</b> (Entrée près du lit), canapé, bureau et salle de bain. <b>Échap</b> pour redescendre sur le parvis.</p>
     <h3>🎓 Auto-école</h3>
     <p>Au sud-ouest de la ville (icône 🎓 sur la carte) : bâtiment, piste d'exercices clôturée avec <b>plots de slalom</b> et <b>case de créneau</b>, panneau des consignes à l'entrée. Arrête-toi en voiture devant le bâtiment et appuie sur <b>Entrée</b> pour lancer le <b>défi chronométré</b> : suis les anneaux verts, slalom entre les plots (plot touché = +3 s), arrête-toi dans la case du créneau, puis reviens à l'arrivée. Récompense en argent selon ton temps, Entrée pour recommencer ou abandonner.</p>
+    <h3>⚓ Port</h3>
+    <p>Au sud-est, au bord de la mer (icône ⚓ sur la carte) : prolonge la rocade est vers le sud et te voilà sur le <b>quai</b> — conteneurs empilés, deux <b>grues portiques</b>, un cargo à quai, des voiliers, le bureau du port. Garde-corps sur les bords, pas de chute dans l'eau. Les <b>livraisons (J)</b> passent souvent par le port et sont <b>mieux payées</b> ; arrêté devant le bureau, <b>Entrée</b> lance directement une livraison.</p>
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
@@ -543,7 +545,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-11";
+var APP_VERSION="2026.12.14-12";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2851,8 +2853,13 @@ const POIS=[
    rect:[14,-99,99,-14],price:4500},
   {id:'ecole',icon:'🎓',name:'Auto-école',
    x:-273,z:273,entryX:-280,entryZ:267,gpsX:-220,gpsZ:290,
-   rect:[-319,227,-227,319]}
+   rect:[-319,227,-227,319]},
+  {id:'port',icon:'⚓',name:'Port',
+   x:470,z:500,entryX:455,entryZ:500,gpsX:440,gpsZ:472}
 ];
+/* Quai du port, au sud-est sur la mer, accès par la rocade est
+   prolongée. Hauteur physique = dalle dessinée. */
+const PORT={x0:368,x1:572,z0:452,z1:548,h:0.18};
 /* Parcours de l'auto-école : slalom entre plots, créneau à
    l'arrêt, retour. Chaque plot touché = +3 s de pénalité. */
 const SCHOOL_CONES=[[-292,292],[-276,292],[-260,292],[-244,292],
@@ -2868,6 +2875,18 @@ const SCHOOL_COURSE=[
 ];
 function poiById(id){return POIS.find(q=>q.id===id)||null;}
 function surfaceAt(x,z,plan,out){
+  /* Port : quai béton + route d'accès depuis la rocade est */
+  if(x>=PORT.x0&&x<=PORT.x1&&z>=PORT.z0-14&&z<=PORT.z1){
+    const resP=out||{};
+    if(z<PORT.z0+8){
+      const t=Math.max(0,Math.min(1,(z-(PORT.z0-6))/14));
+      return surfRet(resP,0.06+(PORT.h-0.06)*t,'road',
+        SURFACE_GRIP.road);
+    }
+    return surfRet(resP,PORT.h,'parking',SURFACE_GRIP.parking);
+  }
+  if(Math.abs(x-440)<=9&&z>430&&z<PORT.z0)
+    return surfRet(out||{},0.06,'road',SURFACE_GRIP.road);
   const circ=circuitSurfaceAt(x,z,out);
   if(circ)return circ;
   const brg=bridgeSurfaceAt(x,z,out);
@@ -3353,6 +3372,23 @@ const DELIVERY_FARMS=TAXI_SPOTS.filter(s=>/ferme|route/.test(s[2]));
 const DELIVERY_CITY=TAXI_SPOTS.filter(s=>!/ferme|route/.test(s[2]));
 function createDeliveryMission(rand,from){
   const r=rand||Math.random;
+  /* Livraisons port / entrepôt : mieux payées (x1,5) */
+  const logistics=POIS.filter(q=>q.id==='port'||q.id==='entrepot')
+    .map(q=>[q.entryX,q.entryZ,'le '+q.name.toLowerCase()]);
+  if(logistics.length&&r()<0.42){
+    const pickL=list=>list[Math.floor(r()*list.length)];
+    const logi=pickL(logistics);
+    const other=pickL(r()<0.5?DELIVERY_FARMS:DELIVERY_CITY);
+    const logiFirst=r()<0.5;
+    const pickup=logiFirst?logi:other;
+    const dest=logiFirst?other:logi;
+    const dist=Math.hypot(dest[0]-pickup[0],dest[1]-pickup[1]);
+    return{name:'Colis',kind:'delivery',
+      pickup:{x:pickup[0],z:pickup[1],label:pickup[2]},
+      dest:{x:dest[0],z:dest[1],label:dest[2]},dist,
+      timeLimit:Math.round(Math.max(90,Math.min(330,dist/8+55))),
+      baseReward:Math.round((42+dist*0.06)*1.5)};
+  }
   const farmFirst=r()<0.55;
   const pick=list=>list[Math.floor(r()*list.length)];
   const pickup=farmFirst?pick(DELIVERY_FARMS):pick(DELIVERY_CITY);
@@ -4098,8 +4134,10 @@ function physicsStep(st,input,dt,params,colliders){
        invisible dès l'entrée du pont. Dans le couloir du pont,
        la limite suit le tablier (comme à pied) ; ailleurs, la
        limite du front de mer reste inchangée. */
-    const limS=Math.abs(st.x)<=BRIDGE.x1+30
+    let limS=Math.abs(st.x)<=BRIDGE.x1+30
       ?Math.max(limSBase,bridgeCenterZ(st.x)+12):limSBase;
+    if(st.x>=PORT.x0-8&&st.x<=PORT.x1+8)
+      limS=Math.max(limS,PORT.z1); /* couloir du port */
     if(st.x<-lim||st.x>lim||st.z<-lim||st.z>limS){
       if(st.x<-lim){st.x=-lim;if(st.vx<0)st.vx=0;}
       if(st.x>lim){st.x=lim;if(st.vx>0)st.vx=0;}
@@ -4402,7 +4440,12 @@ function buildGpsGraph(){
       .map(id=>[id,Math.hypot(nodes[id].x-poi.gpsX,
         nodes[id].z-poi.gpsZ)])
       .sort((a,b)=>a[1]-b[1]).slice(0,2);
-    for(const [id] of near)link(roadId,id);
+    link(roadId,near[0][0]);
+    /* 2e raccord seulement aligné sur la même route, sinon
+       l'itinéraire couperait en diagonale (port sur l'eau) */
+    if(near[1]&&(Math.abs(nodes[near[1][0]].x-poi.gpsX)<20||
+       Math.abs(nodes[near[1][0]].z-poi.gpsZ)<20))
+      link(roadId,near[1][0]);
   }
   /* routes et chemins de campagne (polylignes échantillonnées) */
   const countryIds=[];
@@ -5177,6 +5220,24 @@ function planCity(seed){
      générique (sans toucher au reste de la ville), puis on pose
      leurs colliders alignés sur le visible. ---- */
   for(const poi of POIS){
+    if(poi.id==='port'){
+      /* conteneurs, bureau, grues, bords du quai (pas de chute) */
+      addCollider(400,478,44,10,true);
+      addCollider(400,494,44,10,true);
+      addCollider(520,478,56,10,true);
+      addCollider(545,512,30,26,true);
+      addCollider(392,522,24,14,true);   /* bureau du port */
+      for(const gx of[455,505]){
+        addCollider(gx-11,532,1.6,1.6,false);
+        addCollider(gx+11,532,1.6,1.6,false);
+        addCollider(gx-11,514,1.6,1.6,false);
+        addCollider(gx+11,514,1.6,1.6,false);
+      }
+      addCollider(470,546.5,204,0.6,false);  /* bord sud */
+      addCollider(570.5,500,0.6,96,false);   /* bord est */
+      addCollider(369.5,500,0.6,96,false);   /* bord ouest */
+      continue;
+    }
     if(!poi.rect)continue;
     const [rx0,rz0,rx1,rz1]=poi.rect;
     const inRect=(x,z,m)=>x>rx0+(m||0)&&x<rx1-(m||0)&&
@@ -8311,6 +8372,93 @@ function buildCity(){
         addBox(poiDark,-255.5,1.1,266,0.18,2.2,0.18);
         addBox(poiDark,-248.5,1.1,266,0.18,2.2,0.18);
       }
+      if(poi.id==='port'){
+        /* Port : quai béton sur la mer, route d'accès, conteneurs,
+           grues portiques, bateaux, bureau, enseigne. */
+        addBox(concreteMat,470,0.09,500,204,0.18,96,18);
+        addBox(parkingMat,440,0.045,446,16,0.09,14,10);
+        const lineM=new THREE.MeshStandardMaterial({color:0xf5c518,
+          roughness:0.8});
+        addBox(lineM,470,0.20,540,200,0.02,0.35);
+        addBox(lineM,440,0.20,500,0.35,0.02,90);
+        for(let x=380;x<=560;x+=20)
+          addBox(poiDark,x,0.45,544,0.7,0.55,0.7); /* bollards */
+        /* garde-corps des bords (alignés sur les colliders) */
+        addBox(poiDark,470,1.05,546.5,204,0.1,0.1);
+        addBox(poiDark,570.5,1.05,500,0.1,0.1,96);
+        addBox(poiDark,369.5,1.05,500,0.1,0.1,96);
+        for(let x=372;x<=568;x+=12)
+          addBox(poiDark,x,0.6,546.5,0.12,1.0,0.12);
+        /* conteneurs empilés, couleurs de compagnies fictives */
+        const contCols=[0xb03a2e,0x1c5d8a,0x1e7a4a,0xd97c16,
+          0x5a4a8a,0x8a8f96,0x2a7a8a];
+        const contMats=contCols.map(c=>new THREE.MeshStandardMaterial({
+          color:c,roughness:0.65,metalness:0.25,envMapIntensity:0.3}));
+        const rows=[[400,478,44],[400,494,44],[520,478,56],[545,512,30]];
+        let ci=0;
+        for(const [cx,cz,len] of rows){
+          for(let x=cx-len/2+6.5;x<cx+len/2-4;x+=13){
+            const stack=1+((ci*7)%3);
+            for(let lv=0;lv<stack;lv++){
+              addBox(contMats[ci%contMats.length],x,
+                0.18+1.3+lv*2.6,cz,12.2,2.6,9.6,6);
+              ci++;
+            }
+          }
+        }
+        /* grues portiques sur rails */
+        const craneM=new THREE.MeshStandardMaterial({color:0x1c69d4,
+          roughness:0.5,metalness:0.4,envMapIntensity:0.35});
+        for(const gx of[455,505]){
+          for(const dx of[-11,11])for(const dz of[514,532])
+            addBox(craneM,gx+dx,13,dz,1.4,26,1.4);
+          addBox(craneM,gx,26.5,523,26,1.8,2.2);
+          addBox(craneM,gx,25.2,514,24,0.8,0.8);
+          addBox(craneM,gx,25.2,532,24,0.8,0.8);
+          addBox(poiDark,gx+4,24.6,523,3,1.6,3);
+          addBox(poiDark,gx+4,15,523,0.12,18,0.12);
+          addBox(contMats[gx%contMats.length],gx+4,4.6,523,12.2,2.6,5);
+          addBox(poiWhite,gx-8,24.8,523,3.4,2.4,3.4);
+          poiPlane(poiGlass,gx-8,24.9,521.25,3,1.4,Math.PI);
+        }
+        addBox(poiDark,470,0.20,514,120,0.02,0.3);
+        addBox(poiDark,470,0.20,532,120,0.02,0.3);
+        /* bureau du port + enseigne */
+        addBuildingBox(facadeMats[5],roofMat,392,522,24,14,8,24,8,0);
+        const pSign=poiSign('⚓ PORT','#0d2e4d','#ffffff');
+        poiPlane(pSign,392,6.4,514.85,20,3.75,Math.PI);
+        poiPlane(pSign,455,29.5,520,26,4.9,Math.PI);
+        addBox(poiDark,444,27.8,520,0.4,2.2,0.4);
+        addBox(poiDark,466,27.8,520,0.4,2.2,0.4);
+        /* bateaux : cargo à quai + voiliers */
+        const hullM=new THREE.MeshStandardMaterial({color:0x24384a,
+          roughness:0.55,metalness:0.3,envMapIntensity:0.35});
+        const hull2M=new THREE.MeshStandardMaterial({color:0x8a2a2a,
+          roughness:0.55,metalness:0.3,envMapIntensity:0.35});
+        addBox(hullM,480,-0.6,562,86,3.4,13);
+        addBox(hull2M,480,1.35,562,84,0.6,12.4);
+        for(let i=0;i<5;i++)
+          addBox(contMats[i%contMats.length],452+i*13,3.0,562,12.2,2.6,9);
+        addBox(poiWhite,516,4.4,562,10,6,10);
+        poiPlane(poiGlass,516,6.2,556.9,9,1.6,Math.PI);
+        addBox(poiDark,516,9.4,562,0.3,4,0.3);
+        for(const [bx,bz,ry] of [[395,560,0.2],[425,566,-0.15],[545,562,0.1]]){
+          const hull=new THREE.BoxGeometry(9,1.6,2.8);
+          batchAdd(poiWhite,hull,mat4(bx,0.1,bz,ry));
+          const mast=new THREE.CylinderGeometry(0.07,0.07,9,6);
+          batchAdd(poiDark,mast,mat4(bx,5,bz));
+          const sail=new THREE.PlaneGeometry(3.6,7);
+          batchAdd(new THREE.MeshStandardMaterial({color:0xf4f6f8,
+            roughness:0.9,side:THREE.DoubleSide}),
+            sail,mat4(bx+1.8,4.6,bz,ry));
+        }
+        /* lampadaires du quai */
+        for(let x=390;x<=550;x+=40){
+          addBox(poiDark,x,4.5,458,0.25,9,0.25);
+          addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
+            emissive:0xffdf9e,emissiveIntensity:0.5}),x,9.1,458,1.6,0.25,0.5);
+        }
+      }
     }
   }
   flushBatches(true);
@@ -9762,6 +9910,15 @@ function buildMinimapBase(){
     g.font='16px system-ui';g.textAlign='center';g.textBaseline='middle';
     g.fillText('🌉',bp[0],bp[1]+0.5);
   }
+  /* quai du port sur la mer */
+  {
+    const a=worldToMap(PORT.x0,PORT.z0,S),b=worldToMap(PORT.x1,PORT.z1,S);
+    g.fillStyle='#8b929a';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+    g.strokeStyle='#e8ecf0';g.lineWidth=2;
+    g.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+    const r1=worldToMap(432,440,S),r2=worldToMap(448,PORT.z0,S);
+    g.fillStyle='#33373d';g.fillRect(r1[0],r1[1],r2[0]-r1[0],r2[1]-r1[1]);
+  }
   /* bâtiments utiles : icône sur fond sombre */
   for(const poi of POIS){
     const p=worldToMap(poi.x,poi.z,S);
@@ -10454,7 +10611,8 @@ function setUserGpsPoint(x,z){
   const gx=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,x));
   userGpsTarget={x:gx,
     z:Math.max(-MAP_LIMIT,Math.min(
-      Math.abs(gx)<=BRIDGE.x1+14?640:MAP_LIMIT_SOUTH,z))};
+      Math.abs(gx)<=BRIDGE.x1+14?640
+      :(gx>=PORT.x0-8&&gx<=PORT.x1+8?PORT.z1:MAP_LIMIT_SOUTH),z))};
   userGpsRoute=planGpsRoute(driveState,userGpsTarget);
   userGpsTurn=userGpsRoute?gpsNextTurn(userGpsRoute,driveState):null;
   userGpsTimer=1;
@@ -13200,6 +13358,9 @@ function poiPromptText(poi){
     :'🏨 Hôtel Panoramique — suite panoramique à '+
       fmtMoney(poi.price)+' · Entrée pour acheter (tu as '+
       fmtMoney(taxiMoney)+')';
+  if(poi.id==='port')return taxiOn&&missionKind==='delivery'
+    ?'⚓ Port — livraison en cours, suis le GPS'
+    :'⚓ Port — Entrée pour une livraison mieux payée (ou J)';
   if(poi.id==='ecole')return schoolChallenge
     ?'🎓 Défi en cours — Entrée pour abandonner'
     :'🎓 Auto-école — Entrée en voiture pour le défi chronométré '+
@@ -13238,6 +13399,12 @@ function doPoiAction(target){
       return true;
     }
     startSchoolChallenge();
+    return true;
+  }
+  if(poi.id==='port'){
+    if(taxiOn&&missionKind==='delivery'){
+      showPrompt('⚓ Livraison en cours — suis le GPS sur la minimap',3);
+    }else toggleMission('delivery');
     return true;
   }
   return false;
@@ -14381,9 +14548,11 @@ function resolveFootCollision(pos,r,skipCar){
     p=footCollide(p,r,circles);
   }
   p.x=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,p.x));
-  const southLim=(Math.abs(p.x)<=BRIDGE.x1+14)
+  let southLim=(Math.abs(p.x)<=BRIDGE.x1+14)
     ?Math.max(MAP_LIMIT_SOUTH+6,bridgeCenterZ(p.x)+12)
     :MAP_LIMIT_SOUTH+6;
+  if(p.x>=PORT.x0-8&&p.x<=PORT.x1+8)
+    southLim=Math.max(southLim,PORT.z1+4);
   p.z=Math.max(-MAP_LIMIT,Math.min(southLim,p.z));
   return p;
 }

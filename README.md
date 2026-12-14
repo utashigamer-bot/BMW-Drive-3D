@@ -394,6 +394,18 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-12 (Port)** : troisième bâtiment utile,
+  au sud-est au bord de la mer, accès en prolongeant la
+  rocade est vers le sud (limite sud de la map ouverte dans
+  le couloir du port, pas de barrière invisible) : grand quai
+  béton roulable, conteneurs empilés, deux grues portiques
+  sur rails avec conteneur suspendu, cargo à quai chargé de
+  conteneurs, voiliers, bureau du port, bollards,
+  garde-corps sur les bords (pas de chute dans l'eau),
+  lampadaires. Les **livraisons (J)** passent souvent par le
+  port et sont **payées 1,5 fois plus** ; arrêté sur le quai,
+  **Entrée** lance directement une livraison. Icône ⚓
+  carte/GPS, lieu découvert.
   **Version 2026.12.14-11 (Auto-école)** : deuxième bâtiment
   utile, au sud-ouest de la ville sur l'ancien parking :
   bâtiment avec enseigne, piste d'exercices clôturée
