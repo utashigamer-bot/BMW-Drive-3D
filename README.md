@@ -394,6 +394,43 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-20 (finitions + audit final)** :
+  passe de finition sur les 6 bâtiments, le pont et le
+  dôme, sans nouveauté de gameplay. **Enseignes ancrées** :
+  cadre complet pour l'enseigne de toit de l'hôtel (avant,
+  poteaux au centre et enseignes à 15 m en l'air),
+  poteaux de l'enseigne parking posés sur la dalle du
+  toit avec bras, linteaux de portail casse/entrepôt,
+  poteaux pleine hauteur du panneau CRÉNEAU, panneau
+  consignes auto-école relevé (bas enterré de 0,8 m),
+  consoles des enseignes extérieures du dôme, bannières
+  intérieures câblées au mur, enseigne des stands sur
+  poteaux. **Alignements** : places des deux rangées de
+  l'hôtel peintes en grille de 6,5 m, voitures centrées
+  et axe d'entrée libéré ; camions de l'entrepôt face
+  aux portes de quai, hors de la voie peinte, et bureau
+  déplacé au coin sud-ouest (avant, en plein portail) ;
+  places auto-école en grille de 7 m, troisième rangée
+  de la casse marquée en cases de 8 m. **Textures** :
+  dessus du parvis de l'hôtel, de la piste auto-école,
+  de l'accès port et de l'allée casse à échelle réelle
+  (avant étirées en bandes), anisotropie 4 → 8 sur les
+  surfaces roulées (routes, intersections, trottoirs,
+  parkings, piste et béton du dôme, tablier du pont,
+  dalles et rampes du parking ; herbe et champs restent
+  à 4 pour la performance). Petits éléments flottants
+  ou enfoncés corrigés (palettes, roues du chariot, de
+  la dépanneuse et des grues, piles de pneus, banc).
+  **Audit final en simulation Node** (code extrait) :
+  zéro ancien élément dans les 6 emplacements, le
+  couloir du pont et l'ellipse du dôme ; accès roulés
+  sans collision (hôtel, auto-école et parcours complet,
+  port, casse, entrepôt, montée et descente complètes
+  du parking, pont, piste du dôme de 778 m) ; fonctions
+  vérifiées (suite hôtel 4 500 €, livraisons
+  port/entrepôt ×1,5, remorquage vers la casse, défi
+  auto-école). Limite honnête : pas de capture WebGL
+  réelle, le rendu reste à confirmer en jeu.
   **Version 2026.12.14-19 (port, entrepôt et casse détaillés)** :
   les trois sites de l'est sont redétaillés, sans toucher à
   la physique, aux collisions ni aux missions (livraisons
