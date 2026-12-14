@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-13</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-14</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-13. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-14. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -523,6 +523,8 @@
     <p>Au sud-est, au bord de la mer (icône ⚓ sur la carte) : prolonge la rocade est vers le sud et te voilà sur le <b>quai</b> — conteneurs empilés, deux <b>grues portiques</b>, un cargo à quai, des voiliers, le bureau du port. Garde-corps sur les bords, pas de chute dans l'eau. Les <b>livraisons (J)</b> passent souvent par le port et sont <b>mieux payées</b> ; arrêté devant le bureau, <b>Entrée</b> lance directement une livraison.</p>
     <h3>🪝 Casse / Remorquage</h3>
     <p>À l'est de la ville (icône 🪝 sur la carte) : cour clôturée, atelier, rangées d'épaves, voitures écrasées empilées, piles de pneus, grue et dépanneuse. Arrêté devant le portail, <b>Entrée</b> lance une <b>mission de remorquage</b> (aussi dans le téléphone, appli Missions) : va chercher la voiture en panne au bord de la route, arrête-toi à côté pour l'accrocher, elle te suit derrière jusqu'à la cour de la casse contre de l'argent.</p>
+    <h3>🅿️ Parking à étages</h3>
+    <p>Au nord-est de la ville (icône 🅿️ sur la carte) : <b>4 niveaux roulables</b> — rez-de-chaussée, niveau 1, niveau 2 et <b>toit</b> avec vue sur la ville. Entrée au sud-ouest sous la barrière levée, <b>rampe ouest</b> vers le nord, puis <b>rampe est</b>, puis rampe ouest jusqu'au toit ; places marquées et voitures garées à chaque niveau, panneaux de niveau au fond. Redescends par les mêmes rampes.</p>
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
@@ -547,7 +549,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-13";
+var APP_VERSION="2026.12.14-14";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2860,8 +2862,45 @@ const POIS=[
    x:470,z:500,entryX:455,entryZ:500,gpsX:440,gpsZ:472},
   {id:'casse',icon:'🪝',name:'Casse / Remorquage',
    x:385,z:-56,entryX:352,entryZ:-56,gpsX:330,gpsZ:-56,
-   rect:[341,-99,430,-14]}
+   rect:[341,-99,430,-14]},
+  {id:'parking',icon:'🅿️',name:'Parking à étages',
+   x:273,z:-273,entryX:243,entryZ:-232,gpsX:243,gpsZ:-220,
+   rect:[227,-319,319,-227]}
 ];
+/* Parking à étages : 4 niveaux superposés au même endroit.
+   surfaceAt reçoit une hauteur de référence (caisse ou pieds)
+   et choisit le niveau/ramp le plus proche : c'est ce qui
+   permet de rouler au rez-de-chaussée, aux étages et sur le
+   toit sans traverser les dalles. */
+const PARKING={x0:235,x1:311,z0:-311,z1:-235,
+  levels:[0.18,3.38,6.58,9.78]};
+function parkingSurfaceAt(x,z,refY,out){
+  const P=PARKING;
+  if(x<P.x0||x>P.x1||z<P.z0||z>P.z1)return null;
+  const west=x<251,east=x>295;
+  const midZ=z>-303&&z<-243;
+  const cands=[P.levels[0]];
+  if(!(midZ&&(west||east)))cands.push(P.levels[1],P.levels[2]);
+  if(!(midZ&&west))cands.push(P.levels[3]);
+  if(west&&z>=-303&&z<=-243){
+    const t=(-243-z)/60; /* 0 sud -> 1 nord */
+    cands.push(P.levels[0]+(P.levels[1]-P.levels[0])*t);
+    cands.push(P.levels[2]+(P.levels[3]-P.levels[2])*t);
+  }
+  if(east&&z>=-303&&z<=-243){
+    const t=(z+303)/60; /* 0 nord -> 1 sud */
+    cands.push(P.levels[1]+(P.levels[2]-P.levels[1])*t);
+  }
+  const ref=Number.isFinite(refY)?refY:P.levels[0];
+  /* Plus haut niveau sous la référence (+ marge) : le plus
+     proche choisirait toujours le rez-de-chaussée sur une
+     rampe, puisque la caisse part du bas. */
+  let best=null;
+  for(const c of cands)
+    if(c<=ref+0.55&&(best===null||c>best))best=c;
+  if(best===null)best=Math.min(...cands);
+  return surfRet(out||{},best,'parking',SURFACE_GRIP.parking);
+}
 /* Quai du port, au sud-est sur la mer, accès par la rocade est
    prolongée. Hauteur physique = dalle dessinée. */
 const PORT={x0:368,x1:572,z0:452,z1:548,h:0.18};
@@ -2879,7 +2918,9 @@ const SCHOOL_COURSE=[
   {x:-306,z:310,label:'Arrivée !'}
 ];
 function poiById(id){return POIS.find(q=>q.id===id)||null;}
-function surfaceAt(x,z,plan,out){
+function surfaceAt(x,z,plan,out,refY){
+  const park=parkingSurfaceAt(x,z,refY,out);
+  if(park)return park;
   /* Port : quai béton + route d'accès depuis la rocade est */
   if(x>=PORT.x0&&x<=PORT.x1&&z>=PORT.z0-14&&z<=PORT.z1){
     const resP=out||{};
@@ -2978,10 +3019,10 @@ function surfaceAt(x,z,plan,out){
    progressive, descente sans chute brutale). */
 const WHEEL_SAMPLE_OFFS=[-0.30,-0.24,-0.18,-0.09,0,0.09,0.18,0.24,0.30];
 const _wheelSmp={},_wheelGround={};
-function wheelGroundHeight(x,z,dirX,dirZ,radius,plan){
+function wheelGroundHeight(x,z,dirX,dirZ,radius,plan,refY){
   let best=-Infinity,centerSurface=null,centerGrip=1;
   for(const off of WHEEL_SAMPLE_OFFS){
-    const smp=surfaceAt(x+dirX*off,z+dirZ*off,plan,_wheelSmp);
+    const smp=surfaceAt(x+dirX*off,z+dirZ*off,plan,_wheelSmp,refY);
     if(off===0){centerSurface=smp.surface;centerGrip=smp.grip;}
     const drop=radius-Math.sqrt(Math.max(0,radius*radius-off*off));
     if(smp.h-drop>best)best=smp.h-drop;
@@ -3013,7 +3054,7 @@ function computeTireState(st,P,plan){
     const wx=st.x+fx*o[0]+rx*o[1],wz=st.z+fz*o[0]+rz*o[1];
     /* sens de roulement : les roues avant suivent le braquage */
     const a=st.heading+(i<2?steer:0);
-    const g=wheelGroundHeight(wx,wz,Math.cos(a),-Math.sin(a),radius,plan);
+    const g=wheelGroundHeight(wx,wz,Math.cos(a),-Math.sin(a),radius,plan,st.bodyY);
     w.x=wx;w.z=wz;w.h=g.h;w.surface=g.surface;w.grip=g.grip;
     w.load=(i<2?frontShare:1-frontShare)*(o[1]>0?rightShare:1-rightShare);
     w.front=i<2;w.right=o[1]>0;w.compression=0.03;
@@ -5295,6 +5336,31 @@ function planCity(seed){
       for(let i=0;i<4;i++)
         plan.parked.push({x:36+i*13,z:-30,rot:-Math.PI/2,
           col:i+5,y:0.18});
+    }
+    if(poi.id==='parking'){
+      /* périmètre : entrée libre au sud-ouest seulement */
+      addCollider(273,-310.5,76,0.6,false);   /* nord */
+      addCollider(234.5,-273,0.6,76,false);   /* ouest */
+      addCollider(311.5,-273,0.6,76,false);   /* est */
+      addCollider(281,-234.5,60,0.6,false);   /* sud, hors entrée */
+      /* garde-corps entre rampes et dalles (milieu seulement,
+         landings nord/sud libres pour circuler) */
+      addCollider(251,-273,0.5,60,false);
+      addCollider(295,-273,0.5,60,false);
+      /* piliers */
+      for(const px of[259,273,287])
+        for(const pz of[-303,-288,-273,-258,-243])
+          addCollider(px,pz,0.7,0.7,false);
+      /* voitures garées aux niveaux */
+      for(let i=0;i<4;i++)
+        plan.parked.push({x:262+i*8,z:-306,rot:Math.PI/2,
+          col:i,y:PARKING.levels[0]});
+      for(let i=0;i<4;i++)
+        plan.parked.push({x:262+i*8,z:-240,rot:-Math.PI/2,
+          col:i+3,y:PARKING.levels[1]});
+      for(let i=0;i<3;i++)
+        plan.parked.push({x:266+i*9,z:-306,rot:Math.PI/2,
+          col:i+6,y:PARKING.levels[3]});
     }
     if(poi.id==='casse'){
       addCollider(385,-88,70,18,true);        /* atelier/bureau */
@@ -8563,6 +8629,91 @@ function buildCity(){
           roughness:0.5,metalness:0.2}),350.2,1.75,-74,2.2,1.15,2.2);
         poiPlane(poiGlass,349.05,1.95,-74,2.0,0.7,-Math.PI/2);
         addBox(poiDark,354.5,1.55,-74,3.6,0.18,2.2);
+      }
+      if(poi.id==='parking'){
+        /* Parking à étages : dalles, rampes inclinées alignées
+           sur la physique, piliers, garde-corps, places, signes
+           de niveau, barrière d'entrée levée. */
+        const slabM=new THREE.MeshStandardMaterial({color:0x9aa1a8,
+          roughness:0.9,envMapIntensity:0.2});
+        const deckM=new THREE.MeshStandardMaterial({color:0x3a3f46,
+          roughness:0.9,envMapIntensity:0.25});
+        const L=PARKING.levels;
+        /* dalle sol */
+        addBox(deckM,273,0.09,-273,76,0.18,76,16);
+        /* dalles étages : centre + bandes nord/sud, ouvertures
+           sur les rampes (ouest/est au milieu) */
+        for(const lv of[1,2]){
+          addBox(deckM,273,L[lv]-0.18,-273,44,0.36,76,16);
+          addBox(deckM,273,L[lv]-0.18,-307,76,0.36,8,16);
+          addBox(deckM,273,L[lv]-0.18,-239,76,0.36,8,16);
+          addBox(slabM,273,L[lv]-0.42,-273,76,0.14,76);
+        }
+        /* toit : centre + est + bandes, ouverture rampe ouest */
+        addBox(deckM,281,L[3]-0.18,-273,60,0.36,76,16);
+        addBox(deckM,243,L[3]-0.18,-307,16,0.36,8,16);
+        addBox(deckM,243,L[3]-0.18,-239,16,0.36,8,16);
+        /* rampes inclinées (même pente que la physique) */
+        const ramp=(cx,y0,y1,flip)=>{
+          const len=Math.hypot(60,y1-y0);
+          const geo=new THREE.BoxGeometry(16,0.35,len);
+          dummy.position.set(cx,(y0+y1)/2-0.18,-273);
+          dummy.rotation.set((flip?-1:1)*Math.atan2(y1-y0,60),0,0);
+          dummy.scale.set(1,1,1);dummy.updateMatrix();
+          batchAdd(deckM,geo,dummy.matrix.clone());
+          dummy.rotation.set(0,0,0);
+        };
+        ramp(243,L[0],L[1],false);   /* ouest sud->nord */
+        ramp(303,L[1],L[2],true);    /* est nord->sud */
+        ramp(243,L[2],L[3],false);   /* ouest sud->nord */
+        /* piliers + garde-corps périmètre et rampes, par niveau */
+        for(const px of[259,273,287])
+          for(const pz of[-303,-288,-273,-258,-243])
+            addBox(slabM,px,L[3]/2,pz,0.7,L[3],0.7);
+        for(let lv=0;lv<4;lv++){
+          const y=L[lv];
+          addBox(slabM,273,y+0.55,-310.5,76,1.1,0.35);
+          addBox(slabM,234.5,y+0.55,-273,0.35,1.1,76);
+          addBox(slabM,311.5,y+0.55,-273,0.35,1.1,76);
+          if(lv>0)addBox(slabM,273,y+0.55,-235.5,76,1.1,0.35);
+          else addBox(slabM,281,y+0.55,-234.5,60,1.1,0.35);
+          if(lv<3){
+            addBox(slabM,251,y+0.55,-273,0.35,1.1,60);
+            addBox(slabM,295,y+0.55,-273,0.35,1.1,60);
+          }
+          /* places marquées au centre */
+          const lineM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
+            roughness:0.8});
+          for(let i=0;i<8;i++){
+            addBox(lineM,258+i*4.3,y+0.02,-303,0.18,0.02,5.4);
+            addBox(lineM,258+i*4.3,y+0.02,-243,0.18,0.02,5.4);
+          }
+          /* éclairage sous dalle (émissif, aucune lumière ajoutée) */
+          if(lv<3)for(const lx of[262,284])
+            addBox(new THREE.MeshStandardMaterial({color:0xfff6e0,
+              emissive:0xffe9b8,emissiveIntensity:0.7}),
+              lx,L[lv+1]-0.55,-273,10,0.12,0.5);
+        }
+        /* enseignes */
+        const pSign=poiSign('🅿️ PARKING','#0d2e6e','#ffffff');
+        poiPlane(pSign,273,L[3]+2.2,-234.2,34,6.4,0);
+        addBox(poiDark,260,L[3]+0.6,-234.5,0.4,2.4,0.4);
+        addBox(poiDark,286,L[3]+0.6,-234.5,0.4,2.4,0.4);
+        const lvlSigns=['REZ-DE-CHAUSSÉE','NIVEAU 1','NIVEAU 2','TOIT'];
+        for(let lv=0;lv<4;lv++){
+          const ls=poiSign(lvlSigns[lv],'#14202e','#ffd23e');
+          poiPlane(ls,273,L[lv]+2.3,-309.8,16,3,0);
+        }
+        /* barrière d'entrée levée + guérite */
+        addBox(poiWhite,236.5,0.7,-232,1,1.4,1);
+        const arm=new THREE.BoxGeometry(0.18,0.18,9);
+        dummy.position.set(236.5,3.4,-236);
+        dummy.rotation.set(0.9,0,0);dummy.scale.set(1,1,1);
+        dummy.updateMatrix();
+        batchAdd(new THREE.MeshStandardMaterial({color:0xe22739,
+          roughness:0.6}),arm,dummy.matrix.clone());
+        dummy.rotation.set(0,0,0);
+        addBuildingBox(facadeMats[5],roofMat,231,-240,6,8,3.2,6,3.2,0);
       }
     }
   }
@@ -13541,6 +13692,9 @@ function poiPromptText(poi){
     :'🏨 Hôtel Panoramique — suite panoramique à '+
       fmtMoney(poi.price)+' · Entrée pour acheter (tu as '+
       fmtMoney(taxiMoney)+')';
+  if(poi.id==='parking')
+    return '🅿️ Parking à étages — entre par le sud-ouest, '+
+      'rampes jusqu’au toit pour la vue';
   if(poi.id==='casse')return taxiOn&&missionKind==='tow'
     ?'🪝 Remorquage en cours — ramène la voiture en panne ici'
     :'🪝 Casse — Entrée pour une mission de remorquage payée';
@@ -13585,6 +13739,11 @@ function doPoiAction(target){
       return true;
     }
     startSchoolChallenge();
+    return true;
+  }
+  if(poi.id==='parking'){
+    showPrompt('🅿️ Parking à étages : rampe ouest vers le nord '+
+      'pour monter, puis rampe est, puis rampe ouest jusqu’au toit',4);
     return true;
   }
   if(poi.id==='casse'){
@@ -14810,7 +14969,7 @@ function updateFoot(dt){
       footAnim.smoothSpeed=(footAnim.smoothSpeed||0)+
         (speed-(footAnim.smoothSpeed||0))*sk;
       foot.x=wx;foot.z=wz;
-      foot.y=surfaceAt(foot.x,foot.z,cityPlan).h;
+      foot.y=surfaceAt(foot.x,foot.z,cityPlan,null,foot.y).h;
       foot.heading=heading;
       foot.phase+=dt*7.5;
       placeCharacter(foot.x,foot.y+ch.sink,foot.z,heading);
@@ -14850,7 +15009,7 @@ function updateFoot(dt){
     const q0=(1-e)*(1-e),q1=2*(1-e)*e,q2=e*e;
     foot.x=q0*footAnim.fromX+q1*mx+q2*footAnim.toX;
     foot.z=q0*footAnim.fromZ+q1*mz+q2*footAnim.toZ;
-    foot.y=surfaceAt(foot.x,foot.z,cityPlan).h;
+    foot.y=surfaceAt(foot.x,foot.z,cityPlan,null,foot.y).h;
     foot.phase+=dt*7.5;
     const fade=footAnim.dir==='out'
       ?doorSmooth(0.12,0.48,k):1-doorSmooth(0.52,0.88,k);
@@ -14909,7 +15068,7 @@ function updateFoot(dt){
   let nx=foot.x+foot.vx*dt,nz=foot.z+foot.vz*dt;
   const resolved=resolveFootCollision({x:nx,z:nz},0.30,false);
   foot.x=resolved.x;foot.z=resolved.z;
-  const groundY=surfaceAt(foot.x,foot.z,cityPlan).h;
+  const groundY=surfaceAt(foot.x,foot.z,cityPlan,null,foot.y).h;
   foot.y+=(groundY-foot.y)*(1-Math.exp(-dt*14));
   foot.phase+=dt*foot.speed*(foot.speed>2.2?2.75:4.0);
   placeCharacter(foot.x,foot.y,foot.z,foot.heading);
@@ -15566,6 +15725,16 @@ function updateGame(dt){
   const slip=Math.max(phys.slip||0,
     Math.max(0,Math.min(1,(Math.abs(phys.vr)-2.0)/8.5)))
     +((effHand&&Math.abs(phys.vf)>7)?0.30:0);
+  /* Parking à étages : caméra sous la dalle du dessus */
+  if(st.x>=PARKING.x0-6&&st.x<=PARKING.x1+6&&
+     st.z>=PARKING.z0-6&&st.z<=PARKING.z1+6&&
+     (st.bodyY||0)<PARKING.levels[3]-0.4){
+    const cap=(st.bodyY||0)+2.55;
+    if(camera.position.y>cap){
+      camera.position.y=cap;
+      camera.lookAt(st.x,(st.bodyY||0)+1.0,st.z);
+    }
+  }
   updateFuel(dt,phys,rpmShow);
   updateTaxi(dt,phys,impactKmh,hitEdge);
   updateUserGps(dt);

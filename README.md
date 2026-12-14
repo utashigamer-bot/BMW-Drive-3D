@@ -394,6 +394,18 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-14 (Parking à étages)** : cinquième
+  bâtiment utile, au nord-est de la ville : **4 niveaux
+  roulables superposés** (rez-de-chaussée, niveau 1, niveau 2,
+  toit à 9,8 m avec vue), entrée au sud-ouest sous barrière
+  levée, rampes ouest/est/ouest enchaînées, places marquées
+  et voitures garées à chaque niveau, piliers, garde-corps
+  entre rampes et dalles, panneaux de niveau, éclairage
+  émissif sous dalles, caméra plafonnée sous la dalle du
+  dessus. La hauteur physique choisit le niveau selon la
+  hauteur de la caisse : on roule sous les dalles, sur les
+  rampes et sur le toit sans traverser. Icône 🅿️ carte/GPS,
+  lieu découvert.
   **Version 2026.12.14-13 (Casse / Remorquage)** : quatrième
   bâtiment utile, à l'est de la ville : cour clôturée avec
   portail, atelier, rangées d'épaves (voitures du quotidien),
