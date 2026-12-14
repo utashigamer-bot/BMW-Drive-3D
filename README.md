@@ -394,6 +394,51 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-21 (autoroute périphérique en
+  hauteur)** : grosse autoroute **A1 sur piliers** autour
+  des extrémités de la ville (axe à ±485 m, tablier à
+  12 m, coins arrondis R=95 m, environ 2,75 km), ouverte
+  côté mer : les deux extrémités sud descendent en pente
+  douce (6,4 % max) et se raccordent au sol à la rocade
+  sud avant le front de mer, d'où les avenues vers le
+  Pont de la Mer et le Port — **rien sur l'eau**.
+  **2×2 voies** de 3,5 m, bande d'arrêt d'urgence de
+  2,6 m, terre-plein central béton de 2,6 m, glissières
+  de rive, marquages à échelle réelle (rives, pointillés
+  6 m, chevrons de bouche, flèches, joints de dilatation,
+  réflecteurs, bornes kilométriques), lampadaires double
+  bras émissifs, piliers centraux à chevêtre ancrés au
+  terrain (jamais dans une route au sol). **Échangeurs**
+  à bretelles d'insertion/sortie à droite avec voies
+  d'accélération/décélération parallèles (pente max
+  8,2 %, raccords sans marche) : Sortie 1 ouest, Sortie 2
+  nord, Sortie 3 est, Sortie 4 Circuit Dôme (demi-
+  échangeur : sortie sud, entrée nord qui passe au-dessus
+  des bretelles de l'échangeur ouest), Sortie 5 Port /
+  Pont de la Mer aux terminus. **Gros panneaux bleus**
+  détaillés : 10 portiques au-dessus des chaussées
+  (destinations, distances, flèches, cartouche de
+  sortie), panneaux latéraux de confirmation, panneaux
+  d'entrée d'autoroute et limitations **130** (70 sur
+  bretelles, limite HUD raccordée), textures canvas
+  nettes, cadres, dos et supports ancrés, émissif nuit
+  sans lumière ponctuelle. Hauteur physique = hauteur
+  dessinée partout (étage choisi par la hauteur de
+  caisse : sous le tablier on reste au sol), glissières
+  et terre-plein solides datés en hauteur, pas de chute,
+  pas de face-à-face. **GPS orienté** : deux chaînes de
+  nœuds dans le bon sens, bretelles orientées, poids
+  temps réel pour préférer l'autoroute sur les longs
+  trajets ; tracé bleu sur minimap et grande carte,
+  découverte +40 €. Emprise auditée en simulation Node
+  sur le code extrait : zéro bâtiment/maison dans
+  l'emprise, végétation et mobilier retirés du couloir,
+  tour complet et chaque bretelle roulés sans marche ni
+  collision, caméra en repère de pente vérifiée sur les
+  rampes. Limites honnêtes : pas de capture WebGL
+  réelle, pas de circulation IA sur l'autoroute (la
+  circulation existante n'est pas touchée), rendu à
+  confirmer en jeu.
   **Version 2026.12.14-20 (finitions + audit final)** :
   passe de finition sur les 6 bâtiments, le pont et le
   dôme, sans nouveauté de gameplay. **Enseignes ancrées** :

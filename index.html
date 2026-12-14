@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-20</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-21</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-20. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-21. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -508,7 +508,7 @@
     <p>Tout est ici, pour garder l'écran de conduite propre. Le petit rappel en bas à gauche peut être masqué dans ⚙️ Réglages → Affichage.</p>
     <h3>🚕 Missions taxi</h3>
     <p><b>G</b> ou bouton <b>🚕 Taxi</b> : démarrer / annuler. Va chercher le client (marqueur jaune sur la minimap, flèche et distance en haut), arrête-toi à côté de lui, puis dépose-le au marqueur vert avant la fin du chrono. Récompense selon distance et rapidité ; l'argent total est sauvegardé. Les missions s'enchaînent toutes seules, G pour arrêter.</p>
-    <p><b>Signalisation</b> : panneaux STOP et limitations (30 rues, 50 avenues/boulevard, 70 rocade, 80 routes de campagne, 30 chemins de terre) ; la limite actuelle est affichée en bas à droite. Aucune amende, même en mission : conduis comme tu veux.</p>
+    <p><b>Signalisation</b> : panneaux STOP et limitations (30 rues, 50 avenues/boulevard, 70 rocade et bretelles, 80 routes de campagne, 130 autoroute, 30 chemins de terre) ; la limite actuelle est affichée en bas à droite. Aucune amende, même en mission : conduis comme tu veux.</p>
     <p><b>🧭 GPS</b> : pendant une mission, l'itinéraire restant est tracé en couleur sur la minimap en suivant les routes et chemins, et le trait déjà parcouru disparaît derrière ta voiture comme un vrai GPS, avec la prochaine direction et sa distance en haut de l'écran. Si tu prends un détour, il recalcule tout seul.</p>
     <h3>💶 Argent et maisons</h3>
     <p>Ton argent est affiché sous la minimap et sauvegardé (mode développeur provisoire : 1 000 000 € pour tester l'achat des maisons). Tu gagnes de l'argent en <b>roulant</b> (petit gain par distance), en <b>missions taxi</b> (G), en <b>livraisons de colis</b> fermes ↔ ville (J) et avec des <b>défis</b> (drift, vitesse, lieux découverts). Tu dépenses à la <b>pompe</b> : le plein est payant au prix affiché de la station (plein partiel si tu n'as pas assez, jamais bloqué : roule ou fais une mission pour regagner de l'argent).</p>
@@ -527,6 +527,8 @@
     <p>Au nord-est de la ville (icône 🅿️ sur la carte) : <b>4 niveaux roulables</b> — rez-de-chaussée, niveau 1, niveau 2 et <b>toit</b> avec vue sur la ville. Entrée au sud-ouest sous la barrière levée (borne ticket, hauteur 2,10 m), <b>rampe ouest</b> vers le nord, puis <b>rampe est</b>, puis rampe ouest jusqu'au toit. <b>32 places numérotées par niveau</b> (101 à 432) dont <b>2 places handicapées</b> bleues près de l'escalier, voies et flèches peintes au sol et dans les rampes, panneaux de niveau, montée et sortie aux quatre coins, néons et garde-corps à barreaux. Redescends par les mêmes rampes en suivant les panneaux SORTIE.</p>
     <h3>🏭 Entrepôt logistique</h3>
     <p>À l'est de la ville (icône 🏭 sur la carte) : grand hall en bardage avec <b>quais de chargement</b> et portes sectionnelles à hublots, cour pour manœuvrer, camions aux quais, conteneurs texturés, chariot élévateur. Les <b>livraisons (J)</b> partent et arrivent souvent ici, <b>mieux payées</b> comme au port ; arrêté dans la cour, <b>Entrée</b> lance directement une livraison.</p>
+    <h3>🛣️ Autoroute Périphérique A1</h3>
+    <p>Une <b>grosse autoroute en hauteur sur piliers</b> fait le tour de la ville par l'ouest, le nord et l'est (icône 🛣️ sur la carte) : <b>2×2 voies</b> séparées par un terre-plein béton, bande d'arrêt d'urgence, glissières, lampadaires et <b>gros panneaux bleus sur portiques</b> avec destinations et distances. <b>Limitation 130</b> affichée en bas à droite (70 sur les bretelles), aucune amende. <b>Échangeurs</b> avec bretelles d'insertion et de sortie qui montent en pente douce : <b>Sortie 1</b> ouest (Centre / Campagne), <b>Sortie 2</b> nord (Centre / Hôtel), <b>Sortie 3</b> est (Centre / Parking / Campagne), <b>Sortie 4</b> Circuit Dôme (sortie en descendant vers le sud, entrée vers le nord depuis la route d'accès du dôme), <b>Sortie 5</b> Port / Pont de la Mer. Elle <b>se termine des deux côtés côté mer</b>, avant le front de mer : les deux extrémités sud descendent au sol et rejoignent la rocade sud, d'où les avenues vers le <b>Pont de la Mer</b> et le <b>Port</b> — pas d'autoroute sur l'eau. Le <b>GPS sait l'emprunter</b> dans le bon sens et la préfère sur les longs trajets. Découverte : +40 € la première fois que tu roules dessus au nord.</p>
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
@@ -551,7 +553,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-20";
+var APP_VERSION="2026.12.14-21";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2964,6 +2966,11 @@ function poiById(id){return POIS.find(q=>q.id===id)||null;}
 function surfaceAt(x,z,plan,out,refY){
   const park=parkingSurfaceAt(x,z,refY,out);
   if(park)return park;
+  /* Autoroute en hauteur (2026.12.14-21) : tablier, bretelles
+     et raccords au sol, étage choisi par la hauteur de
+     référence (sous le tablier on reste au sol). */
+  const hwy=highwaySurfaceAt(x,z,out,refY);
+  if(hwy)return hwy;
   /* Port : quai béton + route d'accès depuis la rocade est */
   if(x>=PORT.x0&&x<=PORT.x1&&z>=PORT.z0-14&&z<=PORT.z1){
     const resP=out||{};
@@ -3270,6 +3277,8 @@ function limitForKind(kind){
 }
 /* Limitation actuelle selon la zone et la surface. */
 function speedLimitAt(x,z,surface){
+  if(surface==='highway')return 130; /* autoroute (2026.12.14-21) */
+  if(surface==='ramp')return 70; /* bretelles d'insertion/sortie */
   if(surface==='dirt'||surface==='path')return 30;
   if(surface==='grass'||surface==='field'||surface==='plaza'||
      surface==='parking'||surface==='driveway'||surface==='sidewalk'||
@@ -4521,6 +4530,447 @@ function distToSegment(x,z,x1,z1,x2,z2){
   let t=((x-x1)*dx+(z-z1)*dz)/len2;t=Math.max(0,Math.min(1,t));
   return Math.hypot(x-(x1+dx*t),z-(z1+dz*t));
 }
+/* ===== Autoroute Périphérique en hauteur (2026.12.14-21) =====
+   Demande de Léo-Paul : grosse autoroute sur PILIERS autour des
+   extrémités de la ville, bretelles d'insertion/sortie qui
+   montent en pente douce, gros panneaux bleus propres, et elle
+   SE TERMINE DES DEUX CÔTÉS CÔTÉ MER : rien sur l'eau (il y a
+   déjà le Pont de la Mer), les deux extrémités sud descendent
+   au sol avant le front de mer et se raccordent à la rocade sud
+   (z=440), d'où les avenues x=±330 vers le pont, le port (est)
+   et le Circuit Dôme (ouest).
+   Tracé en U ouvert au sud : axe à ±485 m (ville 880 m, rocade
+   au sol à ±440 m), tablier à 12,06 m (au-dessus des rues et
+   des maisons, sous les tours), coins arrondis R=95 m, 2x2
+   voies de 3,5 m + bande d'arrêt d'urgence de 2,6 m par sens,
+   terre-plein central de 2,6 m avec barrière béton. Ouest :
+   le tablier (x -496,4..-473,6) reste à 12 m du mur du dôme
+   (x=-508 au plus près) et à 24 m de la rocade ouest.
+   Données pures partagées physique / rendu / colliders / GPS /
+   carte : chaque ruban (tablier, bretelle, raccord au sol) est
+   échantillonné une fois avec sa hauteur, la hauteur physique
+   est exactement la hauteur dessinée. */
+const HWY={axis:485,deckY:12.06,halfW:11.4,corner:95,limit:130,
+  rampHalfW:3.6};
+/* Hauteur du tablier sur les jambes est/ouest : pleine hauteur
+   jusqu'à z=165, descente douce (smoothstep, pente max 6,4 %)
+   jusqu'au sol à z=445, avant le front de mer (z=452). */
+function hwyLegY(z){
+  if(z<=165)return HWY.deckY;
+  if(z>=445)return 0.06;
+  return 0.06+(HWY.deckY-0.06)*smoothstep(0,1,(445-z)/280);
+}
+/* Profil de bretelle : pente en trapèze (montée/descente de la
+   pente sur 25 % de la longueur, pente constante au milieu),
+   pente nulle aux deux raccords et pente max = 4/3 de la pente
+   moyenne, contre 1,5 pour un smoothstep : raccords sans marche
+   et pente max contenue (~7 % sur 230 m pour 12 m). */
+function hwyProfile(t){
+  t=Math.max(0,Math.min(1,t));
+  if(t<0.25)return 8*t*t/3;
+  if(t>0.75)return 1-8*(1-t)*(1-t)/3;
+  return 1/6+4*(t-0.25)/3;
+}
+function hwySampleCtrl(ctrl,step){
+  const P=[ctrl[0],...ctrl,ctrl[ctrl.length-1]],out=[];
+  for(let i=1;i<P.length-2;i++){
+    const p0=P[i-1],p1=P[i],p2=P[i+1],p3=P[i+2];
+    const len=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);
+    const n=Math.max(2,Math.ceil(len/(step||6)));
+    for(let j=0;j<n;j++){
+      const t=j/n,t2=t*t,t3=t2*t;
+      const cr=k=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+
+        (2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+
+        (-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);
+      out.push([cr(0),cr(1)]);
+    }
+  }
+  out.push(ctrl[ctrl.length-1].slice());
+  return out;
+}
+function hwyFinishRibbon(rib){
+  let s=0;
+  rib.pts.forEach((p,i)=>{
+    if(i>0)s+=Math.hypot(p.x-rib.pts[i-1].x,p.z-rib.pts[i-1].z);
+    p.s=s;
+  });
+  rib.length=s;
+  rib.bbox=[Math.min(...rib.pts.map(p=>p.x)),
+    Math.max(...rib.pts.map(p=>p.x)),
+    Math.min(...rib.pts.map(p=>p.z)),
+    Math.max(...rib.pts.map(p=>p.z))];
+  rib.pts.forEach((p,i)=>{
+    const a=rib.pts[Math.max(0,i-1)],
+      b=rib.pts[Math.min(rib.pts.length-1,i+1)];
+    let ux=b.x-a.x,uz=b.z-a.z;const L=Math.hypot(ux,uz)||1;
+    p.tx=ux/L;p.tz=uz/L;
+    p.heading=Math.atan2(-p.tz,p.tx);
+  });
+  return rib;
+}
+/* Tablier principal : extrémité sud-ouest au sol -> nord ->
+   est -> extrémité sud-est au sol. Sens A = sens du tracé
+   (nord à l'ouest, est au nord, sud à l'est), chaussée à
+   droite du tracé (lat>0) ; sens B = chaussée opposée. */
+const HWY_MAIN=(()=>{
+  const pts=[],A=HWY.axis,R=HWY.corner;
+  const add=(x,z,y)=>pts.push({x,z,y});
+  for(let z=446;z>=-390;z-=8)add(-A,z,hwyLegY(z));
+  for(let i=1;i<=12;i++){
+    const a=Math.PI+i/12*Math.PI/2;
+    add(-390+Math.cos(a)*R,-390+Math.sin(a)*R,HWY.deckY);
+  }
+  for(let x=-380;x<=390;x+=10)add(x,-A,HWY.deckY);
+  for(let i=1;i<=12;i++){
+    const a=-Math.PI/2+i/12*Math.PI/2;
+    add(390+Math.cos(a)*R,-390+Math.sin(a)*R,HWY.deckY);
+  }
+  for(let z=-382;z<=446;z+=8)add(A,z,hwyLegY(z));
+  return hwyFinishRibbon({id:'main',kind:'highway',
+    halfW:HWY.halfW,pts});
+})();
+/* Bretelles d'échangeur en coordonnées locales (u = le long du
+   tablier dans le sens A, v = latéral, positif à droite du
+   sens A donc côté ville pour les 3 échangeurs). Même gabarit
+   partout : divergence/insertion sur la voie lente (v=±6,55),
+   voie d'accélération/décélération parallèle à v=±16, puis
+   courbe vers la route transversale. Sorties et entrées à
+   droite, jamais de face-à-face : terre-plein + glissières. */
+const HWY_RAMP_TPL={
+  aExit:[[-235,6.55],[-185,12.5],[-120,15.5],[-60,18],
+    [-28,27],[-8,39]],
+  aEntry:[[8,42],[20,29],[48,20],[115,16],[185,12.5],
+    [235,6.55]],
+  bExit:[[235,-6.55],[185,-12.5],[120,-15.5],[60,-18],
+    [28,-27],[8,-40]],
+  bEntry:[[-8,-54],[-20,-38],[-48,-24],[-115,-17],
+    [-185,-12.5],[-235,-6.55]]
+};
+const HWY_FRAMES={
+  /* origine, tangente sens A, droite du sens A (côté ville) */
+  nord:{o:[0,-HWY.axis],t:[1,0],r:[0,1]},
+  est:{o:[HWY.axis,0],t:[0,1],r:[-1,0]},
+  ouest:{o:[-HWY.axis,0],t:[0,-1],r:[1,0]}
+};
+function hwyGroundY(x,z){
+  /* hauteur de la route au sol au pied d'une bretelle */
+  if(Math.abs(x)<=452&&z>=-452)return 0.06;
+  return terrainHeight(x,z)+0.06;
+}
+function hwyMakeRamp(id,kind,ctrl,h0,h1){
+  const raw=hwySampleCtrl(ctrl,6);
+  const pts=raw.map(p=>({x:p[0],z:p[1],y:0}));
+  const rib=hwyFinishRibbon({id,kind,halfW:HWY.rampHalfW,pts});
+  /* Sortie : on reste au niveau du tablier le temps de se
+     séparer latéralement, puis on descend. Entrée : on atteint
+     le niveau du tablier avant le biseau d'insertion. Sans ça,
+     la bretelle passerait sous le tablier encore dans son
+     emprise, avec deux surfaces empilées au même endroit. */
+  for(const p of pts){
+    const t=rib.length?p.s/rib.length:0;
+    const tt=kind==='rampExit'
+      ?Math.max(0,(t-0.16)/0.84):Math.min(1,t/0.84);
+    p.y=h0+(h1-h0)*hwyProfile(tt);
+  }
+  return rib;
+}
+/* Hauteur du tablier au point de divergence/insertion : sur
+   les jambes sud en descente (z=235), le tablier est à
+   10,2 m, pas à pleine hauteur — la bouche de bretelle doit
+   partir de là, sinon marche de 1,9 m (prouvé en conduite). */
+function hwyMainYAt(x,z){
+  let best=HWY.deckY,bd=1e18;
+  for(const p of HWY_MAIN.pts){
+    const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);
+    if(d<bd){bd=d;best=p.y;}
+  }
+  return best;
+}
+const HWY_RAMPS=[];
+for(const fname of['nord','est','ouest']){
+  const F=HWY_FRAMES[fname];
+  const toWorld=tpl=>tpl.map(([u,v])=>[
+    F.o[0]+F.t[0]*u+F.r[0]*v,F.o[1]+F.t[1]*u+F.r[1]*v]);
+  for(const tname of['aExit','aEntry','bExit','bEntry']){
+    /* Ouest, entrée sens B depuis la campagne : omise, elle
+       croiserait la sortie Circuit Dôme sur la même jambe.
+       Depuis l'ouest on entre par le terminus sud-ouest ou
+       par l'échangeur ouest côté ville (entrée sens A). */
+    if(fname==='ouest'&&tname==='bEntry')continue;
+    const ctrl=toWorld(HWY_RAMP_TPL[tname]);
+    const isExit=tname.endsWith('Exit');
+    const end=ctrl[ctrl.length-1],start=ctrl[0];
+    HWY_RAMPS.push(hwyMakeRamp(fname+'-'+tname,
+      isExit?'rampExit':'rampEntry',ctrl,
+      isExit?hwyMainYAt(start[0],start[1])
+        :hwyGroundY(start[0],start[1]),
+      isExit?hwyGroundY(end[0],end[1])
+        :hwyMainYAt(end[0],end[1])));
+  }
+}
+/* Demi-échangeur Circuit Dôme (jambe ouest, côté sud) :
+   sortie sens B (sud) vers la route d'accès du dôme, entrée
+   sens A (nord) depuis l'accès. L'entrée monte à l'est du
+   tablier (x≈-457, entre rocade et tablier), passe AU-DESSUS
+   des bretelles de l'échangeur ouest (plus de 4 m de jour,
+   vérifié en simulation) et s'insère au nord de l'échangeur. */
+HWY_RAMPS.push(hwyMakeRamp('dome-exit','rampExit',
+  [[-491.55,110],[-500,150],[-503,205],[-502,262],
+   [-494,305],[-476,326],[-458,330]],HWY.deckY,0.06));
+HWY_RAMPS.push(hwyMakeRamp('dome-entry','rampEntry',
+  [[-470,333],[-460,318],[-457,260],[-457,180],[-457,90],
+   [-457,10],[-460,-70],[-468,-150],[-476,-195],
+   [-478.45,-228]],0.06,HWY.deckY));
+/* Raccords au sol des deux terminus sud : prolongement de la
+   rocade sud (z=440) jusqu'au pied du tablier, rien sur l'eau.
+   De là : avenues x=±330 vers le Pont de la Mer, port à l'est
+   par x=440, Circuit Dôme à l'ouest par la rocade. */
+const HWY_CONNECTORS=[-1,1].map(sgn=>hwyFinishRibbon({
+  id:sgn<0?'raccord-ouest':'raccord-est',kind:'connector',
+  halfW:8,pts:[{x:sgn*502,z:440,y:0.06},{x:sgn*428,z:440,y:0.06}]
+}));
+/* Largeur physique des bretelles : biseau à la bouche
+   (divergence/insertion) pour ne pas aspirer la voiture qui
+   reste sur la voie lente du tablier, pleine largeur dès que
+   la bretelle est séparée. Le rendu garde la pleine largeur,
+   le tablier couvre la bouche. */
+for(const rib of HWY_RAMPS){
+  for(const p of rib.pts){
+    let best=1e9;
+    for(let i=0;i<HWY_MAIN.pts.length-1;i++){
+      const a=HWY_MAIN.pts[i],b=HWY_MAIN.pts[i+1];
+      if(Math.abs(a.x-p.x)>60||Math.abs(a.z-p.z)>60)continue;
+      const d=distToSegment(p.x,p.z,a.x,a.z,b.x,b.z);
+      if(d<best)best=d;
+    }
+    p.hw=HWY.rampHalfW*Math.max(0.12,
+      Math.min(1,(best-6.2)/7));
+  }
+}
+const HWY_RIBBONS=[HWY_MAIN,...HWY_RAMPS,...HWY_CONNECTORS];
+/* Index spatial des segments (cellules de 32 m) : surfaceAt est
+   appelé ~72 fois par image, la recherche reste locale. */
+const HWY_GRID=(()=>{
+  const cell=32,grid=new Map();
+  HWY_RIBBONS.forEach((rib,ri)=>{
+    for(let i=0;i<rib.pts.length-1;i++){
+      const a=rib.pts[i],b=rib.pts[i+1],m=rib.halfW+4;
+      const x0=Math.floor((Math.min(a.x,b.x)-m)/cell),
+        x1=Math.floor((Math.max(a.x,b.x)+m)/cell);
+      const z0=Math.floor((Math.min(a.z,b.z)-m)/cell),
+        z1=Math.floor((Math.max(a.z,b.z)+m)/cell);
+      for(let gx=x0;gx<=x1;gx++)for(let gz=z0;gz<=z1;gz++){
+        const k=(gx+64)*4096+(gz+64);
+        if(!grid.has(k))grid.set(k,[]);
+        grid.get(k).push(ri*100000+i);
+      }
+    }
+  });
+  return{cell,grid};
+})();
+/* Surface autoroute/bretelle/raccord, ou null si on n'est pas
+   dessus. La hauteur de référence (caisse ou pieds) choisit
+   l'étage : sous le tablier on reste au sol, sur le tablier on
+   suit le tablier, une bretelle qui passe au-dessus d'une
+   autre ne téléporte jamais (fenêtre +1,05 / -3,2 m, comme le
+   parking à étages). Sans référence, seuls les raccords au sol
+   et le pied des terminus répondent : un appelant au sol ne
+   peut pas être aspiré sur le tablier. */
+function highwaySurfaceAt(x,z,out,refY){
+  if(x<-565||x>565||z<-565||z>472)return null;
+  const cell=HWY_GRID.cell;
+  const list=HWY_GRID.grid.get(
+    (Math.floor(x/cell)+64)*4096+(Math.floor(z/cell)+64));
+  if(!list)return null;
+  const hasRef=Number.isFinite(refY);
+  let best=null;
+  for(const code of list){
+    const rib=HWY_RIBBONS[Math.floor(code/100000)];
+    const i=code%100000,a=rib.pts[i],b=rib.pts[i+1];
+    if(!b)continue;
+    const dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz||1;
+    const tRaw=((x-a.x)*dx+(z-a.z)*dz)/len2;
+    const t=Math.max(0,Math.min(1,tRaw));
+    /* pas de capuchon d'extrémité : au-delà de 2,5 m du bout
+       d'un segment, ce ruban ne répond plus (sinon le pied du
+       terminus répondait 10 m avant son extrémité) */
+    if(Math.abs(tRaw-t)*Math.sqrt(len2)>2.5)continue;
+    const d=Math.hypot(x-(a.x+dx*t),z-(a.z+dz*t));
+    const hw=(a.hw!==undefined&&b.hw!==undefined)
+      ?a.hw+(b.hw-a.hw)*t:rib.halfW;
+    if(d>hw+0.9)continue;
+    const h=a.y+(b.y-a.y)*t;
+    if(hasRef){
+      if(h>refY+1.05||h<refY-3.2)continue;
+    }else if(h>1.0)continue;
+    /* étage le plus proche de la référence, avec une pénalité
+       de distance à l'axe : sur une bretelle on suit la
+       bretelle, sur le tablier on suit le tablier, même dans
+       la bouche où les deux emprises se recouvrent */
+    const score=hasRef?Math.abs(h-refY)+d*0.12:d;
+    if(!best||score<best.score-0.001)
+      best={h,d,kind:rib.kind,score};
+  }
+  if(!best)return null;
+  const surface=best.kind==='highway'?'highway'
+    :best.kind==='connector'?'road':'ramp';
+  return surfRet(out||{},best.h,surface,SURFACE_GRIP.road);
+}
+/* Point dans l'emprise autoroute élargie de m (m <= 4) ?
+   Recherche locale par la grille, pour le nettoyage du plan
+   sans ralentir le chargement. */
+function hwyNearFootprint(x,z,m){
+  const cell=HWY_GRID.cell;
+  const list=HWY_GRID.grid.get(
+    (Math.floor(x/cell)+64)*4096+(Math.floor(z/cell)+64));
+  if(!list)return false;
+  for(const code of list){
+    const rib=HWY_RIBBONS[Math.floor(code/100000)];
+    const i=code%100000,a=rib.pts[i],b=rib.pts[i+1];
+    if(!b)continue;
+    if(distToSegment(x,z,a.x,a.z,b.x,b.z)<rib.halfW+m)return true;
+  }
+  return false;
+}
+/* Distance signée à l'emprise autoroute (négative = dedans),
+   pour l'audit d'emprise en simulation. */
+function hwyFootprintDist(x,z){
+  let best=1e9;
+  for(const rib of HWY_RIBBONS){
+    if(x<rib.bbox[0]-40||x>rib.bbox[1]+40||
+       z<rib.bbox[2]-40||z>rib.bbox[3]+40)continue;
+    for(let i=0;i<rib.pts.length-1;i++){
+      const a=rib.pts[i],b=rib.pts[i+1];
+      const d=distToSegment(x,z,a.x,a.z,b.x,b.z)-rib.halfW;
+      if(d<best)best=d;
+    }
+  }
+  return best;
+}
+/* Piliers : un fût central sous le terre-plein + chevêtre
+   transversal tous les ~36 m sur le tablier, un fût central
+   tous les ~30 m sous les bretelles hautes. Ancrés au terrain
+   réel (relief de campagne suivi), jamais dans une route au
+   sol (routes de campagne, accès dôme, avenues) : on saute le
+   pilier et la portée s'allonge, comme un vrai viaduc. */
+function hwyNearGroundRoad(x,z,margin){
+  for(const seg of COUNTRY_PATHS){
+    if(x<Math.min(seg[0],seg[2])-margin||
+       x>Math.max(seg[0],seg[2])+margin||
+       z<Math.min(seg[1],seg[3])-margin||
+       z>Math.max(seg[1],seg[3])+margin)continue;
+    if(distToSegment(x,z,seg[0],seg[1],seg[2],seg[3])<margin)
+      return true;
+  }
+  if(distToSegment(x,z,ACCESS_X0,ACCESS_Z,ACCESS_X1,ACCESS_Z)
+     <margin)return true;
+  for(const p of ROAD_POS){
+    const w=ROAD_W[roadKindAt(p)];
+    if(Math.abs(x-p)<w/2+margin&&Math.abs(z)<=452)return true;
+    if(Math.abs(z-p)<w/2+margin&&Math.abs(x)<=452)return true;
+  }
+  return false;
+}
+const HWY_PILLARS=(()=>{
+  const out=[];
+  const addPillar=(p,width,capWidth)=>{
+    const groundY=terrainHeight(p.x,p.z);
+    out.push({x:p.x,z:p.z,groundY,topY:p.y-1.15,
+      width,capWidth,heading:p.heading,deckY:p.y});
+  };
+  let nextS=18;
+  for(const p of HWY_MAIN.pts){
+    if(p.s<nextS)continue;
+    nextS=p.s+36;
+    if(p.y<2.6)continue;
+    if(hwyNearGroundRoad(p.x,p.z,11))continue;
+    addPillar(p,2.3,21.5);
+  }
+  for(const rib of HWY_RAMPS){
+    let ns=15;
+    for(const p of rib.pts){
+      if(p.s<ns)continue;
+      ns=p.s+30;
+      if(p.y<3.2)continue;
+      if(hwyNearGroundRoad(p.x,p.z,8.5))continue;
+      addPillar(p,1.7,6.6);
+    }
+  }
+  return out;
+})();
+/* Gros panneaux bleus : portiques au-dessus de chaque
+   chaussée avant les sorties, panneaux latéraux de rappel et
+   de confirmation, panneaux d'entrée d'autoroute et de
+   limitation 130. Données pures : position, hauteur de base
+   (tablier ou sol), cap du trafic qui les lit, destinations
+   et distances cohérentes avec le tracé. Le rendu dessine des
+   textures canvas nettes, supports ancrés, cadre et dos. */
+const HWY_SIGNS=[];
+{
+  const NB=Math.PI/2,SB=-Math.PI/2,EB=0,WB=Math.PI;
+  const gantry=(x,z,y,face,exit,lines)=>
+    HWY_SIGNS.push({kind:'gantry',x,z,y,face,exit,lines});
+  const lateral=(x,z,y,face,lines)=>
+    HWY_SIGNS.push({kind:'lateral',x,z,y,face,lines});
+  const limit=(x,z,y,face)=>
+    HWY_SIGNS.push({kind:'limit',x,z,y,face,lines:[['130']]});
+  const entry=(x,z,y,face)=>
+    HWY_SIGNS.push({kind:'entry',x,z,y,face,
+      lines:[['Autoroute'],['130']]});
+  /* Portiques avant sorties (chaussée concernée, voie lente) */
+  gantry(-479.5,285,hwyLegY(285),NB,'Sortie 1',
+    [['Centre · Campagne','0,1 →'],['Nord · Hôtel · Parking','↑ 1,3']]);
+  gantry(-285,-479.5,HWY.deckY,EB,'Sortie 2',
+    [['Centre · Hôtel','0,1 →'],['Est · Parking · Port','↑ 1,3']]);
+  gantry(479.5,-285,HWY.deckY,SB,'Sortie 3',
+    [['Centre · Parking','0,1 →'],['Port · Pont de la Mer','↑ 1,4']]);
+  gantry(490.5,285,hwyLegY(285),NB,'Sortie 3',
+    [['Campagne Est','0,1 →'],['Nord · Hôtel','↑ 1,3']]);
+  gantry(285,-490.5,HWY.deckY,WB,'Sortie 2',
+    [['Centre · Hôtel','0,1 →'],['Ouest · Circuit Dôme','↑ 1,5']]);
+  gantry(-490.5,-285,HWY.deckY,SB,'Sortie 1',
+    [['Campagne Ouest','0,1 →'],['Circuit Dôme · Pont','↑ 1,2']]);
+  gantry(-490.5,170,HWY.deckY,SB,'Sortie 4',
+    [['Circuit Dôme','0,1 →'],['Pont de la Mer','↑ 0,7']]);
+  gantry(479.5,300,hwyLegY(300),SB,'Sortie 5',
+    [['Port · Pont de la Mer','↓ 0,4'],['Centre','→ 0,3']]);
+  /* Portiques d'entrée aux deux terminus sud */
+  gantry(-479.5,395,hwyLegY(395),NB,'A1',
+    [['Autoroute Périphérique','↑'],['Nord · Centre · Hôtel','1,3']]);
+  gantry(490.5,395,hwyLegY(395),NB,'A1',
+    [['Autoroute Périphérique','↑'],['Nord · Parking · Hôtel','1,3']]);
+  /* Confirmations latérales sur bande d'arrêt d'urgence */
+  lateral(-60,-473.8,HWY.deckY,EB,
+    [['Est · Parking','0,6'],['Port · Pont de la Mer','1,6']]);
+  lateral(60,-496.2,HWY.deckY,WB,
+    [['Ouest · Circuit Dôme','1,1'],['Pont de la Mer','2,0']]);
+  lateral(-473.8,-60,HWY.deckY,NB,
+    [['Nord · Hôtel','0,6'],['Est · Parking · Port','1,6']]);
+  lateral(473.8,60,HWY.deckY,SB,
+    [['Port · Pont de la Mer','0,9'],['Centre','0,4']]);
+  lateral(-496.2,60,HWY.deckY,SB,
+    [['Circuit Dôme','0,2'],['Pont de la Mer','0,8']]);
+  lateral(496.2,-60,HWY.deckY,NB,
+    [['Nord · Hôtel','0,6'],['Ouest · Circuit Dôme','1,7']]);
+  /* Limitations 130 après chaque insertion + terminus */
+  limit(-474.2,150,HWY.deckY,NB);
+  limit(-474.2,-300,HWY.deckY,NB);
+  limit(-160,-474.2,HWY.deckY,EB);
+  limit(160,-496.2,HWY.deckY,WB);
+  limit(474.2,-150,HWY.deckY,SB);
+  limit(496.2,-300,HWY.deckY,NB);
+  limit(-496.2,-150,HWY.deckY,SB);
+  limit(496.2,150,HWY.deckY,NB);
+  /* Entrées d'autoroute au pied des bretelles d'insertion */
+  entry(14,-436,0.06,NB);
+  entry(-436,-14,0.06,WB);
+  entry(436,14,0.06,EB);
+  entry(14,-548,hwyGroundY(14,-548),NB);
+  entry(548,-14,hwyGroundY(548,-14),WB);
+  entry(-476,322,0.06,WB);
+  entry(-498,452,0.06,NB);
+  entry(498,448,0.06,NB);
+}
 /* ===== GPS mission (2026.12.13-9) : itinéraire suivant les routes
    (grille ville + routes et chemins de campagne), Dijkstra léger,
    recalcul seulement si détour. Fonctions pures testables. ===== */
@@ -4533,6 +4983,12 @@ function buildGpsGraph(){
   const link=(a,b,w)=>{
     const d=Math.hypot(nodes[a].x-nodes[b].x,nodes[a].z-nodes[b].z)*(w||1);
     edges[a].push([b,d]);edges[b].push([a,d]);
+  };
+  /* Arête orientée (autoroute 2026.12.14-21 : sens de
+     circulation réel, jamais de contre-sens dans l'itinéraire) */
+  const linkDir=(a,b,w)=>{
+    const d=Math.hypot(nodes[a].x-nodes[b].x,nodes[a].z-nodes[b].z)*(w||1);
+    edges[a].push([b,d]);
   };
   /* intersections de la ville */
   const cityId={};
@@ -4611,6 +5067,69 @@ function buildGpsGraph(){
            raccourci qui coupe un virage du même chemin) */
         if(d<24&&nodeRoute[i]!==nodeRoute[j]&&!linked.has(key)){
           linked.add(key);link(i,j,1.8);}
+      }
+    }
+  }
+  /* Autoroute Périphérique (2026.12.14-21) : deux chaînes de
+     nœuds orientées (une par chaussée, décalées de 5 m), poids
+     0,4 pour que le GPS la préfère sur les longs trajets,
+     bretelles orientées raccordées aux routes au sol. */
+  {
+    for(const sgn of[-1,1]){
+      const cid=addNode(sgn*485,440,-4);
+      link(cid,cityId[(sgn*440)+',440']);
+    }
+    const groundCount=nodes.length;
+    const nearestGround=(x,z)=>{
+      let bi=0,bd=1e18;
+      for(let i=0;i<groundCount;i++){
+        const d=(nodes[i].x-x)**2+(nodes[i].z-z)**2;
+        if(d<bd){bd=d;bi=i;}
+      }
+      return bi;
+    };
+    const chain=(lat)=>{
+      const ids=[];
+      HWY_MAIN.pts.forEach((p,i)=>{
+        if(i%5!==0&&i!==HWY_MAIN.pts.length-1)return;
+        ids.push(addNode(p.x-p.tz*lat,p.z+p.tx*lat,-4));
+      });
+      return ids;
+    };
+    const chainA=chain(5),chainB=chain(-5);
+    for(let i=0;i<chainA.length-1;i++){
+      linkDir(chainA[i],chainA[i+1],0.38);
+      linkDir(chainB[i+1],chainB[i],0.38);
+    }
+    /* terminus sud : entrées depuis les raccords, sorties vers eux */
+    linkDir(nearestGround(-485,440),chainA[0],0.8);
+    linkDir(chainB[0],nearestGround(-485,440),0.8);
+    linkDir(chainA[chainA.length-1],nearestGround(485,440),0.8);
+    linkDir(nearestGround(485,440),chainB[chainB.length-1],0.8);
+    const nearestChain=(ids,x,z)=>{
+      let bi=ids[0],bd=1e18;
+      for(const id of ids){
+        const d=(nodes[id].x-x)**2+(nodes[id].z-z)**2;
+        if(d<bd){bd=d;bi=id;}
+      }
+      return bi;
+    };
+    for(const rib of HWY_RAMPS){
+      const ids=[];
+      rib.pts.forEach((p,i)=>{
+        if(i%4!==0&&i!==rib.pts.length-1)return;
+        ids.push(addNode(p.x,p.z,-4));
+      });
+      for(let i=0;i<ids.length-1;i++)linkDir(ids[i],ids[i+1],0.7);
+      const sensB=rib.id.includes('-b')||rib.id==='dome-exit';
+      const ch=sensB?chainB:chainA;
+      const p0=rib.pts[0],p1=rib.pts[rib.pts.length-1];
+      if(rib.kind==='rampEntry'){
+        linkDir(nearestGround(p0.x,p0.z),ids[0],1);
+        linkDir(ids[ids.length-1],nearestChain(ch,p1.x,p1.z),0.8);
+      }else{
+        linkDir(nearestChain(ch,p0.x,p0.z),ids[0],0.8);
+        linkDir(ids[ids.length-1],nearestGround(p1.x,p1.z),1);
       }
     }
   }
@@ -5561,6 +6080,120 @@ function planCity(seed){
       /* voitures école garées devant le bâtiment */
       for(let i=0;i<3;i++)
         addParkedCar({x:-302+i*14,z:267,rot:0,col:i+1,y:0.18});
+    }
+  }
+  /* ---- Autoroute Périphérique (2026.12.14-21) : nettoyage de
+     l'emprise (aucun ancien élément mélangé sous/dans le
+     tablier et les bretelles, comme en -16/-20) puis colliders
+     alignés sur le visible : glissières de rive, barrière du
+     terre-plein central, parapets de bretelles, piliers,
+     supports de panneaux. Tous datés en y : on passe dessous
+     au sol, on est retenu dessus, jamais de chute ni de
+     blocage invisible. ---- */
+  {
+    const clearPts=(arr,m)=>arr.filter(p=>!hwyNearFootprint(p[0],p[1],m));
+    plan.trees=clearPts(plan.trees,2.5);
+    plan.palms=clearPts(plan.palms,2.5);
+    plan.countryTrees=clearPts(plan.countryTrees,2.5);
+    plan.lamps=clearPts(plan.lamps,2.5);
+    plan.benches=clearPts(plan.benches,2.5);
+    plan.poles=clearPts(plan.poles,2.5);
+    plan.bushes=clearPts(plan.bushes,0.8);
+    plan.rocks=clearPts(plan.rocks,0.8);
+    plan.tufts=clearPts(plan.tufts,0.8);
+    plan.flowers=clearPts(plan.flowers,0.8);
+    plan.hedges=plan.hedges.filter(h=>!hwyNearFootprint(h.x,h.z,4));
+    plan.countryFences=plan.countryFences.filter(f=>
+      !hwyNearFootprint(f[0],f[1],1.5)&&
+      !hwyNearFootprint(f[2],f[3],1.5)&&
+      !hwyNearFootprint((f[0]+f[2])/2,(f[1]+f[3])/2,1.5));
+    plan.countrySigns=plan.countrySigns.filter(sg=>
+      !hwyNearFootprint(sg.x,sg.z,2.5));
+    plan.signs=plan.signs.filter(sg=>!hwyNearFootprint(sg.x,sg.z,2.5));
+    plan.parked=plan.parked.filter(c=>!hwyNearFootprint(c.x,c.z,2));
+    plan.colliders=plan.colliders.filter(c=>{
+      const cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
+      if(c.tree)return !hwyNearFootprint(cx,cz,2.5);
+      /* petits colliders génériques dans l'emprise (clôtures,
+         poteaux, voitures garées, panneaux) : ils partent avec
+         l'élément dessiné, aucun mur invisible sous le tablier */
+      if(!c.building&&!c.seg&&c.kind!=='poiBox'&&
+         c.maxX-c.minX<7&&c.maxZ-c.minZ<7&&hwyNearFootprint(cx,cz,1.2))
+        return false;
+      return true;
+    });
+    const addSegY=(x1,z1,x2,z2,r,y,h)=>{
+      plan.colliders.push({seg:true,x1,z1,x2,z2,r:r||0.35,
+        minX:Math.min(x1,x2)-1,maxX:Math.max(x1,x2)+1,
+        minZ:Math.min(z1,z2)-1,maxZ:Math.max(z1,z2)+1,
+        y,h,kind:'hwy'});
+    };
+    const offPt=(p,lat)=>[p.x-p.tz*lat,p.z+p.tx*lat];
+    /* Bouches de bretelles : la glissière de rive s'ouvre là
+       où une bretelle diverge/s'insère (sinon elle fermerait
+       la sortie, prouvé en simulation de conduite). */
+    const mouthPts=[];
+    for(const rib of HWY_RAMPS)
+      for(const p of rib.pts)
+        if(p.y>HWY.deckY-2.5)mouthPts.push(p);
+    const nearMouth=(x,z)=>mouthPts.some(p=>
+      (p.x-x)*(p.x-x)+(p.z-z)*(p.z-z)<110);
+    /* glissières de rive + terre-plein central du tablier */
+    for(let i=0;i<HWY_MAIN.pts.length-2;i+=2){
+      const a=HWY_MAIN.pts[i],b=HWY_MAIN.pts[i+2];
+      for(const lat of[-11,11]){
+        if(a.y<=0.7||b.y<=0.7)continue;
+        const mx=(a.x+b.x)/2-((a.tz+b.tz)/2)*lat;
+        const mz=(a.z+b.z)/2+((a.tx+b.tx)/2)*lat;
+        if(nearMouth(mx,mz))continue;
+        const p1=offPt(a,lat),p2=offPt(b,lat);
+        addSegY(p1[0],p1[1],p2[0],p2[1],0.35,
+          Math.min(a.y,b.y)-0.5,1.9);
+      }
+      if(a.y>1.4&&b.y>1.4)
+        addSegY(a.x,a.z,b.x,b.z,0.42,Math.min(a.y,b.y)-0.5,2.0);
+    }
+    /* parapets de bretelles : extérieur toujours, intérieur
+       seulement quand la bretelle est séparée du tablier (la
+       bouche d'insertion/divergence reste ouverte) */
+    const distMain=(x,z)=>{
+      let best=1e9;
+      for(let i=0;i<HWY_MAIN.pts.length-2;i+=2){
+        const a=HWY_MAIN.pts[i],b=HWY_MAIN.pts[i+2];
+        const d=distToSegment(x,z,a.x,a.z,b.x,b.z);
+        if(d<best)best=d;
+      }
+      return best;
+    };
+    for(const rib of HWY_RAMPS){
+      for(let i=0;i<rib.pts.length-2;i+=2){
+        const a=rib.pts[i],b=rib.pts[i+2];
+        if(a.y<=0.7||b.y<=0.7)continue;
+        const y=Math.min(a.y,b.y)-0.5;
+        const o1=offPt(a,3.35),o2=offPt(b,3.35);
+        addSegY(o1[0],o1[1],o2[0],o2[1],0.32,y,1.8);
+        if(distMain(a.x,a.z)>15.6&&distMain(b.x,b.z)>15.6){
+          const i1=offPt(a,-3.35),i2=offPt(b,-3.35);
+          addSegY(i1[0],i1[1],i2[0],i2[1],0.32,y,1.8);
+        }
+      }
+    }
+    /* piliers solides exactement comme dessinés */
+    for(const p of HWY_PILLARS)
+      addCollider(p.x,p.z,p.width,p.width,false,
+        {y:p.groundY-0.5,h:p.topY-p.groundY+0.5,kind:'hwyPillar'});
+    /* supports de panneaux */
+    for(const sg of HWY_SIGNS){
+      const fx=Math.cos(sg.face),fz=-Math.sin(sg.face);
+      const rx=-fz,rz=fx;
+      if(sg.kind==='gantry'){
+        for(const sd of[-5.8,5.8])
+          addCollider(sg.x+rx*sd,sg.z+rz*sd,0.7,0.7,false,
+            {y:sg.y,h:5.4,kind:'hwySign'});
+      }else{
+        addCollider(sg.x,sg.z,0.5,0.5,false,
+          {y:sg.y,h:3.4,kind:'hwySign'});
+      }
     }
   }
   return plan;
@@ -8536,6 +9169,536 @@ function buildCity(){
       const cables=new THREE.LineSegments(cableGeo,
         new THREE.LineBasicMaterial({color:0xdfe8f2}));
       cables.frustumCulled=false;cityGroup.add(cables);
+    }
+
+    /* ===== Autoroute Périphérique en hauteur (2026.12.14-21) :
+       tablier 2x2 sur piliers autour de la ville, bretelles,
+       terre-plein béton, glissières, lampadaires, gros panneaux
+       bleus sur portiques. Tout fusionné/instancié par régions
+       comme le reste, hauteur dessinée = hauteur physique
+       (HWY_RIBBONS), aucune lumière ponctuelle ajoutée. ===== */
+    {
+      const hwyAsphalt=(w,h,draw)=>{
+        const tex=canvasTexture(w,h,(g)=>{
+          g.fillStyle='#262a31';g.fillRect(0,0,w,h);
+          for(let i=0;i<5200;i++){
+            g.fillStyle=rand()<0.5?'rgba(255,255,255,.06)'
+              :'rgba(0,0,0,.16)';
+            g.fillRect(rand()*w,rand()*h,2.4,2.4);
+          }
+          draw(g,w,h);
+        });
+        tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+        tex.anisotropy=8;return tex;
+      };
+      /* Tablier : texture pleine largeur, marquages à échelle
+         réelle (voies 3,5 m, BAU 2,6 m, terre-plein 2,6 m),
+         pointillés 6 m sur tuile de 24 m, bandes de roulement
+         polies par les pneus, rives pleines. */
+      const deckTexH=hwyAsphalt(1024,512,(g,w,h)=>{
+        const X=lat=>(lat+HWY.halfW)/(HWY.halfW*2)*w;
+        const band=(a,b,col)=>{g.fillStyle=col;
+          g.fillRect(X(a),0,X(b)-X(a),h);};
+        band(-1.3,1.3,'#7d848d');            /* terre-plein */
+        band(-10.9,-8.3,'rgba(255,255,255,.045)'); /* BAU */
+        band(8.3,10.9,'rgba(255,255,255,.045)');
+        for(const c of[-6.55,-3.05,3.05,6.55])
+          for(const o of[-0.8,0.8])
+            band(c+o-0.42,c+o+0.42,'rgba(0,0,0,.20)');
+        const line=(lat,wd,col,dash)=>{
+          g.fillStyle=col;
+          if(dash)g.fillRect(X(lat)-wd/2,0,wd,h*0.25);
+          else g.fillRect(X(lat)-wd/2,0,wd,h);
+        };
+        for(const sd of[-1,1]){
+          line(sd*10.7,8,'rgba(240,244,248,.92)');
+          line(sd*8.45,10,'rgba(240,244,248,.95)');
+          line(sd*4.8,8,'rgba(240,244,248,.92)',true);
+          line(sd*1.55,8,'rgba(240,244,248,.92)');
+          /* bande rugueuse de BAU */
+          g.fillStyle='rgba(240,244,248,.28)';
+          for(let y=0;y<h;y+=26)
+            g.fillRect(X(sd*9.55)-14,y,28,7);
+        }
+      });
+      const rampTexH=hwyAsphalt(512,512,(g,w,h)=>{
+        const X=lat=>(lat+HWY.rampHalfW)/(HWY.rampHalfW*2)*w;
+        for(const o of[-0.8,0.8]){
+          g.fillStyle='rgba(0,0,0,.20)';
+          g.fillRect(X(o-0.42),0,X(o+0.42)-X(o-0.42),h);
+        }
+        g.fillStyle='rgba(240,244,248,.95)';
+        g.fillRect(X(-2.95)-4,0,8,h);
+        g.fillRect(X(2.95)-4,0,8,h);
+        g.fillStyle='rgba(240,244,248,.30)';
+        for(let y=0;y<h;y+=30)g.fillRect(X(0)-26,y,52,6);
+      });
+      const connTexH=hwyAsphalt(512,512,(g,w,h)=>{
+        const X=lat=>(lat+8)/16*w;
+        g.fillStyle='rgba(240,244,248,.92)';
+        g.fillRect(X(-7.2)-4,0,8,h);g.fillRect(X(7.2)-4,0,8,h);
+        g.fillRect(X(0)-4,0,8,h*0.3);
+        for(const c of[-3.6,3.6])for(const o of[-0.8,0.8]){
+          g.fillStyle='rgba(0,0,0,.18)';
+          g.fillRect(X(c+o-0.4),0,X(c+o+0.4)-X(c+o-0.4),h);
+        }
+      });
+      const deckMatH=new THREE.MeshStandardMaterial({map:deckTexH,
+        roughness:0.92,envMapIntensity:0.12});
+      const rampMatH=new THREE.MeshStandardMaterial({map:rampTexH,
+        roughness:0.92,envMapIntensity:0.12});
+      const connMatH=new THREE.MeshStandardMaterial({map:connTexH,
+        roughness:0.92,envMapIntensity:0.12});
+      const concTexH=groundTex('#8b929a',['#7c838c','#9aa1a9'],
+        (g,w,h)=>{
+          g.strokeStyle='rgba(52,58,66,.55)';g.lineWidth=3;
+          for(let x=0;x<=w;x+=128){
+            g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+          g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+        });
+      concTexH.wrapS=concTexH.wrapT=THREE.RepeatWrapping;
+      concTexH.anisotropy=4;
+      const concMatH=new THREE.MeshStandardMaterial({map:concTexH,
+        roughness:0.9,envMapIntensity:0.18,side:THREE.DoubleSide});
+      const concDarkH=new THREE.MeshStandardMaterial({color:0x4a515a,
+        roughness:0.95,envMapIntensity:0.1,side:THREE.DoubleSide});
+      const steelMatH=new THREE.MeshStandardMaterial({color:0x5a6672,
+        roughness:0.42,metalness:0.6,envMapIntensity:0.4});
+      const railMatH=new THREE.MeshStandardMaterial({color:0xc9d2dc,
+        roughness:0.38,metalness:0.55,envMapIntensity:0.45});
+      const medianMatH=new THREE.MeshStandardMaterial({color:0x9aa1a9,
+        roughness:0.88,envMapIntensity:0.18});
+      const lampMatH=new THREE.MeshBasicMaterial({
+        color:new THREE.Color(0xfff3d0).multiplyScalar(1.7),
+        toneMapped:false});
+      const reflWhite=new THREE.MeshBasicMaterial({
+        color:new THREE.Color(0xffffff).multiplyScalar(1.5),
+        toneMapped:false});
+      const reflRed=new THREE.MeshBasicMaterial({
+        color:new THREE.Color(0xff3524).multiplyScalar(1.5),
+        toneMapped:false});
+      const markMatH=new THREE.MeshStandardMaterial({color:0xf5f7f9,
+        roughness:0.8,polygonOffset:true,polygonOffsetFactor:-2,
+        polygonOffsetUnits:-2});
+      const gravelTexH=groundTex('#8a7f6d',['#776c5b','#9c9080'],
+        (g,w,h)=>{
+          for(let i=0;i<2600;i++){
+            g.fillStyle=rand()<0.5?'rgba(60,52,40,.35)'
+              :'rgba(230,222,205,.30)';
+            g.fillRect(rand()*w,rand()*h,3,3);
+          }
+        });
+      gravelTexH.wrapS=gravelTexH.wrapT=THREE.RepeatWrapping;
+      const gravelMatH=new THREE.MeshStandardMaterial({map:gravelTexH,
+        roughness:1,envMapIntensity:0.08});
+      /* Ruban générique découpé en tronçons (culling par régions
+         respecté : un ruban de 2,7 km en un seul batch serait
+         écarté dès que son centre sort du champ). */
+      const ribbonH=(pts,cols,mat,tile,fullW)=>{
+        const CH=28;
+        for(let start=0;start<pts.length-1;start+=CH-1){
+          const slice=pts.slice(start,start+CH);
+          if(slice.length<2)break;
+          const cn=cols.length;
+          const pos=new Float32Array(slice.length*cn*3);
+          const uv=new Float32Array(slice.length*cn*2);
+          const idx=[];
+          slice.forEach((pt,i)=>{
+            cols.forEach((c,j)=>{
+              const lat=c[0];
+              const vx=pt.x-pt.tz*lat,vz=pt.z+pt.tx*lat;
+              const dy=typeof c[1]==='function'
+                ?c[1](pt,lat,vx,vz):c[1];
+              const k=(i*cn+j)*3;
+              pos[k]=vx;pos[k+1]=pt.y+dy;pos[k+2]=vz;
+              uv[(i*cn+j)*2]=fullW?(lat+fullW)/(fullW*2):lat*0.12;
+              uv[(i*cn+j)*2+1]=pt.s/(tile||24);
+            });
+            if(i<slice.length-1)for(let j=0;j<cn-1;j++){
+              const a=i*cn+j,b=(i+1)*cn+j;
+              idx.push(a,a+1,b,b,a+1,b+1);
+            }
+          });
+          const geo=new THREE.BufferGeometry();
+          geo.setAttribute('position',
+            new THREE.BufferAttribute(pos,3));
+          geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+          geo.setIndex(idx);geo.computeVertexNormals();
+          batchAdd(mat,geo);
+        }
+      };
+      const skirtDy=(pt,lat,vx,vz)=>
+        Math.max(-1.18,terrainHeight(vx,vz)-pt.y-0.25);
+      /* Tablier principal + joues + sous-face + emprise gravier */
+      ribbonH(HWY_MAIN.pts,[[-11.4,0],[-5.7,0],[0,0],[5.7,0],
+        [11.4,0]],deckMatH,24,HWY.halfW);
+      ribbonH(HWY_MAIN.pts,[[-11.78,skirtDy],[-11.4,0]],
+        concMatH,9);
+      ribbonH(HWY_MAIN.pts,[[11.4,0],[11.78,skirtDy]],
+        concMatH,9);
+      ribbonH(HWY_MAIN.pts,[[-11.78,skirtDy],[0,skirtDy],
+        [11.78,skirtDy]],concDarkH,9);
+      ribbonH(HWY_MAIN.pts.filter(p=>p.y>2.5),
+        [[-13.6,(pt,lat,vx,vz)=>terrainHeight(vx,vz)+0.02-pt.y],
+         [0,(pt,lat,vx,vz)=>terrainHeight(vx,vz)+0.02-pt.y],
+         [13.6,(pt,lat,vx,vz)=>terrainHeight(vx,vz)+0.02-pt.y]],
+        gravelMatH,11);
+      /* Bretelles + raccords au sol */
+      for(const rib of HWY_RAMPS){
+        ribbonH(rib.pts,[[-3.6,0],[0,0],[3.6,0]],rampMatH,18,
+          HWY.rampHalfW);
+        ribbonH(rib.pts,[[-3.85,skirtDy],[-3.6,0]],concMatH,7);
+        ribbonH(rib.pts,[[3.6,0],[3.85,skirtDy]],concMatH,7);
+        ribbonH(rib.pts,[[-3.85,skirtDy],[3.85,skirtDy]],
+          concDarkH,7);
+      }
+      for(const rib of HWY_CONNECTORS){
+        ribbonH(rib.pts,[[-8,0],[0,0],[8,0]],connMatH,18,8);
+        ribbonH(rib.pts,[[-8.5,skirtDy],[-8,0]],concMatH,7);
+        ribbonH(rib.pts,[[8,0],[8.5,skirtDy]],concMatH,7);
+      }
+      /* Segments instanciés inclinés selon la pente (glissières,
+         terre-plein, parapets) : jamais flottants ni enfoncés. */
+      const segSpot=(a,b,lat,yOff)=>{
+        const mx=(a.x+b.x)/2-((a.tz+b.tz)/2)*lat;
+        const mz=(a.z+b.z)/2+((a.tx+b.tx)/2)*lat;
+        const dx=b.x-a.x,dz=b.z-a.z;
+        const horiz=Math.hypot(dx,dz)||1;
+        return[mx,(a.y+b.y)/2+yOff,mz,
+          Math.atan2(-dz,dx),Math.atan2(b.y-a.y,horiz),
+          Math.hypot(horiz,b.y-a.y)+0.22];
+      };
+      const edgeRails=[],edgePosts=[],medianSegs=[],medianTops=[],
+        parapets=[],reflectorsW=[],reflectorsR=[],joints=[];
+      const mouthPtsR=[];
+      for(const rib of HWY_RAMPS)
+        for(const p of rib.pts)
+          if(p.y>HWY.deckY-2.5)mouthPtsR.push(p);
+      const nearMouthR=(x,z)=>mouthPtsR.some(p=>
+        (p.x-x)*(p.x-x)+(p.z-z)*(p.z-z)<110);
+      for(let i=0;i<HWY_MAIN.pts.length-1;i++){
+        const a=HWY_MAIN.pts[i],b=HWY_MAIN.pts[i+1];
+        if(a.y>0.7&&b.y>0.7)for(const lat of[-11,11]){
+          const mx=(a.x+b.x)/2-((a.tz+b.tz)/2)*lat;
+          const mz=(a.z+b.z)/2+((a.tx+b.tx)/2)*lat;
+          if(nearMouthR(mx,mz))continue;
+          edgeRails.push(segSpot(a,b,lat,0.62));
+          edgeRails.push(segSpot(a,b,lat,0.34));
+          edgePosts.push([a.x-a.tz*lat,a.y+0.34,a.z+a.tx*lat]);
+        }
+        if(a.y>1.4&&b.y>1.4){
+          medianSegs.push(segSpot(a,b,0,0.475));
+          medianTops.push(segSpot(a,b,0,1.06));
+          if(i%4===0)for(const lat of[-0.36,0.36])
+            (i%8===0?reflectorsW:reflectorsR).push(
+              [a.x-a.tz*lat,a.y+0.82,a.z+a.tx*lat,a.heading]);
+        }
+        if(i%6===0&&a.y>2.5)
+          joints.push([a.x,a.y+0.016,a.z,a.heading]);
+      }
+      const distMainR=(x,z)=>{
+        let best=1e9;
+        for(let i=0;i<HWY_MAIN.pts.length-2;i+=2){
+          const a=HWY_MAIN.pts[i],b=HWY_MAIN.pts[i+2];
+          const d=distToSegment(x,z,a.x,a.z,b.x,b.z);
+          if(d<best)best=d;
+        }
+        return best;
+      };
+      for(const rib of HWY_RAMPS){
+        for(let i=0;i<rib.pts.length-1;i++){
+          const a=rib.pts[i],b=rib.pts[i+1];
+          if(a.y<=0.7||b.y<=0.7)continue;
+          parapets.push(segSpot(a,b,3.35,0.425));
+          if(distMainR(a.x,a.z)>15.6&&distMainR(b.x,b.z)>15.6)
+            parapets.push(segSpot(a,b,-3.35,0.425));
+        }
+      }
+      dummy.rotation.order='YXZ';
+      const addSegs=(geo,mat,list,shadow)=>{
+        addInstanced(geo,mat,list,(p)=>{
+          dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],p[4]);
+          dummy.scale.set(p[5],1,1);
+        },shadow);
+      };
+      addSegs(new THREE.BoxGeometry(1,0.30,0.07),railMatH,edgeRails);
+      addSegs(new THREE.BoxGeometry(1,0.95,0.62),medianMatH,
+        medianSegs);
+      addSegs(new THREE.BoxGeometry(1,0.18,0.20),railMatH,medianTops);
+      addSegs(new THREE.BoxGeometry(1,0.85,0.34),medianMatH,parapets);
+      dummy.rotation.order='XYZ';
+      addInstanced(new THREE.BoxGeometry(0.12,0.68,0.12),steelMatH,
+        edgePosts,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
+      addInstanced(new THREE.BoxGeometry(0.22,0.14,0.06),reflWhite,
+        reflectorsW,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);},false);
+      addInstanced(new THREE.BoxGeometry(0.22,0.14,0.06),reflRed,
+        reflectorsR,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);},false);
+      addInstanced(new THREE.BoxGeometry(0.35,0.03,22.6),concDarkH,
+        joints,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);},false);
+      /* Piliers + chevêtres + semelles, ancrés au terrain */
+      addInstanced(new THREE.CylinderGeometry(0.5,0.58,1,12),
+        concMatH,HWY_PILLARS,(p)=>{
+          const h=p.topY-p.groundY+0.8;
+          dummy.position.set(p.x,p.groundY-0.8+h/2,p.z);
+          dummy.rotation.set(0,0,0);
+          dummy.scale.set(p.width,h,p.width);
+        });
+      addInstanced(new THREE.BoxGeometry(1,0.5,1),concDarkH,
+        HWY_PILLARS,(p)=>{
+          dummy.position.set(p.x,p.groundY+0.12,p.z);
+          dummy.rotation.set(0,p.heading,0);
+          dummy.scale.set(p.width+1.6,1,p.width+1.6);
+        },false);
+      addInstanced(new THREE.BoxGeometry(2.0,0.9,1),concMatH,
+        HWY_PILLARS,(p)=>{
+          dummy.position.set(p.x,p.topY+0.45,p.z);
+          dummy.rotation.set(0,p.heading,0);
+          dummy.scale.set(1,1,p.capWidth);
+        });
+      /* Lampadaires du terre-plein, double bras, têtes émissives */
+      const lampSpotsH=[];
+      let nextLamp=40;
+      for(const p of HWY_MAIN.pts){
+        if(p.s<nextLamp)continue;
+        nextLamp=p.s+72;
+        if(p.y>8)lampSpotsH.push(p);
+      }
+      addInstanced(new THREE.CylinderGeometry(0.09,0.14,9,8),
+        steelMatH,lampSpotsH,(p)=>{
+          dummy.position.set(p.x,p.y+4.5,p.z);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
+      addInstanced(new THREE.BoxGeometry(0.16,0.16,11.4),steelMatH,
+        lampSpotsH,(p)=>{
+          dummy.position.set(p.x,p.y+8.85,p.z);
+          dummy.rotation.set(0,p.heading,0);
+          dummy.scale.set(1,1,1);});
+      const lampHeads=[];
+      for(const p of lampSpotsH)for(const lat of[-5.2,5.2])
+        lampHeads.push([p.x-p.tz*lat,p.y+8.72,p.z+p.tx*lat,
+          p.heading]);
+      addInstanced(new THREE.BoxGeometry(0.55,0.18,1.7),lampMatH,
+        lampHeads,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);},
+        false);
+      /* Flèches directionnelles au sol + chevrons de bouche */
+      const arrowTexH=canvasTexture(128,256,(g,w,h)=>{
+        g.clearRect(0,0,w,h);
+        g.fillStyle='rgba(245,247,249,.94)';
+        g.beginPath();
+        g.moveTo(w/2,8);g.lineTo(w-14,96);g.lineTo(w*0.68,96);
+        g.lineTo(w*0.68,h-10);g.lineTo(w*0.32,h-10);
+        g.lineTo(w*0.32,96);g.lineTo(14,96);g.closePath();
+        g.fill();
+      });
+      const arrowMatH=new THREE.MeshStandardMaterial({map:arrowTexH,
+        transparent:true,roughness:0.8,polygonOffset:true,
+        polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+        depthWrite:false});
+      const arrowSpots=[];
+      let nextArrow=90;
+      for(const p of HWY_MAIN.pts){
+        if(p.s<nextArrow)continue;
+        nextArrow=p.s+200;
+        if(p.y<3)continue;
+        for(const lat of[-6.55,-3.05,3.05,6.55])
+          arrowSpots.push([p.x-p.tz*lat,p.y+0.035,p.z+p.tx*lat,
+            lat>0?p.heading:p.heading+Math.PI]);
+      }
+      for(const rib of HWY_RAMPS){
+        let na=45;
+        for(const p of rib.pts){
+          if(p.s<na)continue;
+          na=p.s+75;
+          arrowSpots.push([p.x,p.y+0.035,p.z,p.heading]);
+        }
+      }
+      const arrowGeoH=new THREE.PlaneGeometry(2.6,5.6);
+      arrowGeoH.rotateX(-Math.PI/2);
+      addInstanced(arrowGeoH,arrowMatH,arrowSpots,(p)=>{
+        dummy.position.set(p[0],p[1],p[2]);
+        dummy.rotation.set(0,p[3]-Math.PI/2,0);
+        dummy.scale.set(1,1,1);},false);
+      const chevrons=[];
+      for(const rib of HWY_RAMPS){
+        for(const p of rib.pts){
+          const mouth=rib.kind==='rampExit'
+            ?p.s<72:p.s>rib.length-72;
+          if(!mouth||Math.round(p.s)%12>5)continue;
+          chevrons.push([
+            p.x-p.tz*(-2.15),p.y+0.04,p.z+p.tx*(-2.15),
+            p.heading+0.55]);
+        }
+      }
+      addInstanced(new THREE.BoxGeometry(2.7,0.03,0.38),markMatH,
+        chevrons,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);},
+        false);
+      /* Bornes kilométriques bleues sur BAU */
+      const kmSpots=[];
+      let nextKm=200;
+      for(const p of HWY_MAIN.pts){
+        if(p.s<nextKm)continue;
+        nextKm=p.s+200;
+        if(p.y<3)continue;
+        const lat=(kmSpots.length%2?10.85:-10.85);
+        kmSpots.push([p.x-p.tz*lat,p.y+0.45,p.z+p.tx*lat]);
+      }
+      addInstanced(new THREE.BoxGeometry(0.34,0.9,0.2),
+        new THREE.MeshStandardMaterial({color:0x0b4ea2,
+          roughness:0.6,emissive:0x0b4ea2,emissiveIntensity:0.25}),
+        kmSpots,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
+      /* Gros panneaux bleus : texture canvas nette par panneau,
+         cadre acier, dos, supports ancrés, émissif nuit doux. */
+      const beamH=(mat,ax,ay,az,bx,by,bz,r)=>{
+        const dx=bx-ax,dy=by-ay,dz=bz-az;
+        const len=Math.hypot(dx,dy,dz)||0.01;
+        const geo=new THREE.CylinderGeometry(r,r,len,6);
+        dummy.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);
+        dummy.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0,1,0),
+          new THREE.Vector3(dx/len,dy/len,dz/len));
+        dummy.scale.set(1,1,1);dummy.updateMatrix();
+        batchAdd(mat,geo,dummy.matrix.clone());
+        dummy.quaternion.identity();dummy.rotation.set(0,0,0);
+      };
+      const signTextureH=(sg)=>{
+        if(sg.kind==='limit')return canvasTexture(384,384,
+          (g,w,h)=>{
+            g.fillStyle='#f4f6f8';g.fillRect(0,0,w,h);
+            g.strokeStyle='#d92323';g.lineWidth=44;
+            g.beginPath();g.arc(w/2,h/2,158,0,Math.PI*2);
+            g.stroke();
+            g.fillStyle='#111418';g.textAlign='center';
+            g.textBaseline='middle';
+            g.font='900 150px Arial,sans-serif';
+            g.fillText('130',w/2,h/2+6);
+          });
+        if(sg.kind==='entry')return canvasTexture(512,384,
+          (g,w,h)=>{
+            const gr=g.createLinearGradient(0,0,0,h);
+            gr.addColorStop(0,'#0e5ab5');gr.addColorStop(1,'#083f82');
+            g.fillStyle=gr;g.fillRect(0,0,w,h);
+            g.strokeStyle='#ffffff';g.lineWidth=10;
+            g.strokeRect(14,14,w-28,h-28);
+            /* pictogramme autoroute : deux chaussées + pont */
+            g.strokeStyle='#ffffff';g.lineWidth=17;
+            g.beginPath();g.moveTo(150,300);g.lineTo(218,120);
+            g.stroke();
+            g.beginPath();g.moveTo(362,300);g.lineTo(294,120);
+            g.stroke();
+            g.lineWidth=13;
+            g.beginPath();g.moveTo(120,205);g.lineTo(392,205);
+            g.stroke();
+            g.fillStyle='#ffffff';g.textAlign='center';
+            g.font='900 62px Arial,sans-serif';
+            g.fillText('Autoroute',w/2,82);
+            g.fillStyle='#ffffff';
+            g.beginPath();g.arc(428,300,52,0,Math.PI*2);g.fill();
+            g.strokeStyle='#d92323';g.lineWidth=15;
+            g.beginPath();g.arc(428,300,44,0,Math.PI*2);g.stroke();
+            g.fillStyle='#111418';g.font='900 52px Arial,sans-serif';
+            g.fillText('130',428,318);
+          });
+        return canvasTexture(1024,288,(g,w,h)=>{
+          const gr=g.createLinearGradient(0,0,0,h);
+          gr.addColorStop(0,'#0e5ab5');gr.addColorStop(1,'#083f82');
+          g.fillStyle=gr;g.fillRect(0,0,w,h);
+          g.strokeStyle='#ffffff';g.lineWidth=9;
+          g.beginPath();g.roundRect(13,13,w-26,h-26,26);g.stroke();
+          g.fillStyle='#ffffff';g.textBaseline='middle';
+          let x0=46;
+          if(sg.exit){
+            g.fillStyle='#ffffff';
+            g.beginPath();g.roundRect(34,26,196,54,12);g.fill();
+            g.fillStyle='#083f82';g.textAlign='center';
+            g.font='900 40px Arial,sans-serif';
+            g.fillText(sg.exit,132,55);
+            g.fillStyle='rgba(255,255,255,.92)';
+            g.textAlign='right';g.font='800 34px Arial,sans-serif';
+            g.fillText('A1 · AUTOROUTE PÉRI',w-42,54);
+            x0=46;
+          }
+          sg.lines.forEach((ln,i)=>{
+            const y=sg.lines.length>1?132+i*92:168;
+            g.fillStyle='#ffffff';g.textAlign='left';
+            let fs=72;
+            g.font='900 '+fs+'px Arial,sans-serif';
+            while(g.measureText(ln[0]).width>640&&fs>40){
+              fs-=6;g.font='900 '+fs+'px Arial,sans-serif';
+            }
+            g.fillText(ln[0],x0,y);
+            g.textAlign='right';
+            g.font='900 66px Arial,sans-serif';
+            g.fillText(ln[1],w-42,y);
+          });
+        });
+      };
+      for(const sg of HWY_SIGNS){
+        const fx=Math.cos(sg.face),fz=-Math.sin(sg.face);
+        const rx=-fz,rz=fx;
+        const ry=Math.atan2(-fx,-fz);
+        const tex=signTextureH(sg);
+        const mat=new THREE.MeshStandardMaterial({map:tex,
+          roughness:0.45,envMapIntensity:0.25,
+          emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.34});
+        const panel=(cx,cy,cz,w,h)=>{
+          const frame=new THREE.BoxGeometry(w+0.2,h+0.2,0.12);
+          batchAdd(steelMatH,frame,
+            mat4(cx-fx*0.09,cy,cz-fz*0.09,ry));
+          batchAdd(mat,new THREE.PlaneGeometry(w,h),
+            mat4(cx,cy,cz,ry));
+        };
+        if(sg.kind==='gantry'){
+          const cy=sg.y+6.6;
+          panel(sg.x,cy,sg.z,11.4,2.7);
+          for(const sd of[-5.8,5.8]){
+            const px=sg.x+rx*sd,pz=sg.z+rz*sd;
+            batchAdd(steelMatH,new THREE.BoxGeometry(0.55,7.9,0.55),
+              mat4(px,sg.y+3.95,pz,ry));
+            batchAdd(steelMatH,new THREE.BoxGeometry(1.1,0.35,1.1),
+              mat4(px,sg.y+0.18,pz,ry));
+            beamH(steelMatH,px,sg.y+7.7,pz,
+              sg.x+rx*sd*0.35,cy+1.5,sg.z+rz*sd*0.35,0.09);
+          }
+          for(const dy of[1.55,0.95]){
+            const beam=new THREE.BoxGeometry(12.3,0.24,0.24);
+            batchAdd(steelMatH,beam,
+              mat4(sg.x-fx*0.22,cy+dy,sg.z-fz*0.22,
+                Math.atan2(-rz,rx)));
+          }
+          for(let k=-5;k<=5;k++)
+            beamH(steelMatH,
+              sg.x+rx*k*1.1-fx*0.22,cy+0.95,sg.z+rz*k*1.1-fz*0.22,
+              sg.x+rx*(k*1.1+0.55)-fx*0.22,cy+1.55,
+              sg.z+rz*(k*1.1+0.55)-fz*0.22,0.05);
+        }else if(sg.kind==='lateral'){
+          const cx=sg.x+rx*2.6,cz=sg.z+rz*2.6,cy=sg.y+3.5;
+          panel(cx,cy,cz,6.8,1.9);
+          batchAdd(steelMatH,new THREE.CylinderGeometry(0.14,0.18,4.4,8),
+            mat4(sg.x,sg.y+2.2,sg.z,0));
+          beamH(steelMatH,sg.x,sg.y+4.3,sg.z,cx,cy+0.8,cz,0.09);
+          beamH(steelMatH,sg.x,sg.y+3.4,sg.z,cx,cy-0.6,cz,0.07);
+        }else if(sg.kind==='limit'){
+          const cx=sg.x+rx*1.0,cz=sg.z+rz*1.0,cy=sg.y+2.7;
+          panel(cx,cy,cz,1.7,1.7);
+          batchAdd(steelMatH,new THREE.CylinderGeometry(0.09,0.12,3.6,8),
+            mat4(sg.x,sg.y+1.8,sg.z,0));
+          beamH(steelMatH,sg.x,sg.y+3.4,sg.z,cx,cy+0.5,cz,0.06);
+        }else{ /* entry */
+          const cy=sg.y+3.0;
+          panel(sg.x,cy,sg.z,3.4,2.55);
+          for(const sd of[-1.3,1.3])
+            batchAdd(steelMatH,
+              new THREE.CylinderGeometry(0.09,0.12,3.4,8),
+              mat4(sg.x+rx*sd,sg.y+1.7,sg.z+rz*sd,0));
+        }
+      }
     }
 
   /* ---- Bâtiments utiles : rendu fusionné par matériau ---- */
@@ -11860,6 +13023,36 @@ function buildMinimapBase(){
     const r1=worldToMap(432,440,S),r2=worldToMap(448,PORT.z0,S);
     g.fillStyle='#33373d';g.fillRect(r1[0],r1[1],r2[0]-r1[0],r2[1]-r1[1]);
   }
+  /* autoroute périphérique en hauteur (2026.12.14-21) : U bleu
+     ouvert côté mer, bretelles, icône au nord */
+  {
+    const drawRib=(rib,wd,col)=>{
+      g.strokeStyle=col;g.lineWidth=wd;g.lineJoin='round';
+      g.lineCap='round';g.beginPath();
+      rib.pts.forEach((p,i)=>{
+        const q=worldToMap(p.x,p.z,S);
+        if(i===0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);
+      });
+      g.stroke();
+    };
+    for(const rib of HWY_RAMPS)drawRib(rib,Math.max(2.4,7.2*sc),'#155a9e');
+    drawRib(HWY_MAIN,Math.max(4,25*sc),'#10141c');
+    drawRib(HWY_MAIN,Math.max(3.4,22.8*sc),'#1c69d4');
+    g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.3;
+    g.setLineDash([6,6]);
+    g.beginPath();
+    HWY_MAIN.pts.forEach((p,i)=>{
+      const q=worldToMap(p.x,p.z,S);
+      if(i===0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);
+    });
+    g.stroke();g.setLineDash([]);
+    const hp=worldToMap(0,-HWY.axis,S);
+    g.fillStyle='rgba(8,63,130,.95)';g.strokeStyle='#fff';
+    g.lineWidth=2.4;
+    g.beginPath();g.arc(hp[0],hp[1],14,0,Math.PI*2);g.fill();g.stroke();
+    g.font='16px system-ui';g.textAlign='center';
+    g.textBaseline='middle';g.fillText('🛣️',hp[0],hp[1]+0.5);
+  }
   /* bâtiments utiles : icône sur fond sombre */
   for(const poi of POIS){
     const p=worldToMap(poi.x,poi.z,S);
@@ -12500,6 +13693,17 @@ function drawBigMap(){
       g.fillText('🏁 Circuit Dôme',m[0],m[1]+1);
     }
   }
+  {
+    const m=pt(0,-HWY.axis);
+    if(onScreen(m)){
+      g.fillStyle='rgba(8,63,130,.94)';g.strokeStyle='#fff';
+      g.lineWidth=3;
+      g.beginPath();g.roundRect(m[0]-104,m[1]-21,208,42,12);
+      g.fill();g.stroke();
+      g.fillStyle='#fff';g.font='800 20px system-ui';
+      g.fillText('🛣️ Autoroute A1',m[0],m[1]+1);
+    }
+  }
   for(const poi of POIS){
     const m=pt(poi.x,poi.z);
     if(!onScreen(m))continue;
@@ -13128,7 +14332,8 @@ function callPhoneTaxi(){
 }
 function placePhoneTaxi(dt){
   const t=phoneTaxi;if(!t)return;
-  const y=surfaceAt(t.x,t.z,cityPlan).h;
+  const y=surfaceAt(t.x,t.z,cityPlan,null,t.y).h;
+  t.y=y;
   t.mesh.position.set(t.x,y+0.02,t.z);
   t.mesh.rotation.y=t.heading;
   t.wheelRot+=(t.speed*dt)/0.34;
@@ -13214,7 +14419,7 @@ function updatePhoneTaxi(dt){
     const arrived=taxiDriveStep(dt,3.2);
     /* caméra passager : derrière le taxi, douce */
     const fx=Math.cos(t.heading),fz=-Math.sin(t.heading);
-    const y=surfaceAt(t.x,t.z,cityPlan).h;
+    const y=(t.y!==undefined?t.y:surfaceAt(t.x,t.z,cityPlan).h);
     const blend=1-Math.exp(-dt*4.5);
     camera.position.x+=(t.x-fx*10.5-camera.position.x)*blend;
     camera.position.y+=(y+4.2-camera.position.y)*blend;
@@ -13256,7 +14461,7 @@ function finishPhoneTaxiRide(){
   t.speed=0;placePhoneTaxi(0);
   const rx=Math.sin(t.heading),rz=Math.cos(t.heading);
   const ex=t.x+rx*3.1,ez=t.z+rz*3.1;
-  foot={x:ex,z:ez,y:surfaceAt(ex,ez,cityPlan).h,
+  foot={x:ex,z:ez,y:surfaceAt(ex,ez,cityPlan,null,t.y).h,
     heading:t.heading,camYaw:t.heading,camPitch:0.34,
     vx:0,vz:0,phase:0,speed:0};
   playerMode='foot';
@@ -14301,7 +15506,7 @@ function completeTaxiMission(){
 }
 function updateTaxi(dt,phys,impactKmh,hitEdge){
   /* Limitation affichée en permanence en conduite. */
-  const surf=surfaceAt(driveState.x,driveState.z,cityPlan).surface;
+  const surf=surfaceAt(driveState.x,driveState.z,cityPlan,null,driveState.bodyY).surface;
   const limit=speedLimitAt(driveState.x,driveState.z,surf);
   const kmh=Math.abs(phys.vf)*3.6;
   if(limit!==limitShown){
@@ -16481,7 +17686,7 @@ function exitCarToFoot(){
   }
   initAudio();
   const spot=carExitSpot();
-  const ground=surfaceAt(spot.x,spot.z,cityPlan).h;
+  const ground=surfaceAt(spot.x,spot.z,cityPlan,null,driveState.bodyY).h;
   foot={x:driveState.x,z:driveState.z,y:ground,
     heading:driveState.heading,camYaw:driveState.heading,
     camPitch:0.34,vx:0,vz:0,phase:0,speed:0};
@@ -16945,6 +18150,7 @@ const DISCOVERY_SPOTS=[
   {id:'foret-est',x:660,z:-160,label:'la forêt de l’est'},
   {id:'circuit',x:-520,z:330,label:'le Circuit Dôme'},
   {id:'pont',x:0,z:600,label:'le Pont de la Mer'},
+  {id:'autoroute',x:0,z:-485,label:"l'Autoroute Périphérique",minY:8},
   ...POIS.map(poi=>({id:'poi-'+poi.id,x:poi.entryX,z:poi.entryZ,
     label:poi.name}))
 ];
@@ -16967,7 +18173,8 @@ function updateEconomy(dt,phys){
   }
   for(const spot of DISCOVERY_SPOTS){
     if(discoveredSpots.has(spot.id))continue;
-    if(Math.hypot(driveState.x-spot.x,driveState.z-spot.z)<55){
+    if(Math.hypot(driveState.x-spot.x,driveState.z-spot.z)<55&&
+       (!spot.minY||(driveState.bodyY||0)>spot.minY)){
       discoveredSpots.add(spot.id);addMoney(40);
       try{localStorage.setItem('bmwDrive3dDiscovered',
         JSON.stringify([...discoveredSpots]));}catch(e){}
@@ -17298,7 +18505,8 @@ function updateGame(dt){
   /* Plancher caméra sur la vraie surface (tablier du pont,
      piste du dôme, terrain), pas seulement le terrain brut :
      sur le pont le terrain vaut 0 (mer) et ne protégeait rien. */
-  const camFloorFn=(x,z)=>surfaceAt(x,z,cityPlan).h;
+  const camFloorFn=(x,z)=>surfaceAt(x,z,cityPlan,null,
+    (st.bodyY!==undefined&&Number.isFinite(st.bodyY))?st.bodyY:undefined).h;
   /* Repère de pente (2026.12.14-9) : pente de la surface sous la
      voiture, lissée, échantillonnée devant/derrière. Toutes les
      vues de poursuite placent la caméra et la visée dans ce
