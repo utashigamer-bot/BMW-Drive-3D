@@ -394,6 +394,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-7 (barrières invisibles enlevées)** :
+  la limite sud de la map (z = 452) fermait l'accès au
+  **Pont de la Mer** : elle suit maintenant le tablier dans
+  le couloir du pont, on peut enfin rouler dessus d'une
+  avenue à l'autre. À l'entrée du dôme, les colliders des
+  parapets de rampe continuaient 6 m après la fin des
+  parapets dessinés et fermaient la bouche de la rampe :
+  alignés sur le visuel, on peut tourner sur la piste à
+  gauche comme à droite. Colliders du mur du dôme et des
+  barrières du pont alignés sur l'ouverture du portail et
+  les rails dessinés.
   **Version 2026.12.14-6 (dôme lisible + accès propre)** :
   intérieur du dôme **plus cramé blanc** (les matériaux du
   circuit prenaient les reflets studio à fond) : **piste en

@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-6</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-7</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-6. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-7. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -539,7 +539,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-6";
+var APP_VERSION="2026.12.14-7";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -4034,7 +4034,15 @@ function physicsStep(st,input,dt,params,colliders){
     }
 
     /* --- Collisions : 2 cercles, glissement le long des murs --- */
-    const lim=P.mapLimit,limS=P.mapLimitSouth||lim;
+    const lim=P.mapLimit,limSBase=P.mapLimitSouth||lim;
+    /* Limite sud dynamique (2026.12.14-7) : la limite fixe à
+       z=452 fermait l'accès au Pont de la Mer, dont le tablier
+       monte jusqu'à z≈602 au-dessus de l'eau — barrière
+       invisible dès l'entrée du pont. Dans le couloir du pont,
+       la limite suit le tablier (comme à pied) ; ailleurs, la
+       limite du front de mer reste inchangée. */
+    const limS=Math.abs(st.x)<=BRIDGE.x1+30
+      ?Math.max(limSBase,bridgeCenterZ(st.x)+12):limSBase;
     if(st.x<-lim||st.x>lim||st.z<-lim||st.z>limS){
       if(st.x<-lim){st.x=-lim;if(st.vx<0)st.vx=0;}
       if(st.x>lim){st.x=lim;if(st.vx>0)st.vx=0;}
@@ -5025,39 +5033,62 @@ function planCity(seed){
           b.x-b.tz*off,b.z+b.tx*off,0.35);
       }
     }
-    /* murs ellipse du bâtiment, sauf le portail d'entrée */
-    const wallSegs=72;
+    /* murs ellipse du bâtiment, sauf le portail d'entrée.
+       Segments fins (144) et trou aligné sur l'ouverture
+       dessinée (±0,055 rad autour du portail) : avant, en 72
+       segments, le collider nord dépassait d'environ 3 m dans
+       l'ouverture visible du portail. */
+    const wallSegs=144;
+    const portalAng=Math.asin((CIRCUIT.portalZ-CIRCUIT.cz)/CIRCUIT.rz);
     for(let i=0;i<wallSegs;i++){
       const t0=i/wallSegs*Math.PI*2,t1=(i+1)/wallSegs*Math.PI*2;
       const x1=CIRCUIT.cx+Math.cos(t0)*CIRCUIT.rx;
       const z1=CIRCUIT.cz+Math.sin(t0)*CIRCUIT.rz;
       const x2=CIRCUIT.cx+Math.cos(t1)*CIRCUIT.rx;
       const z2=CIRCUIT.cz+Math.sin(t1)*CIRCUIT.rz;
-      const mx=(x1+x2)/2,mz=(z1+z2)/2;
-      if(mx>CIRCUIT.portalX-9&&Math.abs(mz-CIRCUIT.portalZ)<10)continue;
+      const tm=(t0+t1)/2;
+      let da=tm-portalAng;
+      da=Math.atan2(Math.sin(da),Math.cos(da));
+      if(Math.abs(da)<0.055)continue;
       addSegCollider(x1,z1,x2,z2,0.4);
     }
-    /* bords de la rampe d'entrée */
+    /* Bords de la rampe d'entrée : colliders alignés sur les
+       parapets DESSINÉS, qui s'arrêtent à x=-538 avant la
+       jonction piste. Avant (2026.12.14-7), les colliders
+       continuaient jusqu'à x=-544, 6 m d'extensions invisibles
+       des deux côtés qui fermaient la bouche de la rampe :
+       impossible de tourner à gauche ou à droite sur la piste. */
     for(let i=0;i<CIRCUIT_RAMP.length-1;i++){
       const a=CIRCUIT_RAMP[i],b=CIRCUIT_RAMP[i+1];
+      if(a[0]<=-538)continue;
+      const bx=Math.max(b[0],-538);
       const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;
       const px=-dz/L,pz=dx/L;
       for(const side of[-1,1])
         addSegCollider(a[0]+px*5.6*side,a[1]+pz*5.6*side,
-          b[0]+px*5.6*side,b[1]+pz*5.6*side,0.3);
+          bx+px*5.6*side,b[1]+pz*5.6*side,0.3);
     }
-    /* barrières du pont de la mer : segments des deux côtés */
-    for(let x=BRIDGE.x0;x<BRIDGE.x1;x+=15){
-      for(const side of[-1,1]){
-        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+15);
-        const sl1=(bridgeCenterZ(x+2)-bridgeCenterZ(x-2))/4;
-        const sl2=(bridgeCenterZ(x+17)-bridgeCenterZ(x+13))/4;
-        const n1=1/Math.sqrt(1+sl1*sl1),n2=1/Math.sqrt(1+sl2*sl2);
-        addSegCollider(x-sl1*n1*side*(BRIDGE.halfW+0.4),
-          z1+n1*side*(BRIDGE.halfW+0.4),
-          x+15-sl2*n2*side*(BRIDGE.halfW+0.4),
-          z2+n2*side*(BRIDGE.halfW+0.4),0.35);
+    /* Barrières du pont de la mer : polyligne continue passant
+       par les centres des rails DESSINÉS (même formule que le
+       rendu), prolongée d'un demi-rail aux extrémités. Avant,
+       les colliders calculés à part dépassaient dans les
+       avenues aux deux entrées ; des segments séparés par rail
+       laisseraient des trous entre rails. */
+    for(const side of[-1,1]){
+      const railPts=[];
+      for(let x=BRIDGE.x0;x<BRIDGE.x1;x+=11){
+        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+11);
+        const sl=(bridgeCenterZ(x+13)-bridgeCenterZ(x-2))/15;
+        const nn=1/Math.sqrt(1+sl*sl);
+        railPts.push([x+5.5-sl*nn*side*(BRIDGE.halfW+0.35),
+          (z1+z2)/2+nn*side*(BRIDGE.halfW+0.35)]);
       }
+      const ext=(p,q)=>[p[0]+(p[0]-q[0])*0.5,p[1]+(p[1]-q[1])*0.5];
+      const line=[ext(railPts[0],railPts[1])].concat(railPts,
+        [ext(railPts[railPts.length-1],railPts[railPts.length-2])]);
+      for(let i=0;i<line.length-1;i++)
+        addSegCollider(line[i][0],line[i][1],
+          line[i+1][0],line[i+1][1],0.35);
     }
     addCollider(CIRCUIT.cx-14,CIRCUIT.cz+66,48,11,true);  /* tribune */
     addCollider(CIRCUIT.cx+48,CIRCUIT.cz+70,32,9,true);  /* stands */
