@@ -394,6 +394,20 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-4 (circuit tout béton, colline enlevée)** :
+  la **colline de terre est enlevée** dans le dôme et sur
+  l'accès. Le sol du dôme est **à plat** (hauteur de la ville),
+  l'accès depuis la rocade est une **dalle de béton** bordée de
+  murs de soutènement et de bordures en béton, et la rampe
+  d'entrée est une **dalle en béton sur piliers** avec parapets.
+  **Piste entièrement refaite, clean** : ~778 m, dénivelé max
+  **6,5 m** (avant 16 m), parties surélevées en dalles béton
+  sur piliers avec poutres de rive, dessous ouvert, sol
+  intérieur en béton texturé. Droite sud, courbe rapide est,
+  épingle nord-est, esses, descente ouest, chicane, vibreurs,
+  barrières, tribune, stands inchangés dans l'esprit. Aucune
+  marche de l'accès à la piste, hauteur physique = hauteur
+  dessinée.
   **Version 2026.12.14-2 (circuit sous dôme + téléphone +
   anti micro-lags + lunettes)** : **Circuit Dôme** à l'ouest de
   la campagne — énorme bâtiment elliptique (300 × 256 m) avec
