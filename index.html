@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-16</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-17</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-16. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-17. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -551,7 +551,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-16";
+var APP_VERSION="2026.12.14-17";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -778,6 +778,29 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0b0e14);
 scene.fog=new THREE.Fog(0x0b0e14,18,42);
 const camera=new THREE.PerspectiveCamera(42,1,0.1,900);
+/* Profondeur caméra par mode (2026.12.14-17, anti z-fighting) :
+   avant near 0,05 / far 1900 en jeu (rapport 38 000), les plaques
+   et marquages quasi coplanaires vibraient. Conduite extérieure et
+   à pied : 0,3/1600 (rapport ~5 333, ciel 1 300 m et skyline
+   toujours couverts, brouillard max 1 200 m). Capot et intérieurs
+   (maison, suite hôtel) : near 0,08 pour ne pas couper le mobilier
+   proche, far 1600 pour garder la vue ville. Visualiseur : 0,1/900
+   inchangé. */
+function cameraDepthFor(mode){
+  if(mode==='viewer')return{near:0.1,far:900};
+  if(mode==='hood'||mode==='interior')return{near:0.08,far:1600};
+  return{near:0.3,far:1600};
+}
+function applyCameraDepth(){
+  const mode=!gameMode?'viewer'
+    :(insideHouse||insideHotel||playerMode==='interior')?'interior'
+    :(playerMode==='car'&&camMode===2)?'hood':'drive';
+  const d=cameraDepthFor(mode);
+  if(Math.abs(camera.near-d.near)>1e-6||Math.abs(camera.far-d.far)>1){
+    camera.near=d.near;camera.far=d.far;
+    camera.updateProjectionMatrix();
+  }
+}
 
 const hemi=new THREE.HemisphereLight(0xd8ecff,0x554a38,0.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1dc,2.45);
@@ -3721,11 +3744,17 @@ function locoApproach(vx,vz,tx,tz,dt){
 }
 /* Collision cercle (personnage) contre boîtes et cercles :
    repousse hors de chaque obstacle, glissement le long des murs. */
-function footCollide(pos,r,colliders){
+function footCollide(pos,r,colliders,footY){
+  /* Colliders avec hauteur (2026.12.14-17) : c.y = base, c.h =
+     hauteur. Le personnage fait ~1,8 m : une voiture garée au
+     niveau du dessus/dessous du parking ne bloque pas. Sans c.y,
+     obstacle pleine hauteur (bâtiments, clôtures) comme avant. */
   let x=pos.x,z=pos.z,hit=false;
   for(let iter=0;iter<2;iter++){
     for(const c of colliders||[]){
       if(!c||c.disabled)continue;
+      if(c.y!==undefined&&Number.isFinite(footY)&&
+         (footY+1.8<=c.y||footY>=c.y+(c.h||1.9)))continue;
       if(c.seg){
         const vx=c.x2-c.x1,vz=c.z2-c.z1;
         const tt=Math.max(0,Math.min(1,
@@ -4255,6 +4284,15 @@ function physicsStep(st,input,dt,params,colliders){
         for(const b of boxes){
           if(!b||b.disabled||!Number.isFinite(b.minX)||!Number.isFinite(b.maxX)||
              !Number.isFinite(b.minZ)||!Number.isFinite(b.maxZ))continue;
+          /* Hauteur (2026.12.14-17) : la voiture occupe environ
+             [bodyY-0,2 ; bodyY+1,6]. Un collider daté en y (voiture
+             garée d'un autre niveau du parking, voiture suspendue
+             de la grue de casse) ne bloque que s'il recoupe cette
+             tranche. Sans y : pleine hauteur, comme avant. */
+          if(b.y!==undefined){
+            const carBase=(Number.isFinite(st.bodyY)?st.bodyY:0)-0.2;
+            if(carBase+1.8<=b.y||carBase>=b.y+(b.h||1.9))continue;
+          }
           let dx,dz;
           if(b.seg){
             /* Barrière / mur du circuit : segment contre cercle,
@@ -4750,10 +4788,24 @@ function planCity(seed){
     fields:[],farms:[],bales:[],hedges:[],countryTrees:[],
     countryFences:[],bushes:[],rocks:[],tufts:[],flowers:[],reeds:[],
     poles:[],countrySigns:[],roadSigns:buildRoadSigns(CITY_ROADS)};
-  const addCollider=(x,z,w,d,building)=>{
+  const addCollider=(x,z,w,d,building,opts)=>{
     const c={minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,
       building:!!building};
+    if(opts)Object.assign(c,opts); /* y/h : tranche verticale */
     plan.colliders.push(c);return c;
+  };
+  /* Voiture garée des nouveaux bâtiments (2026.12.14-17) : avant,
+     les 42 voitures hôtel/auto-école/casse/parking/entrepôt
+     étaient dessinées sans collider, on les traversait. Emprise
+     4,9 x 2,0 m (comme les voitures de rue), tournée selon rot,
+     base y = dalle du niveau, hauteur 1,95 m. */
+  const addParkedCar=(car)=>{
+    plan.parked.push(car);
+    const ca=Math.abs(Math.cos(car.rot||0)),
+      sa=Math.abs(Math.sin(car.rot||0));
+    addCollider(car.x,car.z,4.9*ca+2.0*sa,4.9*sa+2.0*ca,false,
+      {y:car.y||0,h:1.95,kind:'poiCar'});
+    return car;
   };
   /* Tronc d'arbre : cercle au vrai rayon du tronc (pas une boîte
      invisible plus large), indexé dans la même grille spatiale. */
@@ -5399,10 +5451,10 @@ function planCity(seed){
       addCollider(56,-65,62,54,true);
       /* voitures garées sur le parvis (y = dalle du parvis) */
       for(let i=0;i<5;i++)
-        plan.parked.push({x:30+i*13,z:-21,rot:Math.PI/2,
+        addParkedCar({x:30+i*13,z:-21,rot:Math.PI/2,
           col:i+2,y:0.18});
       for(let i=0;i<4;i++)
-        plan.parked.push({x:36+i*13,z:-30,rot:-Math.PI/2,
+        addParkedCar({x:36+i*13,z:-30,rot:-Math.PI/2,
           col:i+5,y:0.18});
     }
     if(poi.id==='entrepot'){
@@ -5413,9 +5465,15 @@ function planCity(seed){
       addCollider(428,167,0.5,88,false);
       addCollider(343,152,0.5,60,false);
       addCollider(343,207,0.5,10,false);
+      addCollider(352,190,10,16,true);       /* bureau vitré */
+      /* conteneurs de la cour + chariot élévateur (traversables
+         avant la -17) */
+      addCollider(421,186,10,12.2,false,{y:0.18,h:5.2,kind:'poiBox'});
+      addCollider(421,199,10,12.2,false,{y:0.18,h:5.2,kind:'poiBox'});
+      addCollider(399.2,196,5.0,1.4,false,{y:0.18,h:3.2,kind:'poiBox'});
       /* camions garés aux quais */
       for(let i=0;i<3;i++)
-        plan.parked.push({x:362+i*22,z:186,rot:Math.PI/2,
+        addParkedCar({x:362+i*22,z:186,rot:Math.PI/2,
           col:i+2,y:0.18});
     }
     if(poi.id==='parking'){
@@ -5436,13 +5494,13 @@ function planCity(seed){
       addCollider(231,-240,6,8,true);    /* guérite */
       /* voitures garées aux niveaux */
       for(let i=0;i<4;i++)
-        plan.parked.push({x:262+i*8,z:-306,rot:Math.PI/2,
+        addParkedCar({x:262+i*8,z:-306,rot:Math.PI/2,
           col:i,y:PARKING.levels[0]});
       for(let i=0;i<4;i++)
-        plan.parked.push({x:262+i*8,z:-240,rot:-Math.PI/2,
+        addParkedCar({x:262+i*8,z:-240,rot:-Math.PI/2,
           col:i+3,y:PARKING.levels[1]});
       for(let i=0;i<3;i++)
-        plan.parked.push({x:266+i*9,z:-306,rot:Math.PI/2,
+        addParkedCar({x:266+i*9,z:-306,rot:Math.PI/2,
           col:i+6,y:PARKING.levels[3]});
     }
     if(poi.id==='casse'){
@@ -5453,15 +5511,24 @@ function planCity(seed){
       addCollider(428,-56,0.5,82,false);
       addCollider(343,-82,0.5,30,false);
       addCollider(343,-31,0.5,30,false);
+      /* épaves écrasées empilées, grue, voiture suspendue (base
+         à 2,05 m : on passe dessous), dépanneuse */
+      for(let i=0;i<4;i++)
+        addCollider(414,-66+i*9,4.4,1.9,false,
+          {y:0.18,h:2.85,kind:'poiBox'});
+      addCollider(398,-56,3.4,3.4,false,{y:0.18,h:4.4,kind:'poiBox'});
+      addCollider(386.5,-59.5,4.2,1.85,false,
+        {y:2.05,h:1.1,kind:'poiBox'});
+      addCollider(352,-74,6.4,2.3,false,{y:0.18,h:2.35,kind:'poiBox'});
       /* épaves en rangées (voitures du quotidien) */
       for(let i=0;i<6;i++)
-        plan.parked.push({x:362+i*11,z:-70,rot:0.12*(i%3-1),
+        addParkedCar({x:362+i*11,z:-70,rot:0.12*(i%3-1),
           col:i,y:0.18});
       for(let i=0;i<6;i++)
-        plan.parked.push({x:362+i*11,z:-42,rot:-0.1*(i%3-1),
+        addParkedCar({x:362+i*11,z:-42,rot:-0.1*(i%3-1),
           col:i+3,y:0.18});
       for(let i=0;i<4;i++)
-        plan.parked.push({x:368+i*16,z:-28,rot:Math.PI/2,
+        addParkedCar({x:368+i*16,z:-28,rot:Math.PI/2,
           col:i+6,y:0.18});
     }
     if(poi.id==='ecole'){
@@ -5479,7 +5546,7 @@ function planCity(seed){
           building:false,cone:true});
       /* voitures école garées devant le bâtiment */
       for(let i=0;i<3;i++)
-        plan.parked.push({x:-302+i*14,z:267,rot:0,col:i+1,y:0.18});
+        addParkedCar({x:-302+i*14,z:267,rot:0,col:i+1,y:0.18});
     }
   }
   return plan;
@@ -6482,11 +6549,14 @@ function buildCity(){
      contours de places le long des rues. Tout fusionné. ---- */
   {
     const paintWhite=new THREE.MeshStandardMaterial({color:0xf4f6f8,
-      roughness:0.75,emissive:0xffffff,emissiveIntensity:0.06});
+      roughness:0.75,emissive:0xffffff,emissiveIntensity:0.06,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     const paintYellow=new THREE.MeshStandardMaterial({color:0xf5c518,
-      roughness:0.75,emissive:0xf5c518,emissiveIntensity:0.08});
+      roughness:0.75,emissive:0xf5c518,emissiveIntensity:0.08,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     const paintBlue=new THREE.MeshStandardMaterial({color:0x1c5fd4,
-      roughness:0.8});
+      roughness:0.8,polygonOffset:true,polygonOffsetFactor:-2,
+      polygonOffsetUnits:-2});
     const line=(mat,x,z,len,wid,rotY,y)=>{
       const geo=new THREE.BoxGeometry(len,0.025,wid);
       batchAdd(mat,geo,mat4(x,y||0.2,z,rotY||0));
@@ -6506,7 +6576,8 @@ function buildCity(){
       g.fillText('♿',128,140);
     });
     const disabledMat=new THREE.MeshStandardMaterial({map:disabledTex,
-      transparent:true,alphaTest:0.25,roughness:0.8});
+      transparent:true,alphaTest:0.25,roughness:0.8,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     for(const sp of (cityPlan.parkingSpots||[])){
       if(!sp.disabled)continue;
       const geo=new THREE.PlaneGeometry(1.9,1.9);
@@ -6522,7 +6593,8 @@ function buildCity(){
       g.lineTo(128,18);g.closePath();g.fill();
     });
     const arrowMat=new THREE.MeshStandardMaterial({map:arrowTex,
-      transparent:true,alphaTest:0.25,roughness:0.8});
+      transparent:true,alphaTest:0.25,roughness:0.8,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     for(const a of (cityPlan.parkingAisles||[])){
       for(let x=a.x0+14;x<a.x1-8;x+=30){
         const geo=new THREE.PlaneGeometry(2.3,3.6);
@@ -8439,6 +8511,21 @@ function buildCity(){
       roughness:0.8,envMapIntensity:0.2});
     const poiGold=new THREE.MeshStandardMaterial({color:0xc9a24a,
       roughness:0.35,metalness:0.7,envMapIntensity:0.5});
+    /* Marquages au sol anti z-fighting (2026.12.14-17) : boîtes
+       relevées de 3-4 cm au-dessus des dalles (avant 0-1 cm, ça
+       vibrait) + polygonOffset sur les matériaux de marquage.
+       Plaques murales écartées à 12-15 cm minimum des murs. */
+    const markWhite=new THREE.MeshStandardMaterial({color:0xf5f7f9,
+      roughness:0.8,polygonOffset:true,polygonOffsetFactor:-2,
+      polygonOffsetUnits:-2});
+    const markYellow=new THREE.MeshStandardMaterial({color:0xf5c518,
+      roughness:0.8,polygonOffset:true,polygonOffsetFactor:-2,
+      polygonOffsetUnits:-2});
+    const markGreen=new THREE.MeshStandardMaterial({color:0x1e7a4a,
+      roughness:0.9,polygonOffset:true,polygonOffsetFactor:-2,
+      polygonOffsetUnits:-2});
+    const markOff=m=>{m.polygonOffset=true;
+      m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;return m;};
     for(const poi of POIS){
       if(poi.id==='hotel'){
         /* Tour hôtel : podium, tour vitrée 82 m, suite panoramique
@@ -8446,20 +8533,20 @@ function buildCity(){
            la ville), couronne et enseigne. Parvis parking devant. */
         addBox(pavingMat,56,0.19,-26,85,0.04,24,12); /* parvis */
         for(let i=0;i<6;i++)
-          addBox(poiWhite,23.5+i*13,0.22,-21,0.18,0.02,5.4);
+          addBox(markWhite,23.5+i*13,0.25,-21,0.18,0.02,5.4);
         addBuildingBox(storefrontMat,roofMat,56,-65,62,54,7,31,7,0);
         addBox(poiGold,56,7.25,-65,63,0.5,55);
         addBuildingBox(facadeMats[0],roofMat,56,-65,38,38,75,38,75,7.5);
         /* suite du haut : dalle, baie vitrée tout autour, toit */
         addBox(poiWhite,56,82.7,-65,39,0.5,39);
-        for(const [px,pz,w,ry] of [[56,-45.9,38,0],[56,-84.1,38,Math.PI],
-            [75.1,-65,38,Math.PI/2],[36.9,-65,38,-Math.PI/2]])
+        for(const [px,pz,w,ry] of [[56,-45.85,38,0],[56,-84.15,38,Math.PI],
+            [75.15,-65,38,Math.PI/2],[36.85,-65,38,-Math.PI/2]])
           poiPlane(poiGlass,px,85.7,pz,w,5.6,ry);
         for(let i=0;i<=8;i++){
-          addBox(poiDark,37+i*4.75,85.7,-45.9,0.22,5.6,0.22);
-          addBox(poiDark,37+i*4.75,85.7,-84.1,0.22,5.6,0.22);
-          addBox(poiDark,75.1,85.7,-84+i*4.75,0.22,5.6,0.22);
-          addBox(poiDark,36.9,85.7,-84+i*4.75,0.22,5.6,0.22);
+          addBox(poiDark,37+i*4.75,85.7,-45.85,0.22,5.6,0.22);
+          addBox(poiDark,37+i*4.75,85.7,-84.15,0.22,5.6,0.22);
+          addBox(poiDark,75.15,85.7,-84+i*4.75,0.22,5.6,0.22);
+          addBox(poiDark,36.85,85.7,-84+i*4.75,0.22,5.6,0.22);
         }
         addBox(poiDark,56,88.9,-65,40,0.8,40);
         addBox(poiGold,56,89.6,-65,30,0.6,30);
@@ -8471,11 +8558,11 @@ function buildCity(){
         /* entrée : auvent, portes vitrées, tapis, jardinières */
         addBox(poiDark,56,4.6,-35.8,16,0.35,4.6);
         addBox(poiGold,56,4.35,-33.6,16,0.18,0.3);
-        poiPlane(poiGlass,56,2.1,-37.9,10,4.2,0);
-        addBox(new THREE.MeshStandardMaterial({color:0x7a1f2a,
-          roughness:0.95}),56,0.23,-34.5,5,0.03,6.5);
+        poiPlane(poiGlass,56,2.1,-37.68,10,4.2,0);
+        addBox(markOff(new THREE.MeshStandardMaterial({color:0x7a1f2a,
+          roughness:0.95})),56,0.26,-34.5,5,0.03,6.5);
         const eSign=poiSign('HÔTEL','#14202e','#ffd98a');
-        poiPlane(eSign,56,5.9,-37.85,12,2.25,0);
+        poiPlane(eSign,56,5.9,-37.68,12,2.25,0);
         for(const sx of[-1,1]){
           addBox(concreteMat,56+sx*9,0.55,-35.5,4.5,0.75,1.4,2);
           addBox(hedgeMat,56+sx*9,1.15,-35.5,4.3,0.5,1.2,2);
@@ -8526,8 +8613,8 @@ function buildCity(){
           addBox(concreteMat,30+i*13,0.30,-18.2,1.8,0.18,0.25,2);
         /* fenêtres du podium, rythme régulier des deux côtés */
         for(let i=0;i<6;i++){
-          poiPlane(poiGlass,31+i*10,3.4,-37.92,6.5,4.6,0);
-          poiPlane(poiGlass,31+i*10,3.4,-92.08,6.5,4.6,Math.PI);
+          poiPlane(poiGlass,31+i*10,3.4,-37.85,6.5,4.6,0);
+          poiPlane(poiGlass,31+i*10,3.4,-92.15,6.5,4.6,Math.PI);
         }
       }
       if(poi.id==='ecole'){
@@ -8543,18 +8630,15 @@ function buildCity(){
         for(let i=0;i<5;i++)
           poiPlane(poiGlass,-306+i*13,2.6,263.15,7,3.4,0);
         /* marquages piste : couloir slalom, départ, créneau */
-        const lineM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
-          roughness:0.8});
-        const yellM=new THREE.MeshStandardMaterial({color:0xf5c518,
-          roughness:0.8});
-        addBox(lineM,-268,0.22,278,84,0.02,0.25);
-        addBox(lineM,-268,0.22,306,84,0.02,0.25);
-        addBox(yellM,-308,0.22,292,0.4,0.02,14);
-        addBox(yellM,-306,0.22,310,0.4,0.02,7);
-        addBox(lineM,-238,0.22,306.8,8,0.02,0.25);
-        addBox(lineM,-238,0.22,313.2,8,0.02,0.25);
-        addBox(lineM,-242,0.22,310,0.25,0.02,6.4);
-        addBox(lineM,-234,0.22,310,0.25,0.02,6.4);
+        const lineM=markWhite,yellM=markYellow;
+        addBox(lineM,-268,0.25,278,84,0.02,0.25);
+        addBox(lineM,-268,0.25,306,84,0.02,0.25);
+        addBox(yellM,-308,0.25,292,0.4,0.02,14);
+        addBox(yellM,-306,0.25,310,0.4,0.02,7);
+        addBox(lineM,-238,0.25,306.8,8,0.02,0.25);
+        addBox(lineM,-238,0.25,313.2,8,0.02,0.25);
+        addBox(lineM,-242,0.25,310,0.25,0.02,6.4);
+        addBox(lineM,-234,0.25,310,0.25,0.02,6.4);
         const cSign=poiSign('CRÉNEAU','#14202e','#ffffff');
         poiPlane(cSign,-238,1.6,304.6,7,1.3,0);
         addBox(poiDark,-241,0.8,304.6,0.15,1.6,0.15);
@@ -8567,7 +8651,7 @@ function buildCity(){
           batchAdd(coneM,cone,mat4(c[0],0.56,c[1]));
           const band=new THREE.CylinderGeometry(0.185,0.23,0.16,12);
           batchAdd(poiWhite,band,mat4(c[0],0.58,c[1]));
-          addBox(coneM,c[0],0.23,c[1],0.62,0.05,0.62);
+          addBox(coneM,c[0],0.26,c[1],0.62,0.05,0.62);
         }
         /* clôture grillagée suggérée : poteaux + lisse haute */
         for(let x=-317;x<=-229;x+=8){
@@ -8603,14 +8687,14 @@ function buildCity(){
         /* finitions -16 : flèches de sens peintes sur la piste,
            piles de pneus aux coins, places des voitures école,
            haies le long de la clôture, banc + support vélos */
-        const arrowM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
-          roughness:0.8,emissive:0xffffff,emissiveIntensity:0.05});
+        const arrowM=markOff(new THREE.MeshStandardMaterial({color:0xf5f7f9,
+          roughness:0.8,emissive:0xffffff,emissiveIntensity:0.05}));
         for(const [ax,az,ry] of [[-300,292,-Math.PI/2],[-268,292,-Math.PI/2],
             [-236,301,Math.PI],[-268,310,Math.PI/2]]){
-          addBox(arrowM,ax,0.225,az,0.5,0.02,3.2);
+          addBox(arrowM,ax,0.25,az,0.5,0.02,3.2);
           const head=new THREE.CylinderGeometry(0.01,1.15,0.02,3);
           batchAdd(arrowM,head,mat4(ax+(ry===-Math.PI/2?2.4:ry===Math.PI/2?-2.4:0),
-            0.225,az+(ry===Math.PI?2.4:0),ry));
+            0.25,az+(ry===Math.PI?2.4:0),ry));
         }
         const tireM2=new THREE.MeshStandardMaterial({color:0x14161a,
           roughness:0.95});
@@ -8622,8 +8706,8 @@ function buildCity(){
           addBox(coneM,tx,1.45,tz,0.5,0.5,0.5);
         }
         for(let i=0;i<3;i++){
-          addBox(lineM,-309+i*14,0.22,267,0.18,0.02,5.6);
-          addBox(lineM,-302+i*14,0.22,264.2,14,0.02,0.18);
+          addBox(lineM,-309+i*14,0.25,267,0.18,0.02,5.6);
+          addBox(lineM,-302+i*14,0.25,264.2,14,0.02,0.18);
         }
         addBox(hedgeMat,-273,0.7,231.5,88,1.0,1.1,14);
         addBox(hedgeMat,-315.5,0.7,273,1.1,1.0,84,14);
@@ -8648,10 +8732,9 @@ function buildCity(){
            grues portiques, bateaux, bureau, enseigne. */
         addBox(concreteMat,470,0.09,500,204,0.18,96,18);
         addBox(parkingMat,440,0.045,446,16,0.09,14,10);
-        const lineM=new THREE.MeshStandardMaterial({color:0xf5c518,
-          roughness:0.8});
-        addBox(lineM,470,0.20,540,200,0.02,0.35);
-        addBox(lineM,440,0.20,500,0.35,0.02,90);
+        const lineM=markYellow;
+        addBox(lineM,470,0.22,540,200,0.02,0.35);
+        addBox(lineM,440,0.22,500,0.35,0.02,90);
         for(let x=380;x<=560;x+=20)
           addBox(poiDark,x,0.45,544,0.7,0.55,0.7); /* bollards */
         /* garde-corps des bords (alignés sur les colliders) */
@@ -8690,10 +8773,10 @@ function buildCity(){
           addBox(poiDark,gx+4,15,523,0.12,18,0.12);
           addBox(contMats[gx%contMats.length],gx+4,4.6,523,12.2,2.6,5);
           addBox(poiWhite,gx-8,24.8,523,3.4,2.4,3.4);
-          poiPlane(poiGlass,gx-8,24.9,521.25,3,1.4,Math.PI);
+          poiPlane(poiGlass,gx-8,24.9,521.15,3,1.4,Math.PI);
         }
-        addBox(poiDark,470,0.20,514,120,0.02,0.3);
-        addBox(poiDark,470,0.20,532,120,0.02,0.3);
+        addBox(poiDark,470,0.22,514,120,0.02,0.3);
+        addBox(poiDark,470,0.22,532,120,0.02,0.3);
         /* bureau du port + enseigne */
         addBuildingBox(facadeMats[5],roofMat,392,522,24,14,8,24,8,0);
         const pSign=poiSign('⚓ PORT','#0d2e4d','#ffffff');
@@ -8711,7 +8794,7 @@ function buildCity(){
         for(let i=0;i<5;i++)
           addBox(contMats[i%contMats.length],452+i*13,3.0,562,12.2,2.6,9);
         addBox(poiWhite,516,4.4,562,10,6,10);
-        poiPlane(poiGlass,516,6.2,556.9,9,1.6,Math.PI);
+        poiPlane(poiGlass,516,6.2,556.85,9,1.6,Math.PI);
         addBox(poiDark,516,9.4,562,0.3,4,0.3);
         for(const [bx,bz,ry] of [[395,560,0.2],[425,566,-0.15],[545,562,0.1]]){
           const hull=new THREE.BoxGeometry(9,1.6,2.8);
@@ -8733,18 +8816,17 @@ function buildCity(){
            bouées de sauvetage sur le garde-corps, palettes et
            fûts alignés, cônes de sécurité, bouées en mer,
            nervures des portes de conteneurs côté quai */
-        const walkM=new THREE.MeshStandardMaterial({color:0x1e7a4a,
-          roughness:0.9});
-        addBox(walkM,470,0.205,466,196,0.02,2.6);
-        addBox(poiWhite,470,0.21,464.6,196,0.02,0.18);
-        addBox(poiWhite,470,0.21,467.4,196,0.02,0.18);
+        const walkM=markGreen;
+        addBox(walkM,470,0.23,466,196,0.02,2.6);
+        addBox(markWhite,470,0.235,464.6,196,0.02,0.18);
+        addBox(markWhite,470,0.235,467.4,196,0.02,0.18);
         const ringM=new THREE.MeshStandardMaterial({color:0xe85d10,
           roughness:0.7});
         for(let x=396;x<=556;x+=40){
           const ring=new THREE.TorusGeometry(0.42,0.14,8,18);
           batchAdd(ringM,ring,mat4(x,1.05,546.3));
           const ring2=new THREE.TorusGeometry(0.42,0.14,8,18);
-          batchAdd(poiWhite,ring2,mat4(x,1.05,546.32));
+          batchAdd(poiWhite,ring2,mat4(x,1.05,546.48));
         }
         const palletM=new THREE.MeshStandardMaterial({color:0xb98a56,
           roughness:0.9});
@@ -8761,7 +8843,7 @@ function buildCity(){
         for(const [cx2,cz2] of [[432,458],[448,458],[432,474],[448,474]]){
           const cone=new THREE.CylinderGeometry(0.07,0.30,0.72,12);
           batchAdd(coneM2,cone,mat4(cx2,0.54,cz2));
-          addBox(coneM2,cx2,0.20,cz2,0.62,0.05,0.62);
+          addBox(coneM2,cx2,0.24,cz2,0.62,0.05,0.62);
         }
         for(const [bx,bz] of [[400,578],[470,586],[545,578]]){
           const buoy=new THREE.CylinderGeometry(0.7,0.9,1.4,10);
@@ -8772,7 +8854,7 @@ function buildCity(){
         for(const gx of[455,505]){
           addBox(poiDark,gx-11,13,512.9,0.9,26,0.15);
           for(let ly=2;ly<26;ly+=2)
-            addBox(poiWhite,gx-11,ly,512.8,0.9,0.1,0.1);
+            addBox(poiWhite,gx-11,ly,512.68,0.9,0.1,0.1);
           addBox(poiDark,gx,25.6,523,27,0.18,4.6);
         }
       }
@@ -8782,7 +8864,9 @@ function buildCity(){
           roughness:1,envMapIntensity:0.15}),385,0.19,-56,89,0.04,83,14);
         addBuildingBox(facadeMats[5],roofMat,385,-88,70,18,8,35,8,0);
         const kSign=poiSign('🪝 CASSE · REMORQUAGE','#3a2a12','#ffd23e');
-        poiPlane(kSign,385,6.2,-78.85,42,7.9,0);
+        poiPlane(kSign,385,6.2,-78.70,42,7.9,0);
+        for(const sx of[368,402])for(const sy of[3.2,9.2])
+          addBox(poiDark,sx,sy,-78.85,0.18,0.18,0.32);
         for(let i=0;i<4;i++)
           poiPlane(poiGlass,362+i*16,2.4,-78.85,9,3.6,0);
         /* clôture tôle ondulée suggérée */
@@ -8827,16 +8911,18 @@ function buildCity(){
         addBox(poiWhite,352,0.95,-74,6.4,1.1,2.3);
         addBox(new THREE.MeshStandardMaterial({color:0xf2a007,
           roughness:0.5,metalness:0.2}),350.2,1.75,-74,2.2,1.15,2.2);
-        poiPlane(poiGlass,349.05,1.95,-74,2.0,0.7,-Math.PI/2);
+        poiPlane(poiGlass,348.95,1.95,-74,2.0,0.7,-Math.PI/2);
         addBox(poiDark,354.5,1.55,-74,3.6,0.18,2.2);
         /* finitions -16 : panneaux de sections lisibles, fûts
            d'huile alignés, blocs moteur sur palettes, roues de
            la dépanneuse, portail battant ouvert, gravier clair
            sur l'allée d'entrée, éclairage de cour émissif */
         const sec1=poiSign('PNEUS','#3a2a12','#ffd23e');
-        poiPlane(sec1,362,3.4,-78.8,14,2.6,0);
+        poiPlane(sec1,362,3.4,-78.52,14,2.6,0);
+        for(const sx of[357,367])addBox(poiDark,sx,3.4,-78.68,0.15,0.15,0.34);
         const sec2=poiSign('MOTEURS','#3a2a12','#ffd23e');
-        poiPlane(sec2,408,3.4,-78.8,16,2.6,0);
+        poiPlane(sec2,408,3.4,-78.52,16,2.6,0);
+        for(const sx of[402,414])addBox(poiDark,sx,3.4,-78.68,0.15,0.15,0.34);
         const drumM2=new THREE.MeshStandardMaterial({color:0x2a4a6a,
           roughness:0.6,metalness:0.35});
         for(let i=0;i<6;i++){
@@ -8858,8 +8944,8 @@ function buildCity(){
         /* battants du portail, ouverts contre la clôture */
         addBox(fenceM,343.4,1.1,-70.5,0.12,2.2,9);
         addBox(fenceM,343.4,1.1,-41.5,0.12,2.2,9);
-        addBox(new THREE.MeshStandardMaterial({color:0x9a968c,
-          roughness:1}),352,0.215,-56,20,0.03,15,6);
+        addBox(markOff(new THREE.MeshStandardMaterial({color:0x9a968c,
+          roughness:1})),352,0.26,-56,20,0.03,15,6);
         for(const [lx,lz] of [[356,-92],[414,-92],[356,-20],[414,-20]]){
           addBox(poiDark,lx,3.6,lz,0.22,7.2,0.22);
           addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
@@ -8936,11 +9022,10 @@ function buildCity(){
             addBox(slabM,295,y+0.55,-273,0.35,1.1,60);
           }
           /* places marquées au centre */
-          const lineM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
-            roughness:0.8});
+          const lineM=markWhite;
           for(let i=0;i<8;i++){
-            addBox(lineM,258+i*4.3,y+0.02,-303,0.18,0.02,5.4);
-            addBox(lineM,258+i*4.3,y+0.02,-243,0.18,0.02,5.4);
+            addBox(lineM,258+i*4.3,y+0.05,-303,0.18,0.02,5.4);
+            addBox(lineM,258+i*4.3,y+0.05,-243,0.18,0.02,5.4);
           }
           /* éclairage sous dalle (émissif, aucune lumière ajoutée) */
           if(lv<3)for(const lx of[262,284])
@@ -8973,19 +9058,19 @@ function buildCity(){
            butées de roue, panneau hauteur libre à l'entrée,
            cage d'escalier vitrée au coin sud-est, cheminement
            piéton au rez-de-chaussée */
-        const arrowM2=new THREE.MeshStandardMaterial({color:0xf5c518,
-          roughness:0.8,emissive:0xf5c518,emissiveIntensity:0.10});
+        const arrowM2=markOff(new THREE.MeshStandardMaterial({color:0xf5c518,
+          roughness:0.8,emissive:0xf5c518,emissiveIntensity:0.10}));
         const flatArrow=(ax,ay,az,ry)=>{
           addBox(arrowM2,ax,ay,az,0.55,0.02,3.4);
           const head=new THREE.CylinderGeometry(0.01,1.2,0.02,3);
           batchAdd(arrowM2,head,mat4(ax,ay,az-2.4,ry));
         };
-        flatArrow(243,L[0]+0.02,-240,0);
-        flatArrow(262,L[1]+0.02,-307,0);
-        flatArrow(303,L[1]+0.02,-240,Math.PI);
-        flatArrow(262,L[2]+0.02,-240,0);
-        flatArrow(243,L[2]+0.02,-240,0);
-        flatArrow(273,L[3]+0.02,-307,0);
+        flatArrow(243,L[0]+0.05,-240,0);
+        flatArrow(262,L[1]+0.05,-307,0);
+        flatArrow(303,L[1]+0.05,-240,Math.PI);
+        flatArrow(262,L[2]+0.05,-240,0);
+        flatArrow(243,L[2]+0.05,-240,0);
+        flatArrow(273,L[3]+0.05,-307,0);
         const lvlCols=[0x1c69d4,0x1e7a4a,0xd97c16,0xb03a2e];
         for(let lv=0;lv<4;lv++){
           const bandM=new THREE.MeshStandardMaterial({
@@ -9005,12 +9090,11 @@ function buildCity(){
         /* cage d'escalier : tour vitrée sud-est, enseigne SORTIE */
         addBuildingBox(facadeMats[0],roofMat,315.5,-240,8,9,L[3]+2.6,8,L[3]+2.6,0);
         const exitSign=poiSign('SORTIE ↓','#0d4d2e','#ffffff');
-        poiPlane(exitSign,315.5,2.9,-235.35,7.5,1.5,0);
+        poiPlane(exitSign,315.5,2.9,-235.20,7.5,1.5,0);
         poiPlane(poiGlass,315.5,1.5,-235.35,5,2.6,0);
-        const walkM2=new THREE.MeshStandardMaterial({color:0x1e7a4a,
-          roughness:0.9});
-        addBox(walkM2,262,L[0]+0.015,-236.8,52,0.02,1.8);
-        addBox(poiWhite,262,L[0]+0.02,-235.95,52,0.02,0.15);
+        const walkM2=markGreen;
+        addBox(walkM2,262,L[0]+0.045,-236.8,52,0.02,1.8);
+        addBox(markWhite,262,L[0]+0.055,-235.95,52,0.02,0.15);
       }
       if(poi.id==='entrepot'){
         /* Entrepôt logistique : grand hall, quais de chargement
@@ -9021,21 +9105,27 @@ function buildCity(){
           roughness:0.7,metalness:0.25,envMapIntensity:0.25});
         addBox(hallM,385,6,152,72,12,46,18);
         addBox(poiDark,385,12.35,152,73,0.7,47);
+        /* Empilement façade refait (-17) : avant bandeau bleu
+           coplanaire au mur, vitrée à 2 cm du bandeau, enseigne
+           dedans. Maintenant chaque couche est écartée de
+           15 cm : mur 175,00 / bandeau 175,15-175,45 / vitrée
+           175,60 / enseigne 175,75 sur entretoises. */
         addBox(new THREE.MeshStandardMaterial({color:0x1c69d4,
-          roughness:0.55,metalness:0.2}),385,10.6,175.15,72,1.6,0.3);
+          roughness:0.55,metalness:0.2}),385,10.6,175.30,72,1.6,0.3);
         const wSign=poiSign('🏭 ENTREPÔT LOGISTIQUE','#10243e','#ffffff');
-        poiPlane(wSign,385,8.6,175.2,46,8.6,0);
+        poiPlane(wSign,385,8.6,175.75,46,8.6,0);
+        for(const sx of[366,404])for(const sy of[5.2,12.0])
+          addBox(poiDark,sx,sy,175.38,0.2,0.2,0.76);
         /* bande vitrée haute + portes de quai */
-        poiPlane(poiGlass,385,10.6,175.32,64,1.3,0);
+        poiPlane(poiGlass,385,10.6,175.60,64,1.3,0);
         for(let i=0;i<5;i++){
           const dx=357+i*14;
           addBox(new THREE.MeshStandardMaterial({color:0x8a939c,
-            roughness:0.6,metalness:0.4}),dx,2.3,175.2,7,4.6,0.25);
+            roughness:0.6,metalness:0.4}),dx,2.3,175.28,7,4.6,0.25);
           for(let lv=0;lv<4;lv++)
-            addBox(poiDark,dx,0.8+lv*1.05,175.36,7,0.12,0.06);
+            addBox(poiDark,dx,0.8+lv*1.05,175.57,7,0.12,0.06);
           addBox(poiDark,dx,0.45,177.2,7.4,0.9,3.6); /* quai */
-          addBox(new THREE.MeshStandardMaterial({color:0xf5c518,
-            roughness:0.8}),dx,0.22,182,0.3,0.02,6);
+          addBox(markYellow,dx,0.25,182,0.3,0.02,6);
         }
         /* bureau vitré à l'ouest */
         addBuildingBox(facadeMats[0],roofMat,352,190,10,16,7,10,7,0);
@@ -9085,7 +9175,11 @@ function buildCity(){
         for(let i=0;i<5;i++){
           const dx=357+i*14;
           const num=poiSign('QUAI '+(i+1),'#10243e','#ffd23e');
-          poiPlane(num,dx,5.6,175.38,6.4,1.2,0);
+          /* numéro suspendu au bord de l'auvent (avant : à 5 cm
+             des portes, derrière l'enseigne) */
+          poiPlane(num,dx,5.55,180.43,6.4,1.2,0);
+          for(const hx of[dx-2.6,dx+2.6])
+            addBox(poiDark,hx,5.35,180.32,0.12,0.7,0.12);
           addBox(poiDark,dx-3.2,0.55,179.6,0.5,0.75,0.5);
           addBox(poiDark,dx+3.2,0.55,179.6,0.5,0.75,0.5);
           const bol=new THREE.CylinderGeometry(0.14,0.16,0.9,10);
@@ -9098,14 +9192,13 @@ function buildCity(){
         addBox(poiDark,385,5.15,177.6,72,0.25,5.2);
         addBox(new THREE.MeshStandardMaterial({color:0x1c69d4,
           roughness:0.55}),385,4.95,180.15,72,0.35,0.25);
-        const laneM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
-          roughness:0.8});
-        addBox(laneM,385,0.225,188,80,0.02,0.25);
-        addBox(laneM,385,0.225,204,80,0.02,0.25);
+        const laneM=markWhite;
+        addBox(laneM,385,0.25,188,80,0.02,0.25);
+        addBox(laneM,385,0.25,204,80,0.02,0.25);
         for(const ax of[360,385,410]){
-          addBox(laneM,ax,0.225,196,3.4,0.02,0.55);
+          addBox(laneM,ax,0.25,196,3.4,0.02,0.55);
           const head=new THREE.CylinderGeometry(0.01,1.2,0.02,3);
-          batchAdd(laneM,head,mat4(ax+2.4,0.225,196,-Math.PI/2));
+          batchAdd(laneM,head,mat4(ax+2.4,0.25,196,-Math.PI/2));
         }
         for(let i=0;i<4;i++)
           for(let lv=0;lv<3;lv++)
@@ -9117,10 +9210,9 @@ function buildCity(){
         }
         for(let z=125;z<=209;z+=8)
           addBox(poiDark,428,1.1,z,0.14,2.2,0.14);
-        const walkM3=new THREE.MeshStandardMaterial({color:0x1e7a4a,
-          roughness:0.9});
-        addBox(walkM3,352,0.225,200,2.2,0.02,18);
-        addBox(poiWhite,350.8,0.23,200,0.15,0.02,18);
+        const walkM3=markGreen;
+        addBox(walkM3,352,0.25,200,2.2,0.02,18);
+        addBox(markWhite,350.8,0.255,200,0.15,0.02,18);
         /* fenêtres latérales du hall + clim de toit */
         for(let i=0;i<4;i++){
           poiPlane(poiGlass,348.85,8.5,138+i*10,7,2.2,-Math.PI/2);
@@ -9347,16 +9439,27 @@ function buildCity(){
   /* ---- Signalisation : STOP + limitations ----
      Refonte 2026.12.13-8 : panneaux nettement plus grands, rouge
      vif, texte épais, matière émissive (visibles de loin, à
-     l'ombre et la nuit), dos en forme du panneau (avant : dos
-     carré gris qui dépassait autour de l'octogone/du cercle).
-     Panneaux instanciés, aucun collider ajouté. */
+     l'ombre et la nuit), dos en forme du panneau.
+     Ancrage refait en 2026.12.14-17 : avant poteau fin de 12 cm
+     sans socle, panneau plan sans épaisseur décalé de 4 cm et
+     traversé par le poteau, haut du STOP (3,56 m) au-dessus du
+     haut du poteau (3,50 m). Maintenant : socle béton, poteau
+     de 18-22 cm jusqu'à 3,60 m, panneau extrudé de 8 cm avec
+     chanfrein (dos/cadre), face avant écartée, deux pattes de
+     fixation poteau-panneau et têtes de boulons visibles.
+     Tout instancié, aucun collider ajouté, positions inchangées. */
   {
     const signs=cityPlan.roadSigns||{stops:[],limits:[]};
     const groundYAt=(x,z)=>Math.abs(x)>452||z<-452
       ?terrainHeight(x,z):0.18;
     const allSigns=signs.stops.concat(signs.limits);
-    addInstanced(new THREE.CylinderGeometry(0.06,0.075,3.5,7),poleMat,
-      allSigns,(sg)=>{dummy.position.set(sg.x,groundYAt(sg.x,sg.z)+1.75,sg.z);
+    /* socle béton + poteau épais, haut à 3,60 m */
+    addInstanced(new THREE.CylinderGeometry(0.27,0.34,0.36,10),
+      concreteMat,allSigns,(sg)=>{
+        dummy.position.set(sg.x,groundYAt(sg.x,sg.z)+0.18,sg.z);
+        dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
+    addInstanced(new THREE.CylinderGeometry(0.09,0.11,3.6,9),poleMat,
+      allSigns,(sg)=>{dummy.position.set(sg.x,groundYAt(sg.x,sg.z)+1.8,sg.z);
         dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
     const stopTex=canvasTexture(256,256,(g)=>{
       g.clearRect(0,0,256,256);
@@ -9373,25 +9476,53 @@ function buildCity(){
       g.fillText('STOP',128,133);
     });
     const signBackMat=new THREE.MeshStandardMaterial({color:0x8b939e,
-      roughness:0.55,metalness:0.45,side:THREE.DoubleSide});
-    const placeSign=(sg,back,y)=>{
-      const fx=back?-sg.faceX:sg.faceX,fz=back?-sg.faceZ:sg.faceZ;
-      dummy.position.set(sg.x+fx*0.04,groundYAt(sg.x,sg.z)+y,
-        sg.z+fz*0.04);
-      dummy.rotation.set(0,Math.atan2(fx,fz),0);
+      roughness:0.55,metalness:0.45});
+    /* Corps du panneau : forme extrudée de 8 cm, chanfrein de
+       2 cm qui fait le cadre. Corps centré à +5 cm devant l'axe
+       du poteau (faces à +1 et +9 cm), face texturée à +12 cm :
+       le poteau ne traverse plus le panneau. */
+    const panelGeo=(sides,radius)=>{
+      const shape=new THREE.Shape();
+      if(sides===0)shape.absarc(0,0,radius,0,Math.PI*2,false);
+      else for(let i=0;i<sides;i++){
+        const a=Math.PI/8+i*Math.PI/4;
+        const px=Math.cos(a)*radius,py=Math.sin(a)*radius;
+        if(i===0)shape.moveTo(px,py);else shape.lineTo(px,py);
+      }
+      if(sides>0)shape.closePath();
+      const geo=new THREE.ExtrudeGeometry(shape,{depth:0.08,
+        bevelEnabled:true,bevelThickness:0.02,bevelSize:0.02,
+        bevelSegments:1,curveSegments:24});
+      geo.translate(0,0,-0.04);
+      return geo;
+    };
+    const placeSign=(sg,off,y)=>{
+      dummy.position.set(sg.x+sg.faceX*off,groundYAt(sg.x,sg.z)+y,
+        sg.z+sg.faceZ*off);
+      dummy.rotation.set(0,Math.atan2(sg.faceX,sg.faceZ),0);
       dummy.scale.set(1,1,1);
     };
+    /* pattes de fixation + boulons, aux deux hauteurs de panneau */
+    const fixSpots=[];
+    for(const sg of signs.stops)
+      for(const dy of[-0.45,0.45])fixSpots.push({sg,y:2.85+dy});
+    for(const sg of signs.limits)
+      for(const dy of[-0.38,0.38])fixSpots.push({sg,y:2.8+dy});
+    addInstanced(new THREE.BoxGeometry(0.08,0.08,0.20),poleMat,
+      fixSpots,(f)=>placeSign(f.sg,0.02,f.y));
+    const boltGeo=new THREE.CylinderGeometry(0.04,0.04,0.035,8);
+    boltGeo.rotateX(Math.PI/2);
+    addInstanced(boltGeo,signBackMat,fixSpots,
+      (f)=>placeSign(f.sg,0.135,f.y),false);
     const STOP_Y=2.85,STOP_S=1.42;
+    addInstanced(panelGeo(8,STOP_S*0.485),signBackMat,
+      signs.stops,(sg)=>placeSign(sg,0.05,STOP_Y));
     addInstanced(new THREE.PlaneGeometry(STOP_S,STOP_S),
       new THREE.MeshStandardMaterial({map:stopTex,transparent:true,
         alphaTest:0.35,roughness:0.4,side:THREE.FrontSide,
+        polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
         emissive:0xffffff,emissiveMap:stopTex,emissiveIntensity:0.62}),
-      signs.stops,(sg)=>placeSign(sg,false,STOP_Y),false);
-    /* dos octogonal, même silhouette que la face */
-    const stopBackGeo=new THREE.CircleGeometry(STOP_S*0.485,8);
-    stopBackGeo.rotateZ(Math.PI/8);
-    addInstanced(stopBackGeo,signBackMat,
-      signs.stops,(sg)=>placeSign(sg,true,STOP_Y),false);
+      signs.stops,(sg)=>placeSign(sg,0.12,STOP_Y),false);
     for(const lim of[30,50,70,80]){
       const list=signs.limits.filter(sg=>sg.limit===lim);
       if(!list.length)continue;
@@ -9405,13 +9536,14 @@ function buildCity(){
         g.fillText(String(lim),128,136);
       });
       const LIM_Y=2.8,LIM_S=1.18;
+      addInstanced(panelGeo(0,LIM_S*0.49),signBackMat,
+        list,(sg)=>placeSign(sg,0.05,LIM_Y));
       addInstanced(new THREE.PlaneGeometry(LIM_S,LIM_S),
         new THREE.MeshStandardMaterial({map:tex,transparent:true,
           alphaTest:0.35,roughness:0.4,side:THREE.FrontSide,
+          polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
           emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.55}),
-        list,(sg)=>placeSign(sg,false,LIM_Y),false);
-      addInstanced(new THREE.CircleGeometry(LIM_S*0.49,24),signBackMat,
-        list,(sg)=>placeSign(sg,true,LIM_Y),false);
+        list,(sg)=>placeSign(sg,0.12,LIM_Y),false);
     }
   }
   /* ---- Voitures garées : vrais modèles communs de la vie de tous les
@@ -10994,7 +11126,7 @@ function enterDriveNow(){
   initAudio();setupExhaust();ensureSmoke(); /* sorties du modèle actuel */
   const _se=QUALITY_TIERS[qualityIdx].shadowExtent;Object.assign(sun.shadow.camera,{left:-_se,right:_se,top:_se,bottom:-_se});
   sun.shadow.camera.updateProjectionMatrix();
-  camera.fov=58;camera.near=0.05;camera.far=1900;camera.updateProjectionMatrix();
+  camera.fov=58;camera.updateProjectionMatrix();applyCameraDepth();
   setupDriveCar();
   resetDrive();
   applyEnvironment(0,true);
@@ -11041,7 +11173,7 @@ function exitDrive(){
   sun.position.set(6,9,4);sun.target.position.set(0,0,0);
   Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});
   sun.shadow.camera.updateProjectionMatrix();
-  camera.fov=42;camera.far=900;camera.updateProjectionMatrix();
+  camera.fov=42;camera.updateProjectionMatrix();applyCameraDepth();
   car.position.set(0,viewerY,0);
   car.rotation.set(0,0,0);
   driveWheels.forEach(w=>{
@@ -13307,9 +13439,7 @@ function applyEnvironment(dt,force){
       +430*wm.brouillard+Math.min(baseFar,620)*wm.neige;
     if(!scene.fog)scene.fog=new THREE.Fog(mid.getHex(),fogNear,fogFar);
     else{scene.fog.color.copy(mid);scene.fog.near=fogNear;scene.fog.far=fogFar;}
-    const farWanted=Math.max(1600,baseFar+500);
-    if(Math.abs(camera.far-farWanted)>1){
-      camera.far=farWanted;camera.updateProjectionMatrix();}
+    applyCameraDepth(); /* near/far resserrés par mode (-17) */
   }
   const inHouse=(typeof insideHouse!=='undefined'&&insideHouse);
   /* Dans le dôme du circuit : éclairage intérieur franc (mêmes
@@ -15311,7 +15441,7 @@ function footCollidersNear(x,z){
   return out;
 }
 function resolveFootCollision(pos,r,skipCar){
-  let p=footCollide(pos,r,footCollidersNear(pos.x,pos.z));
+  let p=footCollide(pos,r,footCollidersNear(pos.x,pos.z),pos.y);
   if(!skipCar&&driveState){
     const fx=Math.cos(driveState.heading),fz=-Math.sin(driveState.heading);
     const off=currentModel.L*0.30;
@@ -15490,7 +15620,7 @@ function updateFoot(dt){
   foot.vx=nv.vx;foot.vz=nv.vz;
   foot.speed=Math.hypot(foot.vx,foot.vz);
   let nx=foot.x+foot.vx*dt,nz=foot.z+foot.vz*dt;
-  const resolved=resolveFootCollision({x:nx,z:nz},0.30,false);
+  const resolved=resolveFootCollision({x:nx,z:nz,y:foot.y},0.30,false);
   foot.x=resolved.x;foot.z=resolved.z;
   const groundY=surfaceAt(foot.x,foot.z,cityPlan,null,foot.y).h;
   foot.y+=(groundY-foot.y)*(1-Math.exp(-dt*14));
@@ -16416,7 +16546,7 @@ function applyQuality(idx){
   }
   if(gameMode){
     applyEnvironment(0); /* brouillard selon heure + météo + qualité */
-    camera.far=Math.max(1600,q.fogFar+500);camera.updateProjectionMatrix();
+    applyCameraDepth();
     const e=q.shadowExtent;
     Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e});
     sun.shadow.camera.updateProjectionMatrix();

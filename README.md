@@ -394,6 +394,32 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-17 (fondations invisibles)** :
+  audit qualité, trois corrections sans nouveauté visible.
+  1) Voitures traversables : les 42 voitures garées des
+  nouveaux bâtiments (hôtel 9, auto-école 3, casse 16,
+  parking 11, entrepôt 3) ont maintenant des collisions
+  alignées, avec hauteur : celles du parking ne bloquent
+  que leur niveau (on roule et on marche dessous/dessus
+  sans mur invisible). Idem épaves écrasées, grue et
+  dépanneuse de la casse (on passe sous la voiture
+  suspendue), conteneurs et chariot de l'entrepôt, bureau
+  de l'entrepôt. 2) Plaques qui vibrent (z-fighting) :
+  marquages au sol relevés de 3-4 cm avec polygonOffset,
+  plaques murales écartées de 12-15 cm (façade entrepôt
+  refaite couche par couche, numéros de quai suspendus à
+  l'auvent), caméra resserrée en conduite (near 0,3 /
+  far 1600 au lieu de 0,05/1900 ; capot et intérieurs
+  gardent un near de 0,08, visualiseur inchangé).
+  3) Panneaux STOP (128) et limitations (153) : socle
+  béton, poteau plus épais jusqu'à 3,60 m, panneau
+  extrudé de 8 cm avec dos/cadre, pattes de fixation et
+  boulons, toujours instanciés aux mêmes positions.
+  Vérifié en simulation Node sur le code extrait, deux
+  fois : 42 colliders présents et testés en conduite et
+  à pied, niveaux du parking non bloqués, écarts mesurés.
+  Limite honnête : pas de capture WebGL réelle, le rendu
+  reste à confirmer en jeu.
   **Version 2026.12.14-16 (nettoyage des 6 bâtiments)** :
   retour de test : les anciens bâtiments étaient mélangés aux
   nouveaux. Cause : le nettoyage des emplacements filtrait par
