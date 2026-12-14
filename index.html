@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-14</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-15</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-14. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-15. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -525,6 +525,8 @@
     <p>À l'est de la ville (icône 🪝 sur la carte) : cour clôturée, atelier, rangées d'épaves, voitures écrasées empilées, piles de pneus, grue et dépanneuse. Arrêté devant le portail, <b>Entrée</b> lance une <b>mission de remorquage</b> (aussi dans le téléphone, appli Missions) : va chercher la voiture en panne au bord de la route, arrête-toi à côté pour l'accrocher, elle te suit derrière jusqu'à la cour de la casse contre de l'argent.</p>
     <h3>🅿️ Parking à étages</h3>
     <p>Au nord-est de la ville (icône 🅿️ sur la carte) : <b>4 niveaux roulables</b> — rez-de-chaussée, niveau 1, niveau 2 et <b>toit</b> avec vue sur la ville. Entrée au sud-ouest sous la barrière levée, <b>rampe ouest</b> vers le nord, puis <b>rampe est</b>, puis rampe ouest jusqu'au toit ; places marquées et voitures garées à chaque niveau, panneaux de niveau au fond. Redescends par les mêmes rampes.</p>
+    <h3>🏭 Entrepôt logistique</h3>
+    <p>À l'est de la ville (icône 🏭 sur la carte) : grand hall avec <b>quais de chargement</b> et portes sectionnelles, cour pour manœuvrer, camions aux quais, conteneurs, chariot élévateur. Les <b>livraisons (J)</b> partent et arrivent souvent ici, <b>mieux payées</b> comme au port ; arrêté dans la cour, <b>Entrée</b> lance directement une livraison.</p>
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
@@ -549,7 +551,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-14";
+var APP_VERSION="2026.12.14-15";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2865,7 +2867,10 @@ const POIS=[
    rect:[341,-99,430,-14]},
   {id:'parking',icon:'🅿️',name:'Parking à étages',
    x:273,z:-273,entryX:243,entryZ:-232,gpsX:243,gpsZ:-220,
-   rect:[227,-319,319,-227]}
+   rect:[227,-319,319,-227]},
+  {id:'entrepot',icon:'🏭',name:'Entrepôt logistique',
+   x:385,z:167,entryX:385,entryZ:192,gpsX:330,gpsZ:192,
+   rect:[341,121,430,213]}
 ];
 /* Parking à étages : 4 niveaux superposés au même endroit.
    surfaceAt reçoit une hauteur de référence (caisse ou pieds)
@@ -5336,6 +5341,19 @@ function planCity(seed){
       for(let i=0;i<4;i++)
         plan.parked.push({x:36+i*13,z:-30,rot:-Math.PI/2,
           col:i+5,y:0.18});
+    }
+    if(poi.id==='entrepot'){
+      addCollider(385,152,72,46,true);        /* entrepôt */
+      /* clôture, portail ouvert à l'ouest (z 182..202) */
+      addCollider(385,123,89,0.5,false);
+      addCollider(385,211,89,0.5,false);
+      addCollider(428,167,0.5,88,false);
+      addCollider(343,152,0.5,60,false);
+      addCollider(343,207,0.5,10,false);
+      /* camions garés aux quais */
+      for(let i=0;i<3;i++)
+        plan.parked.push({x:362+i*22,z:186,rot:Math.PI/2,
+          col:i+2,y:0.18});
     }
     if(poi.id==='parking'){
       /* périmètre : entrée libre au sud-ouest seulement */
@@ -8714,6 +8732,70 @@ function buildCity(){
           roughness:0.6}),arm,dummy.matrix.clone());
         dummy.rotation.set(0,0,0);
         addBuildingBox(facadeMats[5],roofMat,231,-240,6,8,3.2,6,3.2,0);
+      }
+      if(poi.id==='entrepot'){
+        /* Entrepôt logistique : grand hall, quais de chargement
+           avec portes sectionnelles, cour, camions, conteneurs,
+           chariot élévateur, bureau. */
+        addBox(parkingMat,385,0.19,194,89,0.04,38,16); /* cour */
+        const hallM=new THREE.MeshStandardMaterial({color:0xb8c0c8,
+          roughness:0.7,metalness:0.25,envMapIntensity:0.25});
+        addBox(hallM,385,6,152,72,12,46,18);
+        addBox(poiDark,385,12.35,152,73,0.7,47);
+        addBox(new THREE.MeshStandardMaterial({color:0x1c69d4,
+          roughness:0.55,metalness:0.2}),385,10.6,175.15,72,1.6,0.3);
+        const wSign=poiSign('🏭 ENTREPÔT LOGISTIQUE','#10243e','#ffffff');
+        poiPlane(wSign,385,8.6,175.2,46,8.6,0);
+        /* bande vitrée haute + portes de quai */
+        poiPlane(poiGlass,385,10.6,175.32,64,1.3,0);
+        for(let i=0;i<5;i++){
+          const dx=357+i*14;
+          addBox(new THREE.MeshStandardMaterial({color:0x8a939c,
+            roughness:0.6,metalness:0.4}),dx,2.3,175.2,7,4.6,0.25);
+          for(let lv=0;lv<4;lv++)
+            addBox(poiDark,dx,0.8+lv*1.05,175.36,7,0.12,0.06);
+          addBox(poiDark,dx,0.45,177.2,7.4,0.9,3.6); /* quai */
+          addBox(new THREE.MeshStandardMaterial({color:0xf5c518,
+            roughness:0.8}),dx,0.22,182,0.3,0.02,6);
+        }
+        /* bureau vitré à l'ouest */
+        addBuildingBox(facadeMats[0],roofMat,352,190,10,16,7,10,7,0);
+        /* clôture + portail */
+        const fenceM=new THREE.MeshStandardMaterial({color:0x6a7076,
+          roughness:0.8,metalness:0.35,envMapIntensity:0.25});
+        addBox(fenceM,385,1.1,123,89,2.2,0.15);
+        addBox(fenceM,385,1.1,211,89,2.2,0.15);
+        addBox(fenceM,428,1.1,167,0.15,2.2,88);
+        addBox(fenceM,343,1.1,152,0.15,2.2,60);
+        addBox(fenceM,343,1.1,207,0.15,2.2,10);
+        addBox(poiDark,343,2.6,182,0.35,5.2,0.35);
+        addBox(poiDark,343,2.6,202,0.35,5.2,0.35);
+        const gSign=poiSign('LIVRAISONS','#10243e','#ffd23e');
+        poiPlane(gSign,342.8,4.6,192,15,2.8,-Math.PI/2);
+        /* conteneurs + palettes dans la cour */
+        const contCols=[0xb03a2e,0x1c5d8a,0x1e7a4a,0xd97c16];
+        for(let i=0;i<4;i++)
+          addBox(new THREE.MeshStandardMaterial({color:contCols[i],
+            roughness:0.65,metalness:0.25,envMapIntensity:0.3}),
+            418,1.48,186+i*0,10,2.6,12.2,6);
+        for(let i=0;i<3;i++)
+          addBox(new THREE.MeshStandardMaterial({color:0xb98a56,
+            roughness:0.9}),368+i*5,0.65,202,1.6,0.9,1.6);
+        /* chariot élévateur */
+        const forkM=new THREE.MeshStandardMaterial({color:0xf2a007,
+          roughness:0.55,metalness:0.25});
+        addBox(forkM,398,0.75,196,2.6,1.1,1.4);
+        addBox(poiDark,399.6,1.7,196,0.18,3.4,1.3);
+        addBox(poiDark,400.6,0.28,195.6,1.8,0.1,0.18);
+        addBox(poiDark,400.6,0.28,196.4,1.8,0.1,0.18);
+        addBox(new THREE.MeshStandardMaterial({color:0xb98a56,
+          roughness:0.9}),401,0.75,196,1.4,0.9,1.4);
+        /* lampadaires de cour */
+        for(const lx of[355,385,415]){
+          addBox(poiDark,lx,4.5,208,0.25,9,0.25);
+          addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
+            emissive:0xffdf9e,emissiveIntensity:0.5}),lx,9.1,208,1.6,0.25,0.5);
+        }
       }
     }
   }
@@ -13692,6 +13774,9 @@ function poiPromptText(poi){
     :'🏨 Hôtel Panoramique — suite panoramique à '+
       fmtMoney(poi.price)+' · Entrée pour acheter (tu as '+
       fmtMoney(taxiMoney)+')';
+  if(poi.id==='entrepot')return taxiOn&&missionKind==='delivery'
+    ?'🏭 Entrepôt — livraison en cours, suis le GPS'
+    :'🏭 Entrepôt logistique — Entrée pour une livraison mieux payée (ou J)';
   if(poi.id==='parking')
     return '🅿️ Parking à étages — entre par le sud-ouest, '+
       'rampes jusqu’au toit pour la vue';
@@ -13739,6 +13824,12 @@ function doPoiAction(target){
       return true;
     }
     startSchoolChallenge();
+    return true;
+  }
+  if(poi.id==='entrepot'){
+    if(taxiOn&&missionKind==='delivery'){
+      showPrompt('🏭 Livraison en cours — suis le GPS sur la minimap',3);
+    }else toggleMission('delivery');
     return true;
   }
   if(poi.id==='parking'){

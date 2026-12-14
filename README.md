@@ -394,6 +394,16 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-15 (Entrepôt logistique)** : sixième
+  et dernier bâtiment utile de la liste, à l'est de la ville :
+  grand hall avec bandeau bleu et enseigne, 5 quais de
+  chargement à portes sectionnelles, cour asphaltée,
+  camions aux quais, conteneurs, palettes, chariot
+  élévateur, bureau vitré, clôture et portail livraisons.
+  Les **livraisons (J)** partent et arrivent souvent ici,
+  **payées 1,5 fois plus** comme au port ; arrêté dans la
+  cour, **Entrée** lance directement une livraison. Icône
+  🏭 carte/GPS, lieu découvert.
   **Version 2026.12.14-14 (Parking à étages)** : cinquième
   bâtiment utile, au nord-est de la ville : **4 niveaux
   roulables superposés** (rez-de-chaussée, niveau 1, niveau 2,
