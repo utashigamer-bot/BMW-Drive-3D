@@ -394,6 +394,35 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-18 (parking à étages refait)** :
+  le parking nord-est est entièrement redétaillé, sans
+  toucher à la physique ni aux collisions. Textures
+  béton/asphalte à échelle réelle (dalles à joints tous
+  les 3 m, rampes rainurées antidérapantes, plafonds à
+  panneaux + poutres, piliers béton), voies de circulation
+  peintes avec bordures jaunes, lignes discontinues et
+  flèches de sens à chaque palier et dans les rampes
+  (montée/descente séparées), 32 places numérotées par
+  niveau (101 à 432, butées de roue) dont 2 places
+  handicapées bleues près de l'escalier, voitures garées
+  réalignées sur les places (22 au lieu de 11, niveau 2
+  garni lui aussi, colliders par niveau conservés),
+  panneaux niveau/montée/sortie sur poteaux aux quatre
+  coins de chaque niveau, néons en rangées sous dalle et
+  dans les rampes (émissif seulement, aucune lumière
+  ajoutée), piliers avec bande de couleur par niveau et
+  protections basses, garde-corps à barreaux (muret bas +
+  lisses, inclinés le long des rampes) au lieu des murs
+  pleins effet bunker, entrée complétée (enseigne ENTRÉE,
+  borne ticket, tarif, ralentisseur). Marquages relevés
+  de 3 à 5 cm avec polygonOffset (anti z-fighting de la
+  -17). Vérifié en simulation Node sur le code extrait :
+  montée rez-de-chaussée → toit et descente complète à
+  2, 5 et 9 m/s (353 m, tangage max 3,05° = pente des
+  rampes, aucun saut de dalle), boucle de circulation à
+  chaque niveau, alignement des 22 voitures sur les
+  places. Limite honnête : pas de capture WebGL réelle,
+  le rendu reste à confirmer en jeu.
   **Version 2026.12.14-17 (fondations invisibles)** :
   audit qualité, trois corrections sans nouveauté visible.
   1) Voitures traversables : les 42 voitures garées des

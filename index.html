@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-17</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-18</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-17. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-18. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -524,7 +524,7 @@
     <h3>🪝 Casse / Remorquage</h3>
     <p>À l'est de la ville (icône 🪝 sur la carte) : cour clôturée, atelier, rangées d'épaves, voitures écrasées empilées, piles de pneus, grue et dépanneuse. Arrêté devant le portail, <b>Entrée</b> lance une <b>mission de remorquage</b> (aussi dans le téléphone, appli Missions) : va chercher la voiture en panne au bord de la route, arrête-toi à côté pour l'accrocher, elle te suit derrière jusqu'à la cour de la casse contre de l'argent.</p>
     <h3>🅿️ Parking à étages</h3>
-    <p>Au nord-est de la ville (icône 🅿️ sur la carte) : <b>4 niveaux roulables</b> — rez-de-chaussée, niveau 1, niveau 2 et <b>toit</b> avec vue sur la ville. Entrée au sud-ouest sous la barrière levée, <b>rampe ouest</b> vers le nord, puis <b>rampe est</b>, puis rampe ouest jusqu'au toit ; places marquées et voitures garées à chaque niveau, panneaux de niveau au fond. Redescends par les mêmes rampes.</p>
+    <p>Au nord-est de la ville (icône 🅿️ sur la carte) : <b>4 niveaux roulables</b> — rez-de-chaussée, niveau 1, niveau 2 et <b>toit</b> avec vue sur la ville. Entrée au sud-ouest sous la barrière levée (borne ticket, hauteur 2,10 m), <b>rampe ouest</b> vers le nord, puis <b>rampe est</b>, puis rampe ouest jusqu'au toit. <b>32 places numérotées par niveau</b> (101 à 432) dont <b>2 places handicapées</b> bleues près de l'escalier, voies et flèches peintes au sol et dans les rampes, panneaux de niveau, montée et sortie aux quatre coins, néons et garde-corps à barreaux. Redescends par les mêmes rampes en suivant les panneaux SORTIE.</p>
     <h3>🏭 Entrepôt logistique</h3>
     <p>À l'est de la ville (icône 🏭 sur la carte) : grand hall avec <b>quais de chargement</b> et portes sectionnelles, cour pour manœuvrer, camions aux quais, conteneurs, chariot élévateur. Les <b>livraisons (J)</b> partent et arrivent souvent ici, <b>mieux payées</b> comme au port ; arrêté dans la cour, <b>Entrée</b> lance directement une livraison.</p>
     <h3>🏁 Circuit Dôme</h3>
@@ -551,7 +551,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-17";
+var APP_VERSION="2026.12.14-18";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -5492,16 +5492,25 @@ function planCity(seed){
           addCollider(px,pz,0.7,0.7,false);
       addCollider(315.5,-240,8,9,true);  /* cage d'escalier */
       addCollider(231,-240,6,8,true);    /* guérite */
-      /* voitures garées aux niveaux */
-      for(let i=0;i<4;i++)
-        addParkedCar({x:262+i*8,z:-306,rot:Math.PI/2,
-          col:i,y:PARKING.levels[0]});
-      for(let i=0;i<4;i++)
-        addParkedCar({x:262+i*8,z:-240,rot:-Math.PI/2,
-          col:i+3,y:PARKING.levels[1]});
-      for(let i=0;i<3;i++)
-        addParkedCar({x:266+i*9,z:-306,rot:Math.PI/2,
-          col:i+6,y:PARKING.levels[3]});
+      /* Voitures garées alignées sur les places numérotées
+         (2026.12.14-18) : mêmes centres que le marquage rendu
+         (rangées nord -307,6 / sud -238,4 / centre -270,3 et
+         -275,7, places x=256,9+i*4,6), niveau 2 garni lui
+         aussi, aucune sur les places handicapées (sud-est).
+         Avant : voitures à z=-306/-240, jusqu'à 3 m hors des
+         places, et rien au niveau 2. Colliders y par niveau
+         de la -17 inchangés, ils suivent ces positions. */
+      const stallRows=[-307.6,-238.4,-270.3,-275.7];
+      const stallCars=[ /* [niveau, rangée, place] */
+        [0,0,0],[0,0,1],[0,0,3],[0,0,5],[0,2,1],[0,2,4],
+        [1,1,0],[1,1,1],[1,1,3],[1,1,5],[1,3,1],[1,3,4],
+        [2,0,1],[2,0,4],[2,0,6],[2,1,2],[2,2,3],[2,3,3],
+        [3,0,0],[3,0,3],[3,0,6],[3,1,4]];
+      stallCars.forEach(([lv,row,i],k)=>{
+        addParkedCar({x:256.9+i*4.6,z:stallRows[row],
+          rot:(row===0||row===3)?Math.PI/2:-Math.PI/2,
+          col:k%9,y:PARKING.levels[lv]});
+      });
     }
     if(poi.id==='casse'){
       addCollider(385,-88,70,18,true);        /* atelier/bureau */
@@ -8963,87 +8972,472 @@ function buildCity(){
         }
       }
       if(poi.id==='parking'){
-        /* Parking à étages : dalles, rampes inclinées alignées
-           sur la physique, piliers, garde-corps, places, signes
-           de niveau, barrière d'entrée levée. */
-        const slabM=new THREE.MeshStandardMaterial({color:0x9aa1a8,
-          roughness:0.9,envMapIntensity:0.2});
-        const deckM=new THREE.MeshStandardMaterial({color:0x3a3f46,
-          roughness:0.9,envMapIntensity:0.25});
+        /* Parking à étages refait détaillé (2026.12.14-18) :
+           textures béton/asphalte à échelle réelle, voies peintes
+           et flèches à chaque palier et dans les rampes, 32 places
+           numérotées par niveau (128 au total) dont 2 handicapées,
+           voitures alignées sur les places (niveau 2 garni),
+           panneaux niveau/montée/sortie sur poteaux aux 4 coins,
+           néons en rangées + rampes (émissif seulement, aucune
+           lumière ponctuelle), piliers bandes de couleur par
+           niveau + protections, garde-corps à barreaux (muret bas
+           + lisses) au lieu des murs pleins. Colliders inchangés :
+           périmètre et garde-corps rampes bloquent toujours, pas
+           de chute. Marquages relevés de 3-5 cm + polygonOffset
+           (anti z-fighting de la -17). */
         const L=PARKING.levels;
-        /* dalle sol */
-        addBox(deckM,273,0.09,-273,76,0.18,76,16);
-        /* dalles étages : centre + bandes nord/sud, ouvertures
-           sur les rampes (ouest/est au milieu) */
+        const lvlCols=[0x1c69d4,0x1e7a4a,0xd97c16,0xb03a2e];
+        const lvlNames=['REZ-DE-CHAUSSÉE','NIVEAU 1','NIVEAU 2','TOIT'];
+        /* --- textures canvas à échelle réelle --- */
+        const deckTex=canvasTexture(512,512,(g,w,h)=>{
+          g.fillStyle='#3d4148';g.fillRect(0,0,w,h);
+          speckle(g,w,h,7000,['#31353c','#4a4f57','#565c64'],0.28);
+          grime(g,w,h,26);cracks(g,w,h,6,'rgba(18,20,24,.35)');
+          /* joints de dilatation : texture = 12 m, joint tous
+             les 3 m, plus un joint fin à mi-dalle */
+          g.strokeStyle='rgba(16,18,22,.75)';g.lineWidth=4;
+          for(let d=0;d<=512;d+=128){
+            g.beginPath();g.moveTo(d,0);g.lineTo(d,h);g.stroke();
+            g.beginPath();g.moveTo(0,d);g.lineTo(w,d);g.stroke();}
+          g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=2;
+          for(let d=64;d<512;d+=128){
+            g.beginPath();g.moveTo(d,0);g.lineTo(d,h);g.stroke();
+            g.beginPath();g.moveTo(0,d);g.lineTo(w,d);g.stroke();}
+          for(let i=0;i<10;i++){ /* taches d'huile */
+            const x=rand()*w,y=rand()*h,r=14+rand()*34;
+            const gr=g.createRadialGradient(x,y,1,x,y,r);
+            gr.addColorStop(0,'rgba(8,9,12,.45)');
+            gr.addColorStop(1,'rgba(8,9,12,0)');
+            g.fillStyle=gr;g.beginPath();
+            g.ellipse(x,y,r,r*0.55,rand()*3,0,7);g.fill();}
+        });
+        deckTex.wrapS=deckTex.wrapT=THREE.RepeatWrapping;
+        deckTex.anisotropy=4;
+        const ceilTex=canvasTexture(512,512,(g,w,h)=>{
+          g.fillStyle='#8f959c';g.fillRect(0,0,w,h);
+          speckle(g,w,h,4200,['#7d838a','#a2a8af'],0.22);
+          streaks(g,w,h,20);
+          /* panneaux de plafond 3 m (texture = 12 m) */
+          g.strokeStyle='rgba(58,63,70,.65)';g.lineWidth=3;
+          for(let d=0;d<=512;d+=128){
+            g.beginPath();g.moveTo(d,0);g.lineTo(d,h);g.stroke();
+            g.beginPath();g.moveTo(0,d);g.lineTo(w,d);g.stroke();}
+        });
+        ceilTex.wrapS=ceilTex.wrapT=THREE.RepeatWrapping;
+        const rampTex=canvasTexture(256,512,(g,w,h)=>{
+          g.fillStyle='#383d44';g.fillRect(0,0,w,h);
+          speckle(g,w,h,5200,['#2c3036','#454b53'],0.28);
+          grime(g,w,h,16);
+          /* rainures antidérapantes transversales tous les 1,5 m
+             (texture = 8 x 16 m) */
+          g.fillStyle='rgba(14,16,20,.55)';
+          for(let y=0;y<h;y+=48)g.fillRect(0,y,w,7);
+          g.fillStyle='rgba(255,255,255,.06)';
+          for(let y=7;y<h;y+=48)g.fillRect(0,y,w,3);
+        });
+        rampTex.wrapS=rampTex.wrapT=THREE.RepeatWrapping;
+        /* atlas des numéros de places : 128 numéros (101-132,
+           201-232, 301-332, 401-432) + symbole handicapé,
+           une seule texture, UV décalées par place */
+        const numTex=canvasTexture(2048,1024,(g,w,h)=>{
+          g.clearRect(0,0,w,h);
+          g.textAlign='center';g.textBaseline='middle';
+          for(let lv=0;lv<4;lv++)for(let n=0;n<32;n++){
+            const idx=lv*32+n,col=idx%16,row=Math.floor(idx/16);
+            const cx=col*128+64,cy=row*128+64;
+            g.font='bold 62px Arial';
+            g.fillStyle='rgba(10,12,16,.55)';
+            g.fillText(String((lv+1)*100+n+1),cx+3,cy+4);
+            g.fillStyle='#f5f7f9';
+            g.fillText(String((lv+1)*100+n+1),cx,cy);
+          }
+          const hx=15*128,hy=7*128; /* case 127 : handicapé */
+          g.fillStyle='#1450a0';
+          g.beginPath();g.roundRect(hx+8,hy+8,112,112,16);g.fill();
+          g.font='84px Arial';g.fillStyle='#ffffff';
+          g.fillText('♿',hx+64,hy+70);
+        });
+        const deckM=new THREE.MeshStandardMaterial({map:deckTex,
+          bumpMap:deckTex,bumpScale:0.3,roughness:0.92,
+          envMapIntensity:0.22,polygonOffset:true,
+          polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+        const rampM=new THREE.MeshStandardMaterial({map:rampTex,
+          bumpMap:rampTex,bumpScale:0.3,roughness:0.92,
+          envMapIntensity:0.22,polygonOffset:true,
+          polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+        const ceilM=new THREE.MeshStandardMaterial({map:ceilTex,
+          roughness:0.95,envMapIntensity:0.12});
+        const railM=new THREE.MeshStandardMaterial({color:0x6a727c,
+          roughness:0.45,metalness:0.65,envMapIntensity:0.4});
+        const neonM=new THREE.MeshStandardMaterial({color:0xfff6e0,
+          emissive:0xffe9b8,emissiveIntensity:0.85,roughness:0.4});
+        const markBlue=markOff(new THREE.MeshStandardMaterial({
+          color:0x1450a0,roughness:0.85}));
+        const numM=new THREE.MeshStandardMaterial({map:numTex,
+          transparent:true,roughness:0.85,polygonOffset:true,
+          polygonOffsetFactor:-3,polygonOffsetUnits:-3,
+          depthWrite:false});
+        const arrowM=markOff(new THREE.MeshStandardMaterial({
+          color:0xf5c518,roughness:0.8,emissive:0xf5c518,
+          emissiveIntensity:0.10}));
+        /* --- helpers locaux --- */
+        const flatPlane=(mat,x,y,z,w,d,ry,tile)=>{
+          const geo=new THREE.PlaneGeometry(w,d);
+          if(tile)scaleUV(geo,w/tile,d/tile);
+          geo.rotateX(-Math.PI/2);
+          if(ry)geo.rotateY(ry);
+          batchAdd(mat,geo,mat4(x,y,z));
+        };
+        const ceilPlane=(x,y,z,w,d)=>{
+          const geo=scaleUV(new THREE.PlaneGeometry(w,d),w/12,d/12);
+          geo.rotateX(Math.PI/2); /* face vers le bas */
+          batchAdd(ceilM,geo,mat4(x,y,z));
+        };
+        /* flèche peinte au sol, dir : 0 nord, -PI/2 est,
+           PI sud, PI/2 ouest ; tilt pour les rampes */
+        const arrow=(ax,ay,az,dir,tilt)=>{
+          const shaft=new THREE.BoxGeometry(0.55,0.02,2.6);
+          shaft.translate(0,0,0.75);
+          const shape=new THREE.Shape();
+          shape.moveTo(0,1.5);shape.lineTo(-1.15,-0.25);
+          shape.lineTo(1.15,-0.25);shape.closePath();
+          const head=new THREE.ShapeGeometry(shape);
+          head.rotateX(-Math.PI/2);head.translate(0,0.001,-0.55);
+          for(const geo of[shaft,head]){
+            geo.rotateY(dir);
+            if(tilt)geo.rotateX(tilt);
+            batchAdd(arrowM,geo,mat4(ax,ay,az));
+          }
+        };
+        /* ligne discontinue peinte (axe aligné) */
+        const dashLine=(x0,z0,x1,z1,y,mat)=>{
+          const len=Math.hypot(x1-x0,z1-z0);
+          const ux=(x1-x0)/len,uz=(z1-z0)/len;
+          for(let s=1;s<len-1;s+=4){
+            const cx=x0+ux*(s+1),cz=z0+uz*(s+1);
+            if(Math.abs(ux)>0.5)addBox(mat,cx,y,cz,2,0.02,0.16);
+            else addBox(mat,cx,y,cz,0.16,0.02,2);
+          }
+        };
+        /* garde-corps à barreaux, segment horizontal aligné :
+           muret béton 0,35 m + lisse médiane + main courante
+           1,10 m + barreaux tous les 2 m. Le collider existant
+           (pleine hauteur) reste la protection anti-chute. */
+        const railFlat=(x0,z0,x1,z1,y)=>{
+          const len=Math.hypot(x1-x0,z1-z0);
+          const cx=(x0+x1)/2,cz=(z0+z1)/2;
+          const horiz=Math.abs(x1-x0)>Math.abs(z1-z0);
+          const bw=horiz?len:0.3,bd=horiz?0.3:len;
+          addBox(concreteMat,cx,y+0.175,cz,bw,0.35,bd,4);
+          addBox(railM,cx,y+1.10,cz,horiz?len:0.12,0.09,
+            horiz?0.12:len);
+          addBox(railM,cx,y+0.72,cz,horiz?len:0.07,0.06,
+            horiz?0.07:len);
+          const n=Math.max(2,Math.round(len/2));
+          for(let i=0;i<=n;i++){
+            const t=i/n;
+            addBox(railM,x0+(x1-x0)*t,y+0.72,z0+(z1-z0)*t,
+              0.07,0.75,0.07);
+          }
+        };
+        /* garde-corps le long d'une rampe : muret et main
+           courante inclinés comme la rampe, barreaux verticaux
+           dont la base suit la pente */
+        const railSlope=(x,z0,z1,y0,y1)=>{
+          const len=Math.hypot(z1-z0,y1-y0);
+          const ang=Math.atan2(y1-y0,z1-z0);
+          for(const[dy,hh,dd,mat]of[[0.175,0.35,0.3,concreteMat],
+              [1.10,0.09,0.12,railM],[0.72,0.06,0.07,railM]]){
+            const geo=new THREE.BoxGeometry(dd,hh,len);
+            dummy.position.set(x,(y0+y1)/2+dy,(z0+z1)/2);
+            dummy.rotation.set(-ang,0,0);
+            dummy.scale.set(1,1,1);dummy.updateMatrix();
+            batchAdd(mat,geo,dummy.matrix.clone());
+          }
+          dummy.rotation.set(0,0,0);
+          const n=Math.round(Math.abs(z1-z0)/2);
+          for(let i=0;i<=n;i++){
+            const t=i/n;
+            addBox(railM,x,y0+(y1-y0)*t+0.72,z0+(z1-z0)*t,
+              0.07,0.75,0.07);
+          }
+        };
+        /* panneau sur deux poteaux, lisible des deux côtés
+           (dos extrudé), centre à 2,35 m au-dessus du niveau */
+        const signPost=(text,bg,fg,x,y,z,ry,w)=>{
+          const mat=poiSign(text,bg,fg);
+          poiPlane(mat,x,y+2.35,z,w,1.15,ry);
+          const bx=x-Math.sin(ry)*0.07,bz=z-Math.cos(ry)*0.07;
+          const back=new THREE.BoxGeometry(w,1.15,0.08);
+          batchAdd(poiDark,back,mat4(bx,y+2.35,bz,ry));
+          const px=Math.cos(ry),pz=-Math.sin(ry);
+          for(const s of[-1,1])
+            addBox(poiDark,x+px*s*(w/2-0.5),y+1.15,
+              z+pz*s*(w/2-0.5),0.14,2.3,0.14);
+        };
+        /* néon : boîtier + tube émissif (aucune vraie lumière) */
+        const neon=(x,y,z,alongZ)=>{
+          addBox(poiDark,x,y+0.09,z,alongZ?0.34:3.2,0.1,
+            alongZ?3.2:0.34);
+          addBox(neonM,x,y,z,alongZ?0.2:3.0,0.08,alongZ?3.0:0.2);
+        };
+        /* --- dalles : béton texturé, dessus asphalte à joints
+           (plan relevé de 2 cm + polygonOffset), plafond
+           panneaux + poutres sous les dalles des étages --- */
+        addBox(concreteMat,273,0.09,-273,76,0.18,76,8);
+        flatPlane(deckM,273,L[0]+0.02,-273,76,76,0,12);
         for(const lv of[1,2]){
-          addBox(deckM,273,L[lv]-0.18,-273,44,0.36,76,16);
-          addBox(deckM,273,L[lv]-0.18,-307,76,0.36,8,16);
-          addBox(deckM,273,L[lv]-0.18,-239,76,0.36,8,16);
-          /* poutres de rive autour des trémies de rampe (avant :
-             une dalle pleine 76x76 fermait les ouvertures, la
-             voiture traversait le plafond en montant) */
-          addBox(slabM,251,L[lv]-0.42,-273,0.5,0.5,60);
-          addBox(slabM,295,L[lv]-0.42,-273,0.5,0.5,60);
-          addBox(slabM,243,L[lv]-0.42,-303,16,0.5,0.5);
-          addBox(slabM,243,L[lv]-0.42,-243,16,0.5,0.5);
-          addBox(slabM,303,L[lv]-0.42,-303,16,0.5,0.5);
-          addBox(slabM,303,L[lv]-0.42,-243,16,0.5,0.5);
+          addBox(concreteMat,273,L[lv]-0.18,-273,44,0.36,76,8);
+          addBox(concreteMat,273,L[lv]-0.18,-307,76,0.36,8,8);
+          addBox(concreteMat,273,L[lv]-0.18,-239,76,0.36,8,8);
+          flatPlane(deckM,273,L[lv]+0.02,-273,44,76,0,12);
+          flatPlane(deckM,273,L[lv]+0.02,-307,76,8,0,12);
+          flatPlane(deckM,273,L[lv]+0.02,-239,76,8,0,12);
+          ceilPlane(273,L[lv]-0.37,-273,44,76);
+          ceilPlane(273,L[lv]-0.37,-307,76,8);
+          ceilPlane(273,L[lv]-0.37,-239,76,8);
+          /* poutres de rive des trémies + poutres transversales
+             et longitudinales sous dalle (sous-face à -0,81 m,
+             hauteur libre 2,39 m) */
+          addBox(concreteMat,251,L[lv]-0.42,-273,0.5,0.5,60,4);
+          addBox(concreteMat,295,L[lv]-0.42,-273,0.5,0.5,60,4);
+          addBox(concreteMat,243,L[lv]-0.42,-303,16,0.5,0.5,4);
+          addBox(concreteMat,243,L[lv]-0.42,-243,16,0.5,0.5,4);
+          addBox(concreteMat,303,L[lv]-0.42,-303,16,0.5,0.5,4);
+          addBox(concreteMat,303,L[lv]-0.42,-243,16,0.5,0.5,4);
+          for(const pz of[-303,-288,-273,-258,-243])
+            addBox(concreteMat,273,L[lv]-0.585,pz,44,0.45,0.5,4);
+          for(const px of[259,287])
+            addBox(concreteMat,px,L[lv]-0.585,-273,0.5,0.45,76,4);
         }
         /* toit : centre + est + bandes, ouverture rampe ouest */
-        addBox(deckM,281,L[3]-0.18,-273,60,0.36,76,16);
-        addBox(deckM,243,L[3]-0.18,-307,16,0.36,8,16);
-        addBox(deckM,243,L[3]-0.18,-239,16,0.36,8,16);
-        /* rampes inclinées (même pente que la physique) */
+        addBox(concreteMat,281,L[3]-0.18,-273,60,0.36,76,8);
+        addBox(concreteMat,243,L[3]-0.18,-307,16,0.36,8,8);
+        addBox(concreteMat,243,L[3]-0.18,-239,16,0.36,8,8);
+        flatPlane(deckM,281,L[3]+0.02,-273,60,76,0,12);
+        flatPlane(deckM,243,L[3]+0.02,-307,16,8,0,12);
+        flatPlane(deckM,243,L[3]+0.02,-239,16,8,0,12);
+        ceilPlane(281,L[3]-0.37,-273,60,76);
+        ceilPlane(243,L[3]-0.37,-307,16,8);
+        ceilPlane(243,L[3]-0.37,-239,16,8);
+        for(const pz of[-303,-288,-273,-258,-243])
+          addBox(concreteMat,281,L[3]-0.585,pz,60,0.45,0.5,4);
+        /* bande de couleur du niveau sur la tranche sud et nord
+           des dalles (visible de l'extérieur et en arrivant) */
+        for(let lv=1;lv<4;lv++){
+          const bandM=new THREE.MeshStandardMaterial({
+            color:lvlCols[lv],roughness:0.65});
+          addBox(bandM,273,L[lv]-0.18,-234.85,76,0.36,0.12);
+          addBox(bandM,273,L[lv]-0.18,-311.15,76,0.36,0.12);
+        }
+        /* --- rampes inclinées (même pente que la physique,
+           3,2 m sur 60 m) : dessus rainuré, lignes de rive
+           jaunes, ligne centrale discontinue, flèches montée
+           et descente chacune dans sa voie, néons muraux --- */
+        const rampY=(y0,y1,z,flip)=>{ /* hauteur à z donné */
+          const t=flip?(z+303)/60:(-243-z)/60;
+          return y0+(y1-y0)*Math.max(0,Math.min(1,t));
+        };
         const ramp=(cx,y0,y1,flip)=>{
           const len=Math.hypot(60,y1-y0);
+          const ang=(flip?-1:1)*Math.atan2(y1-y0,60);
           const geo=new THREE.BoxGeometry(16,0.35,len);
           dummy.position.set(cx,(y0+y1)/2-0.18,-273);
-          dummy.rotation.set((flip?-1:1)*Math.atan2(y1-y0,60),0,0);
+          dummy.rotation.set(ang,0,0);
           dummy.scale.set(1,1,1);dummy.updateMatrix();
-          batchAdd(deckM,geo,dummy.matrix.clone());
+          batchAdd(concreteMat,geo,dummy.matrix.clone());
+          const top=scaleUV(new THREE.PlaneGeometry(16,len),2,len/16);
+          top.rotateX(-Math.PI/2);
+          dummy.position.set(cx,(y0+y1)/2+0.02,-273);
+          dummy.updateMatrix();
+          batchAdd(rampM,top,dummy.matrix.clone());
+          /* lignes de rive jaunes inclinées */
+          for(const s of[-1,1]){
+            const edge=new THREE.BoxGeometry(0.22,0.02,len-2);
+            dummy.position.set(cx+s*7.3,(y0+y1)/2+0.045,-273);
+            dummy.updateMatrix();
+            batchAdd(markYellow,edge,dummy.matrix.clone());
+          }
           dummy.rotation.set(0,0,0);
+          /* ligne centrale discontinue suivant la pente */
+          for(let s=0;s<13;s++){
+            const z=-300+s*4.5;
+            const dash=new THREE.BoxGeometry(0.18,0.02,2.2);
+            dummy.position.set(cx,rampY(y0,y1,z,flip)+0.045,z);
+            dummy.rotation.set(ang,0,0);
+            dummy.scale.set(1,1,1);dummy.updateMatrix();
+            batchAdd(markWhite,dash,dummy.matrix.clone());
+          }
+          dummy.rotation.set(0,0,0);
+          /* flèches : voie de droite dans le sens de marche,
+             montée et descente séparées par la ligne centrale */
+          const upDir=flip?Math.PI:0;      /* sens de la montée */
+          const upX=cx+(flip?-4:4);        /* voie montante */
+          const dnX=cx+(flip?4:-4);        /* voie descendante */
+          for(const z of[-288,-258]){
+            arrow(upX,rampY(y0,y1,z,flip)+0.05,z,upDir,ang);
+            arrow(dnX,rampY(y0,y1,z,flip)+0.05,z,upDir+Math.PI,ang);
+          }
+          /* néons sur le mur extérieur, suivant la pente */
+          const wallX=cx<273?235.15:310.85;
+          for(let s=0;s<5;s++){
+            const z=-297+s*12;
+            addBox(neonM,wallX,rampY(y0,y1,z,flip)+1.75,z,
+              0.14,0.14,3.0);
+            addBox(poiDark,wallX+(cx<273?-0.08:0.08),
+              rampY(y0,y1,z,flip)+1.88,z,0.12,0.1,3.2);
+            addBox(poiDark,wallX,rampY(y0,y1,z,flip)+0.85,z,
+              0.1,1.7,0.1); /* poteau du néon mural */
+          }
         };
         ramp(243,L[0],L[1],false);   /* ouest sud->nord */
         ramp(303,L[1],L[2],true);    /* est nord->sud */
         ramp(243,L[2],L[3],false);   /* ouest sud->nord */
-        /* piliers + garde-corps périmètre et rampes, par niveau */
+        /* --- piliers béton texturés, bande de couleur du
+           niveau, protection basse sombre + liseré jaune --- */
         for(const px of[259,273,287])
           for(const pz of[-303,-288,-273,-258,-243])
-            addBox(slabM,px,L[3]/2,pz,0.7,L[3],0.7);
+            addBox(concreteMat,px,L[3]/2,pz,0.7,L[3],0.7,4);
+        for(let lv=0;lv<4;lv++){
+          const bandM=new THREE.MeshStandardMaterial({
+            color:lvlCols[lv],roughness:0.65});
+          for(const px of[259,273,287])
+            for(const pz of[-303,-288,-273,-258,-243]){
+              addBox(bandM,px,L[lv]+1.55,pz,0.78,0.6,0.78);
+              addBox(poiDark,px,L[lv]+0.45,pz,0.86,0.9,0.86);
+              addBox(markYellow,px,L[lv]+0.95,pz,0.88,0.14,0.88);
+            }
+        }
+        /* --- garde-corps à barreaux : périmètre par niveau
+           (entrée sud-ouest libre au rez-de-chaussée) et bords
+           de rampe, inclinés quand la rampe passe au-dessus
+           du niveau, plats quand elle passe en dessous --- */
         for(let lv=0;lv<4;lv++){
           const y=L[lv];
-          addBox(slabM,273,y+0.55,-310.5,76,1.1,0.35);
-          addBox(slabM,234.5,y+0.55,-273,0.35,1.1,76);
-          addBox(slabM,311.5,y+0.55,-273,0.35,1.1,76);
-          if(lv>0)addBox(slabM,273,y+0.55,-235.5,76,1.1,0.35);
-          else addBox(slabM,281,y+0.55,-234.5,60,1.1,0.35);
-          if(lv<3){
-            addBox(slabM,251,y+0.55,-273,0.35,1.1,60);
-            addBox(slabM,295,y+0.55,-273,0.35,1.1,60);
-          }
-          /* places marquées au centre */
-          const lineM=markWhite;
-          for(let i=0;i<8;i++){
-            addBox(lineM,258+i*4.3,y+0.05,-303,0.18,0.02,5.4);
-            addBox(lineM,258+i*4.3,y+0.05,-243,0.18,0.02,5.4);
-          }
-          /* éclairage sous dalle (émissif, aucune lumière ajoutée) */
-          if(lv<3)for(const lx of[262,284])
-            addBox(new THREE.MeshStandardMaterial({color:0xfff6e0,
-              emissive:0xffe9b8,emissiveIntensity:0.7}),
-              lx,L[lv+1]-0.55,-273,10,0.12,0.5);
+          railFlat(235,-310.5,311,-310.5,y);       /* nord */
+          railFlat(234.5,-311,234.5,-235,y);       /* ouest */
+          railFlat(311.5,-311,311.5,-235,y);       /* est */
+          if(lv>0)railFlat(235,-235.5,311,-235.5,y);
+          else railFlat(251,-234.5,311,-234.5,y);  /* sud */
         }
-        /* enseignes */
+        railSlope(251,-243,-303,L[0],L[1]); /* ouest, rampe 0->1 */
+        railFlat(295,-303,295,-243,L[0]);   /* est, sous rampe */
+        railFlat(251,-303,251,-243,L[1]);   /* ouest, vide dessous */
+        railSlope(295,-303,-243,L[1],L[2]); /* est, rampe 1->2 */
+        railSlope(251,-243,-303,L[2],L[3]); /* ouest, rampe 2->3 */
+        railFlat(295,-303,295,-243,L[2]);   /* est, vide dessous */
+        /* --- places, voies et marquages par niveau ---
+           4 rangées de 8 places (4,6 x 5,4 m) : nord, sud,
+           centre dos à dos sur l'épine des piliers z=-273.
+           Numéros peints à l'entrée de chaque place, butées
+           de roue au fond, 2 places handicapées bleues au
+           sud-est près de la cage d'escalier. */
+        const rows=[
+          {z:-307.6,back:-310.3,front:-304.9,ry:0},
+          {z:-238.4,back:-235.7,front:-241.1,ry:Math.PI},
+          {z:-270.3,back:-273.0,front:-267.6,ry:Math.PI},
+          {z:-275.7,back:-273.0,front:-278.4,ry:0}];
+        for(let lv=0;lv<4;lv++){
+          const y=L[lv],my=y+0.04;
+          rows.forEach((row,ri)=>{
+            for(let i=0;i<=8;i++) /* traits de séparation */
+              addBox(markWhite,254.6+i*4.6,my,row.z,0.15,0.02,5.4);
+            addBox(markWhite,273,my,row.back,36.8,0.02,0.15);
+            for(let i=0;i<8;i++){
+              const cx=256.9+i*4.6;
+              const numIdx=lv*32+ri*8+i;
+              const geo=new THREE.PlaneGeometry(1.9,1.9);
+              scaleUV(geo,1/16,1/8,(numIdx%16)/16,
+                1-(Math.floor(numIdx/16)+1)/8);
+              geo.rotateX(-Math.PI/2);
+              if(row.ry)geo.rotateY(row.ry);
+              const nz=row.front+(row.back>row.front?1.15:-1.15);
+              batchAdd(numM,geo,mat4(cx,y+0.045,nz));
+              addBox(concreteMat,cx,y+0.09,
+                row.back+(row.front>row.back?0.55:-0.55),
+                1.7,0.14,0.24,2); /* butée de roue */
+            }
+          });
+          /* places handicapées : sud, deux dernières à l'est */
+          for(const i of[6,7]){
+            const cx=256.9+i*4.6;
+            flatPlane(markBlue,cx,y+0.032,-238.4,4.3,5.1,0,0);
+            const geo=new THREE.PlaneGeometry(2.4,2.4);
+            scaleUV(geo,1/16,1/8,15/16,0);
+            geo.rotateX(-Math.PI/2);geo.rotateY(Math.PI);
+            batchAdd(numM,geo,mat4(cx,y+0.05,-238.4));
+          }
+          /* voies de circulation peintes : bordures jaunes,
+             lignes centrales discontinues, flèches de sens
+             dans le sens de la montée (et retour sortie) */
+          for(const[lz]of[[-302.6],[-298.4],[-247.6],[-243.4],
+              [-267.3],[-263.1],[-282.9],[-278.7]])
+            addBox(markYellow,273,my,lz,44,0.02,0.14);
+          dashLine(243,-300.5,303,-300.5,my,markWhite);
+          dashLine(243,-245.5,303,-245.5,my,markWhite);
+          dashLine(254,-265.2,292,-265.2,my,markWhite);
+          dashLine(254,-280.8,292,-280.8,my,markWhite);
+          /* pas d'allée transversale peinte aux extrémités du
+             bloc central (x=253/293) : ce sont les bandes
+             physiques des rampes, la circulation passe par les
+             voies nord et sud (vérifié en simulation -18) */
+          /* flèches paliers : nord vers l'est, sud vers
+             l'ouest, allées centrales en boucle */
+          arrow(262,my+0.01,-300.5,-Math.PI/2,0);
+          arrow(284,my+0.01,-300.5,-Math.PI/2,0);
+          arrow(262,my+0.01,-245.5,Math.PI/2,0);
+          arrow(284,my+0.01,-245.5,Math.PI/2,0);
+          arrow(266,my+0.01,-265.2,-Math.PI/2,0);
+          arrow(284,my+0.01,-265.2,-Math.PI/2,0);
+          arrow(262,my+0.01,-280.8,Math.PI/2,0);
+          arrow(280,my+0.01,-280.8,Math.PI/2,0);
+          /* cheminements piétons verts le long des rangées
+             nord et sud + passage piéton vers l'escalier */
+          flatPlane(markGreen,273,y+0.032,-303.7,44,1.6,0,0);
+          flatPlane(markGreen,273,y+0.032,-242.3,44,1.6,0,0);
+          addBox(markWhite,273,my,-302.85,44,0.02,0.13);
+          addBox(markWhite,273,my,-243.15,44,0.02,0.13);
+          for(let i=0;i<5;i++)
+            addBox(markWhite,290.5,my,-247.2+i*0.85,3.2,0.02,0.45);
+          /* néons en rangées sous dalle (rez, 1, 2) : trois
+             rangées longitudinales + rangées des paliers */
+          if(lv<3){
+            const cy=L[lv+1]-0.52;
+            for(const lx of[262,273,284])
+              for(const lz of[-300,-285,-270,-255,-240])
+                neon(lx,cy,lz,true);
+            for(const lx of[243,303]){
+              neon(lx,cy,-307,false);
+              neon(lx,cy,-239,false);
+            }
+          }
+          /* panneaux sur poteaux aux 4 coins : niveau, montée
+             et sortie selon le sens de circulation du niveau */
+          const lvlBg='#'+lvlCols[lv].toString(16).padStart(6,'0');
+          const corner=(text,bg,x,z,ry)=>
+            signPost(text,bg,'#ffffff',x,y,z,ry,6.4);
+          corner(lv===1||lv===3?'SORTIE ↓':lvlNames[lv],
+            lv===1||lv===3?'#0d4d2e':lvlBg,238.2,-308.6,0);
+          corner(lv===1?'NIVEAU 2 ↑':lvlNames[lv],
+            lv===1?'#14202e':lvlBg,307.8,-308.6,0);
+          corner(lv===0?'SORTIE':lv===2?'TOIT ↑':lvlNames[lv],
+            lv===0?'#0d4d2e':lv===2?'#14202e':lvlBg,
+            238.2,-237.4,Math.PI);
+          corner(lv===2?'SORTIE ↓':lvlNames[lv],
+            lv===2?'#0d4d2e':lvlBg,307.8,-237.4,Math.PI);
+        }
+        /* --- enseignes et entrée --- */
         const pSign=poiSign('🅿️ PARKING','#0d2e6e','#ffffff');
         poiPlane(pSign,273,L[3]+2.2,-234.2,34,6.4,0);
         addBox(poiDark,260,L[3]+0.6,-234.5,0.4,2.4,0.4);
         addBox(poiDark,286,L[3]+0.6,-234.5,0.4,2.4,0.4);
-        const lvlSigns=['REZ-DE-CHAUSSÉE','NIVEAU 1','NIVEAU 2','TOIT'];
-        for(let lv=0;lv<4;lv++){
-          const ls=poiSign(lvlSigns[lv],'#14202e','#ffd23e');
-          poiPlane(ls,273,L[lv]+2.3,-309.8,16,3,0);
-        }
-        /* barrière d'entrée levée + guérite */
+        const hSign=poiSign('HAUTEUR 2,10 m','#0d2e6e','#ffffff');
+        poiPlane(hSign,243,2.7,-234.2,9,1.7,0);
+        addBox(poiDark,237.5,2.7,-234.5,0.25,5.4,0.25);
+        addBox(poiDark,248.5,2.7,-234.5,0.25,5.4,0.25);
+        const eSign=poiSign('ENTRÉE →','#0d2e6e','#ffffff');
+        poiPlane(eSign,243,4.6,-234.2,9,1.7,0);
+        /* barrière d'entrée levée + guérite + borne ticket */
         addBox(poiWhite,236.5,0.7,-232,1,1.4,1);
         const arm=new THREE.BoxGeometry(0.18,0.18,9);
         dummy.position.set(236.5,3.4,-236);
@@ -9053,48 +9447,22 @@ function buildCity(){
           roughness:0.6}),arm,dummy.matrix.clone());
         dummy.rotation.set(0,0,0);
         addBuildingBox(facadeMats[5],roofMat,231,-240,6,8,3.2,6,3.2,0);
-        /* finitions -16 : flèches de sens peintes (rampes et
-           paliers), bande de couleur par niveau sur les piliers,
-           butées de roue, panneau hauteur libre à l'entrée,
-           cage d'escalier vitrée au coin sud-est, cheminement
-           piéton au rez-de-chaussée */
-        const arrowM2=markOff(new THREE.MeshStandardMaterial({color:0xf5c518,
-          roughness:0.8,emissive:0xf5c518,emissiveIntensity:0.10}));
-        const flatArrow=(ax,ay,az,ry)=>{
-          addBox(arrowM2,ax,ay,az,0.55,0.02,3.4);
-          const head=new THREE.CylinderGeometry(0.01,1.2,0.02,3);
-          batchAdd(arrowM2,head,mat4(ax,ay,az-2.4,ry));
-        };
-        flatArrow(243,L[0]+0.05,-240,0);
-        flatArrow(262,L[1]+0.05,-307,0);
-        flatArrow(303,L[1]+0.05,-240,Math.PI);
-        flatArrow(262,L[2]+0.05,-240,0);
-        flatArrow(243,L[2]+0.05,-240,0);
-        flatArrow(273,L[3]+0.05,-307,0);
-        const lvlCols=[0x1c69d4,0x1e7a4a,0xd97c16,0xb03a2e];
-        for(let lv=0;lv<4;lv++){
-          const bandM=new THREE.MeshStandardMaterial({
-            color:lvlCols[lv],roughness:0.7});
-          for(const px of[259,273,287])
-            for(const pz of[-303,-273,-243])
-              addBox(bandM,px,L[lv]+1.15,pz,0.78,0.55,0.78);
-          for(let i=0;i<7;i++){
-            addBox(concreteMat,260.2+i*4.3,L[lv]+0.10,-305.6,1.7,0.16,0.25,2);
-            addBox(concreteMat,260.2+i*4.3,L[lv]+0.10,-240.4,1.7,0.16,0.25,2);
-          }
-        }
-        const hSign=poiSign('HAUTEUR 2,10 m','#0d2e6e','#ffffff');
-        poiPlane(hSign,243,3.1,-234.2,13,2.4,0);
-        addBox(poiDark,237.5,1.55,-234.5,0.25,3.1,0.25);
-        addBox(poiDark,248.5,1.55,-234.5,0.25,3.1,0.25);
+        addBox(poiDark,249.8,0.75,-233.2,0.55,1.5,0.45);
+        addBox(neonM,249.8,1.25,-233.0,0.4,0.35,0.06);
+        addBox(markYellow,249.8,0.95,-232.95,0.42,0.12,0.06);
+        const tarif=poiSign('TARIF 1 €/h','#14202e','#ffd23e');
+        poiPlane(tarif,252.6,1.9,-233.6,4.6,0.95,0);
+        addBox(poiDark,251.2,0.95,-233.75,0.12,1.9,0.12);
+        addBox(poiDark,254.0,0.95,-233.75,0.12,1.9,0.12);
+        /* ralentisseur rayé à l'entrée */
+        for(let i=0;i<8;i++)
+          addBox(i%2?poiDark:markYellow,237.5+i*1.55,0.20,-231.5,
+            1.55,0.08,0.9);
         /* cage d'escalier : tour vitrée sud-est, enseigne SORTIE */
         addBuildingBox(facadeMats[0],roofMat,315.5,-240,8,9,L[3]+2.6,8,L[3]+2.6,0);
         const exitSign=poiSign('SORTIE ↓','#0d4d2e','#ffffff');
         poiPlane(exitSign,315.5,2.9,-235.20,7.5,1.5,0);
         poiPlane(poiGlass,315.5,1.5,-235.35,5,2.6,0);
-        const walkM2=markGreen;
-        addBox(walkM2,262,L[0]+0.045,-236.8,52,0.02,1.8);
-        addBox(markWhite,262,L[0]+0.055,-235.95,52,0.02,0.15);
       }
       if(poi.id==='entrepot'){
         /* Entrepôt logistique : grand hall, quais de chargement
