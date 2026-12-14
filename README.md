@@ -394,6 +394,43 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-19 (port, entrepôt et casse détaillés)** :
+  les trois sites de l'est sont redétaillés, sans toucher à
+  la physique, aux collisions ni aux missions (livraisons
+  port/entrepôt ×1,5, remorquage casse). **Port** : quai
+  béton texturé à échelle réelle, zones de conteneurs
+  marquées et numérotées au sol, bord de quai rayé de
+  danger, conteneurs texturés (ondulations, portes à
+  crémones, logos et numéros de compagnies fictives, toit
+  nervuré — UV remappées par face), grues portiques avec
+  flèche au-dessus de la mer, mât en A, haubans, cabine
+  vitrée, contreventements, bogies sur rails à traverses,
+  cargo **Atlantique** à coque profilée (proue, carène
+  rouge, ligne de flottaison, nom sur la coque, château
+  arrière étagé à passerelle vitrée, cheminée, mât radar,
+  canot de sauvetage, guindeau, amarres vers les bollards,
+  passerelle d'embarquement), voiliers à coque profilée,
+  cabine, bôme, grand-voile et foc triangulaires.
+  **Entrepôt** : hall en bardage texturé (nervures,
+  soubassement, lanterneaux, descentes d'eau), portes
+  sectionnelles à lamelles et hublots avec encadrements,
+  rails, niveleurs et seuils rayés, auvent sur consoles,
+  conteneurs texturés, chariot élévateur complet (roues,
+  cage, gyrophare, palette), cour asphaltée texturée.
+  **Casse** : clôture en tôle ondulée texturée rouillée,
+  épaves écrasées détaillées (habitacle vitré, feux,
+  roues, pare-chocs, rouille), rangées d'épaves en cases
+  peintes numérotées, grue à flèche treillis avec élingues
+  4 points, dépanneuse complète (cabine vitrée, bras de
+  remorquage, gyrophare, vraies roues), grande porte
+  d'atelier sectionnelle. Marquages relevés de 3 à 4 cm
+  avec polygonOffset (anti z-fighting de la -17), plaques
+  écartées de 12 à 15 cm. Vérifié en simulation Node sur
+  le code extrait : accès roulés aller-retour port,
+  entrepôt et casse sans blocage, colliders -17 alignés
+  sur les emprises dessinées, géométries finies et UV des
+  conteneurs par face. Limite honnête : pas de capture
+  WebGL réelle, le rendu reste à confirmer en jeu.
   **Version 2026.12.14-18 (parking à étages refait)** :
   le parking nord-est est entièrement redétaillé, sans
   toucher à la physique ni aux collisions. Textures
