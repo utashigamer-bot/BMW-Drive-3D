@@ -394,6 +394,14 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-5 (personnage fluide + lunettes)** :
+  à pied, les **ombres et l'environnement sont recalculés à
+  chaque image** comme avant l'optimisation anti micro-lags
+  (en conduite, le gain est conservé) : l'ombre du personnage
+  n'avance plus par à-coups une image sur deux. **Lunettes de
+  soleil redessinées** à la bonne taille (verres galbés,
+  branches jusqu'aux oreilles, avant dégagé du visage) et
+  incluses dans le fondu d'entrée/sortie de la voiture.
   **Version 2026.12.14-4 (circuit tout béton, colline enlevée)** :
   la **colline de terre est enlevée** dans le dôme et sur
   l'accès. Le sol du dôme est **à plat** (hauteur de la ville),

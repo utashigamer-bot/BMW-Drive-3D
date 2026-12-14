@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-4</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-5</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-4. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-5. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -538,7 +538,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-4";
+var APP_VERSION="2026.12.14-5";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -809,8 +809,17 @@ function renderFrame(){
     /* Carte d'ombres recalculée une image sur deux en conduite
        (anti micro-lags) : les ombres suivent avec au plus une
        image de retard, invisible en jeu, et le GPU dessine la
-       scène d'ombres moitié moins souvent. */
-    if(gameMode&&renderer.shadowMap.enabled){
+       scène d'ombres moitié moins souvent. À PIED en revanche,
+       le personnage est proche de la caméra : son ombre portée
+       qui n'avançait qu'une image sur deux donnait une impression
+       de personnage moins fluide (retour Léo-Paul 2026.12.14).
+       À pied / animation portière / cinématique garage, ombres
+       à chaque image comme avant l'optimisation. */
+    const onFootClose=typeof playerMode!=='undefined'&&
+      (playerMode==='foot'||playerMode==='taxiRide'||
+       (typeof footAnim!=='undefined'&&footAnim)||
+       (typeof garageCine!=='undefined'&&garageCine));
+    if(gameMode&&renderer.shadowMap.enabled&&!onFootClose){
       renderer.shadowMap.autoUpdate=false;
       shadowFrame++;
       renderer.shadowMap.needsUpdate=(shadowFrame%2===0);
@@ -12695,22 +12704,31 @@ function loadCharacterModel(){
         const glassM=new THREE.MeshStandardMaterial({color:0x0a0d12,
           roughness:0.15,metalness:0.6});
         if(charHeadBone){
+          /* Lunettes redessinées (2026.12.14-5, mesurées sur le
+             GLB réel) : avant, verres de 8,5 x 5,5 cm (19 cm de
+             large au total, presque toute la tête), branches qui
+             s'arrêtaient au milieu du crâne et face avant 7 mm
+             EN DEDANS du visage (clipping sur le nez/le front).
+             Maintenant verres 7,2 x 4,2 cm légèrement galbés,
+             branches jusqu'aux oreilles, avant dégagé du visage. */
           const glasses=new THREE.Group();
           glasses.scale.setScalar(0.01);
           for(const sd of[-1,1]){
             const lens=new THREE.Mesh(
-              new THREE.BoxGeometry(0.085,0.055,0.02),glassM);
-            lens.position.set(sd*0.052,0,0);
+              new THREE.BoxGeometry(0.072,0.042,0.014),glassM);
+            lens.position.set(sd*0.044,0,0);
+            lens.rotation.y=-sd*0.16; /* galbe autour du visage */
             glasses.add(lens);
             const temple=new THREE.Mesh(
-              new THREE.BoxGeometry(0.014,0.012,0.15),glassM);
-            temple.position.set(sd*0.098,0.018,-0.07);
+              new THREE.BoxGeometry(0.010,0.009,0.165),glassM);
+            temple.position.set(sd*0.081,0.014,-0.078);
             glasses.add(temple);
           }
           const bridge=new THREE.Mesh(
-            new THREE.BoxGeometry(0.035,0.012,0.016),glassM);
+            new THREE.BoxGeometry(0.024,0.009,0.012),glassM);
+          bridge.position.set(0,0.008,0);
           glasses.add(bridge);
-          glasses.position.set(0,0.0010,0.00115);
+          glasses.position.set(0,0.00105,0.00128);
           glasses.traverse(o=>{o.frustumCulled=false;});
           charHeadBone.add(glasses);
         }
@@ -12728,6 +12746,10 @@ function loadCharacterModel(){
         }
         charWeights={idle:1,walk:0,run:0};
         charModel=model;
+        /* Le fondu entrée/sortie doit inclure les matériaux du
+           modèle (lunettes comprises) même s'il charge après un
+           premier fondu du personnage de secours. */
+        if(character)character.userData.fadeMats=null;
         if(character){character.add(model);
           character.scale.setScalar(1);
           if(charParts&&charParts.root)charParts.root.visible=false;}
@@ -13818,7 +13840,13 @@ function updateGame(dt){
      évoluent lentement, le rendu visible est identique. Les
      effets pluie/neige, eux, restent à chaque image. */
   envAccum+=dt;
-  if(envAccum>=0.1){applyEnvironment(envAccum);envAccum=0;}
+  /* À pied, environnement à chaque image : à 10 fois/s, les
+     intensités de lumière avançaient par paliers visibles sur le
+     personnage proche de la caméra. En voiture, 10 fois/s suffit
+     et garde le gain anti micro-lags. */
+  if(playerMode==='foot'||footAnim||garageCine){
+    applyEnvironment(envAccum);envAccum=0;
+  }else if(envAccum>=0.1){applyEnvironment(envAccum);envAccum=0;}
   updateWeatherFx(dt);
   updatePhoneTaxi(dt);
   if(playerMode==='taxiRide')return; /* passager du taxi */
