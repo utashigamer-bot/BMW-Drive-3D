@@ -394,6 +394,24 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-10 (pneus du pont + Hôtel Panoramique)** :
+  le petit problème de pneus sur le pont venait de l'effet
+  bordure : sur la pente du tablier (~12 %), la montée
+  régulière des roues dépassait le seuil bordure, donc ça
+  secouait, freinait et soulevait la caisse en permanence en
+  montée. Seul l'excès brutal par rapport à la montée
+  attendue de la pente compte maintenant, et l'amortissement
+  de caisse est relatif à cette montée (retard caisse/tablier
+  mesuré : 0,16 m → 0,015 m à 100 km/h). Premier des gros
+  bâtiments utiles choisis : **🏨 Hôtel Panoramique**, grande
+  tour vitrée près du boulevard au centre de la ville, parvis
+  avec parking, entrée sous auvent, icône carte/GPS et lieu
+  découvert. Arrêté devant, **Entrée** achète la **suite
+  panoramique** du dernier étage (4 500 €, sauvegardée) puis
+  monte dedans en première personne (souris verrouillée au
+  clic) : baie vitrée tout autour, vue sur toute la ville,
+  grand lit pour dormir jusqu'au matin, canapé, bureau,
+  salle de bain ; Échap redescend sur le parvis.
   **Version 2026.12.14-9 (caméra en repère de pente + pont
   refait aux jonctions)** : la -8 n'avait rien changé au
   ressenti parce qu'elle ne corrigeait que le retard de

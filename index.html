@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-9</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-10</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-9. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-10. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -515,6 +515,8 @@
     <p>Certaines maisons ont un panneau <b>À VENDRE</b> avec le prix. Arrête-toi devant et appuie sur <b>Entrée</b> (ou bouton 🏠 Maison) pour acheter, en voiture ou à pied. Une fois à toi : marqueur 🏠 sur la minimap, <b>garage qui s'ouvre tout seul</b> quand tu te mets devant.</p>
     <h3>🚶 Personnage à pied</h3>
     <p><b>F</b> (ou bouton 🚶 Sortir) : sortir de la voiture à l'arrêt, et rentrer dedans quand tu es à côté. Sur la <b>M2, M3, M4, M4 Competition, M5, M8, X5 M et iX</b>, le personnage <b>ouvre vraiment la portière conducteur</b>, descend ou s'assoit, puis la referme avec le geste du bras (bouton 🚪 Portes aussi dans le visualiseur). Sur la X6 M, le XM et l'i4, la portière est fusionnée à la carrosserie dans le modèle 3D : elle ne s'ouvre pas, le personnage descend à côté. Tu incarnes un homme en <b>costume cravate et lunettes de soleil</b> : <b>ZQSD / flèches</b> marcher, <b>Shift</b> courir, <b>souris ou doigt</b> pour tourner la caméra. Rentre en voiture dans le <b>garage de ta maison</b> doucement : petite cinématique, la voiture se gare, la porte se referme et tu descends à pied dans le garage. <b>Entrée</b> devant la porte de la maison (ou depuis le garage) : intérieur séparé façon GTA en <b>première personne</b> (un <b>clic verrouille la souris</b> : bouge-la pour regarder sans maintenir le clic, <b>Échap</b> la libère puis Échap ressort ; doigt sur mobile, ZQSD pour marcher), avec salon, cuisine, chambre, salle de bain, bureau et garage, <b>portes des pièces qui s'ouvrent automatiquement</b> quand tu arrives devant et se referment derrière toi, meubles à leur place et fenêtres qui donnent sur le jardin et le ciel. Près du lit de la chambre, <b>Entrée</b> pour <b>dormir jusqu’au matin</b>. Ailleurs dans la maison, <b>Entrée ou Échap</b> pour ressortir, ta voiture t'attend où tu l'as garée.</p>
+    <h3>🏨 Hôtel Panoramique</h3>
+    <p>La grande tour vitrée près du boulevard, au centre de la ville (icône 🏨 sur la carte, le GPS sait t'y emmener) : parvis avec parking devant, entrée sous l'auvent. Arrête-toi devant et appuie sur <b>Entrée</b> pour acheter la <b>suite panoramique</b> du dernier étage (4 500 €, sauvegardée), puis <b>Entrée</b> pour monter dedans : <b>première personne</b> comme dans ta maison (clic = souris verrouillée), baie vitrée tout autour avec <b>vue sur toute la ville</b>, grand lit pour <b>dormir jusqu'au matin</b> (Entrée près du lit), canapé, bureau et salle de bain. <b>Échap</b> pour redescendre sur le parvis.</p>
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
@@ -539,7 +541,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-9";
+var APP_VERSION="2026.12.14-10";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2833,6 +2835,20 @@ function planGrids(plan){
 function surfRet(res,h,surface,grip){
   res.h=h;res.surface=surface;res.grip=grip;return res;
 }
+/* ===== Bâtiments utiles (2026.12.14-10 et suivantes) =====
+   Gros bâtiments choisis par Léo-Paul, un par version, intégrés
+   au jeu existant : argent sauvegardé, téléphone carte/GPS,
+   missions, personnage à pied, minimap et grande carte.
+   rect = emplacement en ville dont on retire le contenu générique
+   (immeubles/enseignes/voitures) APRÈS génération du plan, pour
+   ne pas déplacer le reste de la ville. entry = point d'action
+   (Entrée), gps = point sur la route raccordé au graphe GPS. */
+const POIS=[
+  {id:'hotel',icon:'🏨',name:'Hôtel Panoramique',
+   x:56,z:-65,entryX:56,entryZ:-34.5,gpsX:56,gpsZ:0,
+   rect:[14,-99,99,-14],price:4500}
+];
+function poiById(id){return POIS.find(q=>q.id===id)||null;}
 function surfaceAt(x,z,plan,out){
   const circ=circuitSurfaceAt(x,z,out);
   if(circ)return circ;
@@ -3230,6 +3246,8 @@ const TAXI_SPOTS=[
   [-548,132,'la ferme de l’ouest'],[612,248,'la ferme de l’est'],
   [598,-242,'la ferme des collines'],[-248,-752,'la ferme du ruisseau']
 ];
+for(const poi of POIS)
+  TAXI_SPOTS.push([poi.entryX,poi.entryZ+6,'devant '+poi.name]);
 const TAXI_NAMES=['Emma','Lucas','Léa','Hugo','Chloé','Louis','Jade',
   'Noah','Mia','Ethan','Anna','Paul'];
 function createTaxiMission(rand,from){
@@ -3699,14 +3717,24 @@ function physicsStep(st,input,dt,params,colliders){
   const brakeFactor=0.35+0.65*surfGrip;   /* pelouse : freinage plus long */
   let curbDrag=0;
   if(dt>0&&st.tirePrevH){
-    let maxRise=0;
+    /* Montée ATTENDUE sur une pente régulière (pont de la mer,
+       rampe du dôme, collines) : pente sous la voiture x vitesse
+       d'avance. Seul l'EXCÈS brutal par rapport à cette montée
+       est une bordure. Avant, la pente du pont (~12 %) à vitesse
+       normale faisait monter les roues de plus de 0,35 m/s : la
+       pente était prise pour une bordure en permanence, ça
+       secouait, freinait et soulevait la caisse (bug pneus pont
+       signalé par Léo-Paul le 14 décembre 2026). */
+    const expectedRise=(tire.slope||0)*vf;
+    let maxExcess=0;
     tire.wheels.forEach((w,i)=>{
-      maxRise=Math.max(maxRise,(w.h-st.tirePrevH[i])/dt);});
+      maxExcess=Math.max(maxExcess,
+        (w.h-st.tirePrevH[i])/dt-expectedRise);});
     const spd=Math.hypot(st.vx||0,st.vz||0);
-    if(maxRise>0.35&&spd>0.5){
+    if(maxExcess>0.35&&spd>0.5){
       /* Bordure prise vite : ça secoue et ça freine un peu, sans bloquer */
-      curbDrag=Math.min(2.4,(maxRise-0.35)*0.55*Math.min(1,spd/9));
-      st.bodyVY+=Math.min(0.55,maxRise*0.10);
+      curbDrag=Math.min(2.4,(maxExcess-0.35)*0.55*Math.min(1,spd/9));
+      st.bodyVY+=Math.min(0.55,maxExcess*0.10);
     }
   }
   const steps=Math.max(1,Math.round(dt*120)),h=dt/steps;
@@ -4172,7 +4200,13 @@ function physicsStep(st,input,dt,params,colliders){
   tire=computeTireState(st,P,tirePlan);
   if(dt>0){
     const springK=125,dampC=19.5; /* suit le relief de près : roues alignées aux arches dans les collines */
-    st.bodyVY+=((tire.avgH-st.bodyY)*springK-st.bodyVY*dampC)*dt;
+    /* Amortissement relatif à la montée régulière de la pente
+       (pont, rampe, collines) : sans ça la caisse prenait du
+       retard sur le tablier en montée et flottait en descente
+       (bug pneus pont). Au plat et sur bordure, inchangé. */
+    const expectedRise=(tire.slope||0)*vf;
+    st.bodyVY+=((tire.avgH-st.bodyY)*springK-
+      (st.bodyVY-expectedRise)*dampC)*dt;
     st.bodyVY=Math.max(-3.6,Math.min(3.6,st.bodyVY));
     st.bodyY+=st.bodyVY*dt;
     /* Suivi direct du relief moyen : à vitesse élevée sur une
@@ -4340,6 +4374,17 @@ function buildGpsGraph(){
     for(let i=0;i<bids.length-1;i++)link(bids[i],bids[i+1]);
     link(bids[0],cityId['-330,440']);
     link(bids[bids.length-1],cityId['330,440']);
+  }
+  /* bâtiments utiles : nœud sur la route + entrée raccordée */
+  for(const poi of POIS){
+    const roadId=addNode(poi.gpsX,poi.gpsZ,-3);
+    const entryId=addNode(poi.entryX,poi.entryZ,-3);
+    link(roadId,entryId);
+    const near=Object.values(cityId)
+      .map(id=>[id,Math.hypot(nodes[id].x-poi.gpsX,
+        nodes[id].z-poi.gpsZ)])
+      .sort((a,b)=>a[1]-b[1]).slice(0,2);
+    for(const [id] of near)link(roadId,id);
   }
   /* routes et chemins de campagne (polylignes échantillonnées) */
   const countryIds=[];
@@ -5110,6 +5155,37 @@ function planCity(seed){
     addCollider(CIRCUIT.cx-14,CIRCUIT.cz+66,48,11,true);  /* tribune */
     addCollider(CIRCUIT.cx+48,CIRCUIT.cz+70,32,9,true);  /* stands */
   }
+  /* ---- Bâtiments utiles : on libère leur emplacement du contenu
+     générique (sans toucher au reste de la ville), puis on pose
+     leurs colliders alignés sur le visible. ---- */
+  for(const poi of POIS){
+    if(!poi.rect)continue;
+    const [rx0,rz0,rx1,rz1]=poi.rect;
+    const inRect=(x,z,m)=>x>rx0+(m||0)&&x<rx1-(m||0)&&
+      z>rz0+(m||0)&&z<rz1-(m||0);
+    plan.buildings=plan.buildings.filter(b=>!inRect(b.x,b.z));
+    plan.signs=plan.signs.filter(b=>!inRect(b.x,b.z));
+    plan.parked=plan.parked.filter(b=>!inRect(b.x,b.z));
+    plan.parkingSpots=plan.parkingSpots.filter(b=>!inRect(b.x,b.z));
+    plan.parkingAisles=plan.parkingAisles.filter(b=>!inRect(b.x,b.z));
+    plan.trees=plan.trees.filter(b=>!inRect(b.x,b.z,2));
+    plan.lamps=plan.lamps.filter(b=>!inRect(b.x,b.z,2));
+    plan.benches=plan.benches.filter(b=>!inRect(b.x,b.z,2));
+    plan.colliders=plan.colliders.filter(c=>{
+      const cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
+      return !inRect(cx,cz);});
+    if(poi.id==='hotel'){
+      /* Podium + tour : solides, parvis et parking libres devant */
+      addCollider(56,-65,62,54,true);
+      /* voitures garées sur le parvis (y = dalle du parvis) */
+      for(let i=0;i<5;i++)
+        plan.parked.push({x:30+i*13,z:-21,rot:Math.PI/2,
+          col:i+2,y:0.18});
+      for(let i=0;i<4;i++)
+        plan.parked.push({x:36+i*13,z:-30,rot:-Math.PI/2,
+          col:i+5,y:0.18});
+    }
+  }
   return plan;
 }
 /* Index spatial uniforme pour les collisions */
@@ -5477,7 +5553,7 @@ function loadParkedModels(parked,fallbackGroup){
             const im=new THREE.InstancedMesh(o.geometry,mat,spots.length);
             const localM=new THREE.Matrix4().multiplyMatrices(baseM,o.matrixWorld);
             spots.forEach((c,i)=>{
-              dummy.position.set(c.x,0.02,c.z);
+              dummy.position.set(c.x,0.02+(c.y||0),c.z);
               dummy.rotation.set(0,c.rot+Math.PI/2,0);
               dummy.scale.set(1,1,1);dummy.updateMatrix();
               im.setMatrixAt(i,new THREE.Matrix4()
@@ -8043,6 +8119,94 @@ function buildCity(){
         new THREE.LineBasicMaterial({color:0xdfe8f2}));
       cables.frustumCulled=false;cityGroup.add(cables);
     }
+
+  /* ---- Bâtiments utiles : rendu fusionné par matériau ---- */
+  {
+    const poiSign=(text,bg,fg)=>new THREE.MeshStandardMaterial({
+      map:canvasTexture(1024,192,(g,w,h)=>{
+        g.fillStyle=bg;g.fillRect(0,0,w,h);
+        g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
+        g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+        g.font='bold 92px Arial';g.fillText(text,w/2,h/2+4);
+      }),roughness:0.5,envMapIntensity:0.25,
+      emissive:0xffffff,emissiveIntensity:0.08});
+    const poiPlane=(mat,x,y,z,w,h,ry)=>{
+      batchAdd(mat,new THREE.PlaneGeometry(w,h),mat4(x,y,z,ry||0));};
+    const poiGlass=new THREE.MeshPhysicalMaterial({color:0x9fc8de,
+      roughness:0.08,metalness:0.1,transparent:true,opacity:0.32,
+      envMapIntensity:0.5,side:THREE.DoubleSide});
+    const poiDark=new THREE.MeshStandardMaterial({color:0x2c3138,
+      roughness:0.6,metalness:0.3,envMapIntensity:0.25});
+    const poiWhite=new THREE.MeshStandardMaterial({color:0xf2f0e8,
+      roughness:0.8,envMapIntensity:0.2});
+    const poiGold=new THREE.MeshStandardMaterial({color:0xc9a24a,
+      roughness:0.35,metalness:0.7,envMapIntensity:0.5});
+    for(const poi of POIS){
+      if(poi.id==='hotel'){
+        /* Tour hôtel : podium, tour vitrée 82 m, suite panoramique
+           vitrée au dernier étage (visible de l'intérieur, vue sur
+           la ville), couronne et enseigne. Parvis parking devant. */
+        addBox(pavingMat,56,0.19,-26,85,0.04,24,12); /* parvis */
+        for(let i=0;i<6;i++)
+          addBox(poiWhite,23.5+i*13,0.22,-21,0.18,0.02,5.4);
+        addBuildingBox(storefrontMat,roofMat,56,-65,62,54,7,31,7,0);
+        addBox(poiGold,56,7.25,-65,63,0.5,55);
+        addBuildingBox(facadeMats[0],roofMat,56,-65,38,38,75,38,75,7.5);
+        /* suite du haut : dalle, baie vitrée tout autour, toit */
+        addBox(poiWhite,56,82.7,-65,39,0.5,39);
+        for(const [px,pz,w,ry] of [[56,-45.9,38,0],[56,-84.1,38,Math.PI],
+            [75.1,-65,38,Math.PI/2],[36.9,-65,38,-Math.PI/2]])
+          poiPlane(poiGlass,px,85.7,pz,w,5.6,ry);
+        for(let i=0;i<=8;i++){
+          addBox(poiDark,37+i*4.75,85.7,-45.9,0.22,5.6,0.22);
+          addBox(poiDark,37+i*4.75,85.7,-84.1,0.22,5.6,0.22);
+          addBox(poiDark,75.1,85.7,-84+i*4.75,0.22,5.6,0.22);
+          addBox(poiDark,36.9,85.7,-84+i*4.75,0.22,5.6,0.22);
+        }
+        addBox(poiDark,56,88.9,-65,40,0.8,40);
+        addBox(poiGold,56,89.6,-65,30,0.6,30);
+        const hSign=poiSign('🏨 HÔTEL PANORAMIQUE','#14202e','#ffd98a');
+        poiPlane(hSign,56,92.5,-49.8,34,6.4,0);
+        poiPlane(hSign,56,92.5,-80.2,34,6.4,Math.PI);
+        addBox(poiDark,42,90.8,-65,0.5,2.4,0.5);
+        addBox(poiDark,70,90.8,-65,0.5,2.4,0.5);
+        /* entrée : auvent, portes vitrées, tapis, jardinières */
+        addBox(poiDark,56,4.6,-35.8,16,0.35,4.6);
+        addBox(poiGold,56,4.35,-33.6,16,0.18,0.3);
+        poiPlane(poiGlass,56,2.1,-37.9,10,4.2,0);
+        addBox(new THREE.MeshStandardMaterial({color:0x7a1f2a,
+          roughness:0.95}),56,0.23,-34.5,5,0.03,6.5);
+        const eSign=poiSign('HÔTEL','#14202e','#ffd98a');
+        poiPlane(eSign,56,5.9,-37.85,12,2.25,0);
+        for(const sx of[-1,1]){
+          addBox(concreteMat,56+sx*9,0.55,-35.5,4.5,0.75,1.4,2);
+          addBox(hedgeMat,56+sx*9,1.15,-35.5,4.3,0.5,1.2,2);
+          addBox(poiGold,56+sx*6.4,2.3,-35.2,0.18,4.6,0.18);
+        }
+        /* intérieur suite : lit, canapé, bureau, salle de bain */
+        const woodM=new THREE.MeshStandardMaterial({color:0x8a6a4a,
+          roughness:0.8});
+        const fabricM=new THREE.MeshStandardMaterial({color:0x3a5a7a,
+          roughness:0.95});
+        addBox(woodM,43,83.35,-76,7,0.7,4.6);
+        addBox(poiWhite,43.4,83.85,-76,6.2,0.35,4.2);
+        addBox(fabricM,44.6,84.0,-76,3.6,0.22,4.2);
+        addBox(poiWhite,40.6,84.05,-77.2,1.4,0.3,1.6);
+        addBox(poiWhite,40.6,84.05,-74.8,1.4,0.3,1.6);
+        addBox(woodM,39.8,84.6,-76,0.4,3.2,4.8);
+        addBox(fabricM,66,83.5,-52,8,1.1,2.2);
+        addBox(fabricM,66,84.35,-50.9,8,1.5,0.5);
+        addBox(woodM,66,83.35,-55.5,5,0.5,1.6);
+        addBox(woodM,70,83.8,-76,6,1.6,2);
+        addBox(poiDark,70,85.1,-76.6,4.4,1.8,0.15);
+        addBox(poiWhite,44,83.5,-53,3.2,1.1,1.8);
+        addBox(poiWhite,49,83.45,-52,1.6,0.9,1.6);
+        addBox(poiWhite,52.5,84.9,-65,0.25,4.2,24);
+        addBox(new THREE.MeshStandardMaterial({color:0x9a3a3a,
+          roughness:1}),59,83.02,-65,16,0.05,18);
+      }
+    }
+  }
   flushBatches(true);
   /* Toits : clim, antennes, châteaux d'eau en instancing */
   addInstanced(new THREE.BoxGeometry(1,1,1),
@@ -8337,7 +8501,7 @@ function buildCity(){
   const cabinGeo=(()=>{const g=new THREE.BoxGeometry(2.35,0.55,1.68);g.translate(-0.25,1.18,0);return g;})();
   const parkedBody=addInstanced(bodyGeo,
     new THREE.MeshPhysicalMaterial({roughness:0.22,metalness:0.6,envMapIntensity:0.45,clearcoat:0.3,clearcoatRoughness:0.15}),
-    cityPlan.parked,(c)=>{dummy.position.set(c.x,0.05,c.z);
+    cityPlan.parked,(c)=>{dummy.position.set(c.x,0.05+(c.y||0),c.z);
       dummy.rotation.set(0,c.rot,0);dummy.scale.set(1,1,1);},true,parkedFallback);
   if(parkedBody){
     const col=new THREE.Color();
@@ -8347,17 +8511,17 @@ function buildCity(){
   }
   addInstanced(cabinGeo,new THREE.MeshPhysicalMaterial({color:0x18242f,
     roughness:0.3,metalness:0.15,envMapIntensity:0.45,clearcoat:0.25}),
-    cityPlan.parked,(c)=>{dummy.position.set(c.x,0.05,c.z);
+    cityPlan.parked,(c)=>{dummy.position.set(c.x,0.05+(c.y||0),c.z);
       dummy.rotation.set(0,c.rot,0);dummy.scale.set(1,1,1);},true,parkedFallback);
   const wheelSpots=[];
   cityPlan.parked.forEach(c=>{
     const fx=Math.cos(c.rot),fz=-Math.sin(c.rot),rx=Math.sin(c.rot),rz=Math.cos(c.rot);
     for(const a of[-1.5,1.5])for(const b of[-0.84,0.84])
-      wheelSpots.push([c.x+fx*a+rx*b,c.z+fz*a+rz*b,c.rot]);
+      wheelSpots.push([c.x+fx*a+rx*b,c.z+fz*a+rz*b,c.rot,c.y||0]);
   });
   addInstanced(new THREE.CylinderGeometry(0.34,0.34,0.24,10),
     new THREE.MeshStandardMaterial({color:0x14161a,roughness:0.95}),
-    wheelSpots,(p)=>{dummy.position.set(p[0],0.39,p[1]);
+    wheelSpots,(p)=>{dummy.position.set(p[0],0.39+(p[3]||0),p[1]);
       dummy.rotation.set(0,p[2],0);dummy.rotateX(Math.PI/2);
       dummy.scale.set(1,1,1);},true,parkedFallback);
   /* Détails instanciés sur les voitures garées (citadines,
@@ -8373,7 +8537,7 @@ function buildCity(){
       const fx=Math.cos(c.rot),fz=-Math.sin(c.rot);
       const rx=Math.sin(c.rot),rz=Math.cos(c.rot);
       const put=(list,a,y,b)=>list.push(
-        [c.x+fx*a+rx*b,y,c.z+fz*a+rz*b,c.rot]);
+        [c.x+fx*a+rx*b,y+(c.y||0),c.z+fz*a+rz*b,c.rot]);
       for(const sd of[-1,1]){
         put(hlSpots,def.L/2-0.03,0.70,sd*def.W*0.32);
         put(tlSpots,-def.L/2+0.03,0.72,sd*def.W*0.32);
@@ -9492,6 +9656,15 @@ function buildMinimapBase(){
     g.font='16px system-ui';g.textAlign='center';g.textBaseline='middle';
     g.fillText('🌉',bp[0],bp[1]+0.5);
   }
+  /* bâtiments utiles : icône sur fond sombre */
+  for(const poi of POIS){
+    const p=worldToMap(poi.x,poi.z,S);
+    g.fillStyle='rgba(10,16,28,.92)';g.strokeStyle='#ffd98a';
+    g.lineWidth=2.4;
+    g.beginPath();g.arc(p[0],p[1],14,0,Math.PI*2);g.fill();g.stroke();
+    g.font='16px system-ui';g.textAlign='center';
+    g.textBaseline='middle';g.fillText(poi.icon,p[0],p[1]+0.5);
+  }
   /* limite de map */
   const limTL=worldToMap(-MAP_LIMIT,-MAP_LIMIT,S);
   const limBR=worldToMap(MAP_LIMIT,MAP_LIMIT_SOUTH,S);
@@ -10123,6 +10296,18 @@ function drawBigMap(){
       g.fillText('🏁 Circuit Dôme',m[0],m[1]+1);
     }
   }
+  for(const poi of POIS){
+    const m=pt(poi.x,poi.z);
+    if(!onScreen(m))continue;
+    g.fillStyle='rgba(10,16,28,.92)';g.strokeStyle='#ffd98a';
+    g.lineWidth=3;
+    const label=poi.icon+' '+poi.name;
+    g.font='800 20px system-ui';
+    const wdt=g.measureText(label).width+28;
+    g.beginPath();g.roundRect(m[0]-wdt/2,m[1]-21,wdt,42,12);
+    g.fill();g.stroke();
+    g.fillStyle='#fff';g.fillText(label,m[0],m[1]+1);
+  }
   if(userGpsTarget){
     const m=pt(userGpsTarget.x,userGpsTarget.z);
     if(onScreen(m)){g.font='46px system-ui';
@@ -10149,7 +10334,7 @@ function drawBigMap(){
   }
 }
 function openBigMap(){
-  if(!gameMode||insideHouse)return;
+  if(!gameMode||insideHouse||insideHotel)return;
   bigMapOpen=true;bigMapEl.hidden=false;
   Object.keys(input).forEach(k=>input[k]=false);
   drawBigMap();
@@ -10423,6 +10608,10 @@ function phoneItems(){
       {icon:'🏠',label:'Maisons : '+ownedHouses.size,
        sub:ownedHouses.size?'À toi, garage automatique'
          :'Achète-en une via l’appli Carte',action:'none'},
+      {icon:'🏨',label:hotelOwned?'Suite hôtel : à toi'
+        :'Suite hôtel : '+fmtMoney(4500),
+       sub:hotelOwned?'Dormir et vue sur la ville, tout en haut'
+         :'À acheter devant l’Hôtel Panoramique',action:'none'},
       {icon:'⛽',label:'Carburant : '+Math.round(fuelLevel)+' %',
        sub:currentModel&&(currentModel.body==='ev'||
          currentModel.body==='evsuv')?'Batterie':'Plein à la station',
@@ -10489,7 +10678,7 @@ function renderPhone(){
   });
 }
 function openPhone(){
-  if(!gameMode||insideHouse||bigMapOpen)return;
+  if(!gameMode||insideHouse||insideHotel||bigMapOpen)return;
   phoneOpen=true;phoneScreen='home';phoneSel=0;
   Object.keys(input).forEach(k=>input[k]=false);
   renderPhone();
@@ -10557,7 +10746,7 @@ function phoneActivate(){
 /* Touches du téléphone : renvoie true si la touche est consommée */
 function phoneKey(k){
   if(!phoneOpen){
-    if(k==='arrowup'&&gameMode&&!insideHouse&&!bigMapOpen&&
+    if(k==='arrowup'&&gameMode&&!insideHouse&&!insideHotel&&!bigMapOpen&&
        !paused&&document.getElementById('settings').hidden&&
        document.getElementById('infoPanel').hidden){
       openPhone();return true;}
@@ -10696,7 +10885,7 @@ function taxiSpawnPoint(p){
   return cands[Math.floor(Math.random()*Math.min(6,cands.length))];
 }
 function callPhoneTaxi(){
-  if(playerMode==='interior'||insideHouse){
+  if(playerMode==='interior'||insideHouse||insideHotel){
     showPrompt('🚕 Sors de la maison pour appeler un taxi',3);
     closePhone();return;
   }
@@ -10926,11 +11115,12 @@ addEventListener('keydown',e=>{
   if(phoneKey(k)){e.preventDefault();return;}
   /* Virgule : ne fait plus rien (carte via le téléphone, ↑). */
   if(k==='escape'){
-    if(insideHouse&&fpsEscapeAction(fpsPointerLocked,
+    if((insideHouse||insideHotel)&&fpsEscapeAction(fpsPointerLocked,
         performance.now()-fpsLockReleasedAt)==='unlock'){
       releaseFpsPointerLock(false);return;}
     if(bigMapOpen){closeBigMap();return;}
     if(!settingsEl.hidden){closeSettings();return;}
+    if(insideHotel){exitHotelSuite();return;}
     if(insideHouse){
     if(nearInteriorBed(insideHouse.u,insideHouse.v))sleepInHouse();
     else exitHouseInterior();
@@ -10944,7 +11134,9 @@ addEventListener('keydown',e=>{
   /* Maison sur Entrée (2026.12.13-10) : E reste aux rapports
      (semi-auto E/A, manuel Shift+E/A), plus de conflit.
      À pied, la maison proche est cherchée depuis le personnage. */
-  if(k==='enter'&&(insideHouse||houseActionTarget(
+  if(k==='enter'&&(insideHouse||insideHotel||poiActionTarget(
+      playerMode==='foot'&&foot?foot.x:undefined,
+      playerMode==='foot'&&foot?foot.z:undefined)||houseActionTarget(
       playerMode==='foot'&&foot?foot.x:undefined,
       playerMode==='foot'&&foot?foot.z:undefined))){
     if(!e.repeat)doHouseAction();e.preventDefault();return;}
@@ -11158,7 +11350,7 @@ document.addEventListener('pointerlockchange',()=>{
   const locked=document.pointerLockElement===canvas;
   if(fpsPointerLocked&&!locked){
     fpsLockReleasedAt=performance.now();
-    if(insideHouse&&!fpsLockSuppressPrompt)
+    if((insideHouse||insideHotel)&&!fpsLockSuppressPrompt)
       showPrompt('🖱️ Souris libérée — clique dans la maison pour '+
         'la reverrouiller · Échap pour ressortir',3.2);
   }
@@ -11168,14 +11360,15 @@ document.addEventListener('pointerlockchange',()=>{
 });
 document.addEventListener('pointerlockerror',()=>{});
 document.addEventListener('mousemove',e=>{
-  if(!fpsPointerLocked||!insideHouse||paused)return;
-  const look=fpsLookStep(insideHouse.yaw,insideHouse.pitch,
+  const fpsT=insideHouse||insideHotel;
+  if(!fpsPointerLocked||!fpsT||paused)return;
+  const look=fpsLookStep(fpsT.yaw,fpsT.pitch,
     e.movementX||0,e.movementY||0);
-  insideHouse.yaw=look.yaw;insideHouse.pitch=look.pitch;
+  fpsT.yaw=look.yaw;fpsT.pitch=look.pitch;
 });
 canvas.addEventListener('pointerdown',e=>{
-  if(!gameMode||(camMode!==5&&!insideHouse&&playerMode!=='foot'))return;
-  if(insideHouse&&e.pointerType==='mouse'&&e.button===0&&
+  if(!gameMode||(camMode!==5&&!insideHouse&&!insideHotel&&playerMode!=='foot'))return;
+  if((insideHouse||insideHotel)&&e.pointerType==='mouse'&&e.button===0&&
      canvas.requestPointerLock&&
      document.pointerLockElement!==canvas){
     try{
@@ -11190,10 +11383,11 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
   if(!freeDrag||e.pointerId!==freeDrag.id)return;
-  if(insideHouse){
-    insideHouse.yaw-=(e.clientX-freeDrag.x)*0.0052;
-    insideHouse.pitch=Math.max(-1.15,Math.min(1.15,
-      insideHouse.pitch-(e.clientY-freeDrag.y)*0.004));
+  const fpsT=insideHouse||insideHotel;
+  if(fpsT){
+    fpsT.yaw-=(e.clientX-freeDrag.x)*0.0052;
+    fpsT.pitch=Math.max(-1.15,Math.min(1.15,
+      fpsT.pitch-(e.clientY-freeDrag.y)*0.004));
   }else if(playerMode==='foot'&&foot){
     foot.camYaw-=(e.clientX-freeDrag.x)*0.0052;
     foot.camPitch=Math.max(0.05,Math.min(1.10,
@@ -12220,6 +12414,9 @@ try{ownedHouses=new Set(JSON.parse(
   localStorage.getItem('bmwDrive3dOwnedHouses')||'[]'));}catch(e){}
 let houseFx={};           /* id -> {sign,door,slats,open,interior} */
 let insideHouse=null;     /* {house,u,v,yaw,pitch} visite à pied */
+let insideHotel=null;     /* suite panoramique, première personne */
+let hotelOwned=false;
+try{hotelOwned=localStorage.getItem('bmwDrive3dHotelSuite')==='1';}catch(e){}
 let housePromptTimer=0;
 function saveOwnedHouses(){
   try{localStorage.setItem('bmwDrive3dOwnedHouses',
@@ -12880,11 +13077,166 @@ function completeHousePurchase(hh){
   if(bigMapOpen)drawBigMap();
   return true;
 }
+/* ---- Bâtiments utiles : action Entrée devant l'entrée ---- */
+function poiActionTarget(px,pz){
+  const cx=px!==undefined?px:(playerMode==='foot'&&foot?foot.x:driveState.x);
+  const cz=pz!==undefined?pz:(playerMode==='foot'&&foot?foot.z:driveState.z);
+  let best=null,bd=1e9;
+  for(const poi of POIS){
+    const d=Math.hypot(cx-poi.entryX,cz-poi.entryZ);
+    if(d<16&&d<bd){bd=d;best=poi;}
+  }
+  return best?{poi:best,dist:bd}:null;
+}
+function poiPromptText(poi){
+  if(poi.id==='hotel')return hotelOwned
+    ?'🏨 Hôtel Panoramique — Entrée pour monter dans ta suite'
+    :'🏨 Hôtel Panoramique — suite panoramique à '+
+      fmtMoney(poi.price)+' · Entrée pour acheter (tu as '+
+      fmtMoney(taxiMoney)+')';
+  return poi.icon+' '+poi.name+' — Entrée';
+}
+function doPoiAction(target){
+  const poi=target.poi;
+  if(playerMode==='car'&&Math.abs(driveState.vf||0)>=0.6){
+    showPrompt(poi.icon+' Arrête-toi devant '+poi.name+' d’abord',2.6);
+    return true;
+  }
+  if(poi.id==='hotel'){
+    if(!hotelOwned){
+      if(taxiMoney<poi.price){
+        showPrompt('🏨 Suite à '+fmtMoney(poi.price)+' — il te manque '+
+          fmtMoney(poi.price-taxiMoney)+
+          '. Roule, taxi (G) ou livraisons (J) !',5);
+        return true;
+      }
+      taxiMoney-=poi.price;saveTaxiMoney();updateWallet();
+      hotelOwned=true;
+      try{localStorage.setItem('bmwDrive3dHotelSuite','1');}catch(e){}
+      initAudio();refuelBeep();
+      showPrompt('🎉 Suite panoramique achetée pour '+
+        fmtMoney(poi.price)+' ! Elle est à toi pour toujours.',5);
+    }
+    enterHotelSuite();
+    return true;
+  }
+  return false;
+}
+function enterHotelSuite(){
+  if(insideHotel||fadeBusy)return;
+  fadeTransition(()=>{
+    insideHotel={x:62,z:-60,yaw:Math.PI/2,pitch:-0.04,
+      vx:0,vz:0,phase:0,speed:0,promptT:0};
+    playerMode='interior';
+    buildCharacter();hideCharacter();
+    camera.fov=68;camera.updateProjectionMatrix();
+    showPrompt('🏨 Ta suite panoramique, tout en haut ! '+
+      'Clique pour verrouiller la souris, bouge-la pour regarder '+
+      'la ville · ZQSD marcher · près du lit Entrée dormir · '+
+      'Entrée ailleurs ou Échap pour redescendre',6.5);
+    updateHouseButton();updateFootButton();
+  });
+}
+function exitHotelSuite(){
+  if(!insideHotel||fadeBusy)return;
+  releaseFpsPointerLock(true);
+  fadeTransition(()=>{
+    insideHotel=null;
+    foot={x:56,z:-31,y:surfaceAt(56,-31,cityPlan).h,
+      heading:-Math.PI/2,camYaw:-Math.PI/2,camPitch:0.34,
+      vx:0,vz:0,phase:0,speed:0};
+    playerMode='foot';
+    camera.fov=60;camera.updateProjectionMatrix();
+    placeCharacter(foot.x,foot.y,foot.z,foot.heading);
+    poseCharacter(0,0,false,performance.now()/1000,0.016);
+    camera.position.set(56,foot.y+2.4,-24);
+    showPrompt('🏨 Tu es redescendu sur le parvis de l’hôtel.',3.5);
+    updateHouseButton();updateFootButton();
+  });
+}
+function nearHotelBed(){
+  return insideHotel&&Math.hypot(insideHotel.x-47,insideHotel.z+76)<4.6;
+}
+function sleepInHotel(){
+  if(!insideHotel||fadeBusy)return;
+  showPrompt('🛏️ Bonne nuit, vue sur la ville…',1.6);
+  fadeTransition(()=>{
+    envClock=sleepAdvanceClock(envClock);
+    if(SETTINGS.weatherMode==='auto'){
+      currentWeather=Math.random()<0.7?'soleil':'nuageux';
+      weatherTimer=autoWeatherDelay(Math.random);
+    }
+    applyEnvironment(0,true);
+    insideHotel.x=48;insideHotel.z=-72;insideHotel.vx=0;
+    insideHotel.vz=0;insideHotel.speed=0;
+    insideHotel.yaw=0;insideHotel.pitch=-0.03;
+    showPrompt(SETTINGS.timeMode==='nuit'
+      ?'🌙 Tu te réveilles… mais l’heure est forcée sur Nuit dans les Réglages.'
+      :'☀️ Bonjour ! Le soleil se lève sur la ville, vue de ta suite.',4.5);
+  },null,1400);
+}
+function updateHotel(dt){
+  const h=insideHotel;
+  let fwd=(input.gas?1:0)-(input.brake?1:0);
+  let strafe=(input.right?1:0)-(input.left?1:0);
+  if(padAnalog.moveY!==undefined&&
+     (Math.abs(padAnalog.moveX)>0.05||Math.abs(padAnalog.moveY)>0.05)){
+    fwd=-padAnalog.moveY;strafe=padAnalog.moveX;
+  }
+  const run=input.boost||padState.boost;
+  const maxSpeed=run?3.1:LOCO_WALK_MAX;
+  let tx=0,tz=0;
+  if(fwd||strafe){
+    const sin=Math.sin(h.yaw),cos=Math.cos(h.yaw);
+    tx=cos*fwd+sin*strafe;tz=(-sin)*fwd+cos*strafe;
+    const len=Math.hypot(tx,tz)||1;
+    tx=tx/len*maxSpeed;tz=tz/len*maxSpeed;
+  }
+  const nv=locoApproach(h.vx,h.vz,tx,tz,dt);
+  h.vx=nv.vx;h.vz=nv.vz;
+  /* bornes de la suite + meubles solides (cercles) */
+  const obstacles=[[43,-76,3.4],[66,-52,3.2],[66,-55.5,2.2],
+    [70,-76,2.8],[44,-53,1.8],[49,-52,1.2]];
+  const walkable=(x,z)=>{
+    if(x<38.6||x>73.4||z<-82.4||z>-47.6)return false;
+    if(Math.abs(x-52.5)<0.7&&z>-76&&z<-54)return false;
+    for(const o of obstacles)
+      if(Math.hypot(x-o[0],z-o[1])<o[2])return false;
+    return true;
+  };
+  let nx=h.x,nz=h.z;
+  if(walkable(nx+h.vx*dt,nz))nx+=h.vx*dt;else h.vx=0;
+  if(walkable(nx,nz+h.vz*dt))nz+=h.vz*dt;else h.vz=0;
+  h.speed=Math.hypot(nx-h.x,nz-h.z)/Math.max(dt,0.001);
+  h.x=nx;h.z=nz;
+  h.phase+=dt*h.speed*4.0;
+  const bob=Math.min(1,h.speed/1.6)*0.035;
+  const eyeY=82.95+1.62+Math.sin(h.phase*2)*bob;
+  camera.position.set(h.x,eyeY,h.z);
+  const fx=Math.cos(h.yaw),fz=-Math.sin(h.yaw);
+  camera.lookAt(h.x+fx*6,eyeY+Math.tan(h.pitch)*6,h.z+fz*6);
+  h.promptT-=dt;
+  const nearBed=nearHotelBed();
+  const hb=document.getElementById('btnHouse');
+  if(hb)hb.textContent=nearBed?'🛏️ Dormir (Entrée)':'🏨 Redescendre (Échap)';
+  const th=document.getElementById('tHouse');
+  if(th)th.innerHTML=nearBed?'🛏️<br>Dormir':'🏨<br>Sortir';
+  if(nearBed&&h.promptT<=0&&promptTimer<=0){
+    h.promptT=1.8;
+    showPrompt('🛏️ Le grand lit — Entrée pour dormir jusqu’au matin',1.5);
+  }
+}
 function doHouseAction(){
   if(!gameMode||!driveState||fadeBusy||garageCine)return;
   initAudio();
+  if(insideHotel){
+    if(nearHotelBed())sleepInHotel();else exitHotelSuite();
+    return;}
   if(insideHouse){exitHouseInterior();return;}
   const onFoot=playerMode==='foot'&&foot;
+  const poiT=poiActionTarget(onFoot?foot.x:undefined,
+    onFoot?foot.z:undefined);
+  if(poiT&&doPoiAction(poiT))return;
   const target=houseActionTarget(onFoot?foot.x:undefined,
     onFoot?foot.z:undefined);
   if(!target){
@@ -12997,11 +13349,11 @@ function sleepInHouse(){
 function updateHouseButton(){
   const b=document.getElementById('btnHouse');
   if(b){
-    b.textContent=insideHouse?'🏠 Sortir (Échap)':'🏠 Maison (Entrée)';
+    b.textContent=insideHotel?'🏨 Redescendre (Échap)':insideHouse?'🏠 Sortir (Échap)':'🏠 Maison (Entrée)';
     b.classList.toggle('active',!!insideHouse);
   }
   const t=document.getElementById('tHouse');
-  if(t){t.innerHTML=insideHouse?'🏠<br>Sortir':'🏠<br>Maison';
+  if(t){t.innerHTML=insideHotel?'🏨<br>Sortir':insideHouse?'🏠<br>Sortir':'🏠<br>Maison';
     t.classList.toggle('active',!!insideHouse);}
 }
 document.getElementById('btnHouse').onclick=doHouseAction;
@@ -13060,8 +13412,15 @@ function updateHouses(dt,phys){
   /* Invite achat / entrée quand on est arrêté devant */
   housePromptTimer-=dt;
   if(housePromptTimer<=0&&promptTimer<=0&&!insideHouse&&
-     playerMode==='car'){
+     !insideHotel&&(playerMode==='car'||playerMode==='foot')){
     housePromptTimer=0.5;
+    const poiT=poiActionTarget();
+    if(poiT&&(playerMode==='foot'||
+       Math.abs(phys?phys.vf:0)<0.6)){
+      showPrompt(poiPromptText(poiT.poi),1.4);
+      return;
+    }
+    if(playerMode!=='car')return;
     const target=houseActionTarget();
     if(target&&Math.abs(phys?phys.vf:0)<0.6){
       showPrompt(target.action==='buy'
@@ -13761,7 +14120,9 @@ function enterCarFromFoot(){
         startEnterCarAnim();
       });
     }else{
-      showPrompt('🚗 Ta voiture est dehors : sors de la maison '+
+      showPrompt(insideHotel
+        ?'🚗 Ta voiture est sur le parvis : redescends (Échap), puis F près d’elle'
+        :'🚗 Ta voiture est dehors : sors de la maison '+
         '(Entrée), puis F près d’elle',3.5);
     }
     return;
@@ -14175,7 +14536,9 @@ const DISCOVERY_SPOTS=[
   {id:'ferme-nord',x:-180,z:-640,label:'une ferme du nord'},
   {id:'foret-est',x:660,z:-160,label:'la forêt de l’est'},
   {id:'circuit',x:-520,z:330,label:'le Circuit Dôme'},
-  {id:'pont',x:0,z:600,label:'le Pont de la Mer'}
+  {id:'pont',x:0,z:600,label:'le Pont de la Mer'},
+  ...POIS.map(poi=>({id:'poi-'+poi.id,x:poi.entryX,z:poi.entryZ,
+    label:poi.name}))
 ];
 function updateEconomy(dt,phys){
   const speed=Math.abs(phys.vf);
@@ -14372,10 +14735,11 @@ function pollGamepad(dt){
     foot.camYaw-=m.rightStickX*dt*2.6;
     foot.camPitch=Math.max(0.05,Math.min(1.10,
       foot.camPitch+m.rightStickY*dt*1.8));
-  }else if(insideHouse){
-    insideHouse.yaw-=m.rightStickX*dt*2.6;
-    insideHouse.pitch=Math.max(-1.15,Math.min(1.15,
-      insideHouse.pitch-m.rightStickY*dt*1.8));
+  }else if(insideHouse||insideHotel){
+    const fpsT=insideHouse||insideHotel;
+    fpsT.yaw-=m.rightStickX*dt*2.6;
+    fpsT.pitch=Math.max(-1.15,Math.min(1.15,
+      fpsT.pitch-m.rightStickY*dt*1.8));
   }
   if(edge('respawn'))resetDrive();
   if(edge('camera')&&playerMode==='car')camMode=(camMode+1)%6;
@@ -14416,6 +14780,11 @@ function updateGame(dt){
   if(playerMode==='taxiRide')return; /* passager du taxi */
   if(garageCine){
     updateGarageCinematic(dt);
+    return;
+  }
+  if(insideHotel){
+    updateHotel(dt);
+    updateAudio(0,0,false,false,0,{slip:0,braking:false,engineOn:false});
     return;
   }
   if(insideHouse){
