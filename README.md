@@ -394,6 +394,20 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-8 (caméra des pentes + jonctions du pont)** :
+  la caméra de poursuite ne se colle plus à la voiture en
+  montée et ne remonte plus trop en descente (lissage
+  asymétrique sans anticipation remplacé par un lissage
+  symétrique qui anticipe la vitesse de la voiture ; hauteur
+  et distance relatives stables sur le pont, la rampe du
+  dôme, la piste et les collines, plancher calculé sur la
+  vraie surface). **Jonctions du Pont de la Mer** refaites
+  propres : les disques blancs sur les voies (piles qui
+  dépassaient à travers le tablier encore bas aux extrémités)
+  sont enlevés, tablier arrêté aux avenues avec dalle de
+  jonction en asphalte uni et culée béton, promenade du
+  front de mer interrompue au droit du pont au lieu de
+  traverser la chaussée.
   **Version 2026.12.14-7 (barrières invisibles enlevées)** :
   la limite sud de la map (z = 452) fermait l'accès au
   **Pont de la Mer** : elle suit maintenant le tablier dans

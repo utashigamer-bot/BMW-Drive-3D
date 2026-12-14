@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-7</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-8</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-7. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-8. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -539,7 +539,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-7";
+var APP_VERSION="2026.12.14-8";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -5286,7 +5286,7 @@ let gearboxMode='auto',manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
 const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false,lookBack:false};
 let paused=false;
 const camLook={x:0,y:1,z:0};
-let camSmoothY=null;
+let camSmoothY=null,camPrevCarY=null,camCarVelY=0;
 /* Caméra collines (2026.12.13-2) : plancher de hauteur caméra.
    On échantillonne le terrain entre la caméra et la voiture : la
    caméra reste toujours au-dessus du sol à sa position ET au-dessus
@@ -5301,13 +5301,22 @@ function cameraTerrainFloorY(x,z,tx,tz,margin,terrainFn){
   }
   return m+margin;
 }
-/* Montée rapide (on suit la pente), descente douce (pas de chute
-   brutale après la crête), mais jamais sous le plancher terrain. */
-function smoothCameraY(current,target,floorY,dt){
+/* Lissage SYMÉTRIQUE avec anticipation de la vitesse verticale
+   de la voiture (2026.12.14-8). Avant : montée rapide (10/s),
+   descente douce (3,5/s) sans anticipation — en montée la caméra
+   restait basse et collée derrière la voiture, en descente elle
+   restait haute trop longtemps (« elle remonte beaucoup trop »,
+   retour de Léo-Paul sur le pont). Même taux dans les deux sens
+   et cible prédite de velY/rate : en pente régulière, le retard
+   de lissage est compensé exactement, la hauteur relative à la
+   voiture reste stable en montée comme en descente. Jamais sous
+   le plancher (terrain/tablier/piste échantillonnés). */
+function smoothCameraY(current,target,floorY,dt,velY){
   if(current===null||!Number.isFinite(current))
     return Math.max(target,floorY);
-  const rate=target>current?10:3.5;
-  const y=current+(target-current)*(1-Math.exp(-dt*rate));
+  const rate=8;
+  const pred=target+(velY||0)/rate;
+  const y=current+(pred-current)*(1-Math.exp(-dt*rate));
   return Math.max(y,floorY);
 }
 const btnDrive=document.getElementById('btnDrive');
@@ -5813,7 +5822,13 @@ function buildCity(){
   const water=new THREE.Mesh(new THREE.PlaneGeometry(3000,760),waterMat);
   water.rotation.x=-Math.PI/2;water.position.set(0,0.0,455+380);
   cityGroup.add(water);
-  addBox(plazaMat,0,0.09,452,900,0.18,14,8); /* promenade du front de mer */
+  /* Promenade du front de mer, interrompue au droit des deux
+     jonctions du Pont de la Mer (x=±330) : avant, la dalle de
+     promenade (dessus à 0,18) traversait le tablier (0,06) et
+     coupait la chaussée du pont aux deux entrées. */
+  addBox(plazaMat,-396,0.09,452,108,0.18,14,8);
+  addBox(plazaMat,0,0.09,452,636,0.18,14,8);
+  addBox(plazaMat,396,0.09,452,108,0.18,14,8);
   for(const b of cityPlan.blocks){
     const mat=(b.kind==='park'||b.kind==='residential')?grassMat:b.kind==='plaza'?plazaMat
       :(b.kind==='parking'||b.kind==='station')?parkingMat:pavingMat;
@@ -7785,10 +7800,13 @@ function buildCity(){
       const lampMatB=new THREE.MeshBasicMaterial({
         color:new THREE.Color(0xfff3d0).multiplyScalar(1.7),
         toneMapped:false});
+      /* Tablier arrêté aux avenues (x=±330) : avant, il était
+         prolongé de 14 m de chaque côté, à plat, en travers de
+         l'avenue et de la promenade, marquages jaunes compris.
+         La jonction est assurée par la dalle d'apron ci-dessous. */
       const pts=[];
-      for(let x=BRIDGE.x0-14;x<=BRIDGE.x1+14;x+=11){
-        const cx2=Math.max(BRIDGE.x0,Math.min(BRIDGE.x1,x));
-        pts.push({x,z:bridgeCenterZ(cx2),y:0.06+bridgeHeight(cx2)});
+      for(let x=BRIDGE.x0;x<=BRIDGE.x1;x+=11){
+        pts.push({x,z:bridgeCenterZ(x),y:0.06+bridgeHeight(x)});
       }
       const ribbonB=(cols,mat)=>{
         const cn=cols.length,pos=new Float32Array(pts.length*cn*3);
@@ -7819,6 +7837,19 @@ function buildCity(){
       ribbonB([[-BRIDGE.halfW-0.7,-1.15],[-BRIDGE.halfW,0]],concB);
       ribbonB([[BRIDGE.halfW,0],[BRIDGE.halfW+0.7,-1.15]],concB);
       ribbonB([[-BRIDGE.halfW-0.7,-1.15],[BRIDGE.halfW+0.7,-1.15]],concB);
+      /* Jonctions avenue ↔ pont : dalle d'apron en asphalte uni
+         au niveau du tablier (0,06) dans l'interruption de la
+         promenade, culée béton sous l'extrémité du tablier et
+         bordures latérales raccordées à la promenade. Aucun
+         marquage en travers de l'avenue, aucune marche. */
+      const apronMat=new THREE.MeshStandardMaterial({color:0x262a31,
+        roughness:0.92,envMapIntensity:0.1});
+      for(const ex of[BRIDGE.x0,BRIDGE.x1]){
+        addBox(apronMat,ex,0.0,452,26,0.12,15);
+        addBox(concB,ex,-0.62,452,3.2,1.24,15.4);
+        for(const gx of[-13.2,13.2])
+          addBox(concB,ex+gx,0.09,452,0.5,0.18,15);
+      }
       /* barrières + lampadaires le long du tablier */
       const railSpots=[],lampSpotsB=[];
       for(let x=BRIDGE.x0;x<BRIDGE.x1;x+=11){
@@ -7831,7 +7862,7 @@ function buildCity(){
           railSpots.push([x+5.5-sl*nn*side*(BRIDGE.halfW+0.35),
             (y1+y2)/2+0.55,(z1+z2)/2+nn*side*(BRIDGE.halfW+0.35),rot]);
         }
-        if(((x-BRIDGE.x0)/11)%4===0)
+        if(((x-BRIDGE.x0)/11)%4===0&&x>BRIDGE.x0+22&&x<BRIDGE.x1-22)
           for(const side of[-1,1])
             lampSpotsB.push([x,y1,z1+side*(BRIDGE.halfW+0.2),side]);
       }
@@ -7844,16 +7875,24 @@ function buildCity(){
       addInstanced(new THREE.BoxGeometry(0.36,0.2,1.6),lampMatB,
         lampSpotsB,(p)=>{dummy.position.set(p[0],p[1]+6.25,p[2]-p[3]*0.8);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
-      /* piles dans l'eau */
+      /* Piles dans l'eau, sous le tablier. Avant (2026.12.14-8),
+         la hauteur minimale forcée (max(2,…)) faisait dépasser
+         les piles de x=±275 à travers le tablier encore bas :
+         les disques blancs plats vus sur les voies par
+         Léo-Paul. Sommet toujours 0,25 m sous le dessous du
+         tablier (y-1,15), et pas de pile là où le tablier est
+         trop bas (les culées des jonctions prennent le relais). */
       const pierSpots=[];
-      for(const x of[-275,-220,-165,-55,0,55,165,220,275]){
+      for(const x of[-220,-165,-55,0,55,165,220]){
         const z=bridgeCenterZ(x),y=0.06+bridgeHeight(x);
+        const top=y-1.4;
+        if(top<1.2)continue;
         for(const side of[-1,1])
-          pierSpots.push([x,z+side*4.6,Math.max(2,y-1.1)]);
+          pierSpots.push([x,z+side*4.6,top]);
       }
       addInstanced(new THREE.CylinderGeometry(1.5,1.9,1,12),concB,
-        pierSpots,(p)=>{dummy.position.set(p[0],p[2]/2-1,p[1]);
-          dummy.rotation.set(0,0,0);dummy.scale.set(1,p[2]+2,1);});
+        pierSpots,(p)=>{dummy.position.set(p[0],(p[2]-1)/2,p[1]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,p[2]+1,1);});
       /* pylônes haubanés + haubans */
       const cablePts=[];
       for(const tx of[-110,110]){
@@ -8431,7 +8470,7 @@ function resetDrive(){
   /* Spawn sur le boulevard central, cap au nord, downtown devant */
   driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11,clutchEngage:1,lugTimer:0,stalled:false,clutchTime:0,biteTime:0};
   lastGear=null;
-  camHeading=Math.PI/2;susp={pitch:0,roll:0};
+  camHeading=Math.PI/2;susp={pitch:0,roll:0};camPrevCarY=null;camCarVelY=0;
   driveState.bodyY=0.06;driveState.bodyVY=0;driveState.tirePitch=0;driveState.tireRoll=0;driveState.tirePrevH=null;driveState.wheelAngles=[0,0,0,0];driveState.wheelSpins=[0,0,0,0];driveState.wheelSteers=[0,0,0,0];suspDyn={pitch:0,roll:0};
   /* Respawn = dépannage : un fond d'essence si à sec */
   if(fuelLevel<25)fuelLevel=25;
@@ -14356,12 +14395,24 @@ function updateGame(dt){
      le bug caméra sous les collines). En ville carY reste ~0. */
   const carY=groundY+((st.bodyY!==undefined&&Number.isFinite(st.bodyY))
     ?st.bodyY:0.06);
+  /* Vitesse verticale de la voiture (pentes du pont, rampe,
+     piste, collines), lissée : elle sert à anticiper la cible
+     caméra pour garder une hauteur relative stable (2026.12.14-8). */
+  if(camPrevCarY!==null&&dt>0){
+    const vy=(carY-camPrevCarY)/dt;
+    camCarVelY+=(vy-camCarVelY)*(1-Math.exp(-dt*6));
+  }
+  camPrevCarY=carY;
+  /* Plancher caméra sur la vraie surface (tablier du pont,
+     piste du dôme, terrain), pas seulement le terrain brut :
+     sur le pont le terrain vaut 0 (mer) et ne protégeait rien. */
+  const camFloorFn=(x,z)=>surfaceAt(x,z,cityPlan).h;
   if(camMode===4){ /* verrouillée proche : distance FIXE collée à la
        voiture, aucun recul ni FOV dynamique quand on accélère */
     const distL=5.4,hL=1.75;
     camTX=st.x-cfx*distL;camTZ=st.z-cfz*distL;
-    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65);
-    camSmoothY=smoothCameraY(camSmoothY,carY+hL,floorY,dt);
+    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65,camFloorFn);
+    camSmoothY=smoothCameraY(camSmoothY,carY+hL,floorY,dt,camCarVelY);
     camera.position.set(camTX,camSmoothY,camTZ);
     camLook.x=st.x+cfx*5;camLook.y=carY+1.0;camLook.z=st.z+cfz*5;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
@@ -14370,9 +14421,9 @@ function updateGame(dt){
     const afx=Math.cos(ang),afz=-Math.sin(ang);
     const distF=9.5*Math.cos(freePitch);
     camTX=st.x-afx*distF;camTZ=st.z-afz*distF;
-    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65);
+    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65,camFloorFn);
     camSmoothY=smoothCameraY(camSmoothY,
-      carY+1.0+9.5*Math.sin(freePitch),floorY,dt);
+      carY+1.0+9.5*Math.sin(freePitch),floorY,dt,camCarVelY);
     camera.position.set(camTX,camSmoothY,camTZ);
     camLook.x=st.x+afx*3;camLook.y=carY+1.0;camLook.z=st.z+afz*3;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
@@ -14391,27 +14442,33 @@ function updateGame(dt){
     const side=effLookBack?1:-1;
     camTX=st.x+cfx*distC*side;camTZ=st.z+cfz*distC*side;
     camTY=Math.max(carY+hC,
-      cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.7));
+      cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.7,camFloorFn));
     lookTX=st.x+cfx*4.5*(effLookBack?-1:1)+st.vx*0.06;
     lookTY=carY+1.05;lookTZ=st.z+cfz*4.5*(effLookBack?-1:1)+st.vz*0.06;
-    const blend=1-Math.exp(-dt*(effLookBack?10:6.2));
-    camera.position.x+=(camTX-camera.position.x)*blend;
-    /* Hauteur : montée rapide, descente douce, plancher terrain
-       garanti à la position réelle (amortie) de la caméra. */
+    /* Anticipation (2026.12.14-8) : la cible est prédite de la
+       vitesse de la voiture divisée par le taux de lissage.
+       Sans ça, le lissage exponentiel retarde la caméra de
+       v/taux derrière la cible : en montée elle restait basse
+       et collée, en descente haute trop longtemps. Avec
+       l'anticipation, distance et hauteur relatives restent
+       stables dans les pentes, à toute vitesse. */
+    const camRate=effLookBack?10:6.2;
+    const blend=1-Math.exp(-dt*camRate);
+    camera.position.x+=(camTX+st.vx/camRate-camera.position.x)*blend;
     camSmoothY=smoothCameraY(
       camSmoothY===null?camera.position.y:camSmoothY,camTY,
       cameraTerrainFloorY(camera.position.x,camera.position.z,
-        st.x,st.z,0.7),dt);
+        st.x,st.z,0.7,camFloorFn),dt,camCarVelY);
     camera.position.y=camSmoothY;
-    camera.position.z+=(camTZ-camera.position.z)*blend;
+    camera.position.z+=(camTZ+st.vz/camRate-camera.position.z)*blend;
     camera.position.y=Math.max(camera.position.y,
       cameraTerrainFloorY(camera.position.x,camera.position.z,
-        st.x,st.z,0.7));
+        st.x,st.z,0.7,camFloorFn));
     camSmoothY=camera.position.y;
     const lBlend=1-Math.exp(-dt*9);
-    camLook.x+=(lookTX-camLook.x)*lBlend;
-    camLook.y+=(lookTY-camLook.y)*lBlend;
-    camLook.z+=(lookTZ-camLook.z)*lBlend;
+    camLook.x+=(lookTX+st.vx/9-camLook.x)*lBlend;
+    camLook.y+=(lookTY+camCarVelY/9-camLook.y)*lBlend;
+    camLook.z+=(lookTZ+st.vz/9-camLook.z)*lBlend;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
   }
   const fovTarget=(camMode===4||camMode===5)?58:(camMode>=2?66:58)+Math.min(speedFrac,1)*9+(phys.boosting?5:0);
