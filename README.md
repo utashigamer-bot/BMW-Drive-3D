@@ -281,14 +281,16 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   gauche/droite de la manette. Exception : le XM, modèle en un
   seul bloc sans optique identifiable, n'a que les voyants du
   combiné et le tic-tac.
-  **Carte en grand (version 2026.12.13-12)** : touche **virgule**
-  (à droite du N), bouton 🗺️ ou bouton tactile **Carte** — ville,
+  **Carte en grand (version 2026.12.13-12, accès refait en
+  2026.12.14-3)** : **depuis le téléphone uniquement** (flèche
+  haut → appli **Carte / GPS** ; la touche virgule à côté du N
+  n'ouvre plus la carte, plus de bouton carte dans le HUD) — ville,
   campagne et mer en plein écran, 🏷️ maisons à vendre avec prix,
   🏠 maisons achetées, ⛽ stations, flèche de ta voiture. Clique ou
   touche n'importe quel endroit : un **point GPS 📍** est posé,
   itinéraire violet sur la minimap (trait parcouru effacé, recalcul
   si détour, guidage en haut de l'écran), bouton **Effacer le
-  point**, Échap ou virgule referme, jeu en pause carte ouverte.
+  point**, Échap referme, jeu en pause carte ouverte.
   **Zoom carte, achat depuis la carte, tic-tac (version
   2026.12.13-13)** : sur la grande carte, **molette** zoom centré
   curseur, **glisser** pour déplacer, **pincement** tactile,
@@ -417,6 +419,30 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   est en centimètres (échelle 100), les lunettes faisaient 8,5 m
   de large — le gros rectangle noir signalé ; réduites à la
   bonne échelle sur le visage.
+  **Version 2026.12.14-3 (circuit et accès refaits, carte via
+  téléphone, nouvelles applis)** : la **piste transparente** venait
+  de l'ordre des triangles du ruban (normales vers le bas, face
+  invisible d'en haut) — winding corrigé, **asphalte texturé
+  100 % opaque**, dégagements béton texturés, jupes latérales
+  jusqu'au sol du dôme. **Circuit allongé à ~820 m** (dôme
+  agrandi à 324 × 276 m, dénivelé 16 m) avec plus de variations :
+  longue droite sud, kink rapide, courbe relevée, épingle
+  nord-est, esses en crête, descente ouest, chicane. **Route
+  d'accès refaite en remblai** : profil unique partagé par le
+  terrain (talus/dune de terre des deux côtés), le dessin (ruban
+  dense tous les 4 m) et la physique des roues — départ à
+  hauteur de la rocade, montée régulière (11 % max), rampe
+  intérieure alignée jusqu'à la piste, **aucune marche ni vide
+  sous la route** de la ville à la piste. **Carte** : la touche
+  **virgule** n'ouvre plus rien et le bouton carte du HUD est
+  retiré ; la grande carte s'ouvre **depuis le téléphone**
+  (flèche haut → **Carte / GPS**, zoom/point GPS/achat maison
+  inchangés). **Nouvelles applis téléphone** : **Missions**
+  (taxi/livraison), **Météo** (auto/soleil/nuageux/pluie/
+  brouillard/neige), **Heure** (jour/nuit/auto), **Banque**
+  (solde, maisons, carburant, derniers mouvements), **Photo**
+  (capture PNG), en plus de Carte, taxi IA et livraison de
+  voiture.
   **Version 2026.12.14-1 (portes intérieures automatiques +
   souris verrouillée)** : dans la maison, les **portes des
   pièces** (chambre, salle de bain, bureau, couloir/garage)
@@ -503,7 +529,7 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 
 | Action | PC (clavier) | Mobile |
 |---|---|---|
-| Accélérer | `Z` / `↑` | bouton **Gaz** |
+| Accélérer | `Z` (`↑` ouvre le téléphone) | bouton **Gaz** |
 | Freiner / marche arrière | `S` / `↓` | bouton **Frein** |
 | Tourner | `Q` `D` / `A` `D` / `←` `→` | boutons **◀ ▶** |
 | Frein à main (dérive) | `Espace` | bouton **Frein à main** |
@@ -528,7 +554,8 @@ un seul fichier, aucune installation (connexion internet requise pour la librair
 | **Livraisons colis** 📦 | `J` ou bouton 📦 Livraison | bouton 📦 Livraison |
 | **Acheter / rentrer / sortir maison** 🏠 | `Entrée` arrêté devant ou à pied, ou bouton 🏠 Maison | bouton 🏠 Maison |
 | **Menu Info** ℹ️ | `I` ou bouton ℹ️ Info | bouton ℹ️ Info |
-| **Carte en grand** 🗺️ (zoom molette/glisser, point GPS ou achat maison au clic) | `,` ou bouton 🗺️ Carte | bouton 🗺️ **Carte**, pincement pour zoomer |
+| **Téléphone** 📱 (Carte/GPS, taxi, voiture, missions, météo, heure, banque, photo) | `↑` ou bouton 📱, puis `↑`/`↓` + `Entrée`, `←` retour/fermer | bouton 📱 **Tél.**, toucher les applis |
+| **Carte en grand** 🗺️ (zoom molette/glisser, point GPS ou achat maison au clic) | depuis le téléphone : `↑` → **Carte / GPS** (la virgule ne l'ouvre plus) | depuis le téléphone 📱, pincement pour zoomer |
 | Retour au visualiseur | `Échap` ou bouton ✕ | bouton ✕ |
 
 En jeu, tu as aussi :

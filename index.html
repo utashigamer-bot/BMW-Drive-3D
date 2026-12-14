@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-2</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-3</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -369,13 +369,12 @@
       <button class="btn active" id="btnLightsGame">💡 Phares (L)</button>
       <button class="btn" id="btnSound">🔊 Son</button>
       <button class="btn" id="btnCam">📷 Caméra (H)</button>
-      <button class="btn" id="btnMap">🗺️ Carte (,)</button>
       <button class="btn" id="btnPause">⏸ Pause (P)</button>
       <button class="btn" id="btnRespawn">↺ Respawn (T)</button>
       <button class="btn" id="btnExit">✕ Retour</button>
     </div>
   </div>
-  <div id="hints"><b>F</b> sortir/rentrer voiture · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>,</b> carte en grand · <b>I</b> infos · <b>R</b> moteur</div>
+  <div id="hints"><b>F</b> sortir/rentrer voiture · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> maison · <b>↑</b> téléphone (carte dedans) · <b>I</b> infos · <b>R</b> moteur</div>
   <div id="wallet">💶 0 €</div>
   <div id="missionHud"><span id="missionArrow">⬆</span><span id="missionText"></span></div>
   <div id="speedLimit" aria-label="Limitation de vitesse">50</div>
@@ -401,7 +400,6 @@
       <button class="tbtn" id="tRight" aria-label="Tourner à droite">▶</button>
       <button class="tbtn gear" id="tIndL" aria-label="Clignotant gauche">🟠◀<br>Cligno</button>
       <button class="tbtn gear" id="tIndR" aria-label="Clignotant droit">▶🟠<br>Cligno</button>
-      <button class="tbtn gear" id="tMap">🗺️<br>Carte</button>
       <button class="tbtn gear" id="tPhone">📱<br>Tél.</button>
       <button class="tbtn gear" id="tTaxi">🚕<br>Taxi</button>
       <button class="tbtn gear" id="tHouse">🏠<br>Maison</button>
@@ -448,14 +446,14 @@
     <p class="legend">🔺 ta voiture · 📍 point GPS · 🏷️ maison à vendre (clique pour acheter) · 🏠 ta maison · ⛽ station-service</p>
     <div class="row">
       <button class="btn" id="btnClearGps">🗑️ Effacer le point</button>
-      <button class="btn" id="btnCloseMap">✕ Fermer (,)</button>
+      <button class="btn" id="btnCloseMap">✕ Fermer (Échap)</button>
     </div>
   </div>
 </div>
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-2. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-3. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -518,9 +516,9 @@
     <h3>🚶 Personnage à pied</h3>
     <p><b>F</b> (ou bouton 🚶 Sortir) : sortir de la voiture à l'arrêt, et rentrer dedans quand tu es à côté. Sur la <b>M2, M3, M4, M4 Competition, M5, M8, X5 M et iX</b>, le personnage <b>ouvre vraiment la portière conducteur</b>, descend ou s'assoit, puis la referme avec le geste du bras (bouton 🚪 Portes aussi dans le visualiseur). Sur la X6 M, le XM et l'i4, la portière est fusionnée à la carrosserie dans le modèle 3D : elle ne s'ouvre pas, le personnage descend à côté. Tu incarnes un homme en <b>costume cravate et lunettes de soleil</b> : <b>ZQSD / flèches</b> marcher, <b>Shift</b> courir, <b>souris ou doigt</b> pour tourner la caméra. Rentre en voiture dans le <b>garage de ta maison</b> doucement : petite cinématique, la voiture se gare, la porte se referme et tu descends à pied dans le garage. <b>Entrée</b> devant la porte de la maison (ou depuis le garage) : intérieur séparé façon GTA en <b>première personne</b> (un <b>clic verrouille la souris</b> : bouge-la pour regarder sans maintenir le clic, <b>Échap</b> la libère puis Échap ressort ; doigt sur mobile, ZQSD pour marcher), avec salon, cuisine, chambre, salle de bain, bureau et garage, <b>portes des pièces qui s'ouvrent automatiquement</b> quand tu arrives devant et se referment derrière toi, meubles à leur place et fenêtres qui donnent sur le jardin et le ciel. Près du lit de la chambre, <b>Entrée</b> pour <b>dormir jusqu’au matin</b>. Ailleurs dans la maison, <b>Entrée ou Échap</b> pour ressortir, ta voiture t'attend où tu l'as garée.</p>
     <h3>🏁 Circuit Dôme</h3>
-    <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », monte la <b>rampe d'entrée</b> sous l'enseigne, et te voilà dedans : un <b>circuit fermé de 640 m</b> qui monte (13 m de dénivelé), descend, enchaîne épingles, esses et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
+    <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », monte la <b>rampe d'entrée</b> sous l'enseigne, et te voilà dedans : un <b>circuit fermé d’environ 820 m</b> qui monte (16 m de dénivelé), descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
-    <p><b>Flèche haut</b> (ou bouton 📱) : le téléphone apparaît en bas à droite. <b>Flèches haut/bas</b> choisir, <b>Entrée</b> valider, <b>flèche gauche / Échap</b> fermer (pendant ce temps les flèches ne conduisent plus, ZQSD reste actif). Applications : <b>🚕 Appeler un taxi</b> — il vient te chercher en suivant les routes, monte dedans à pied et il t'emmène à ton <b>point GPS</b> (pose-le d'abord sur la carte), course payée à l'arrivée ; <b>🚗 Faire livrer une voiture</b> — choisis le modèle, il arrive garé près de toi ; <b>🗺️ Carte</b>.</p>
+    <p><b>Flèche haut</b> (ou bouton 📱) : le téléphone apparaît en bas à droite. <b>Flèches haut/bas</b> choisir, <b>Entrée</b> valider, <b>flèche gauche / Échap</b> fermer (pendant ce temps les flèches ne conduisent plus, ZQSD reste actif). Applications : <b>🗺️ Carte / GPS</b> — la grande carte ne s'ouvre plus que depuis le téléphone (zoom, point GPS, achat de maison au clic) ; <b>🚕 Appeler un taxi</b> — il vient te chercher en suivant les routes, monte dedans à pied et il t'emmène à ton <b>point GPS</b> (pose-le d'abord dans l'appli Carte), course payée à l'arrivée ; <b>🚗 Faire livrer une voiture</b> — choisis le modèle, il arrive garé près de toi ; <b>🎯 Missions</b> — lancer une mission taxi ou une livraison ; <b>🌦️ Météo</b> et <b>🕐 Heure</b> — changer la météo et le jour/nuit sans passer par les réglages ; <b>🏦 Banque</b> — solde, maisons, carburant et derniers mouvements ; <b>📸 Photo</b> — capture PNG de l'écran.</p>
     <h3>⌨️ Clavier</h3>
     <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>H / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>W</b> clignotant gauche · <b>C</b> clignotant droit · <b>X</b> warnings · <b>B</b> regarder derrière · <b>K</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>F</b> sortir/rentrer voiture · <b>P</b> pause · <b>O</b> plein écran · <b>M</b> son · <b>↑</b> téléphone (flèches + Entrée dedans) · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
     <h3>🎮 Manette</h3>
@@ -540,7 +538,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-2";
+var APP_VERSION="2026.12.14-3";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2497,22 +2495,40 @@ const HILLS=[[-640,-760,9.5,210],[-240,-700,6.5,180],[300,-760,8,200],
   [-520,330,4,140],[540,360,4.5,140],[0,-800,7,230]];
 const TERRAIN_PADS=COUNTRY_FARMS.map(fm=>[fm[0]+2,fm[1]+6,26,92])
   .concat([[-745,-745,18,74],[745,120,30,88],[-670,290,172,262]]);
+/* Route d'accès au Circuit Dôme (2026.12.14-3, refaite) : profil
+   unique partagé par le terrain (remblai de terre), le rendu de la
+   route et la physique des roues. Avant, la route suivait le relief
+   brut qui montait de ~2 m dès la rocade : marche sous les roues,
+   ruban sparse qui flottait/traversait le sol. Maintenant : départ
+   à hauteur de la rocade (0,06 m), montée régulière en smoothstep
+   jusqu'au sol du dôme, talus de terre des deux côtés, aucune
+   marche de la ville à la piste. */
+const ACCESS_X0=-426,ACCESS_X1=-518,ACCESS_Z=330;
+let _accessFY=null;
+function accessRoadY(x){
+  if(_accessFY===null)_accessFY=terrainPadHeight(-670,290);
+  const t=Math.max(0,Math.min(1,(ACCESS_X0-x)/(ACCESS_X0-ACCESS_X1)));
+  const sm=t*t*(3-2*t);
+  return 0.06+_accessFY*sm;
+}
 function terrainBaseHeight(x,z){
   /* facteur d'éloignement de la ville : 0 en ville, 1 en pleine campagne */
   const dx=Math.max(Math.abs(x)-452,0),dz=z<-452?-452-z:0;
   let f=smoothstep(0,185,Math.hypot(dx,dz));
   if(z>452)f=0; /* mer au sud : plat */
-  if(f<=0)return 0;
-  let h=2.1*Math.sin(x*0.0062+1.7)*Math.cos(z*0.0054-0.6)
+  let h=f<=0?0:2.1*Math.sin(x*0.0062+1.7)*Math.cos(z*0.0054-0.6)
        +1.5*Math.sin((x+z)*0.0041-2.0)
        +0.9*Math.sin(x*0.013-z*0.009+0.8);
-  for(let hi=0;hi<HILLS.length;hi++){
-    const hill=HILLS[hi],hx=hill[0],hz=hill[1],amp=hill[2],r=hill[3];
-    const d2=(x-hx)*(x-hx)+(z-hz)*(z-hz);
-    if(d2>9*r*r)continue; /* exp(-9) : contribution < 0,002 m */
-    h+=amp*Math.exp(-d2/(r*r));
+  if(f<=0)h=0;
+  else{
+    for(let hi=0;hi<HILLS.length;hi++){
+      const hill=HILLS[hi],hx=hill[0],hz=hill[1],amp=hill[2],r=hill[3];
+      const d2=(x-hx)*(x-hx)+(z-hz)*(z-hz);
+      if(d2>9*r*r)continue; /* exp(-9) : contribution < 0,002 m */
+      h+=amp*Math.exp(-d2/(r*r));
+    }
+    h*=f;
   }
-  h*=f;
   /* plateformes plates : fermes, moulin, étang, dôme circuit */
   const pads=TERRAIN_PADS;
   for(const pad of pads){
@@ -2525,6 +2541,16 @@ function terrainBaseHeight(x,z){
       const t=smoothstep(r0,r1,d);
       h=padH*(1-t)+h*t;
     }
+  }
+  /* Remblai de la route d'accès circuit : le terrain est tiré vers
+     le profil de la route dans le corridor, en fondu latéral
+     (talus/dune de terre), pour que la route soit ancrée au sol
+     au lieu de flotter au-dessus. */
+  if(x<ACCESS_X0+16&&x>ACCESS_X1-14&&Math.abs(z-ACCESS_Z)<22){
+    const wLat=1-smoothstep(6,19,Math.abs(z-ACCESS_Z));
+    const wX=smoothstep(ACCESS_X0+18,ACCESS_X0-6,x);
+    const w=wLat*wX;
+    if(w>0)h=h*(1-w)+(accessRoadY(x)-0.12)*w;
   }
   return h;
 }
@@ -2561,15 +2587,21 @@ function pathHeight(x,z,kind){
    banking léger). Tracé pur échantillonné une fois : la même donnée
    sert à la physique (hauteur par roue), au rendu et aux barrières.
    Rien sur les voitures, aucune lumière ponctuelle. ===== */
-const CIRCUIT={cx:-670,cz:290,rx:150,rz:128,wallH:16,halfW:7.5,
-  runoff:11,portalX:-520,portalZ:330};
+const CIRCUIT={cx:-670,cz:290,rx:162,rz:138,wallH:16,halfW:7.5,
+  runoff:11,portalX:-508,portalZ:330};
 CIRCUIT.floorY=terrainPadHeight(CIRCUIT.cx,CIRCUIT.cz);
 /* Points de contrôle [x,z,élévation] relatifs au centre, boucle
    fermée : ligne droite sud (départ), courbe rapide est en montée,
    épingle nord-est, esses au nord, grande courbe ouest en descente. */
-const CIRCUIT_CTRL=[[-70,78,0],[0,80,0],[70,78,1],[105,55,2.2],
-  [112,18,4.4],[92,-18,7.6],[58,-28,10.4],[30,-58,13],[-5,-48,10],
-  [-38,-72,7],[-88,-70,5],[-112,-38,3],[-108,10,1],[-88,52,0]];
+/* Tracé 2026.12.14-3 : ~820 m (avant 640), plus de variations —
+   longue droite sud, kink rapide est, courbe relevée en montée,
+   épingle nord-est qui repart vers l'extérieur, esses nord en
+   crête (16 m), descente ouest, chicane avant la droite. */
+const CIRCUIT_CTRL=[[-100,92,0],[-42,96,0],[26,94,0.4],[84,89,0.9],
+  [118,73,1.0],[134,40,1.2],[128,2,3.4],[101,-23,6.2],
+  [109,-54,9.8],[76,-75,13.2],[36,-60,16.0],[2,-85,13.5],
+  [-36,-67,15.0],[-71,-89,11.5],[-109,-81,8.5],[-134,-46,6.0],
+  [-124,-6,3.8],[-139,29,2.2],[-118,64,0.8]];
 const CIRCUIT_SAMPLES=(()=>{
   const pts=CIRCUIT_CTRL,n=pts.length,out=[];
   for(let i=0;i<n;i++){
@@ -2616,8 +2648,20 @@ const CIRCUIT_SAMPLES=(()=>{
    jonction avec la courbe est du circuit, en montée douce. */
 /* La rampe se termine au bord extérieur de la courbe est
    (jonction en épi, elle ne traverse pas la piste). */
-const CIRCUIT_RAMP=[[-505,330,0],[-522,330,0.5],[-538,332,1.9],
-  [-552,338,3.1]];
+/* Rampe échantillonnée dense : elle prolonge exactement le profil
+   de la route d'accès (même hauteur au portail), puis monte en
+   fondu jusqu'à la courbe est de la piste. Élévations relatives
+   au sol du dôme. */
+const CIRCUIT_RAMP=(()=>{
+  const pts=[];
+  for(let x=-496;x>=-540;x-=4){
+    const base=accessRoadY(x)-terrainPadHeight(-670,290)-0.06;
+    const t=Math.max(0,Math.min(1,(-504-x)/36));
+    const sm=t*t*(3-2*t);
+    pts.push([x,330,base+(1.14-base)*sm]);
+  }
+  return pts;
+})();
 function inDome(x,z,margin){
   const m=margin||0;
   const dx=(x-CIRCUIT.cx)/(CIRCUIT.rx+m),dz=(z-CIRCUIT.cz)/(CIRCUIT.rz+m);
@@ -2642,7 +2686,7 @@ function circuitSurfaceAt(x,z,out){
   const res=out||{};
   /* rampe d'entrée d'abord : elle traverse la zone de jonction */
   let bestD=1e9,bestE=0;
-  if(x>-585&&x<-495&&z>318&&z<358)
+  if(x>-585&&x<=CIRCUIT_RAMP[0][0]&&z>314&&z<362)
   for(let i=0;i<CIRCUIT_RAMP.length-1;i++){
     const a=CIRCUIT_RAMP[i],b=CIRCUIT_RAMP[i+1];
     const dx=b[0]-a[0],dz=b[1]-a[1],len2=dx*dx+dz*dz||1;
@@ -2752,6 +2796,16 @@ function surfRet(res,h,surface,grip){
 function surfaceAt(x,z,plan,out){
   const circ=circuitSurfaceAt(x,z,out);
   if(circ)return circ;
+  /* Route d'accès circuit : hauteur physique = profil dessiné,
+     plat en travers, talus en fondu vers le terrain sur les côtés. */
+  if(x<=ACCESS_X0+2&&x>=ACCESS_X1-6&&Math.abs(z-ACCESS_Z)<=9){
+    const res2=out||{};
+    const dz=Math.abs(z-ACCESS_Z),cy=accessRoadY(x);
+    if(dz<=4.6)return surfRet(res2,cy,'road',SURFACE_GRIP.road);
+    const th2=terrainHeight(x,z);
+    const h2=cy+(th2-cy)*smoothstep(4.6,9,dz);
+    return surfRet(res2,h2,'dirt',SURFACE_GRIP.dirt);
+  }
   const res=out||{};
   /* Campagne (2026.12.12-17) : hors ville, chemins de terre et
      routes de campagne d'abord, sinon champ/prairie. Hauteurs basses
@@ -4153,7 +4207,7 @@ const COUNTRY_ROUTES=[
     [-638,-520],[-565,-626],[-380,-660],[-150,-640],[90,-666],[330,-642],
     [555,-664],[648,-545],[641,-300],[666,-40],[643,170],[650,332]]},
   {w:7,kind:'dirt',pts:[[650,332],[560,318],[468,338],[433,330]]},
-  {w:9,kind:'asphalt',pts:[[-433,330],[-478,331],[-512,330],[-538,330]]},
+  {w:9,kind:'asphalt',access:true,pts:[[-433,330],[-478,330],[-512,330],[-538,330]]},
   {w:6.5,kind:'dirt',pts:[[-433,-330],[-505,-408],[-585,-468],[-650,-520]]},
   {w:6.5,kind:'dirt',pts:[[433,-330],[508,-402],[588,-474],[650,-520]]},
   {w:6,kind:'dirt',pts:[[-650,-180],[-580,-164],[-512,-192],[-468,-180]]},
@@ -4187,7 +4241,7 @@ function sampleRoute(pts){
   return out;
 }
 const COUNTRY_ROUTE_PTS=COUNTRY_ROUTES.map(r=>({
-  w:r.w,kind:r.kind,pts:sampleRoute(r.pts)}));
+  w:r.w,kind:r.kind,access:!!r.access,pts:sampleRoute(r.pts)}));
 const COUNTRY_PATHS=[];
 for(const r of COUNTRY_ROUTE_PTS)
   for(let i=0;i<r.pts.length-1;i++)
@@ -4923,9 +4977,9 @@ function planCity(seed){
         const a=S[i],b=S[(i+step)%n];
         const aLocX=a.x-CIRCUIT.cx,aLocZ=a.z-CIRCUIT.cz;
         /* jonction rampe : pas de barrière extérieure à l'est */
-        if(side>0&&aLocX>98&&aLocZ>28&&aLocZ<72)continue;
+        if(side>0&&aLocX>112&&aLocZ>22&&aLocZ<78)continue;
         /* voie des stands : ouverture intérieure droite sud */
-        if(side<0&&aLocZ>66&&aLocX>-34&&aLocX<52)continue;
+        if(side<0&&aLocZ>78&&aLocX>-20&&aLocX<66)continue;
         const off=side*(CIRCUIT.halfW+2.7);
         addSegCollider(a.x-a.tz*off,a.z+a.tx*off,
           b.x-b.tz*off,b.z+b.tx*off,0.35);
@@ -4952,8 +5006,8 @@ function planCity(seed){
         addSegCollider(a[0]+px*5.6*side,a[1]+pz*5.6*side,
           b[0]+px*5.6*side,b[1]+pz*5.6*side,0.3);
     }
-    addCollider(CIRCUIT.cx-6,CIRCUIT.cz+52,48,11,true);  /* tribune */
-    addCollider(CIRCUIT.cx+44,CIRCUIT.cz+57,32,9,true);  /* stands */
+    addCollider(CIRCUIT.cx-14,CIRCUIT.cz+66,48,11,true);  /* tribune */
+    addCollider(CIRCUIT.cx+48,CIRCUIT.cz+70,32,9,true);  /* stands */
   }
   return plan;
 }
@@ -6592,6 +6646,7 @@ function buildCity(){
     };
     const bridgeWoodMat=woodMat;
     for(const r of COUNTRY_ROUTE_PTS){
+      if(r.access)continue; /* dessinée en remblai dense plus bas */
       if(r.kind==='dirt')ribbon(r.pts,r.w+2.6,0.022,shoulderMat,13);
       ribbon(r.pts,r.w,r.kind==='asphalt'?0.055:0.04,
         r.kind==='asphalt'?countryAsphaltMat:dirtMat,11);
@@ -7015,10 +7070,10 @@ function buildCity(){
       (h)=>{dummy.position.set(h[0],h[3]/2-5,h[1]);
         dummy.rotation.set(0,rand()*Math.PI,0);
         dummy.scale.set(h[2],h[3],h[2]*0.78);},false);
-    /* ===== Circuit sous dôme (2026.12.14-2) =====
+    /* ===== Circuit sous dôme (2026.12.14-3, refait) =====
        Énorme bâtiment elliptique sud-ouest campagne : murs, bande
-       vitrée, dôme, portail + rampe d'entrée, piste fermée de
-       640 m avec dénivelés et banking, vibreurs rouge/blanc,
+       vitrée, dôme, portail + rampe d'entrée, piste fermée
+       d'environ 820 m avec dénivelés et banking, vibreurs rouge/blanc,
        barrières, tribune, stands, éclairage émissif (aucune
        lumière ponctuelle ajoutée). Tout est fusionné/instancié
        comme le reste ; le sol physique suit exactement le même
@@ -7052,14 +7107,36 @@ function buildCity(){
       const domeMat=new THREE.MeshStandardMaterial({map:domeTex,
         roughness:0.55,metalness:0.25,side:THREE.DoubleSide,
         emissive:0xffffff,emissiveIntensity:0.10});
-      const asphaltMat=new THREE.MeshStandardMaterial({
-        color:0x33373d,roughness:0.94});
-      const runoffMat=new THREE.MeshStandardMaterial({
-        color:0x4a5058,roughness:0.97});
+      /* Piste 2026.12.14-3 : asphalte texturé 100 % opaque.
+         Le bug « piste transparente » venait de l'ordre des
+         triangles du ruban : normales vers le BAS, face avant
+         invisible vue d'en haut. Winding corrigé ci-dessous +
+         DoubleSide en sécurité, aucun transparent. */
+      const trackTex=groundTex('#34383f',['#2b2f36','#3f444d','#262a30'],
+        (g,w,h)=>{for(let i=0;i<2600;i++){
+          g.fillStyle=rand()<0.5?'rgba(200,210,220,.16)'
+            :'rgba(10,12,16,.25)';
+          g.fillRect(rand()*w,rand()*h,2,2);}});
+      trackTex.wrapS=trackTex.wrapT=THREE.RepeatWrapping;
+      trackTex.anisotropy=4;
+      const asphaltMat=new THREE.MeshStandardMaterial({map:trackTex,
+        bumpMap:trackTex,bumpScale:0.35,roughness:0.94,
+        side:THREE.DoubleSide});
+      const runoffTex=groundTex('#565d66',['#4a5058','#626a74'],
+        (g,w,h)=>{g.strokeStyle='rgba(30,34,40,.5)';g.lineWidth=3;
+          for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);
+            g.lineTo(x,h);g.stroke();}
+          for(let y=0;y<=h;y+=64){g.beginPath();g.moveTo(0,y);
+            g.lineTo(w,y);g.stroke();}});
+      runoffTex.wrapS=runoffTex.wrapT=THREE.RepeatWrapping;
+      const runoffMat=new THREE.MeshStandardMaterial({map:runoffTex,
+        roughness:0.97,side:THREE.DoubleSide});
+      const earthMat=new THREE.MeshStandardMaterial({map:dirtTex,
+        color:0xa8895e,roughness:1,side:THREE.DoubleSide});
       const whiteMat=new THREE.MeshStandardMaterial({color:0xf2f4f6,
-        roughness:0.7});
+        roughness:0.7,side:THREE.DoubleSide});
       const redMat=new THREE.MeshStandardMaterial({color:0xc81e2b,
-        roughness:0.65});
+        roughness:0.65,side:THREE.DoubleSide});
       const barrierMat=new THREE.MeshStandardMaterial({
         color:0xd7dde4,roughness:0.45,metalness:0.55});
       const steelMat=new THREE.MeshStandardMaterial({color:0x6a737e,
@@ -7150,9 +7227,9 @@ function buildCity(){
             pos[k]=p.x+rx*lat;
             pos[k+1]=FY+0.06+p.e+
               Math.max(-C.halfW,Math.min(C.halfW,lat))*p.bank+
-              (yOff||0)-
+              (typeof yOff==='function'?yOff(lat,p):(yOff||0))-
               (Math.abs(lat)>C.halfW
-                ?(Math.abs(lat)-C.halfW)*0.012:0);
+                ?(Math.abs(lat)-C.halfW)*0.03:0);
             pos[k+2]=p.z+rz*lat;
             uv[(i*cols+j)*2]=lat*(uvScale||0.1);
             uv[(i*cols+j)*2+1]=p.s*(uvScale||0.1);
@@ -7162,7 +7239,7 @@ function buildCity(){
           const i2=(i+1)%n;
           for(let j=0;j<cols-1;j++){
             const a=i*cols+j,b=i2*cols+j;
-            idx.push(a,b,a+1,b,b+1,a+1);
+            idx.push(a,a+1,b,b,a+1,b+1); /* normales vers le haut */
           }
         }
         const geo=new THREE.BufferGeometry();
@@ -7172,8 +7249,18 @@ function buildCity(){
         geo.computeVertexNormals();
         batchAdd(mat,geo);
       };
+      /* jupes latérales : du bord du dégagement jusqu'au sol du
+         dôme, la piste surélevée est ancrée, aucun vide dessous */
+      ribbon([-C.runoff-2.4,-C.runoff],earthMat,
+        (lat,p)=>Math.abs(lat)>C.runoff+0.1
+          ?(FY+0.0)-(FY+0.06+p.e)+
+            (Math.abs(lat)-C.halfW)*0.03:-0.015);
+      ribbon([C.runoff,C.runoff+2.4],earthMat,
+        (lat,p)=>Math.abs(lat)>C.runoff+0.1
+          ?(FY+0.0)-(FY+0.06+p.e)+
+            (Math.abs(lat)-C.halfW)*0.03:-0.015);
       ribbon([-C.runoff,-C.halfW,C.halfW,C.runoff],runoffMat,-0.015);
-      ribbon([-C.halfW,-3.75,0,3.75,C.halfW],asphaltMat,0.012);
+      ribbon([-C.halfW,-3.75,0,3.75,C.halfW],asphaltMat,0.006);
       /* lignes blanches de bord + pointillés centraux */
       ribbon([-C.halfW+0.12,-C.halfW+0.42],whiteMat,0.03);
       ribbon([C.halfW-0.42,C.halfW-0.12],whiteMat,0.03);
@@ -7210,8 +7297,8 @@ function buildCity(){
         const locX=p.x-C.cx,locZ=p.z-C.cz;
         const rot=Math.atan2(-p.tz,p.tx);
         for(const side of[-1,1]){
-          if(side>0&&locX>98&&locZ>28&&locZ<72)continue;
-          if(side<0&&locZ>66&&locX>-34&&locX<52)continue;
+          if(side>0&&locX>112&&locZ>22&&locZ<78)continue;
+          if(side<0&&locZ>78&&locX>-20&&locX<66)continue;
           const lat=side*(C.halfW+2.7),rx=-p.tz,rz=p.tx;
           const bx=p.x+rx*lat,bz=p.z+rz*lat;
           const by=FY+p.e+side*C.halfW*p.bank;
@@ -7245,8 +7332,8 @@ function buildCity(){
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
       /* ligne de départ/arrivée damier + portique */
       const start=S.reduce((best,p)=>
-        Math.abs(p.x-(C.cx-30))+Math.abs(p.z-(C.cz+79))<
-        Math.abs(best.x-(C.cx-30))+Math.abs(best.z-(C.cz+79))?p:best,S[0]);
+        Math.abs(p.x-(C.cx-30))+Math.abs(p.z-(C.cz+94))<
+        Math.abs(best.x-(C.cx-30))+Math.abs(best.z-(C.cz+94))?p:best,S[0]);
       const checkerTex=canvasTexture(256,64,(g,w,h)=>{
         for(let y=0;y<4;y++)for(let x=0;x<16;x++){
           g.fillStyle=(x+y)%2?'#111':'#fff';
@@ -7276,7 +7363,7 @@ function buildCity(){
         mat4(start.x,FY+6.6+start.e,start.z,
           Math.atan2(-start.tz,start.tx)+Math.PI/2));
       /* tribune sud (gradins + toit) et stands */
-      const tribX=C.cx-6,tribZ=C.cz+52;
+      const tribX=C.cx-14,tribZ=C.cz+66;
       for(let r=0;r<6;r++)
         addBox(r%2?concDark:concMat,tribX,FY+0.7+r*0.85,
           tribZ+3.6-r*1.35,48,1.1,1.5);
@@ -7295,7 +7382,7 @@ function buildCity(){
       addBox(steelMat,tribX,FY+8.6,tribZ-1,50,0.35,13);
       for(const sx of[-23,23])
         addBox(steelMat,tribX+sx,FY+4.2,tribZ-5.5,0.5,8.4,0.5);
-      const pitX=C.cx+44,pitZ=C.cz+57;
+      const pitX=C.cx+48,pitZ=C.cz+70;
       addBox(wallMat,pitX,FY+2.6,pitZ,32,5.2,9);
       addBox(concDark,pitX,FY+5.45,pitZ,33.5,0.5,10.5);
       for(let i=0;i<6;i++)
@@ -7342,37 +7429,80 @@ function buildCity(){
         batchAdd(bannerMat,new THREE.PlaneGeometry(17,3.1),
           mat4(bx,FY+9.5,bz,-a+Math.PI/2));
       }
-      /* ---- rampe d'entrée + portail ---- */
-      const R=CIRCUIT_RAMP;
-      for(let i=0;i<R.length-1;i++){
-        const a=R[i],b=R[i+1];
-        const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
-        const rot=Math.atan2(-dz,dx);
-        const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
-        const my=FY+0.06+(a[2]+b[2])/2;
-        const slope=Math.atan2(b[2]-a[2],L);
-        const deck=new THREE.BoxGeometry(L+0.6,0.35,11.2);
-        deck.rotateZ(slope);
-        batchAdd(asphaltMat,deck,mat4(mx,my-0.17,mz,rot));
-        for(const side of[-1,1]){
-          const px=-dz/L*side,pz=dx/L*side;
-          const wallSide=new THREE.BoxGeometry(L+0.6,1.0,0.35);
-          wallSide.rotateZ(slope);
-          batchAdd(concMat,wallSide,
-            mat4(mx+px*5.6,my+0.35,mz+pz*5.6,rot));
-          const strip=new THREE.BoxGeometry(L+0.6,0.09,0.12);
-          strip.rotateZ(slope);
-          batchAdd(accentMat,strip,
-            mat4(mx+px*5.42,my+0.88,mz+pz*5.42,rot));
+      /* ---- route d'accès en remblai + rampe + portail ----
+         Rubans denses (tous les 4 m) suivant EXACTEMENT le profil
+         physique (accessRoadY / CIRCUIT_RAMP) : les roues roulent
+         sur ce qu'on voit, talus de terre des deux côtés jusqu'au
+         terrain, aucun vide sous la route. */
+      const strip=(pts,cols,mat)=>{
+        const colsN=cols.length,pos=new Float32Array(pts.length*colsN*3);
+        const uv=new Float32Array(pts.length*colsN*2),idx=[];
+        let dist=0;
+        for(let i=0;i<pts.length;i++){
+          const pt=pts[i];
+          const q=pts[Math.min(pts.length-1,i+1)],
+            o=pts[Math.max(0,i-1)];
+          let ux=q.x-o.x,uz=q.z-o.z;
+          const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
+          if(i>0)dist+=Math.hypot(pt.x-pts[i-1].x,pt.z-pts[i-1].z);
+          for(let j=0;j<colsN;j++){
+            const lat=cols[j][0];
+            const vx=pt.x-uz*lat,vz=pt.z+ux*lat;
+            const k=(i*colsN+j)*3;
+            pos[k]=vx;
+            pos[k+1]=typeof cols[j][1]==='function'
+              ?cols[j][1](pt,lat,vx,vz):pt.y+cols[j][1];
+            pos[k+2]=vz;
+            uv[(i*colsN+j)*2]=lat*0.12;
+            uv[(i*colsN+j)*2+1]=dist*0.12;
+          }
+          if(i<pts.length-1)for(let j=0;j<colsN-1;j++){
+            const a=i*colsN+j,b=(i+1)*colsN+j;
+            idx.push(a,a+1,b,b,a+1,b+1); /* normales vers le haut */
+          }
         }
-        const line=new THREE.BoxGeometry(L,0.03,0.24);
-        line.rotateZ(slope);
-        batchAdd(whiteMat,line,mat4(mx,my+0.02,mz,rot));
-      }
+        const geo=new THREE.BufferGeometry();
+        geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+        geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+        geo.setIndex(idx);geo.computeVertexNormals();
+        batchAdd(mat,geo);
+      };
+      const groundUnder=(pt,lat,vx,vz)=>
+        Math.min(pt.y-0.2,th(vx,vz)-0.3);
+      /* route d'accès : de la rocade au portail */
+      const accessPts=[];
+      for(let x=-424;x>=-524;x-=4)
+        accessPts.push({x,z:ACCESS_Z,y:accessRoadY(x)});
+      const accessAsphaltPts=accessPts.filter(pt=>pt.x>=-508);
+      strip(accessPts,[[-13,groundUnder],[-8.5,(pt)=>pt.y-0.38],
+        [-4.6,-0.02]],earthMat);
+      strip(accessPts,[[4.6,-0.02],[8.5,(pt)=>pt.y-0.38],
+        [13,groundUnder]],earthMat);
+      strip(accessAsphaltPts,[[-4.6,0.006],[-2.3,0.006],[0,0.006],
+        [2.3,0.006],[4.6,0.006]],asphaltMat);
+      strip(accessAsphaltPts,[[-4.45,0.02],[-4.12,0.02]],whiteMat);
+      strip(accessAsphaltPts,[[4.12,0.02],[4.45,0.02]],whiteMat);
+      const accessDashes=[];
+      for(let x=-436;x>=-512;x-=12)
+        accessDashes.push([x,accessRoadY(x)+0.02,ACCESS_Z,
+          -Math.atan2(accessRoadY(x-6)-accessRoadY(x+6),12)]);
+      addInstanced(new THREE.BoxGeometry(3.2,0.025,0.24),whiteMat,
+        accessDashes,(d)=>{dummy.position.set(d[0],d[1],d[2]);
+          dummy.rotation.set(0,0,d[3]);dummy.scale.set(1,1,1);},false);
+      /* rampe intérieure : prolonge l'accès jusqu'à la piste */
+      const rampPts=CIRCUIT_RAMP.map(r=>
+        ({x:r[0],z:r[1],y:FY+0.06+r[2]}));
+      strip(rampPts,[[-8.2,groundUnder],[-5.6,-0.02]],earthMat);
+      strip(rampPts,[[5.6,-0.02],[8.2,groundUnder]],earthMat);
+      strip(rampPts,[[-5.6,0.006],[-2.8,0.006],[0,0.006],
+        [2.8,0.006],[5.6,0.006]],asphaltMat);
+      strip(rampPts,[[-5.5,0.025],[-5.3,0.025]],accentMat);
+      strip(rampPts,[[5.3,0.025],[5.5,0.025]],accentMat);
+      strip(rampPts,[[-0.14,0.02],[0.14,0.02]],whiteMat);
       /* pylônes + linteau + enseigne du portail */
       for(const side of[-1,1]){
-        addBox(steelMat,C.portalX+1.5,FY+5.2,C.portalZ+side*7.2,
-          1.3,10.4,1.3);
+        addBox(steelMat,C.portalX+1.5,FY+4.6,C.portalZ+side*7.2,
+          1.3,11.6,1.3);
         addBox(accentMat,C.portalX+1.5,FY+9.4,C.portalZ+side*7.2,
           1.42,0.5,1.42);
       }
@@ -7391,7 +7521,7 @@ function buildCity(){
         mat4(C.portalX+1.5,FY+12.4,C.portalZ,Math.PI/2));
       /* lampadaires de la route d'accès */
       const accessLamps=[];
-      for(let x=-446;x>=-512;x-=22)
+      for(let x=-444;x>=-500;x-=22)
         accessLamps.push([x,th(x,338),338]);
       addInstanced(new THREE.CylinderGeometry(0.09,0.12,7,7),
         steelMat,accessLamps,(p)=>{
@@ -9305,12 +9435,14 @@ btnDrive.onclick=()=>{
 document.getElementById('btnExit').onclick=exitDrive;
 document.getElementById('btnRespawn').onclick=()=>{if(gameMode)resetDrive();};
 
-/* ===== Carte en grand (2026.12.13-13) : touche virgule (à droite
-   du N sur AZERTY), bouton 🗺️ ou bouton tactile. Ville + campagne
+/* ===== Carte en grand : depuis le téléphone uniquement
+   (2026.12.14-3, demande de Léo-Paul : la touche virgule à côté
+   du N n'ouvre plus la carte, plus de bouton carte dans le HUD ;
+   flèche haut → téléphone → appli Carte / GPS). Ville + campagne
    + mer, maisons à vendre/achetées, stations, position voiture.
    Clic/tactile = point GPS posé, itinéraire violet sur la minimap
    (trait parcouru effacé), recalcul si détour. Jeu en pause carte
-   ouverte. Échap ou virgule referme. ===== */
+   ouverte. Échap referme. ===== */
 let bigMapOpen=false,userGpsTarget=null,userGpsRoute=null,
   userGpsTurn=null,userGpsTimer=0;
 const bigMapEl=document.getElementById('bigMap');
@@ -9446,7 +9578,6 @@ function closeBigMap(){
   selectedHouse=null;
   document.getElementById('housePanel').hidden=true;
 }
-function toggleBigMap(){if(bigMapOpen)closeBigMap();else openBigMap();}
 function setUserGpsPoint(x,z){
   userGpsTarget={
     x:Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,x)),
@@ -9611,9 +9742,7 @@ document.getElementById('btnBuyHouseMap').onclick=()=>{
 document.getElementById('btnClearGps').onclick=()=>{
   clearUserGps();showPrompt('📍 Point GPS effacé',2.5);};
 document.getElementById('btnCloseMap').onclick=closeBigMap;
-document.getElementById('btnMap').onclick=toggleBigMap;
-document.getElementById('tMap').addEventListener('click',e=>{
-  e.preventDefault();toggleBigMap();});
+/* Pas de bouton carte direct : accès par le téléphone (↑). */
 /* Suivi du point GPS : recalcul si détour, guidage en haut de
    l'écran quand aucune mission n'est active, arrivée = point effacé. */
 function updateUserGps(dt){
@@ -9652,31 +9781,100 @@ function updateUserGps(dt){
 }
 
 document.getElementById('btnCam').onclick=()=>{camMode=(camMode+1)%6;};
-/* ===== Téléphone en jeu (2026.12.14-2) =====
+/* ===== Téléphone en jeu (2026.12.14-3) =====
    Flèche haut : ouvrir le téléphone (bas à droite, façon GTA).
    Téléphone ouvert : flèches haut/bas pour choisir, Entrée pour
-   valider, flèche gauche ou Échap pour fermer ; les flèches ne
-   conduisent plus pendant ce temps (ZQSD reste actif). Bouton
-   📱 tactile équivalent. Applications : appeler un taxi qui vient
-   chercher le personnage et l'emmène au point GPS, faire livrer
-   une voiture au choix, ouvrir la carte. */
+   valider, flèche gauche ou Échap pour fermer/retour ; les
+   flèches ne conduisent plus pendant ce temps (ZQSD reste actif).
+   Bouton 📱 tactile équivalent. Applications : Carte / GPS (seul
+   accès à la grande carte), taxi qui vient chercher le personnage
+   et l'emmène au point GPS, livraison de voiture, missions,
+   météo, heure, banque, photo. */
 let phoneOpen=false,phoneScreen='home',phoneSel=0;
 const phoneEl=document.getElementById('phone');
 const phoneAppsEl=document.getElementById('phApps');
 const phoneTitleEl=document.getElementById('phTitle');
 const phoneHintEl=document.getElementById('phHint');
+const PHONE_WEATHERS=[['auto','🔄','Auto','Elle change toute seule'],
+  ['soleil','☀️','Soleil',''],['nuageux','☁️','Nuageux',''],
+  ['pluie','🌧️','Pluie','Adhérence réduite'],
+  ['brouillard','🌫️','Brouillard','Visibilité réduite'],
+  ['neige','❄️','Neige','Ça glisse !']];
+const PHONE_TIMES=[['jour','☀️','Jour',''],['nuit','🌙','Nuit',''],
+  ['auto','🔄','Auto','Cycle jour/nuit']];
+function phoneWeatherLabel(){
+  const w=PHONE_WEATHERS.find(v=>v[0]===currentWeather);
+  return (w?w[1]+' '+w[2]:currentWeather)+
+    (SETTINGS.weatherMode==='auto'?' · auto':'');
+}
+function phoneTimeLabel(){
+  return SETTINGS.timeMode==='jour'?'☀️ Jour'
+    :SETTINGS.timeMode==='nuit'?'🌙 Nuit':'🔄 Auto (cycle)';
+}
 function phoneItems(){
   if(phoneScreen==='cars')
     return MODELS.map(m=>({icon:'🚗',label:m.name.replace('BMW ',''),
       sub:m.power+' · '+m.vmax,model:m}));
+  if(phoneScreen==='missions')return[
+    {icon:'🚕',label:taxiOn&&missionKind==='taxi'
+      ?'Arrêter la mission taxi':'Mission taxi',
+     sub:'Chercher un client et le déposer (G)',action:'missionTaxi'},
+    {icon:'📦',label:taxiOn&&missionKind==='delivery'
+      ?'Arrêter la livraison':'Livraison de colis',
+     sub:'Fermes ↔ ville, bien payé (J)',action:'missionDelivery'},
+    {icon:'↩️',label:'Retour',sub:'',action:'back'}];
+  if(phoneScreen==='weather')
+    return PHONE_WEATHERS.map(w=>({icon:w[1],label:w[2],
+      sub:(w[0]==='auto'
+        ?SETTINGS.weatherMode==='auto'
+        :SETTINGS.weatherMode==='manuel'&&SETTINGS.weather===w[0])
+        ?'✓ Actuel':w[3],weather:w[0]}))
+      .concat([{icon:'↩️',label:'Retour',sub:'',action:'back'}]);
+  if(phoneScreen==='time')
+    return PHONE_TIMES.map(t=>({icon:t[1],label:t[2],
+      sub:SETTINGS.timeMode===t[0]?'✓ Actuel':t[3],time:t[0]}))
+      .concat([{icon:'↩️',label:'Retour',sub:'',action:'back'}]);
+  if(phoneScreen==='bank'){
+    const items=[
+      {icon:'💶',label:'Solde : '+fmtMoney(taxiMoney),
+       sub:'Porte-monnaie sauvegardé',action:'none'},
+      {icon:'🏠',label:'Maisons : '+ownedHouses.size,
+       sub:ownedHouses.size?'À toi, garage automatique'
+         :'Achète-en une via l’appli Carte',action:'none'},
+      {icon:'⛽',label:'Carburant : '+Math.round(fuelLevel)+' %',
+       sub:currentModel&&(currentModel.body==='ev'||
+         currentModel.body==='evsuv')?'Batterie':'Plein à la station',
+       action:'none'}];
+    for(const e of moneyLog.slice(0,5))
+      items.push({icon:e.n>0?'➕':'➖',
+        label:(e.n>0?'+':'−')+fmtMoney(Math.abs(e.n)),
+        sub:new Date(e.at).toLocaleTimeString('fr-FR',
+          {hour:'2-digit',minute:'2-digit'}),action:'none'});
+    if(!moneyLog.length)items.push({icon:'🧾',
+      label:'Aucun mouvement récent',
+      sub:'Roule ou fais une mission pour gagner',action:'none'});
+    items.push({icon:'↩️',label:'Retour',sub:'',action:'back'});
+    return items;
+  }
   return[
+    {icon:'🗺️',label:'Carte / GPS',
+     sub:userGpsTarget?'Point GPS posé · zoom, maisons'
+       :'Poser un point GPS, acheter une maison',action:'map'},
     {icon:'🚕',label:phoneTaxi?'Taxi en route…':'Appeler un taxi',
      sub:phoneTaxi?'Entrée : annuler la course'
        :'Il vient te chercher, destination = point GPS',
      action:'taxi'},
     {icon:'🚗',label:'Faire livrer une voiture',
      sub:'Choisis le modèle, elle arrive près de toi',action:'cars'},
-    {icon:'🗺️',label:'Carte',sub:'Poser un point GPS',action:'map'},
+    {icon:'🎯',label:'Missions',
+     sub:taxiOn?'Mission en cours…':'Taxi ou livraison de colis',
+     action:'missions'},
+    {icon:'🌦️',label:'Météo',sub:phoneWeatherLabel(),action:'weather'},
+    {icon:'🕐',label:'Heure',sub:phoneTimeLabel(),action:'time'},
+    {icon:'🏦',label:'Banque',sub:'Solde : '+fmtMoney(taxiMoney),
+     action:'bank'},
+    {icon:'📸',label:'Photo',sub:'Capture PNG de l’écran',
+     action:'photo'},
     {icon:'✕',label:'Fermer',sub:'Flèche gauche ou Échap',action:'close'}
   ];
 }
@@ -9690,8 +9888,9 @@ function renderPhone(){
     clock.textContent=String(d.getHours()).padStart(2,'0')+':'+
       String(d.getMinutes()).padStart(2,'0');
   }
-  phoneTitleEl.textContent=phoneScreen==='cars'
-    ?'🚗 Quelle voiture ?':'📱 Téléphone';
+  phoneTitleEl.textContent={cars:'🚗 Quelle voiture ?',
+    missions:'🎯 Missions',weather:'🌦️ Météo',time:'🕐 Heure',
+    bank:'🏦 Banque'}[phoneScreen]||'📱 Téléphone';
   phoneHintEl.textContent='↑ ↓ choisir · Entrée valider · ← fermer';
   const items=phoneItems();
   phoneSel=Math.max(0,Math.min(items.length-1,phoneSel));
@@ -9717,15 +9916,57 @@ function closePhone(){
   phoneOpen=false;phoneScreen='home';
   if(phoneEl)phoneEl.hidden=true;
 }
+function phoneBack(){
+  const backTo={cars:2,missions:3,weather:4,time:5,bank:6}[phoneScreen];
+  phoneScreen='home';phoneSel=backTo||0;renderPhone();
+}
 function phoneActivate(){
   const it=phoneItems()[phoneSel];
   if(!it)return;
   if(phoneScreen==='cars'&&it.model){deliverCar(it.model);return;}
+  if(it.weather){
+    if(it.weather==='auto'){
+      SETTINGS.weatherMode='auto';currentWeather='soleil';
+      weatherTimer=autoWeatherDelay(Math.random);
+    }else{
+      SETTINGS.weatherMode='manuel';SETTINGS.weather=it.weather;
+      currentWeather=it.weather;
+    }
+    saveSettings();
+    if(typeof refreshSettingsUI==='function')refreshSettingsUI();
+    if(gameMode)applyEnvironment(0,true);
+    showPrompt('🌦️ Météo : '+phoneWeatherLabel(),2.5);
+    renderPhone();return;
+  }
+  if(it.time){
+    SETTINGS.timeMode=it.time;saveSettings();
+    if(typeof refreshSettingsUI==='function')refreshSettingsUI();
+    if(gameMode)applyEnvironment(0,true);
+    showPrompt('🕐 Heure : '+phoneTimeLabel(),2.5);
+    renderPhone();return;
+  }
+  if(it.action==='none')return;
+  if(it.action==='back'){phoneBack();return;}
   if(it.action==='close'){closePhone();return;}
   if(it.action==='map'){closePhone();openBigMap();return;}
   if(it.action==='cars'){phoneScreen='cars';
     phoneSel=Math.max(0,MODELS.indexOf(currentModel));
     renderPhone();return;}
+  if(it.action==='missions'||it.action==='weather'||
+     it.action==='time'||it.action==='bank'){
+    phoneScreen=it.action;phoneSel=0;renderPhone();return;}
+  if(it.action==='missionTaxi'||it.action==='missionDelivery'){
+    closePhone();
+    toggleMission(it.action==='missionTaxi'?'taxi':'delivery');
+    return;}
+  if(it.action==='photo'){
+    closePhone();
+    renderFrame();
+    const a=document.createElement('a');
+    a.download='BMW-Drive-3D-photo.png';
+    a.href=canvas.toDataURL('image/png');a.click();
+    showPrompt('📸 Photo enregistrée !',2.5);
+    return;}
   if(it.action==='taxi'){
     if(phoneTaxi){cancelPhoneTaxi();closePhone();return;}
     callPhoneTaxi();
@@ -9746,7 +9987,7 @@ function phoneKey(k){
     renderPhone();return true;
   }
   if(k==='arrowleft'||k==='escape'){
-    if(phoneScreen==='cars'){phoneScreen='home';phoneSel=1;renderPhone();}
+    if(phoneScreen!=='home')phoneBack();
     else closePhone();
     return true;
   }
@@ -9843,7 +10084,7 @@ function callPhoneTaxi(){
     closePhone();return;
   }
   if(!userGpsTarget){
-    showPrompt('🚕 Pose d’abord un point GPS sur la carte (,) : '+
+    showPrompt('🚕 Pose d’abord un point GPS dans l’appli Carte du téléphone : '+
       'le taxi t’emmènera là-bas',4.5);
     closePhone();openBigMap();return;
   }
@@ -10066,7 +10307,7 @@ addEventListener('keydown',e=>{
     return;
   }
   if(phoneKey(k)){e.preventDefault();return;}
-  if(k===','){if(!e.repeat)toggleBigMap();return;} /* , = carte en grand */
+  /* Virgule : ne fait plus rien (carte via le téléphone, ↑). */
   if(k==='escape'){
     if(insideHouse&&fpsEscapeAction(fpsPointerLocked,
         performance.now()-fpsLockReleasedAt)==='unlock'){
@@ -10739,8 +10980,11 @@ function fmtMoney(n){
 function updateWallet(){
   if(walletEl)walletEl.textContent='💶 '+fmtMoney(taxiMoney);
 }
+const moneyLog=[];
 function addMoney(n){
   taxiMoney=Math.max(0,taxiMoney+n);
+  if(n)moneyLog.unshift({n,at:Date.now()});
+  if(moneyLog.length>8)moneyLog.length=8;
   saveTaxiMoney();updateWallet();
 }
 let missionFx=null,missionHudTimer=0,limitShown=-1;
