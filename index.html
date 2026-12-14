@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-12</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-13</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-12. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-13. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -521,6 +521,8 @@
     <p>Au sud-ouest de la ville (icône 🎓 sur la carte) : bâtiment, piste d'exercices clôturée avec <b>plots de slalom</b> et <b>case de créneau</b>, panneau des consignes à l'entrée. Arrête-toi en voiture devant le bâtiment et appuie sur <b>Entrée</b> pour lancer le <b>défi chronométré</b> : suis les anneaux verts, slalom entre les plots (plot touché = +3 s), arrête-toi dans la case du créneau, puis reviens à l'arrivée. Récompense en argent selon ton temps, Entrée pour recommencer ou abandonner.</p>
     <h3>⚓ Port</h3>
     <p>Au sud-est, au bord de la mer (icône ⚓ sur la carte) : prolonge la rocade est vers le sud et te voilà sur le <b>quai</b> — conteneurs empilés, deux <b>grues portiques</b>, un cargo à quai, des voiliers, le bureau du port. Garde-corps sur les bords, pas de chute dans l'eau. Les <b>livraisons (J)</b> passent souvent par le port et sont <b>mieux payées</b> ; arrêté devant le bureau, <b>Entrée</b> lance directement une livraison.</p>
+    <h3>🪝 Casse / Remorquage</h3>
+    <p>À l'est de la ville (icône 🪝 sur la carte) : cour clôturée, atelier, rangées d'épaves, voitures écrasées empilées, piles de pneus, grue et dépanneuse. Arrêté devant le portail, <b>Entrée</b> lance une <b>mission de remorquage</b> (aussi dans le téléphone, appli Missions) : va chercher la voiture en panne au bord de la route, arrête-toi à côté pour l'accrocher, elle te suit derrière jusqu'à la cour de la casse contre de l'argent.</p>
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
@@ -545,7 +547,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-12";
+var APP_VERSION="2026.12.14-13";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2855,7 +2857,10 @@ const POIS=[
    x:-273,z:273,entryX:-280,entryZ:267,gpsX:-220,gpsZ:290,
    rect:[-319,227,-227,319]},
   {id:'port',icon:'⚓',name:'Port',
-   x:470,z:500,entryX:455,entryZ:500,gpsX:440,gpsZ:472}
+   x:470,z:500,entryX:455,entryZ:500,gpsX:440,gpsZ:472},
+  {id:'casse',icon:'🪝',name:'Casse / Remorquage',
+   x:385,z:-56,entryX:352,entryZ:-56,gpsX:330,gpsZ:-56,
+   rect:[341,-99,430,-14]}
 ];
 /* Quai du port, au sud-est sur la mer, accès par la rocade est
    prolongée. Hauteur physique = dalle dessinée. */
@@ -3404,6 +3409,26 @@ function createDeliveryMission(rand,from){
     dest:{x:dest[0],z:dest[1],label:dest[2]},dist,
     timeLimit:Math.round(Math.max(90,Math.min(300,dist/8+55))),
     baseReward:Math.round(42+dist*0.06)};
+}
+/* Remorquage : voiture en panne au bord d'une route -> casse. */
+function createTowMission(rand,from){
+  const r=rand||Math.random;
+  const fx=from?from.x:0,fz=from?from.z:180;
+  let pickup=null;
+  for(let i=0;i<40&&!pickup;i++){
+    const sp=TAXI_SPOTS[Math.floor(r()*TAXI_SPOTS.length)];
+    const d=Math.hypot(sp[0]-fx,sp[1]-fz);
+    if(d>130&&d<800&&!/casse/i.test(sp[2])&&
+       Math.hypot(sp[0]-362,sp[1]+56)>180)pickup=sp;
+  }
+  if(!pickup)pickup=TAXI_SPOTS[0];
+  const dest={x:362,z:-56,label:'la casse'};
+  const dist=Math.hypot(dest.x-pickup[0],dest.z-pickup[1]);
+  return{name:'Remorquage',kind:'tow',
+    pickup:{x:pickup[0],z:pickup[1],label:pickup[2]},
+    dest,dist,
+    timeLimit:Math.round(Math.max(100,Math.min(330,dist/7+60))),
+    baseReward:Math.round(55+dist*0.075)};
 }
 /* Intérieur maison : rectangles marchables (u = latéral, v = vers
    la façade), salon/cuisine, chambre, salle de bain, bureau et
@@ -5253,6 +5278,13 @@ function planCity(seed){
     plan.colliders=plan.colliders.filter(c=>{
       const cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
       return !inRect(cx,cz);});
+    /* abords de l'entrée libres : pas de voiture garée générique
+       en travers du portail (cas de la casse sur l'avenue) */
+    plan.parked=plan.parked.filter(b=>
+      Math.hypot(b.x-poi.entryX,b.z-poi.entryZ)>17);
+    plan.colliders=plan.colliders.filter(c=>{
+      const cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
+      return Math.hypot(cx-poi.entryX,cz-poi.entryZ)>16;});
     if(poi.id==='hotel'){
       /* Podium + tour : solides, parvis et parking libres devant */
       addCollider(56,-65,62,54,true);
@@ -5263,6 +5295,25 @@ function planCity(seed){
       for(let i=0;i<4;i++)
         plan.parked.push({x:36+i*13,z:-30,rot:-Math.PI/2,
           col:i+5,y:0.18});
+    }
+    if(poi.id==='casse'){
+      addCollider(385,-88,70,18,true);        /* atelier/bureau */
+      /* clôture, portail ouvert à l'ouest (x=343, z -66..-46) */
+      addCollider(385,-97,89,0.5,false);
+      addCollider(385,-16,89,0.5,false);
+      addCollider(428,-56,0.5,82,false);
+      addCollider(343,-82,0.5,30,false);
+      addCollider(343,-31,0.5,30,false);
+      /* épaves en rangées (voitures du quotidien) */
+      for(let i=0;i<6;i++)
+        plan.parked.push({x:362+i*11,z:-70,rot:0.12*(i%3-1),
+          col:i,y:0.18});
+      for(let i=0;i<6;i++)
+        plan.parked.push({x:362+i*11,z:-42,rot:-0.1*(i%3-1),
+          col:i+3,y:0.18});
+      for(let i=0;i<4;i++)
+        plan.parked.push({x:368+i*16,z:-28,rot:Math.PI/2,
+          col:i+6,y:0.18});
     }
     if(poi.id==='ecole'){
       addCollider(-280,251,64,24,true);       /* bâtiment */
@@ -8459,6 +8510,60 @@ function buildCity(){
             emissive:0xffdf9e,emissiveIntensity:0.5}),x,9.1,458,1.6,0.25,0.5);
         }
       }
+      if(poi.id==='casse'){
+        /* Casse : cour gravier, atelier, épaves, grue, pneus. */
+        addBox(new THREE.MeshStandardMaterial({color:0x7d7a72,
+          roughness:1,envMapIntensity:0.15}),385,0.19,-56,89,0.04,83,14);
+        addBuildingBox(facadeMats[5],roofMat,385,-88,70,18,8,35,8,0);
+        const kSign=poiSign('🪝 CASSE · REMORQUAGE','#3a2a12','#ffd23e');
+        poiPlane(kSign,385,6.2,-78.85,42,7.9,0);
+        for(let i=0;i<4;i++)
+          poiPlane(poiGlass,362+i*16,2.4,-78.85,9,3.6,0);
+        /* clôture tôle ondulée suggérée */
+        const fenceM=new THREE.MeshStandardMaterial({color:0x6a7076,
+          roughness:0.8,metalness:0.35,envMapIntensity:0.25});
+        addBox(fenceM,385,1.1,-97,89,2.2,0.15);
+        addBox(fenceM,385,1.1,-16,89,2.2,0.15);
+        addBox(fenceM,428,1.1,-56,0.15,2.2,82);
+        addBox(fenceM,343,1.1,-82,0.15,2.2,30);
+        addBox(fenceM,343,1.1,-31,0.15,2.2,30);
+        addBox(poiDark,343,2.6,-66,0.35,5.2,0.35);
+        addBox(poiDark,343,2.6,-46,0.35,5.2,0.35);
+        const gSign=poiSign('ENTRÉE','#3a2a12','#ffd23e');
+        poiPlane(gSign,342.8,4.6,-56,14,2.6,-Math.PI/2);
+        /* voitures écrasées empilées + piles de pneus */
+        const crushCols=[0x8a4a3a,0x4a6a8a,0x6a7a4a,0x9a8a5a];
+        for(let i=0;i<4;i++){
+          const cm=new THREE.MeshStandardMaterial({
+            color:crushCols[i],roughness:0.85,metalness:0.3});
+          addBox(cm,414,0.75,-66+i*9,4.4,1.1,1.9);
+          addBox(cm,414,1.75,-66+i*9,4.2,0.9,1.8);
+          addBox(cm,414,2.6,-66+i*9,4.0,0.8,1.7);
+        }
+        const tireM=new THREE.MeshStandardMaterial({color:0x14161a,
+          roughness:0.95});
+        for(const [tx,tz] of [[352,-78],[352,-34],[420,-24],[356,-24]]){
+          for(let lv=0;lv<4;lv++){
+            const t=new THREE.CylinderGeometry(0.42,0.42,0.28,14);
+            batchAdd(tireM,t,mat4(tx,0.32+lv*0.29,tz));
+          }
+        }
+        /* petite grue de casse */
+        const craneM=new THREE.MeshStandardMaterial({color:0xd97c16,
+          roughness:0.55,metalness:0.35,envMapIntensity:0.3});
+        addBox(craneM,398,2.2,-56,3.4,4.4,3.4);
+        const boom=new THREE.BoxGeometry(15,0.7,0.7);
+        batchAdd(craneM,boom,mat4(392,7.6,-56,0.5));
+        addBox(poiDark,386.5,5.2,-59.5,0.1,4.4,0.1);
+        addBox(new THREE.MeshStandardMaterial({color:0x5a6a7a,
+          roughness:0.8,metalness:0.3}),386.5,2.6,-59.5,4.2,1.1,1.85);
+        /* dépanneuse garée près de l'entrée */
+        addBox(poiWhite,352,0.95,-74,6.4,1.1,2.3);
+        addBox(new THREE.MeshStandardMaterial({color:0xf2a007,
+          roughness:0.5,metalness:0.2}),350.2,1.75,-74,2.2,1.15,2.2);
+        poiPlane(poiGlass,349.05,1.95,-74,2.0,0.7,-Math.PI/2);
+        addBox(poiDark,354.5,1.55,-74,3.6,0.18,2.2);
+      }
     }
   }
   flushBatches(true);
@@ -10852,7 +10957,10 @@ function phoneItems(){
      sub:'Chercher un client et le déposer (G)',action:'missionTaxi'},
     {icon:'📦',label:taxiOn&&missionKind==='delivery'
       ?'Arrêter la livraison':'Livraison de colis',
-     sub:'Fermes ↔ ville, bien payé (J)',action:'missionDelivery'},
+     sub:'Fermes, ville et port, bien payé (J)',action:'missionDelivery'},
+    {icon:'🪝',label:taxiOn&&missionKind==='tow'
+      ?'Arrêter le remorquage':'Remorquage',
+     sub:'Voiture en panne → casse, payé',action:'missionTow'},
     {icon:'↩️',label:'Retour',sub:'',action:'back'}];
   if(phoneScreen==='weather')
     return PHONE_WEATHERS.map(w=>({icon:w[1],label:w[2],
@@ -10990,9 +11098,11 @@ function phoneActivate(){
   if(it.action==='missions'||it.action==='weather'||
      it.action==='time'||it.action==='bank'){
     phoneScreen=it.action;phoneSel=0;renderPhone();return;}
-  if(it.action==='missionTaxi'||it.action==='missionDelivery'){
+  if(it.action==='missionTaxi'||it.action==='missionDelivery'||
+     it.action==='missionTow'){
     closePhone();
-    toggleMission(it.action==='missionTaxi'?'taxi':'delivery');
+    toggleMission(it.action==='missionTaxi'?'taxi'
+      :it.action==='missionTow'?'tow':'delivery');
     return;}
   if(it.action==='photo'){
     closePhone();
@@ -12169,8 +12279,33 @@ function ensureMissionFx(){
   iconDest.visible=false;group.add(iconDest);
   group.visible=false;
   scene.add(group);
+  /* Voiture en panne à remorquer : berline du quotidien, capot
+     ouvert, warning. Elle suit derrière le joueur pendant le
+     trajet vers la casse. */
+  const towCar=new THREE.Group();
+  const towBody=new THREE.Mesh(new THREE.BoxGeometry(4.5,0.62,1.85),
+    new THREE.MeshPhysicalMaterial({color:0x7a8a9a,roughness:0.35,
+      metalness:0.5,envMapIntensity:0.45,clearcoat:0.3}));
+  towBody.position.y=0.62;towBody.castShadow=true;towCar.add(towBody);
+  const towCabin=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.55,1.68),
+    new THREE.MeshPhysicalMaterial({color:0x18242f,roughness:0.3,
+      envMapIntensity:0.45}));
+  towCabin.position.set(-0.25,1.18,0);towCar.add(towCabin);
+  const towHood=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.08,1.6),
+    towBody.material);
+  towHood.position.set(1.85,1.25,0);towHood.rotation.z=0.65;
+  towCar.add(towHood);
+  for(const a of[-1.5,1.5])for(const b of[-0.84,0.84]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.24,12),
+      new THREE.MeshStandardMaterial({color:0x14161a,roughness:0.95}));
+    w.rotation.x=Math.PI/2;w.position.set(a,0.34,b);towCar.add(w);
+  }
+  const towIcon=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:iconTex('🪝'),transparent:true,depthWrite:false}));
+  towIcon.scale.set(3.2,3.2,1);towIcon.position.y=4.6;
+  towCar.visible=false;scene.add(towCar);
   missionFx={group,person,parcel,armL,armR,topMat,ring,ringMat,pillarMat,
-    icon,iconParcel,iconDest};
+    icon,iconParcel,iconDest,towCar,towIcon};
   return missionFx;
 }
 const TAXI_TOP_COLORS=[0x1c69d4,0xc91427,0x0d8a5f,0xf2a007,0x7a2a9b,
@@ -12182,13 +12317,27 @@ function placeMissionFx(x,z,phase){
   fx.group.visible=true;
   const dest=phase==='toDest'||phase==='exiting';
   const delivery=missionKind==='delivery';
+  const tow=missionKind==='tow';
+  if(fx.towCar){
+    fx.towCar.visible=tow&&phase==='toPickup';
+    if(tow&&phase==='toPickup'){
+      fx.towCar.position.set(x+4.5,y,z);
+      fx.towCar.rotation.y=0;
+    }
+    if(fx.towIcon){
+      fx.towIcon.visible=tow&&!dest;
+      if(tow&&!dest){
+        if(fx.towIcon.parent!==fx.group)fx.group.add(fx.towIcon);
+      }
+    }
+  }
   fx.ringMat.color.setHex(dest?0x2eff6a:0xffd23e);
   fx.pillarMat.color.setHex(dest?0x2eff6a:0xffd23e);
-  fx.icon.visible=!dest&&!delivery;
+  fx.icon.visible=!dest&&!delivery&&!tow;
   fx.iconParcel.visible=!dest&&delivery;
   fx.iconDest.visible=dest;
-  fx.person.visible=!delivery&&(phase==='toPickup'||phase==='boarding'||
-    phase==='exiting');
+  fx.person.visible=!delivery&&!tow&&(phase==='toPickup'||
+    phase==='boarding'||phase==='exiting');
   fx.parcel.visible=delivery&&phase==='toPickup';
   if(phase==='toPickup'){
     fx.person.position.set(0,0,0);
@@ -12200,6 +12349,8 @@ function startTaxiMission(){
   if(!driveState)return;
   taxiMission=missionKind==='delivery'
     ?createDeliveryMission(Math.random,driveState)
+    :missionKind==='tow'
+    ?createTowMission(Math.random,driveState)
     :createTaxiMission(Math.random,driveState);
   taxiMission.kind=missionKind;
   gpsRoute=null;gpsTargetKey='';gpsTurn=null;gpsCheckTimer=0;
@@ -12215,6 +12366,9 @@ function startTaxiMission(){
   showPrompt(missionKind==='delivery'
     ?'📦 Colis à récupérer vers '+taxiMission.pickup.label+
       ' — suis le GPS sur la minimap'
+    :missionKind==='tow'
+    ?'🪝 Voiture en panne vers '+taxiMission.pickup.label+
+      ' — arrête-toi à côté pour l’accrocher, puis ramène-la à la casse'
     :'🚕 '+taxiMission.name+' t’attend vers '+
       taxiMission.pickup.label+' — suis le GPS sur la minimap',4.5);
   missionHudEl.classList.add('on');
@@ -12223,7 +12377,8 @@ function startTaxiMission(){
 function stopTaxi(announce){
   taxiOn=false;taxiMission=null;taxiPhase='off';taxiAnim=null;
   gpsRoute=null;gpsTurn=null;gpsTargetKey='';
-  if(missionFx)missionFx.group.visible=false;
+  if(missionFx){missionFx.group.visible=false;
+    if(missionFx.towCar)missionFx.towCar.visible=false;}
   missionHudEl.classList.remove('on');
   updateTaxiButton();
   if(announce)showPrompt('Missions arrêtées. Porte-monnaie : '+
@@ -12265,27 +12420,33 @@ function updateMissionHud(dt){
   missionHudTimer=0.12;
   const distTxt=gpsTotalText(gpsTurn,dist);
   const delivery=missionKind==='delivery';
+  const tow=missionKind==='tow';
   const gpsTxt=(taxiPhase==='toPickup'||taxiPhase==='toDest')
     ?gpsGuidanceText(gpsTurn):'';
   let title,sub;
   if(taxiPhase==='toPickup'){
     title=delivery?'📦 Récupère le colis · '+distTxt
+      :tow?'🪝 Va chercher la voiture en panne · '+distTxt
       :'🚕 Va chercher '+taxiMission.name+' · '+distTxt;
     sub=taxiMission.pickup.label+' · ⏱ '+fmtTime(taxiTimeLeft)+gpsTxt;
   }else if(taxiPhase==='boarding'){
     title=delivery?'📦 Colis chargé !'
+      :tow?'🪝 Voiture accrochée !'
       :'🚕 '+taxiMission.name+' monte dans la voiture…';
     sub='Destination : '+taxiMission.dest.label;
   }else if(taxiPhase==='toDest'){
     title=delivery?'🏁 Livre le colis · '+distTxt
+      :tow?'🏁 Ramène-la à la casse · '+distTxt
       :'🏁 Dépose '+taxiMission.name+' · '+distTxt;
     sub=taxiMission.dest.label+' · ⏱ '+fmtTime(taxiTimeLeft)+gpsTxt;
   }else if(taxiPhase==='exiting'){
     title=delivery?'🏁 Colis livré !'
+      :tow?'🏁 Voiture déposée à la casse !'
       :'🏁 '+taxiMission.name+' descend…';
     sub='Mission terminée !';
   }else{
-    title=delivery?'📦 Prochaine livraison…':'🚕 Prochain client…';
+    title=delivery?'📦 Prochaine livraison…'
+      :tow?'🪝 Prochain remorquage…':'🚕 Prochain client…';
     sub='💶 '+fmtMoney(taxiMoney)+' au total';
   }
   missionTextEl.innerHTML=title+'<small>'+sub+'</small>';
@@ -12294,11 +12455,13 @@ function completeTaxiMission(){
   const reward=missionReward(taxiMission,taxiTimeLeft);
   addMoney(reward);
   showPrompt('💶 '+(missionKind==='delivery'
-      ?'Livraison terminée':'Course terminée')+' : +'+reward+' €'+
+      ?'Livraison terminée':missionKind==='tow'
+      ?'Remorquage terminé':'Course terminée')+' : +'+reward+' €'+
     ' · Total '+fmtMoney(taxiMoney),5);
   refuelBeep();
   taxiPhase='between';taxiTimer=2.6;taxiAnim=null;
-  if(missionFx)missionFx.group.visible=false;
+  if(missionFx){missionFx.group.visible=false;
+    if(missionFx.towCar)missionFx.towCar.visible=false;}
 }
 function updateTaxi(dt,phys,impactKmh,hitEdge){
   /* Limitation affichée en permanence en conduite. */
@@ -12364,11 +12527,15 @@ function updateTaxi(dt,phys,impactKmh,hitEdge){
         toX:driveState.x+rx*1.7,toZ:driveState.z+rz*1.7};
       showPrompt(missionKind==='delivery'
         ?'📦 Colis chargé… destination : '+taxiMission.dest.label
+        :missionKind==='tow'
+        ?'🪝 Voiture accrochée derrière toi — direction la casse, doucement dans les virages !'
         :'🚕 '+taxiMission.name+' monte… destination : '+
           taxiMission.dest.label,3.5);
     }else if(dist<8.5&&promptTimer<=0){
       showPrompt(missionKind==='delivery'
         ?'📦 Arrête-toi à côté du colis pour le charger'
+        :missionKind==='tow'
+        ?'🪝 Arrête-toi à côté de la voiture en panne pour l’accrocher'
         :'🚕 Arrête-toi à côté de '+taxiMission.name+
           ' pour la prise en charge',2.2);
     }
@@ -12393,6 +12560,20 @@ function updateTaxi(dt,phys,impactKmh,hitEdge){
       }else completeTaxiMission();
     }
   }else if(taxiPhase==='toDest'){
+    if(missionKind==='tow'&&fx.towCar){
+      /* la voiture remorquée suit derrière, cap lissé */
+      const fxh=Math.cos(driveState.heading),
+        fzh=-Math.sin(driveState.heading);
+      const tx=driveState.x-fxh*7.2,tz=driveState.z-fzh*7.2;
+      fx.towCar.visible=true;
+      const blend=1-Math.exp(-dt*3.2);
+      fx.towCar.position.x+=(tx-fx.towCar.position.x)*blend;
+      fx.towCar.position.z+=(tz-fx.towCar.position.z)*blend;
+      fx.towCar.position.y=missionGroundY(
+        fx.towCar.position.x,fx.towCar.position.z);
+      fx.towCar.rotation.y=smoothAngle(fx.towCar.rotation.y,
+        driveState.heading,3.2,dt);
+    }
     if(dist<8.5&&kmh<7){
       taxiPhase='exiting';taxiTimer=1.0;
       placeMissionFx(target.x,target.z,taxiPhase);
@@ -12404,6 +12585,8 @@ function updateTaxi(dt,phys,impactKmh,hitEdge){
     }else if(dist<8.5&&promptTimer<=0){
       showPrompt(missionKind==='delivery'
         ?'🏁 Arrête-toi au marqueur vert pour livrer le colis'
+        :missionKind==='tow'
+        ?'🏁 Arrête-toi au marqueur vert dans la cour de la casse'
         :'🏁 Arrête-toi au marqueur vert pour déposer '+
           taxiMission.name,2.2);
     }
@@ -13358,6 +13541,9 @@ function poiPromptText(poi){
     :'🏨 Hôtel Panoramique — suite panoramique à '+
       fmtMoney(poi.price)+' · Entrée pour acheter (tu as '+
       fmtMoney(taxiMoney)+')';
+  if(poi.id==='casse')return taxiOn&&missionKind==='tow'
+    ?'🪝 Remorquage en cours — ramène la voiture en panne ici'
+    :'🪝 Casse — Entrée pour une mission de remorquage payée';
   if(poi.id==='port')return taxiOn&&missionKind==='delivery'
     ?'⚓ Port — livraison en cours, suis le GPS'
     :'⚓ Port — Entrée pour une livraison mieux payée (ou J)';
@@ -13399,6 +13585,12 @@ function doPoiAction(target){
       return true;
     }
     startSchoolChallenge();
+    return true;
+  }
+  if(poi.id==='casse'){
+    if(taxiOn&&missionKind==='tow'){
+      showPrompt('🪝 Remorquage en cours — suis le GPS',3);
+    }else toggleMission('tow');
     return true;
   }
   if(poi.id==='port'){

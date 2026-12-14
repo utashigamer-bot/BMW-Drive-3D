@@ -394,6 +394,18 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-13 (Casse / Remorquage)** : quatrième
+  bâtiment utile, à l'est de la ville : cour clôturée avec
+  portail, atelier, rangées d'épaves (voitures du quotidien),
+  voitures écrasées empilées, piles de pneus, grue tenant une
+  épave, dépanneuse garée. **Missions de remorquage** :
+  arrêté devant le portail, **Entrée** (ou téléphone →
+  Missions → Remorquage) envoie chercher une voiture en
+  panne au bord d'une route ; arrêté à côté, elle s'accroche
+  et te suit derrière jusqu'à la cour de la casse, contre de
+  l'argent selon la distance. Icône 🪝 carte/GPS, lieu
+  découvert. Les abords des entrées des bâtiments utiles
+  sont libérés des voitures garées génériques.
   **Version 2026.12.14-12 (Port)** : troisième bâtiment utile,
   au sud-est au bord de la mer, accès en prolongeant la
   rocade est vers le sud (limite sud de la map ouverte dans
