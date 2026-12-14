@@ -392,6 +392,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-1 (portes intérieures automatiques +
+  souris verrouillée)** : dans la maison, les **portes des
+  pièces** (chambre, salle de bain, bureau, couloir/garage)
+  existent maintenant pour de vrai — panneau, cadre et poignée
+  sur charnières — et **s'ouvrent automatiquement quand on
+  arrive devant**, puis se referment quand on s'éloigne.
+  Vue première personne : un **clic verrouille la souris**
+  (Pointer Lock), la bouger bouge la vue sans maintenir le
+  clic gauche ; **Échap libère la souris**, Échap à nouveau
+  pour ressortir. Mobile/tactile inchangé (glisser), et hors
+  maison le comportement de la souris ne change pas.
   **Version 2026.12.13-21 (portière tous modèles + animation fluide)** :
   animation portière conducteur étendue à la M2, M3, M5, M8, X5 M
   et iX (composants d'origine repérés par connexité, aucun triangle
