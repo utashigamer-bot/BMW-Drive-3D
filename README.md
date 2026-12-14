@@ -394,6 +394,19 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-6 (dôme lisible + accès propre)** :
+  intérieur du dôme **plus cramé blanc** (les matériaux du
+  circuit prenaient les reflets studio à fond) : **piste en
+  asphalte foncé**, dégagements gris moyen, sol béton clair
+  mais pas blanc, marquages et vibreurs nets, éclairage
+  intérieur équilibré jour et nuit, brouillard repoussé dans
+  le dôme. **Route d'accès** : marquages à échelle réelle
+  (rives 15 cm, pointillés, ligne d'arrêt), jonction avec la
+  rocade en asphalte uni sans passage piéton géant qui se
+  chevauche, dalle resserrée, **panneau directionnel bleu
+  lisible des deux côtés**, lampadaires alignés des deux
+  côtés, plus de poteau électrique planté au hasard, anneau
+  béton étroit au pied du dôme au lieu du grand disque gris.
   **Version 2026.12.14-5 (personnage fluide + lunettes)** :
   à pied, les **ombres et l'environnement sont recalculés à
   chaque image** comme avant l'optimisation anti micro-lags

@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-5</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-6</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-5. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-6. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -538,7 +538,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-5";
+var APP_VERSION="2026.12.14-6";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -4933,7 +4933,7 @@ function planCity(seed){
   }
   /* poteaux électriques le long des 3 routes asphaltées */
   for(const r of COUNTRY_ROUTE_PTS){
-    if(r.kind!=='asphalt')continue;
+    if(r.kind!=='asphalt'||r.access)continue;
     let acc=0;
     for(let i=1;i<r.pts.length;i++){
       const a=r.pts[i-1],b=r.pts[i];
@@ -4951,7 +4951,7 @@ function planCity(seed){
     {x:11,z:-468,rot:-0.4,lines:['Campagne →','← Ville']},
     {x:468,z:11,rot:Math.PI/2-0.4,lines:['Fermes →','← Ville']},
     {x:-468,z:-11,rot:-Math.PI/2+0.4,lines:['← Fermes','Ville →']},
-    {x:-468,z:316,rot:0.5,lines:['Circuit →','← Ville']},
+    {x:-464,z:318.5,rot:Math.PI/2,lines:['🏁 Circuit Dôme','Ville']},
     {x:638,z:-512,rot:-2.6,lines:['← Ruisseau','Fermes ↓']});
   for(const sg of plan.countrySigns)addCollider(sg.x,sg.z,0.5,0.5,false);
   /* Troncs solides (ville + campagne) : rayon = base réelle du
@@ -5842,10 +5842,22 @@ function buildCity(){
   });
   interTex.anisotropy=4;
   const interMat=new THREE.MeshStandardMaterial({map:interTex,bumpMap:interTex,bumpScale:0.2,roughness:0.88,envMapIntensity:0.18});
+  const interPlainTex=canvasTexture(512,512,(g,w,h)=>{
+    g.fillStyle='#2e3238';g.fillRect(0,0,w,h);
+    speckle(g,w,h,7000,['#262a30','#383e46'],0.28);
+    grime(g,w,h,30);cracks(g,w,h,9);
+  });
+  interPlainTex.wrapS=interPlainTex.wrapT=THREE.RepeatWrapping;
+  const interPlainMat=new THREE.MeshStandardMaterial({map:interPlainTex,
+    roughness:0.9,envMapIntensity:0.15});
   for(const rx of CITY_ROADS)for(const rz of CITY_ROADS){
     const geo=new THREE.PlaneGeometry(rx.w+1.2,rz.w+1.2);
     geo.rotateX(-Math.PI/2);
-    batchAdd(interMat,geo,mat4(rx.p,0.09,rz.p));
+    /* jonction accès circuit : asphalte uni, pas de passage
+       piéton géant qui se chevauche avec les marquages d'accès */
+    const plain=(rx.p===-440&&rz.p===330);
+    if(plain)scaleUV(geo,3,3);
+    batchAdd(plain?interPlainMat:interMat,geo,mat4(rx.p,0.09,rz.p));
   }
   /* Terre-plein planté du boulevard, interrompu aux intersections */
   for(let i=0;i<CITY_ROADS.length-1;i++){
@@ -7046,19 +7058,28 @@ function buildCity(){
     /* Panneaux directionnels */
     for(const sg of (cityPlan.countrySigns||[])){
       const y0=th(sg.x,sg.z);
-      addBox(woodMat,sg.x,y0+1.35,sg.z,0.18,2.7,0.18);
-      const signTex=canvasTexture(512,256,(g,w,h)=>{
-        g.fillStyle='#5d4630';g.fillRect(0,0,w,h);
-        g.strokeStyle='#e8dcc4';g.lineWidth=7;g.strokeRect(10,10,w-20,h-20);
-        g.fillStyle='#f5eeda';g.textAlign='center';
-        g.font='900 64px system-ui,sans-serif';
-        g.fillText(sg.lines[0],w/2,102);
-        g.fillText(sg.lines[1],w/2,196);
+      const signTex=canvasTexture(768,288,(g,w,h)=>{
+        g.fillStyle='#123a63';g.fillRect(0,0,w,h);
+        g.strokeStyle='#ffffff';g.lineWidth=10;g.strokeRect(12,12,w-24,h-24);
+        g.fillStyle='#ffffff';g.textAlign='center';
+        g.font='900 84px system-ui,sans-serif';
+        g.fillText(sg.lines[0],w/2,122);
+        g.font='900 72px system-ui,sans-serif';
+        g.fillText(sg.lines[1],w/2,228);
       });
       const signMat=new THREE.MeshStandardMaterial({map:signTex,
-        roughness:0.85,side:THREE.DoubleSide});
-      batchAdd(signMat,new THREE.PlaneGeometry(3.4,1.7),
-        mat4(sg.x,y0+2.35,sg.z,sg.rot));
+        roughness:0.7,envMapIntensity:0.2,
+        emissive:0xffffff,emissiveMap:signTex,emissiveIntensity:0.22});
+      /* deux faces dos à dos : texte lisible des deux côtés,
+         jamais en miroir ; deux poteaux alignés sur le panneau */
+      const nx=Math.sin(sg.rot),nz=Math.cos(sg.rot);
+      const px=Math.cos(sg.rot),pz=-Math.sin(sg.rot);
+      for(const o of[-1.9,1.9])
+        addBox(woodMat,sg.x+px*o,y0+1.7,sg.z+pz*o,0.18,3.4,0.18);
+      batchAdd(signMat,new THREE.PlaneGeometry(5.4,2.0),
+        mat4(sg.x+nx*0.04,y0+2.75,sg.z+nz*0.04,sg.rot));
+      batchAdd(signMat,new THREE.PlaneGeometry(5.4,2.0),
+        mat4(sg.x-nx*0.04,y0+2.75,sg.z-nz*0.04,sg.rot+Math.PI));
     }
     /* Collines douces en arrière-plan, hors zone jouable */
     const hillMat2=new THREE.MeshStandardMaterial({color:0x6d8a58,roughness:1,flatShading:true});
@@ -7083,20 +7104,23 @@ function buildCity(){
        physique suit exactement le même tracé (circuitSurfaceAt). */
     {
       const C=CIRCUIT,FY=C.floorY;
-      const concMat=new THREE.MeshStandardMaterial({color:0x9aa0a6,
-        roughness:0.92});
-      const concDark=new THREE.MeshStandardMaterial({color:0x565d66,
-        roughness:0.95});
-      const wallMat=new THREE.MeshStandardMaterial({color:0xb8bec6,
-        roughness:0.8,metalness:0.15});
-      const wallInMat=new THREE.MeshStandardMaterial({color:0x8d959f,
-        roughness:0.9,side:THREE.BackSide});
+      /* envMapIntensity bas partout ici : sans ça, la valeur par
+         défaut (1) avec l'environnement studio très lumineux
+         délavailt piste et béton en blanc cramé (photo -5). */
+      const concMat=new THREE.MeshStandardMaterial({color:0x8b929a,
+        roughness:0.92,envMapIntensity:0.18});
+      const concDark=new THREE.MeshStandardMaterial({color:0x454c55,
+        roughness:0.95,envMapIntensity:0.12,side:THREE.DoubleSide});
+      const wallMat=new THREE.MeshStandardMaterial({color:0xa7aeb8,
+        roughness:0.8,metalness:0.15,envMapIntensity:0.25});
+      const wallInMat=new THREE.MeshStandardMaterial({color:0x7e8791,
+        roughness:0.9,envMapIntensity:0.15,side:THREE.BackSide});
       const glassBandMat=new THREE.MeshStandardMaterial({
         color:0x2c4a66,roughness:0.18,metalness:0.55,
-        emissive:0x9fd4ff,emissiveIntensity:0.28,
+        emissive:0x9fd4ff,emissiveIntensity:0.18,envMapIntensity:0.3,
         side:THREE.DoubleSide});
       const domeTex=canvasTexture(512,256,(g,w,h)=>{
-        g.fillStyle='#cfd6de';g.fillRect(0,0,w,h);
+        g.fillStyle='#b4bcc6';g.fillRect(0,0,w,h);
         g.strokeStyle='rgba(90,105,125,.55)';g.lineWidth=3;
         for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);
           g.lineTo(x,h);g.stroke();}
@@ -7109,23 +7133,23 @@ function buildCity(){
       domeTex.repeat.set(10,3);
       const domeMat=new THREE.MeshStandardMaterial({map:domeTex,
         roughness:0.55,metalness:0.25,side:THREE.DoubleSide,
-        emissive:0xffffff,emissiveIntensity:0.10});
+        emissive:0xffffff,emissiveIntensity:0.04,envMapIntensity:0.2});
       /* Piste 2026.12.14-4 : asphalte texturé 100 % opaque.
          Le bug « piste transparente » venait de l'ordre des
          triangles du ruban : normales vers le BAS, face avant
          invisible vue d'en haut. Winding corrigé ci-dessous +
          DoubleSide en sécurité, aucun transparent. */
-      const trackTex=groundTex('#34383f',['#2b2f36','#3f444d','#262a30'],
+      const trackTex=groundTex('#22252b',['#1b1e24','#2c3038','#171a1f'],
         (g,w,h)=>{for(let i=0;i<2600;i++){
-          g.fillStyle=rand()<0.5?'rgba(200,210,220,.16)'
-            :'rgba(10,12,16,.25)';
+          g.fillStyle=rand()<0.5?'rgba(180,190,200,.10)'
+            :'rgba(8,10,13,.28)';
           g.fillRect(rand()*w,rand()*h,2,2);}});
       trackTex.wrapS=trackTex.wrapT=THREE.RepeatWrapping;
       trackTex.anisotropy=4;
       const asphaltMat=new THREE.MeshStandardMaterial({map:trackTex,
-        bumpMap:trackTex,bumpScale:0.35,roughness:0.94,
-        side:THREE.DoubleSide});
-      const runoffTex=groundTex('#565d66',['#4a5058','#626a74'],
+        bumpMap:trackTex,bumpScale:0.2,roughness:0.96,
+        envMapIntensity:0.07,side:THREE.DoubleSide});
+      const runoffTex=groundTex('#414852',['#363d46','#4d555f'],
         (g,w,h)=>{g.strokeStyle='rgba(30,34,40,.5)';g.lineWidth=3;
           for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);
             g.lineTo(x,h);g.stroke();}
@@ -7133,8 +7157,8 @@ function buildCity(){
             g.lineTo(w,y);g.stroke();}});
       runoffTex.wrapS=runoffTex.wrapT=THREE.RepeatWrapping;
       const runoffMat=new THREE.MeshStandardMaterial({map:runoffTex,
-        roughness:0.97,side:THREE.DoubleSide});
-      const concTex=groundTex('#a7adb5',['#98a0a8','#b4bac1','#8b939c'],
+        roughness:0.97,envMapIntensity:0.10,side:THREE.DoubleSide});
+      const concTex=groundTex('#9299a2',['#848b94','#a2a9b2','#787f89'],
         (g,w,h)=>{g.strokeStyle='rgba(52,58,66,.55)';g.lineWidth=3;
           for(let x=0;x<=w;x+=85){g.beginPath();g.moveTo(x,0);
             g.lineTo(x,h);g.stroke();}
@@ -7148,30 +7172,34 @@ function buildCity(){
       concTex.anisotropy=4;
       const concTexMat=new THREE.MeshStandardMaterial({map:concTex,
         bumpMap:concTex,bumpScale:0.25,roughness:0.95,
-        side:THREE.DoubleSide});
-      const whiteMat=new THREE.MeshStandardMaterial({color:0xf2f4f6,
-        roughness:0.7,side:THREE.DoubleSide});
+        envMapIntensity:0.15,side:THREE.DoubleSide});
+      const whiteMat=new THREE.MeshStandardMaterial({color:0xf4f6f8,
+        roughness:0.7,envMapIntensity:0.12,side:THREE.DoubleSide});
       const redMat=new THREE.MeshStandardMaterial({color:0xc81e2b,
-        roughness:0.65,side:THREE.DoubleSide});
+        roughness:0.65,envMapIntensity:0.15,side:THREE.DoubleSide});
       const barrierMat=new THREE.MeshStandardMaterial({
-        color:0xd7dde4,roughness:0.45,metalness:0.55});
-      const steelMat=new THREE.MeshStandardMaterial({color:0x6a737e,
-        roughness:0.45,metalness:0.7});
+        color:0xb9c2cb,roughness:0.5,metalness:0.35,envMapIntensity:0.3});
+      const steelMat=new THREE.MeshStandardMaterial({color:0x646c76,
+        roughness:0.5,metalness:0.6,envMapIntensity:0.3});
       const lightBarMat=new THREE.MeshBasicMaterial({
-        color:new THREE.Color(0xfff3d0).multiplyScalar(2.2),
+        color:new THREE.Color(0xfff3d0).multiplyScalar(1.6),
         toneMapped:false});
       const accentMat=new THREE.MeshBasicMaterial({
-        color:new THREE.Color(0x2e9bff).multiplyScalar(1.7),
+        color:new THREE.Color(0x2e9bff).multiplyScalar(1.35),
         toneMapped:false});
       /* sol intérieur elliptique + dalle extérieure */
       const floorGeo=new THREE.CircleGeometry(1,72);
       floorGeo.rotateX(-Math.PI/2);
+      scaleUV(floorGeo,C.rx/4,C.rz/4); /* joints béton à échelle réelle */
       batchAdd(concTexMat,floorGeo,
         mat4(C.cx,FY+0.02,C.cz,0,C.rx-0.5,1,C.rz-0.5));
-      const apronGeo=new THREE.CircleGeometry(1,72);
+      /* anneau béton étroit au pied des murs (avant : grand disque
+         gris pâle posé sur l'herbe, bords flottants/intersectés) */
+      const apronGeo=new THREE.RingGeometry(0.985,1.018,72);
       apronGeo.rotateX(-Math.PI/2);
+      scaleUV(apronGeo,C.rx/4,C.rz/4);
       batchAdd(concDark,apronGeo,
-        mat4(C.cx,FY-0.03,C.cz,0,C.rx+7,1,C.rz+7));
+        mat4(C.cx,FY+0.015,C.cz,0,C.rx,1,C.rz));
       /* murs : cylindre elliptique avec trou au portail. Theta de
          CylinderGeometry : x=sin, z=cos ; portail à l'est (x+). */
       const portalTheta=Math.asin((C.portalZ-C.cz)/C.rz);
@@ -7311,6 +7339,7 @@ function buildCity(){
         const p=S[i],rx=-p.tz,rz=p.tx;
         const rot=Math.atan2(-p.tz,p.tx);
         for(const side of[-1,1]){
+          if(side>0&&p.x-C.cx>112&&p.z-C.cz>22&&p.z-C.cz<78)continue;
           const lat=side*(C.halfW+0.55);
           const y=FY+0.09+p.e+side*C.halfW*p.bank;
           ((i/2)%2?kerbRed:kerbWhite).push(
@@ -7505,29 +7534,33 @@ function buildCity(){
         Math.min(pt.y-0.25,th(vx,vz)-0.35);
       /* dalle d'accès : de la rocade au portail */
       const accessPts=[];
-      for(let x=-424;x>=-524;x-=4)
+      for(let x=-452;x>=-524;x-=4)
         accessPts.push({x,z:ACCESS_Z,y:accessRoadY(x)});
-      const accessAsphaltPts=accessPts.filter(pt=>pt.x>=-508);
-      /* tablier béton large + murs de soutènement latéraux */
-      strip(accessPts,[[-8.6,-0.05],[8.6,-0.05]],concTexMat);
-      strip(accessPts,[[-9.3,groundUnder],[-8.6,-0.05]],concDark);
-      strip(accessPts,[[8.6,-0.05],[9.3,groundUnder]],concDark);
+      const accessAsphaltPts=accessPts.filter(pt=>pt.x<=-452);
+      /* tablier béton + murs de soutènement latéraux, largeur
+         resserrée (avant : grande dalle pâle de 17 m) */
+      strip(accessPts,[[-6.4,-0.05],[6.4,-0.05]],concTexMat);
+      strip(accessPts,[[-7.1,groundUnder],[-6.4,-0.05]],concDark);
+      strip(accessPts,[[6.4,-0.05],[7.1,groundUnder]],concDark);
       strip(accessAsphaltPts,[[-4.6,0.006],[-2.3,0.006],[0,0.006],
         [2.3,0.006],[4.6,0.006]],asphaltMat);
-      strip(accessAsphaltPts,[[-4.45,0.02],[-4.12,0.02]],whiteMat);
-      strip(accessAsphaltPts,[[4.12,0.02],[4.45,0.02]],whiteMat);
+      /* lignes de rive 15 cm, comme une vraie route */
+      strip(accessAsphaltPts,[[-4.42,0.02],[-4.27,0.02]],whiteMat);
+      strip(accessAsphaltPts,[[4.27,0.02],[4.42,0.02]],whiteMat);
+      /* ligne d'arrêt à la jonction avec la rocade */
+      addBox(whiteMat,-453.6,0.085,ACCESS_Z,0.4,0.02,8.6);
       /* bordures béton le long de la dalle */
       const kerbSpots=[];
-      for(let x=-428;x>=-512;x-=4)
+      for(let x=-456;x>=-512;x-=4)
         for(const side of[-1,1])
           kerbSpots.push([x,ACCESS_Z+side*4.9]);
-      addInstanced(new THREE.BoxGeometry(3.92,0.3,0.4),concMat,
-        kerbSpots,(q)=>{dummy.position.set(q[0],0.16,q[1]);
+      addInstanced(new THREE.BoxGeometry(3.92,0.18,0.28),concMat,
+        kerbSpots,(q)=>{dummy.position.set(q[0],0.10,q[1]);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
       const accessDashes=[];
-      for(let x=-436;x>=-512;x-=12)
+      for(let x=-460;x>=-512;x-=9)
         accessDashes.push([x,accessRoadY(x)+0.02,ACCESS_Z]);
-      addInstanced(new THREE.BoxGeometry(3.2,0.025,0.24),whiteMat,
+      addInstanced(new THREE.BoxGeometry(2.0,0.025,0.15),whiteMat,
         accessDashes,(d)=>{dummy.position.set(d[0],d[1],d[2]);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
       /* rampe intérieure en béton : dalle sur piliers + parapets */
@@ -7542,13 +7575,13 @@ function buildCity(){
       const rampPillars=[],rampParapets=[];
       rampPts.forEach((pt,i)=>{
         for(const side of[-1,1]){
-          rampParapets.push([pt.x,pt.y+0.3,pt.z+side*5.42]);
+          if(pt.x>-538)rampParapets.push([pt.x,pt.y+0.22,pt.z+side*5.42]);
           if(i%2===0&&pt.y>0.75)
             rampPillars.push([pt.x,pt.z+side*3.7,
               Math.max(0.4,pt.y-0.5)]);
         }
       });
-      addInstanced(new THREE.BoxGeometry(3.92,0.6,0.32),concMat,
+      addInstanced(new THREE.BoxGeometry(3.92,0.45,0.28),concMat,
         rampParapets,(q)=>{dummy.position.set(q[0],q[1],q[2]);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
       addInstanced(new THREE.BoxGeometry(1.1,1,1.1),concMat,
@@ -7579,14 +7612,15 @@ function buildCity(){
         mat4(C.portalX+1.5,FY+12.4,C.portalZ,Math.PI/2));
       /* lampadaires de la route d'accès */
       const accessLamps=[];
-      for(let x=-444;x>=-500;x-=22)
-        accessLamps.push([x,th(x,338),338]);
-      addInstanced(new THREE.CylinderGeometry(0.09,0.12,7,7),
+      for(const x of[-460,-482,-504])
+        for(const side of[-1,1])
+          accessLamps.push([x,ACCESS_Z+side*5.7,side]);
+      addInstanced(new THREE.CylinderGeometry(0.09,0.12,6.4,7),
         steelMat,accessLamps,(p)=>{
-          dummy.position.set(p[0],p[1]+3.5,p[2]);
+          dummy.position.set(p[0],3.2,p[1]);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
-      addInstanced(new THREE.BoxGeometry(1.7,0.22,0.4),lightBarMat,
-        accessLamps,(p)=>{dummy.position.set(p[0],p[1]+7.05,p[2]-1.2);
+      addInstanced(new THREE.BoxGeometry(0.4,0.22,1.7),lightBarMat,
+        accessLamps,(p)=>{dummy.position.set(p[0],6.45,p[1]-p[2]*0.85);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
     }
   }
@@ -11557,11 +11591,11 @@ function applyEnvironment(dt,force){
   domeLightAmt+=((inDomeNow?1:0)-domeLightAmt)*
     (force?1:(dt>0?1-Math.exp(-dt*3.2):0));
   if(gameMode&&scene.fog&&domeLightAmt>0.01){
-    scene.fog.near=Math.max(scene.fog.near,240*domeLightAmt);
-    scene.fog.far=Math.max(scene.fog.far,720*domeLightAmt);
+    scene.fog.near=Math.max(scene.fog.near,430*domeLightAmt);
+    scene.fog.far=Math.max(scene.fog.far,950*domeLightAmt);
   }
   hemi.intensity=inHouse?1.55:
-    (0.95-0.62*n)*(1-domeLightAmt)+1.5*domeLightAmt;
+    (0.95-0.62*n)*(1-domeLightAmt)+(1.08-0.18*n)*domeLightAmt;
   /* Intérieur : lumière chaude de lampes, soleil presque coupé
      (mêmes lumières, aucun shader recompilé). */
   if(inHouse){
@@ -11572,10 +11606,11 @@ function applyEnvironment(dt,force){
   }
   sun.intensity=(2.35-1.85*n)*(1-0.55*wm.pluie
     -0.38*wm.nuageux-0.38*wm.brouillard-0.22*wm.neige)
-    *(inHouse?0.12:1)*(1-0.55*domeLightAmt);
+    *(inHouse?0.12:1)*(1-0.72*domeLightAmt);
   sun.color.setHex(0xfff4e0).lerp(_c3.setHex(0xaec8ff),n);
-  rim.intensity=1.1-0.7*n;fill.intensity=18-13*n;
-  renderer.toneMappingExposure=inHouse?1.06:1.0-0.04*n;
+  rim.intensity=(1.1-0.7*n)*(1-0.4*domeLightAmt);
+  fill.intensity=(18-13*n)*(1-0.5*domeLightAmt);
+  renderer.toneMappingExposure=inHouse?1.06:1.0-0.04*n-0.06*domeLightAmt;
   if(sunSpriteRef)sunSpriteRef.material.opacity=
     0.75*(1-n)*(wm.soleil+0.3*wm.neige
       +0.12*(wm.nuageux+wm.pluie+wm.brouillard));
