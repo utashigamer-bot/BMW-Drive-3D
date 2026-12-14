@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-10</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-11</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-10. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-11. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -517,6 +517,8 @@
     <p><b>F</b> (ou bouton 🚶 Sortir) : sortir de la voiture à l'arrêt, et rentrer dedans quand tu es à côté. Sur la <b>M2, M3, M4, M4 Competition, M5, M8, X5 M et iX</b>, le personnage <b>ouvre vraiment la portière conducteur</b>, descend ou s'assoit, puis la referme avec le geste du bras (bouton 🚪 Portes aussi dans le visualiseur). Sur la X6 M, le XM et l'i4, la portière est fusionnée à la carrosserie dans le modèle 3D : elle ne s'ouvre pas, le personnage descend à côté. Tu incarnes un homme en <b>costume cravate et lunettes de soleil</b> : <b>ZQSD / flèches</b> marcher, <b>Shift</b> courir, <b>souris ou doigt</b> pour tourner la caméra. Rentre en voiture dans le <b>garage de ta maison</b> doucement : petite cinématique, la voiture se gare, la porte se referme et tu descends à pied dans le garage. <b>Entrée</b> devant la porte de la maison (ou depuis le garage) : intérieur séparé façon GTA en <b>première personne</b> (un <b>clic verrouille la souris</b> : bouge-la pour regarder sans maintenir le clic, <b>Échap</b> la libère puis Échap ressort ; doigt sur mobile, ZQSD pour marcher), avec salon, cuisine, chambre, salle de bain, bureau et garage, <b>portes des pièces qui s'ouvrent automatiquement</b> quand tu arrives devant et se referment derrière toi, meubles à leur place et fenêtres qui donnent sur le jardin et le ciel. Près du lit de la chambre, <b>Entrée</b> pour <b>dormir jusqu’au matin</b>. Ailleurs dans la maison, <b>Entrée ou Échap</b> pour ressortir, ta voiture t'attend où tu l'as garée.</p>
     <h3>🏨 Hôtel Panoramique</h3>
     <p>La grande tour vitrée près du boulevard, au centre de la ville (icône 🏨 sur la carte, le GPS sait t'y emmener) : parvis avec parking devant, entrée sous l'auvent. Arrête-toi devant et appuie sur <b>Entrée</b> pour acheter la <b>suite panoramique</b> du dernier étage (4 500 €, sauvegardée), puis <b>Entrée</b> pour monter dedans : <b>première personne</b> comme dans ta maison (clic = souris verrouillée), baie vitrée tout autour avec <b>vue sur toute la ville</b>, grand lit pour <b>dormir jusqu'au matin</b> (Entrée près du lit), canapé, bureau et salle de bain. <b>Échap</b> pour redescendre sur le parvis.</p>
+    <h3>🎓 Auto-école</h3>
+    <p>Au sud-ouest de la ville (icône 🎓 sur la carte) : bâtiment, piste d'exercices clôturée avec <b>plots de slalom</b> et <b>case de créneau</b>, panneau des consignes à l'entrée. Arrête-toi en voiture devant le bâtiment et appuie sur <b>Entrée</b> pour lancer le <b>défi chronométré</b> : suis les anneaux verts, slalom entre les plots (plot touché = +3 s), arrête-toi dans la case du créneau, puis reviens à l'arrivée. Récompense en argent selon ton temps, Entrée pour recommencer ou abandonner.</p>
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
@@ -541,7 +543,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-10";
+var APP_VERSION="2026.12.14-11";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2846,7 +2848,23 @@ function surfRet(res,h,surface,grip){
 const POIS=[
   {id:'hotel',icon:'🏨',name:'Hôtel Panoramique',
    x:56,z:-65,entryX:56,entryZ:-34.5,gpsX:56,gpsZ:0,
-   rect:[14,-99,99,-14],price:4500}
+   rect:[14,-99,99,-14],price:4500},
+  {id:'ecole',icon:'🎓',name:'Auto-école',
+   x:-273,z:273,entryX:-280,entryZ:267,gpsX:-220,gpsZ:290,
+   rect:[-319,227,-227,319]}
+];
+/* Parcours de l'auto-école : slalom entre plots, créneau à
+   l'arrêt, retour. Chaque plot touché = +3 s de pénalité. */
+const SCHOOL_CONES=[[-292,292],[-276,292],[-260,292],[-244,292],
+  [-292,278],[-276,306],[-260,278],[-244,306]];
+const SCHOOL_COURSE=[
+  {x:-308,z:292,label:'Départ : slalom entre les plots !'},
+  {x:-284,z:285,label:'Slalom…'},
+  {x:-268,z:299,label:'Slalom…'},
+  {x:-252,z:285,label:'Dernier plot, puis le créneau à droite'},
+  {x:-238,z:310,stop:true,label:'Créneau : arrête-toi dans la case'},
+  {x:-268,z:310,label:'Retour vers la ligne d’arrivée'},
+  {x:-306,z:310,label:'Arrivée !'}
 ];
 function poiById(id){return POIS.find(q=>q.id===id)||null;}
 function surfaceAt(x,z,plan,out){
@@ -5184,6 +5202,23 @@ function planCity(seed){
       for(let i=0;i<4;i++)
         plan.parked.push({x:36+i*13,z:-30,rot:-Math.PI/2,
           col:i+5,y:0.18});
+    }
+    if(poi.id==='ecole'){
+      addCollider(-280,251,64,24,true);       /* bâtiment */
+      /* clôture du terrain, ouvertures à l'est et au sud */
+      addCollider(-273,229,92,0.5,false);
+      addCollider(-317,273,0.5,88,false);
+      addCollider(-229,252,0.5,46,false);     /* est, haut */
+      addCollider(-229,312,0.5,14,false);     /* est, bas (entrée z 275-305) */
+      addCollider(-300,317,38,0.5,false);     /* sud, ouest */
+      addCollider(-238,317,22,0.5,false);     /* sud, est (entrée x -281..-249) */
+      for(const c of SCHOOL_CONES)
+        plan.colliders.push({circle:true,x:c[0],z:c[1],r:0.30,
+          minX:c[0]-0.3,maxX:c[0]+0.3,minZ:c[1]-0.3,maxZ:c[1]+0.3,
+          building:false,cone:true});
+      /* voitures école garées devant le bâtiment */
+      for(let i=0;i<3;i++)
+        plan.parked.push({x:-302+i*14,z:267,rot:0,col:i+1,y:0.18});
     }
   }
   return plan;
@@ -8204,6 +8239,77 @@ function buildCity(){
         addBox(poiWhite,52.5,84.9,-65,0.25,4.2,24);
         addBox(new THREE.MeshStandardMaterial({color:0x9a3a3a,
           roughness:1}),59,83.02,-65,16,0.05,18);
+      }
+      if(poi.id==='ecole'){
+        /* Auto-école : bâtiment, piste d'exercices asphaltée,
+           plots de slalom, case de créneau, panneau consignes. */
+        addBox(parkingMat,-273,0.19,292,90,0.04,50,16);
+        addBuildingBox(facadeMats[6],roofMat,-280,251,64,24,9,32,9,0);
+        addBox(poiDark,-280,9.3,251,65,0.6,25);
+        const sSign=poiSign('🎓 AUTO-ÉCOLE','#0d4d2e','#ffffff');
+        poiPlane(sSign,-280,7.2,263.15,30,5.6,0);
+        poiPlane(poiGlass,-280,2.0,263.15,8,4,0);
+        addBox(poiDark,-280,4.3,264.6,12,0.3,3.4);
+        for(let i=0;i<5;i++)
+          poiPlane(poiGlass,-306+i*13,2.6,263.15,7,3.4,0);
+        /* marquages piste : couloir slalom, départ, créneau */
+        const lineM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
+          roughness:0.8});
+        const yellM=new THREE.MeshStandardMaterial({color:0xf5c518,
+          roughness:0.8});
+        addBox(lineM,-268,0.22,278,84,0.02,0.25);
+        addBox(lineM,-268,0.22,306,84,0.02,0.25);
+        addBox(yellM,-308,0.22,292,0.4,0.02,14);
+        addBox(yellM,-306,0.22,310,0.4,0.02,7);
+        addBox(lineM,-238,0.22,306.8,8,0.02,0.25);
+        addBox(lineM,-238,0.22,313.2,8,0.02,0.25);
+        addBox(lineM,-242,0.22,310,0.25,0.02,6.4);
+        addBox(lineM,-234,0.22,310,0.25,0.02,6.4);
+        const cSign=poiSign('CRÉNEAU','#14202e','#ffffff');
+        poiPlane(cSign,-238,1.6,304.6,7,1.3,0);
+        addBox(poiDark,-241,0.8,304.6,0.15,1.6,0.15);
+        addBox(poiDark,-235,0.8,304.6,0.15,1.6,0.15);
+        /* plots orange à bande blanche */
+        const coneM=new THREE.MeshStandardMaterial({color:0xe85d10,
+          roughness:0.7,envMapIntensity:0.25});
+        for(const c of SCHOOL_CONES){
+          const cone=new THREE.CylinderGeometry(0.07,0.30,0.72,12);
+          batchAdd(coneM,cone,mat4(c[0],0.56,c[1]));
+          const band=new THREE.CylinderGeometry(0.185,0.23,0.16,12);
+          batchAdd(poiWhite,band,mat4(c[0],0.58,c[1]));
+          addBox(coneM,c[0],0.23,c[1],0.62,0.05,0.62);
+        }
+        /* clôture grillagée suggérée : poteaux + lisse haute */
+        for(let x=-317;x<=-229;x+=8){
+          addBox(poiDark,x,1.0,229,0.12,2,0.12);
+          if(x<-281||x>-249)addBox(poiDark,x,1.0,317,0.12,2,0.12);
+        }
+        for(let z=229;z<=317;z+=8){
+          addBox(poiDark,-317,1.0,z,0.12,2,0.12);
+          if(z<275||z>305)addBox(poiDark,-229,1.0,z,0.12,2,0.12);
+        }
+        addBox(poiDark,-273,1.95,229,92,0.08,0.08);
+        addBox(poiDark,-317,1.95,273,0.08,0.08,88);
+        /* panneau consignes près de l'entrée */
+        const rules=new THREE.MeshStandardMaterial({
+          map:canvasTexture(768,512,(g,w,h)=>{
+            g.fillStyle='#f4f6f8';g.fillRect(0,0,w,h);
+            g.fillStyle='#0d4d2e';g.fillRect(0,0,w,96);
+            g.fillStyle='#fff';g.textAlign='center';
+            g.font='bold 54px Arial';
+            g.fillText('🎓 DÉFI AUTO-ÉCOLE',w/2,66);
+            g.fillStyle='#1c2430';g.textAlign='left';
+            g.font='40px Arial';
+            g.fillText('1. Slalom entre les plots',48,168);
+            g.fillText('2. Créneau : arrêt dans la case',48,240);
+            g.fillText('3. Retour à l’arrivée',48,312);
+            g.fillText('Plot touché = +3 secondes',48,396);
+            g.font='bold 42px Arial';g.fillStyle='#0d4d2e';
+            g.fillText('Entrée devant le bâtiment pour partir',48,464);
+          }),roughness:0.6,envMapIntensity:0.2});
+        poiPlane(rules,-252,2.2,266,9,6,0);
+        addBox(poiDark,-255.5,1.1,266,0.18,2.2,0.18);
+        addBox(poiDark,-248.5,1.1,266,0.18,2.2,0.18);
       }
     }
   }
@@ -13094,6 +13200,10 @@ function poiPromptText(poi){
     :'🏨 Hôtel Panoramique — suite panoramique à '+
       fmtMoney(poi.price)+' · Entrée pour acheter (tu as '+
       fmtMoney(taxiMoney)+')';
+  if(poi.id==='ecole')return schoolChallenge
+    ?'🎓 Défi en cours — Entrée pour abandonner'
+    :'🎓 Auto-école — Entrée en voiture pour le défi chronométré '+
+      '(slalom + créneau, récompense en argent)';
   return poi.icon+' '+poi.name+' — Entrée';
 }
 function doPoiAction(target){
@@ -13120,7 +13230,93 @@ function doPoiAction(target){
     enterHotelSuite();
     return true;
   }
+  if(poi.id==='ecole'){
+    if(schoolChallenge){stopSchoolChallenge(true);return true;}
+    if(playerMode!=='car'){
+      showPrompt('🎓 Monte dans ta voiture (F), puis Entrée '+
+        'devant le bâtiment pour partir',3.5);
+      return true;
+    }
+    startSchoolChallenge();
+    return true;
+  }
   return false;
+}
+/* ---- Défi auto-école chronométré ---- */
+let schoolChallenge=null,schoolFx=null;
+function ensureSchoolFx(){
+  if(schoolFx)return schoolFx;
+  const group=new THREE.Group();
+  const ringMat=new THREE.MeshBasicMaterial({color:0x2eff6a,
+    transparent:true,opacity:0.9,depthWrite:false,side:THREE.DoubleSide});
+  const ring=new THREE.Mesh(new THREE.RingGeometry(3.4,4.1,40),ringMat);
+  ring.rotation.x=-Math.PI/2;ring.position.y=0.28;group.add(ring);
+  const pillar=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.6,1.6,22,18,1,true),
+    new THREE.MeshBasicMaterial({color:0x2eff6a,transparent:true,
+      opacity:0.15,depthWrite:false,side:THREE.DoubleSide}));
+  pillar.position.y=11;group.add(pillar);
+  group.visible=false;scene.add(group);
+  schoolFx={group,ringMat};
+  return schoolFx;
+}
+function startSchoolChallenge(){
+  schoolChallenge={step:0,time:0,penalty:0,hitCones:new Set(),
+    promptT:0};
+  const fx=ensureSchoolFx();
+  const c=SCHOOL_COURSE[0];
+  fx.group.position.set(c.x,0,c.z);fx.group.visible=true;
+  showPrompt('🎓 Défi auto-école : suis les anneaux verts ! '+
+    c.label,4.5);
+  initAudio();refuelBeep();
+}
+function stopSchoolChallenge(announce){
+  schoolChallenge=null;
+  if(schoolFx)schoolFx.group.visible=false;
+  if(announce)showPrompt('🎓 Défi abandonné.',2.5);
+}
+function updateSchoolChallenge(dt,phys){
+  const sc=schoolChallenge;
+  if(!sc)return;
+  if(playerMode!=='car'){stopSchoolChallenge(true);return;}
+  sc.time+=dt;sc.promptT-=dt;
+  const c=SCHOOL_COURSE[sc.step];
+  const d=Math.hypot(driveState.x-c.x,driveState.z-c.z);
+  /* plots touchés : pénalité, une fois par plot */
+  SCHOOL_CONES.forEach((cone,i)=>{
+    if(sc.hitCones.has(i))return;
+    if(Math.hypot(driveState.x-cone[0],driveState.z-cone[1])<1.55){
+      sc.hitCones.add(i);sc.penalty+=3;
+      showPrompt('🚧 Plot touché ! +3 s de pénalité',2.2);
+      refuelBeep();
+    }
+  });
+  const reached=c.stop
+    ?(d<3.4&&Math.abs(phys?phys.vf:0)<0.4)
+    :(d<5.2);
+  if(reached){
+    sc.step++;
+    refuelBeep();
+    if(sc.step>=SCHOOL_COURSE.length){
+      const total=sc.time+sc.penalty;
+      const reward=Math.round(220+Math.max(0,90-total)*2.5);
+      addMoney(reward);
+      stopSchoolChallenge(false);
+      showPrompt('🏆 Défi auto-école terminé en '+
+        total.toFixed(1)+' s'+(sc.penalty?' (dont '+sc.penalty+
+        ' s de pénalités)':'')+' : +'+fmtMoney(reward)+' ! '+
+        'Entrée devant le bâtiment pour recommencer',6);
+      return;
+    }
+    const nc=SCHOOL_COURSE[sc.step];
+    const fx=ensureSchoolFx();
+    fx.group.position.set(nc.x,0,nc.z);
+    showPrompt('🎓 '+nc.label+' · '+(sc.time+sc.penalty).toFixed(1)+' s',2.6);
+  }else if(sc.promptT<=0){
+    sc.promptT=3;
+    showPrompt('🎓 '+c.label+' · '+(sc.time+sc.penalty).toFixed(1)+
+      ' s · anneau vert à '+Math.round(d)+' m',1.8);
+  }
 }
 function enterHotelSuite(){
   if(insideHotel||fadeBusy)return;
@@ -15014,6 +15210,7 @@ function updateGame(dt){
   updateUserGps(dt);
   updateEconomy(dt,phys);
   updateHouses(dt,phys);
+  updateSchoolChallenge(dt,phys);
   updateExhaust(dt,{electric,engineOn:engRunning,gas:effGas,
     rpm:rpmShow,boosting:phys.boosting,
     cold:!!(audioState.coldPlan&&engRunning&&

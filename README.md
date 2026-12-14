@@ -394,6 +394,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-11 (Auto-école)** : deuxième bâtiment
+  utile, au sud-ouest de la ville sur l'ancien parking :
+  bâtiment avec enseigne, piste d'exercices clôturée
+  (ouvertures à l'est et au sud), plots de slalom orange,
+  case de créneau marquée, panneau des consignes, voitures
+  école garées devant. Arrêté en voiture devant le bâtiment,
+  **Entrée** lance le **défi chronométré** : anneaux verts à
+  suivre, slalom entre les plots (plot touché = +3 s),
+  arrêt dans la case du créneau, retour à l'arrivée,
+  récompense en argent selon le temps. Icône 🎓 carte/GPS,
+  lieu découvert, clients taxi possibles devant.
   **Version 2026.12.14-10 (pneus du pont + Hôtel Panoramique)** :
   le petit problème de pneus sur le pont venait de l'effet
   bordure : sur la pente du tablier (~12 %), la montée
