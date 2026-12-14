@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-8</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-9</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-8. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-9. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -539,7 +539,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-8";
+var APP_VERSION="2026.12.14-9";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2665,25 +2665,36 @@ const CIRCUIT_RAMP=(()=>{
   }
   return pts;
 })();
-/* ===== Pont de la Mer (2026.12.14-6) : énorme pont haubané
-   au-dessus de l'eau au sud, reliant l'avenue ouest (x=-330) à
-   l'avenue est (x=330) en arc au-dessus de la mer, tablier
-   jusqu'à 26 m de haut pour la vue. Données pures partagées
-   rendu / physique / GPS / carte. ===== */
+/* ===== Pont de la Mer (2026.12.14-6, axe refait en -9) :
+   énorme pont haubané au-dessus de l'eau au sud, reliant
+   l'avenue ouest (x=-330) à l'avenue est (x=330) en arc
+   au-dessus de la mer, tablier jusqu'à 26 m de haut pour la
+   vue. Données pures partagées rendu / physique / GPS / carte.
+   Axe en sin² (2026.12.14-9) : avant, axe en sin, le tablier
+   arrivait en diagonale à 35° sur l'avenue, d'où les jonctions
+   incohérentes signalées par Léo-Paul (apron axis-aligné en
+   travers, marquages qui se croisent, rails qui dépassent).
+   En sin², la tangente est horizontale aux deux extrémités :
+   le pont arrive perpendiculaire à l'avenue, jonction en T
+   propre, tablier aligné sur l'interruption de la promenade. */
 const BRIDGE={x0:-330,x1:330,zBase:452,bulge:150,hMax:26,halfW:7};
 function bridgeT(x){return (x-BRIDGE.x0)/(BRIDGE.x1-BRIDGE.x0);}
 function bridgeCenterZ(x){
   const t=Math.max(0,Math.min(1,bridgeT(x)));
-  return BRIDGE.zBase+BRIDGE.bulge*Math.sin(Math.PI*t);}
+  const sn=Math.sin(Math.PI*t);
+  return BRIDGE.zBase+BRIDGE.bulge*sn*sn;}
 function bridgeHeight(x){
   const t=Math.max(0,Math.min(1,bridgeT(x)));
   const sn=Math.sin(Math.PI*t);
   return BRIDGE.hMax*sn*sn;}
 function bridgeSurfaceAt(x,z,out){
-  if(x<BRIDGE.x0-4||x>BRIDGE.x1+4||z<430||z>650)return null;
+  /* Couloir prolongé de 16 m au-delà des avenues : la dalle de
+     jonction (apron) a la même hauteur physique que dessinée,
+     aucune marche avenue → apron → tablier. */
+  if(x<BRIDGE.x0-16||x>BRIDGE.x1+16||z<430||z>650)return null;
   const zc=bridgeCenterZ(x);
   const slope=BRIDGE.bulge*Math.PI/(BRIDGE.x1-BRIDGE.x0)*
-    Math.cos(Math.PI*Math.max(0,Math.min(1,bridgeT(x))));
+    Math.sin(2*Math.PI*Math.max(0,Math.min(1,bridgeT(x))));
   const d=Math.abs(z-zc)/Math.sqrt(1+slope*slope);
   if(d>BRIDGE.halfW+1.6)return null;
   const res=out||{};
@@ -5074,14 +5085,20 @@ function planCity(seed){
        les colliders calculés à part dépassaient dans les
        avenues aux deux entrées ; des segments séparés par rail
        laisseraient des trous entre rails. */
+    /* Rails dessinés de x=-318 à 318 (bouche de jonction),
+       décalés de halfW-0,15 : sur le tablier, pas en l'air
+       à côté. Colliders = polyligne des centres de segments,
+       prolongée d'un demi-segment jusqu'à la bouche, jamais
+       dans l'avenue. */
     for(const side of[-1,1]){
-      const railPts=[];
-      for(let x=BRIDGE.x0;x<BRIDGE.x1;x+=11){
-        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+11);
-        const sl=(bridgeCenterZ(x+13)-bridgeCenterZ(x-2))/15;
+      const railPts=[],seg=636/60;
+      for(let i=0;i<60;i++){
+        const x=-318+i*seg;
+        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+seg);
+        const sl=(bridgeCenterZ(x+seg+2)-bridgeCenterZ(x-2))/(seg+4);
         const nn=1/Math.sqrt(1+sl*sl);
-        railPts.push([x+5.5-sl*nn*side*(BRIDGE.halfW+0.35),
-          (z1+z2)/2+nn*side*(BRIDGE.halfW+0.35)]);
+        railPts.push([x+seg/2-sl*nn*side*(BRIDGE.halfW-0.15),
+          (z1+z2)/2+nn*side*(BRIDGE.halfW-0.15)]);
       }
       const ext=(p,q)=>[p[0]+(p[0]-q[0])*0.5,p[1]+(p[1]-q[1])*0.5];
       const line=[ext(railPts[0],railPts[1])].concat(railPts,
@@ -5275,6 +5292,54 @@ function setupWheelsReal(outer,m){
   }
   return wheels;
 }
+/* ===== Caméra en repère de pente (2026.12.14-9) =====
+   Retour de Léo-Paul sur le Pont de la Mer : en montée caméra
+   « quasiment collée à la voiture », en descente « elle remonte
+   beaucoup trop », et la correction -8 (lissage symétrique +
+   anticipation) n'a rien changé à son ressenti. Mesure dans la
+   vraie boucle : la -8 avait raison sur le retard de lissage
+   (hauteur relative à la voiture stable), mais le positionnement
+   restait en repère ABSOLU (caméra = voiture + hauteur constante
+   en Y monde, visée horizontale). Sur une pente de 12 %, la
+   hauteur de la caméra au-dessus du tablier à sa position variait
+   de 4,6 m en montée à 2,55 m en descente (vue 1) et la visée ne
+   suivait pas la pente : la route montait dans l'image jusqu'à
+   coller à la voiture, puis tombait sous l'image en descente.
+   Refonte clean : le rig caméra est défini dans le repère de la
+   pente sous la voiture (avant incliné F, normale U). Distance
+   le long de la pente et hauteur au-dessus de la surface sont
+   constantes, la visée suit la pente : le cadrage en montée et
+   en descente est celui du plat, comme dans les jeux de voiture. */
+/* Pente de la surface le long du cap (fx,fz), échantillonnée
+   devant/derrière la voiture. Bornée : un trottoir ou un bord
+   de tablier ne doit pas faire basculer la caméra. */
+function roadSlopePitch(x,z,fx,fz,heightFn){
+  const d=7;
+  const hA=heightFn(x+fx*d,z+fz*d),hB=heightFn(x-fx*d,z-fz*d);
+  if(!Number.isFinite(hA)||!Number.isFinite(hB))return 0;
+  const grade=Math.max(-0.24,Math.min(0.24,(hA-hB)/(2*d)));
+  return Math.atan(grade);
+}
+/* Cible caméra + visée dans le repère de pente.
+   side=-1 : caméra derrière (normal), side=+1 : devant (B).
+   dist = distance le long de la pente, h = hauteur au-dessus
+   de la surface (normale), lookDist/lookH = point visé. */
+function slopeCamTarget(x,carY,z,fx,fz,dist,h,pitch,side,lookDist,lookH){
+  const s=side||-1,ld=lookDist===undefined?4.5:lookDist,
+    lh=lookH===undefined?1.05:lookH;
+  const cp=Math.cos(pitch),sp=Math.sin(pitch);
+  /* F = avant incliné, U = normale à la surface */
+  const Fx=fx*cp,Fy=sp,Fz=fz*cp;
+  const Ux=-fx*sp,Uy=cp,Uz=-fz*sp;
+  return{
+    x:x+s*dist*Fx+h*Ux,
+    y:carY+s*dist*Fy+h*Uy,
+    z:z+s*dist*Fz+h*Uz,
+    lx:x-s*ld*Fx+lh*Ux,
+    ly:carY-s*ld*Fy+lh*Uy,
+    lz:z-s*ld*Fz+lh*Uz
+  };
+}
 // === TESTABLE END ===
 
 let gameMode=false,pendingDrive=false,loadState='loading';
@@ -5286,7 +5351,7 @@ let gearboxMode='auto',manualMode=false,freeYaw=0,freePitch=0.34,freeDrag=null;
 const input={gas:false,brake:false,left:false,right:false,hand:false,boost:false,lookBack:false};
 let paused=false;
 const camLook={x:0,y:1,z:0};
-let camSmoothY=null,camPrevCarY=null,camCarVelY=0;
+let camSmoothY=null,camPrevCarY=null,camCarVelY=0,camSlopePitch=0;
 /* Caméra collines (2026.12.13-2) : plancher de hauteur caméra.
    On échantillonne le terrain entre la caméra et la voiture : la
    caméra reste toujours au-dessus du sol à sa position ET au-dessus
@@ -7800,15 +7865,22 @@ function buildCity(){
       const lampMatB=new THREE.MeshBasicMaterial({
         color:new THREE.Color(0xfff3d0).multiplyScalar(1.7),
         toneMapped:false});
-      /* Tablier arrêté aux avenues (x=±330) : avant, il était
-         prolongé de 14 m de chaque côté, à plat, en travers de
-         l'avenue et de la promenade, marquages jaunes compris.
-         La jonction est assurée par la dalle d'apron ci-dessous. */
-      const pts=[];
-      for(let x=BRIDGE.x0;x<=BRIDGE.x1;x+=11){
-        pts.push({x,z:bridgeCenterZ(x),y:0.06+bridgeHeight(x)});
+      /* Tablier marqué entre les deux bouches de jonction
+         (x=-318 à 318, bords intérieurs des avenues) ; les
+         dalles de jonction plain-pied ci-dessous prennent le
+         relais jusqu'à l'autre bord de l'avenue. Axe sin² :
+         tangente horizontale aux extrémités, jonction en T
+         perpendiculaire à l'avenue, tablier de 14 m aligné
+         exactement sur l'interruption de la promenade
+         (z=445 à 459). Avant (axe sin) : arrivée en diagonale
+         à 35°, apron axis-aligné en travers, marquages jaunes
+         en travers de l'avenue, bordures en travers du passage. */
+      const deckPts=[];
+      for(let i=0;i<=60;i++){
+        const x=-318+i*(636/60);
+        deckPts.push({x,z:bridgeCenterZ(x),y:0.06+bridgeHeight(x)});
       }
-      const ribbonB=(cols,mat)=>{
+      const ribbonB=(pts,cols,mat)=>{
         const cn=cols.length,pos=new Float32Array(pts.length*cn*3);
         const uv=new Float32Array(pts.length*cn*2),idx=[];
         let dist=0;
@@ -7833,67 +7905,110 @@ function buildCity(){
         geo.setIndex(idx);geo.computeVertexNormals();
         batchAdd(mat,geo);
       };
-      ribbonB([[-BRIDGE.halfW,0],[0,0],[BRIDGE.halfW,0]],deckMat);
-      ribbonB([[-BRIDGE.halfW-0.7,-1.15],[-BRIDGE.halfW,0]],concB);
-      ribbonB([[BRIDGE.halfW,0],[BRIDGE.halfW+0.7,-1.15]],concB);
-      ribbonB([[-BRIDGE.halfW-0.7,-1.15],[BRIDGE.halfW+0.7,-1.15]],concB);
-      /* Jonctions avenue ↔ pont : dalle d'apron en asphalte uni
-         au niveau du tablier (0,06) dans l'interruption de la
-         promenade, culée béton sous l'extrémité du tablier et
-         bordures latérales raccordées à la promenade. Aucun
-         marquage en travers de l'avenue, aucune marche. */
-      const apronMat=new THREE.MeshStandardMaterial({color:0x262a31,
-        roughness:0.92,envMapIntensity:0.1});
-      for(const ex of[BRIDGE.x0,BRIDGE.x1]){
-        addBox(apronMat,ex,0.0,452,26,0.12,15);
-        addBox(concB,ex,-0.62,452,3.2,1.24,15.4);
-        for(const gx of[-13.2,13.2])
-          addBox(concB,ex+gx,0.09,452,0.5,0.18,15);
-      }
-      /* barrières + lampadaires le long du tablier */
-      const railSpots=[],lampSpotsB=[];
-      for(let x=BRIDGE.x0;x<BRIDGE.x1;x+=11){
-        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+11);
-        const y1=0.06+bridgeHeight(x),y2=0.06+bridgeHeight(x+11);
-        const rot=Math.atan2(-(z2-z1),11);
-        for(const side of[-1,1]){
-          const sl=(bridgeCenterZ(x+13)-bridgeCenterZ(x-2))/15;
-          const nn=1/Math.sqrt(1+sl*sl);
-          railSpots.push([x+5.5-sl*nn*side*(BRIDGE.halfW+0.35),
-            (y1+y2)/2+0.55,(z1+z2)/2+nn*side*(BRIDGE.halfW+0.35),rot]);
+      ribbonB(deckPts,[[-BRIDGE.halfW,0],[0,0],[BRIDGE.halfW,0]],deckMat);
+      ribbonB(deckPts,[[-BRIDGE.halfW-0.7,-1.15],[-BRIDGE.halfW,0]],concB);
+      ribbonB(deckPts,[[BRIDGE.halfW,0],[BRIDGE.halfW+0.7,-1.15]],concB);
+      ribbonB(deckPts,[[-BRIDGE.halfW-0.7,-1.15],[BRIDGE.halfW+0.7,-1.15]],concB);
+      /* Dalles de jonction (aprons) : asphalte uni sans marquage,
+         de la bouche du tablier (x=±318) à l'autre bord de
+         l'avenue (x=±342), suivant la hauteur du tablier,
+         joues béton latérales jusqu'à l'eau, ailes de culée
+         béton de chaque côté de la bouche. Aucun élément en
+         travers du passage, aucune marche (hauteur physique =
+         hauteur dessinée, bridgeSurfaceAt prolongé). */
+      const apronTex=groundTex('#262a31',['#1e2229','#31363f']);
+      apronTex.wrapS=apronTex.wrapT=THREE.RepeatWrapping;
+      const apronMat=new THREE.MeshStandardMaterial({map:apronTex,
+        roughness:0.92,envMapIntensity:0.1,side:THREE.DoubleSide});
+      for(const sgn of[-1,1]){
+        const apts=[];
+        for(let i=0;i<=6;i++){
+          const x=sgn*(318+i*4);
+          apts.push({x,z:bridgeCenterZ(x),
+            y:Math.max(0.075,0.06+bridgeHeight(x))});
         }
-        if(((x-BRIDGE.x0)/11)%4===0&&x>BRIDGE.x0+22&&x<BRIDGE.x1-22)
-          for(const side of[-1,1])
-            lampSpotsB.push([x,y1,z1+side*(BRIDGE.halfW+0.2),side]);
+        if(sgn<0)apts.reverse();
+        ribbonB(apts,[[-BRIDGE.halfW,0],[0,0],[BRIDGE.halfW,0]],apronMat);
+        ribbonB(apts,[[-BRIDGE.halfW-0.5,-0.85],[-BRIDGE.halfW,0]],concB);
+        ribbonB(apts,[[BRIDGE.halfW,0],[BRIDGE.halfW+0.5,-0.85]],concB);
+        for(const side of[-1,1])
+          addBox(concB,sgn*318,-0.45,452+side*8.2,3,1.5,2);
       }
-      addInstanced(new THREE.BoxGeometry(11.3,0.55,0.16),railMat,
+      /* Barrières : segments INCLINÉS selon la pente du tablier
+         et poteaux posés sur le tablier. Avant, rails horizontaux
+         de 11,3 m : en pente de 12 %, une extrémité flottait
+         ~0,9 m au-dessus du tablier, l'autre y était enfoncée —
+         les incohérences vues par Léo-Paul sur sa photo. */
+      const railSpots=[],postSpots=[],lampSpotsB=[];
+      const segB=636/60;
+      for(let i=0;i<60;i++){
+        const x=-318+i*segB;
+        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+segB);
+        const y1=0.06+bridgeHeight(x),y2=0.06+bridgeHeight(x+segB);
+        const rot=Math.atan2(-(z2-z1),segB);
+        /* Longueur réelle du segment le long de la courbe (le
+           tablier tourne : jusqu'à ~13 m pour 10,6 m en x) et
+           inclinaison selon la pente : aucun jour entre rails,
+           aucune extrémité flottante ou enfoncée. */
+        const segLen=Math.hypot(segB,z2-z1);
+        const pitch=Math.atan2(y2-y1,segLen);
+        for(const side of[-1,1]){
+          const sl=(bridgeCenterZ(x+segB+2)-bridgeCenterZ(x-2))/(segB+4);
+          const nn=1/Math.sqrt(1+sl*sl);
+          railSpots.push([x+segB/2-sl*nn*side*(BRIDGE.halfW-0.15),
+            (y1+y2)/2+0.55,(z1+z2)/2+nn*side*(BRIDGE.halfW-0.15),
+            rot,pitch,segLen+0.25]);
+        }
+      }
+      for(let i=0;i<=60;i++){
+        const x=-318+i*segB,z=bridgeCenterZ(x),y=0.06+bridgeHeight(x);
+        const sl=(bridgeCenterZ(x+2)-bridgeCenterZ(x-2))/4;
+        const nn=1/Math.sqrt(1+sl*sl);
+        for(const side of[-1,1])
+          postSpots.push([x-sl*nn*side*(BRIDGE.halfW-0.15),y+0.3,
+            z+nn*side*(BRIDGE.halfW-0.15)]);
+      }
+      for(let x=-308;x<=308;x+=44)
+        for(const side of[-1,1])
+          lampSpotsB.push([x,0.06+bridgeHeight(x),
+            bridgeCenterZ(x)+side*(BRIDGE.halfW-0.3),side]);
+      dummy.rotation.order='YXZ';
+      addInstanced(new THREE.BoxGeometry(1,0.55,0.16),railMat,
         railSpots,(p)=>{dummy.position.set(p[0],p[1],p[2]);
-          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);});
+          dummy.rotation.set(0,p[3],p[4]);dummy.scale.set(p[5],1,1);});
+      dummy.rotation.order='XYZ';
+      addInstanced(new THREE.BoxGeometry(0.14,0.62,0.14),steelB,
+        postSpots,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
+      /* Lampadaires posés SUR le tablier (avant : base à côté du
+         tablier, en l'air au-dessus du flanc incliné). */
       addInstanced(new THREE.CylinderGeometry(0.08,0.11,6.2,7),steelB,
         lampSpotsB,(p)=>{dummy.position.set(p[0],p[1]+3.1,p[2]);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
       addInstanced(new THREE.BoxGeometry(0.36,0.2,1.6),lampMatB,
         lampSpotsB,(p)=>{dummy.position.set(p[0],p[1]+6.25,p[2]-p[3]*0.8);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
-      /* Piles dans l'eau, sous le tablier. Avant (2026.12.14-8),
-         la hauteur minimale forcée (max(2,…)) faisait dépasser
-         les piles de x=±275 à travers le tablier encore bas :
-         les disques blancs plats vus sur les voies par
-         Léo-Paul. Sommet toujours 0,25 m sous le dessous du
-         tablier (y-1,15), et pas de pile là où le tablier est
-         trop bas (les culées des jonctions prennent le relais). */
-      const pierSpots=[];
+      /* Piles dans l'eau, sous le tablier, avec chevêtre béton
+         qui touche le dessous du tablier (avant : jour de
+         0,25 m entre pile et tablier, et en -7 des piles
+         dépassaient à travers le tablier : disques blancs). */
+      const pierSpots=[],capSpots=[];
       for(const x of[-220,-165,-55,0,55,165,220]){
         const z=bridgeCenterZ(x),y=0.06+bridgeHeight(x);
         const top=y-1.4;
         if(top<1.2)continue;
         for(const side of[-1,1])
           pierSpots.push([x,z+side*4.6,top]);
+        const sl=(bridgeCenterZ(x+2)-bridgeCenterZ(x-2))/4;
+        capSpots.push([x,y-1.275,z,Math.atan2(-sl,1)]);
       }
       addInstanced(new THREE.CylinderGeometry(1.5,1.9,1,12),concB,
         pierSpots,(p)=>{dummy.position.set(p[0],(p[2]-1)/2,p[1]);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,p[2]+1,1);});
-      /* pylônes haubanés + haubans */
+      addInstanced(new THREE.BoxGeometry(2.2,0.25,12),concB,
+        capSpots,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);});
+      /* pylônes haubanés + haubans ancrés sur le bord du tablier */
       const cablePts=[];
       for(const tx of[-110,110]){
         const tz=bridgeCenterZ(tx),ty=0.06+bridgeHeight(tx);
@@ -7910,10 +8025,10 @@ function buildCity(){
           for(let k=1;k<=7;k++){
             for(const dir of[-1,1]){
               const ax=tx+dir*k*14;
-              if(ax<BRIDGE.x0+8||ax>BRIDGE.x1-8)continue;
+              if(ax<-312||ax>312)continue;
               cablePts.push(tx,topY-k*2.6,pz,
-                ax,0.4+bridgeHeight(ax),
-                bridgeCenterZ(ax)+side*(BRIDGE.halfW+0.3));
+                ax,0.36+bridgeHeight(ax),
+                bridgeCenterZ(ax)+side*(BRIDGE.halfW-0.15));
             }
           }
         }
@@ -8470,7 +8585,7 @@ function resetDrive(){
   /* Spawn sur le boulevard central, cap au nord, downtown devant */
   driveState={x:7,z:180,heading:Math.PI/2,vx:0,vz:0,vf:0,vr:0,steer:0,steerInput:0,gasSmooth:0,brakeSmooth:0,drift:0,wheelAngle:0,boost:1,yawRate:0,axSmooth:0,aySmooth:0,alphaF:0,alphaR:0,brakeHold:0,manualGear:1,manualRpm:0.11,clutchEngage:1,lugTimer:0,stalled:false,clutchTime:0,biteTime:0};
   lastGear=null;
-  camHeading=Math.PI/2;susp={pitch:0,roll:0};camPrevCarY=null;camCarVelY=0;
+  camHeading=Math.PI/2;susp={pitch:0,roll:0};camPrevCarY=null;camCarVelY=0;camSlopePitch=0;
   driveState.bodyY=0.06;driveState.bodyVY=0;driveState.tirePitch=0;driveState.tireRoll=0;driveState.tirePrevH=null;driveState.wheelAngles=[0,0,0,0];driveState.wheelSpins=[0,0,0,0];driveState.wheelSteers=[0,0,0,0];suspDyn={pitch:0,roll:0};
   /* Respawn = dépannage : un fond d'essence si à sec */
   if(fuelLevel<25)fuelLevel=25;
@@ -14407,31 +14522,49 @@ function updateGame(dt){
      piste du dôme, terrain), pas seulement le terrain brut :
      sur le pont le terrain vaut 0 (mer) et ne protégeait rien. */
   const camFloorFn=(x,z)=>surfaceAt(x,z,cityPlan).h;
-  if(camMode===4){ /* verrouillée proche : distance FIXE collée à la
-       voiture, aucun recul ni FOV dynamique quand on accélère */
-    const distL=5.4,hL=1.75;
-    camTX=st.x-cfx*distL;camTZ=st.z-cfz*distL;
-    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65,camFloorFn);
-    camSmoothY=smoothCameraY(camSmoothY,carY+hL,floorY,dt,camCarVelY);
-    camera.position.set(camTX,camSmoothY,camTZ);
-    camLook.x=st.x+cfx*5;camLook.y=carY+1.0;camLook.z=st.z+cfz*5;
+  /* Repère de pente (2026.12.14-9) : pente de la surface sous la
+     voiture, lissée, échantillonnée devant/derrière. Toutes les
+     vues de poursuite placent la caméra et la visée dans ce
+     repère (slopeCamTarget) : distance le long de la pente et
+     hauteur au-dessus du tablier constantes, visée qui suit la
+     pente. Avant, repère absolu : hauteur sur tablier de 4,6 m
+     en montée à 2,55 m en descente (vue 1, pente 12 %), route
+     qui montait dans l'image puis tombait dessous — le ressenti
+     « collée en montée / remonte trop en descente » de Léo-Paul,
+     inchangé par le lissage -8 qui ne touchait pas au repère. */
+  const slopeRaw=roadSlopePitch(st.x,st.z,fx,fz,camFloorFn);
+  camSlopePitch+=(slopeRaw-camSlopePitch)*(1-Math.exp(-dt*4.5));
+  if(camMode===4){ /* verrouillée proche : distance FIXE le long de
+       la pente, hauteur fixe au-dessus de la surface, aucun recul
+       ni FOV dynamique quand on accélère */
+    const tg=slopeCamTarget(st.x,carY,st.z,cfx,cfz,5.4,1.75,
+      camSlopePitch,-1,5,1.0);
+    const floorY=cameraTerrainFloorY(tg.x,tg.z,st.x,st.z,0.65,camFloorFn);
+    camera.position.set(tg.x,Math.max(tg.y,floorY),tg.z);
+    camSmoothY=camera.position.y;
+    camLook.x=tg.lx;camLook.y=tg.ly;camLook.z=tg.lz;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
-  }else if(camMode===5){ /* libre : orbite souris/tactile autour de la voiture */
+  }else if(camMode===5){ /* libre : orbite souris/tactile, pente
+       échantillonnée le long de la direction d'orbite */
     const ang=st.heading+freeYaw+(effLookBack?Math.PI:0);
     const afx=Math.cos(ang),afz=-Math.sin(ang);
-    const distF=9.5*Math.cos(freePitch);
-    camTX=st.x-afx*distF;camTZ=st.z-afz*distF;
-    const floorY=cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.65,camFloorFn);
-    camSmoothY=smoothCameraY(camSmoothY,
-      carY+1.0+9.5*Math.sin(freePitch),floorY,dt,camCarVelY);
-    camera.position.set(camTX,camSmoothY,camTZ);
-    camLook.x=st.x+afx*3;camLook.y=carY+1.0;camLook.z=st.z+afz*3;
+    const pitchF=roadSlopePitch(st.x,st.z,afx,afz,camFloorFn);
+    const tg=slopeCamTarget(st.x,carY,st.z,afx,afz,
+      9.5*Math.cos(freePitch),1.0+9.5*Math.sin(freePitch),
+      pitchF,-1,3,1.0);
+    const floorY=cameraTerrainFloorY(tg.x,tg.z,st.x,st.z,0.65,camFloorFn);
+    camera.position.set(tg.x,Math.max(tg.y,floorY),tg.z);
+    camSmoothY=camera.position.y;
+    camLook.x=tg.lx;camLook.y=tg.ly;camLook.z=tg.lz;
     camera.lookAt(camLook.x,camLook.y,camLook.z);
-  }else if(camMode===2){ /* capot : même décalage qu'avant, relatif
-       à la voiture pour suivre le relief sans changer la vue */
+  }else if(camMode===2){ /* capot : position relative à la voiture,
+       visée qui suit la pente (plus de nez dans le tablier en
+       montée ni de ciel en descente) */
     camTX=st.x+fx*0.55;camTY=carY+currentModel.H*0.78+0.12;camTZ=st.z+fz*0.55;
     const dir=effLookBack?-1:1;
-    lookTX=st.x+fx*16*dir;lookTY=carY+currentModel.H*0.55;lookTZ=st.z+fz*16*dir;
+    lookTX=st.x+fx*16*dir;
+    lookTY=carY+currentModel.H*0.55+Math.tan(camSlopePitch)*16*dir;
+    lookTZ=st.z+fz*16*dir;
     camera.position.set(camTX,camTY,camTZ);
     camSmoothY=camTY;
     camera.lookAt(lookTX,lookTY,lookTZ);
@@ -14440,18 +14573,15 @@ function updateGame(dt){
     const distC=(camMode===1?6.6:camMode===3?13.5:9.8)+speedFrac*2.0+(phys.boosting?0.9:0);
     const hC=(camMode===1?2.2:camMode===3?7.5:3.5)+speedFrac*0.35;
     const side=effLookBack?1:-1;
-    camTX=st.x+cfx*distC*side;camTZ=st.z+cfz*distC*side;
-    camTY=Math.max(carY+hC,
+    const tg=slopeCamTarget(st.x,carY,st.z,cfx,cfz,distC,hC,
+      camSlopePitch,side,4.5,1.05);
+    camTX=tg.x;camTZ=tg.z;
+    camTY=Math.max(tg.y,
       cameraTerrainFloorY(camTX,camTZ,st.x,st.z,0.7,camFloorFn));
-    lookTX=st.x+cfx*4.5*(effLookBack?-1:1)+st.vx*0.06;
-    lookTY=carY+1.05;lookTZ=st.z+cfz*4.5*(effLookBack?-1:1)+st.vz*0.06;
-    /* Anticipation (2026.12.14-8) : la cible est prédite de la
-       vitesse de la voiture divisée par le taux de lissage.
-       Sans ça, le lissage exponentiel retarde la caméra de
-       v/taux derrière la cible : en montée elle restait basse
-       et collée, en descente haute trop longtemps. Avec
-       l'anticipation, distance et hauteur relatives restent
-       stables dans les pentes, à toute vitesse. */
+    lookTX=tg.lx+st.vx*0.06;lookTY=tg.ly;lookTZ=tg.lz+st.vz*0.06;
+    /* Lissage + anticipation de vitesse (conservés de la -8) :
+       ils compensent le retard du lissage exponentiel, la cible
+       étant maintenant dans le repère de pente. */
     const camRate=effLookBack?10:6.2;
     const blend=1-Math.exp(-dt*camRate);
     camera.position.x+=(camTX+st.vx/camRate-camera.position.x)*blend;

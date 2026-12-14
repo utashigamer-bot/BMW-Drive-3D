@@ -394,6 +394,29 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-9 (caméra en repère de pente + pont
+  refait aux jonctions)** : la -8 n'avait rien changé au
+  ressenti parce qu'elle ne corrigeait que le retard de
+  lissage, pas le repère : la caméra restait positionnée en
+  hauteur absolue, donc à 4,6 m au-dessus du tablier en
+  montée contre 2,55 m en descente (vue 1), visée
+  horizontale, route qui monte dans l'image puis tombe
+  dessous. Refonte : caméra et visée définies dans le repère
+  de la pente sous la voiture (distance le long de la pente
+  et hauteur au-dessus de la surface constantes, visée qui
+  suit la pente) sur toutes les vues de poursuite, la vue
+  verrouillée, la vue libre et la visée capot — cadrage de
+  montée/descente identique au plat, pont, rampe et piste du
+  dôme, collines. **Pont refait aux jonctions** : l'axe passe
+  en sin², tangente horizontale aux extrémités, arrivée
+  perpendiculaire aux avenues en jonction en T propre
+  (avant : diagonale à 35°) ; tablier marqué entre les
+  bouches, dalles de jonction plain-pied sans marquage en
+  travers de l'avenue, ailes de culée béton, rails inclinés
+  selon la pente sur poteaux posés sur le tablier (avant :
+  rails horizontaux flottant ~0,9 m en pente), lampadaires
+  posés sur le tablier, piles avec chevêtre jointif sous le
+  tablier, haubans ancrés au bord du tablier.
   **Version 2026.12.14-8 (caméra des pentes + jonctions du pont)** :
   la caméra de poursuite ne se colle plus à la voiture en
   montée et ne remonte plus trop en descente (lissage
