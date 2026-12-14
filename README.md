@@ -407,6 +407,16 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   lisible des deux côtés**, lampadaires alignés des deux
   côtés, plus de poteau électrique planté au hasard, anneau
   béton étroit au pied du dôme au lieu du grand disque gris.
+  **Paroi extérieure du dôme détaillée** : panneaux à joints,
+  contreforts béton, soubassement, grande enseigne, texture
+  non étirée. **🌉 Pont de la Mer** : énorme pont haubané au
+  sud, de l'avenue ouest à l'avenue est au-dessus de l'eau,
+  tablier jusqu'à 26 m, piles dans l'eau, barrières,
+  lampadaires, icône carte et GPS. **Voitures garées et taxi
+  plus détaillés** : modèles du quotidien façon françaises
+  (sans logo), peinture vernie, feux/calandre/rétros/jantes/
+  plaques instanciés, taxi berline blanche détaillée avec
+  bandeau jaune et enseigne lumineuse.
   **Version 2026.12.14-5 (personnage fluide + lunettes)** :
   à pied, les **ombres et l'environnement sont recalculés à
   chaque image** comme avant l'optimisation anti micro-lags

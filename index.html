@@ -518,6 +518,7 @@
     <h3>🏁 Circuit Dôme</h3>
     <p>À l'<b>ouest de la campagne</b> (icône 🏁 sur la minimap et la grande carte) : un énorme bâtiment avec un <b>dôme</b>. Suis la route asphaltée qui part de la rocade ouest vers le panneau « Circuit », passe le <b>portail</b> sous l'enseigne, monte la <b>rampe en béton</b>, et te voilà dedans : un <b>circuit fermé d’environ 780 m</b>, entièrement en <b>béton et asphalte</b> (plus de colline de terre), qui monte en douceur (6,5 m de dénivelé max) sur des dalles portées par des piliers, descend, enchaîne épingles, esses, chicane et courbes rapides relevées, avec vibreurs rouge/blanc, barrières, tribune, stands et ligne de départ damier. La voie des stands s'ouvre sur la droite sud. Pour ressortir, reprends la rampe. Le GPS sait t'y emmener : pose un point sur l'icône 🏁.</p>
     <h3>📱 Téléphone</h3>
+    <p><b>🌉 Pont de la Mer</b> : au sud, un énorme pont haubané traverse la mer et relie l'avenue ouest à l'avenue est, tablier jusqu'à 26 m de haut pour la vue sur la ville et l'eau. Icône 🌉 sur la carte, le GPS sait l'emprunter.</p>
     <p><b>Flèche haut</b> (ou bouton 📱) : le téléphone apparaît en bas à droite. <b>Flèches haut/bas</b> choisir, <b>Entrée</b> valider, <b>flèche gauche / Échap</b> fermer (pendant ce temps les flèches ne conduisent plus, ZQSD reste actif). Applications : <b>🗺️ Carte / GPS</b> — la grande carte ne s'ouvre plus que depuis le téléphone (zoom, point GPS, achat de maison au clic) ; <b>🚕 Appeler un taxi</b> — il vient te chercher en suivant les routes, monte dedans à pied et il t'emmène à ton <b>point GPS</b> (pose-le d'abord dans l'appli Carte), course payée à l'arrivée ; <b>🚗 Faire livrer une voiture</b> — choisis le modèle, il arrive garé près de toi ; <b>🎯 Missions</b> — lancer une mission taxi ou une livraison ; <b>🌦️ Météo</b> et <b>🕐 Heure</b> — changer la météo et le jour/nuit sans passer par les réglages ; <b>🏦 Banque</b> — solde, maisons, carburant et derniers mouvements ; <b>📸 Photo</b> — capture PNG de l'écran.</p>
     <h3>⌨️ Clavier</h3>
     <p><b>ZQSD / flèches</b> conduire · <b>Shift</b> turbo (auto et semi-auto) / embrayage (manuel) · <b>N</b> auto → manuel → semi-auto · manuel <b>Shift+E/A</b> rapports · semi-auto <b>E/A</b> palettes · <b>Espace</b> frein à main · <b>H / 1-6</b> caméras (5 verrouillée proche, 6 libre souris) · <b>W</b> clignotant gauche · <b>C</b> clignotant droit · <b>X</b> warnings · <b>B</b> regarder derrière · <b>K</b> klaxon · <b>R</b> moteur / verrouillage (maintenir = démarreur, relâcher avant le rouge) · <b>L</b> phares · <b>T</b> respawn · <b>G</b> taxi · <b>J</b> livraison · <b>Entrée</b> acheter/rentrer/sortir maison · <b>I</b> infos · <b>F</b> sortir/rentrer voiture · <b>P</b> pause · <b>O</b> plein écran · <b>M</b> son · <b>↑</b> téléphone (flèches + Entrée dedans) · <b>Échap</b> retour. ⛽ Gare-toi dans la zone jaune d'une station pour faire le plein. 🌾 Campagne par le boulevard nord ou l'avenue est/ouest.</p>
@@ -2664,6 +2665,32 @@ const CIRCUIT_RAMP=(()=>{
   }
   return pts;
 })();
+/* ===== Pont de la Mer (2026.12.14-6) : énorme pont haubané
+   au-dessus de l'eau au sud, reliant l'avenue ouest (x=-330) à
+   l'avenue est (x=330) en arc au-dessus de la mer, tablier
+   jusqu'à 26 m de haut pour la vue. Données pures partagées
+   rendu / physique / GPS / carte. ===== */
+const BRIDGE={x0:-330,x1:330,zBase:452,bulge:150,hMax:26,halfW:7};
+function bridgeT(x){return (x-BRIDGE.x0)/(BRIDGE.x1-BRIDGE.x0);}
+function bridgeCenterZ(x){
+  const t=Math.max(0,Math.min(1,bridgeT(x)));
+  return BRIDGE.zBase+BRIDGE.bulge*Math.sin(Math.PI*t);}
+function bridgeHeight(x){
+  const t=Math.max(0,Math.min(1,bridgeT(x)));
+  const sn=Math.sin(Math.PI*t);
+  return BRIDGE.hMax*sn*sn;}
+function bridgeSurfaceAt(x,z,out){
+  if(x<BRIDGE.x0-4||x>BRIDGE.x1+4||z<430||z>650)return null;
+  const zc=bridgeCenterZ(x);
+  const slope=BRIDGE.bulge*Math.PI/(BRIDGE.x1-BRIDGE.x0)*
+    Math.cos(Math.PI*Math.max(0,Math.min(1,bridgeT(x))));
+  const d=Math.abs(z-zc)/Math.sqrt(1+slope*slope);
+  if(d>BRIDGE.halfW+1.6)return null;
+  const res=out||{};
+  const h=0.06+bridgeHeight(x);
+  if(d<=BRIDGE.halfW)return surfRet(res,h,'road',SURFACE_GRIP.road);
+  return surfRet(res,h,'parking',SURFACE_GRIP.parking);
+}
 function inDome(x,z,margin){
   const m=margin||0;
   const dx=(x-CIRCUIT.cx)/(CIRCUIT.rx+m),dz=(z-CIRCUIT.cz)/(CIRCUIT.rz+m);
@@ -2798,6 +2825,8 @@ function surfRet(res,h,surface,grip){
 function surfaceAt(x,z,plan,out){
   const circ=circuitSurfaceAt(x,z,out);
   if(circ)return circ;
+  const brg=bridgeSurfaceAt(x,z,out);
+  if(brg)return brg;
   /* Route d'accès circuit : dalle de béton à plat, hauteur
      physique = hauteur dessinée, accotement béton sur les côtés. */
   if(x<=ACCESS_X0+2&&x>=ACCESS_X1-6&&Math.abs(z-ACCESS_Z)<=9){
@@ -4284,6 +4313,15 @@ function buildGpsGraph(){
       link(cityId[ROAD_POS[i]+','+ROAD_POS[j]],
            cityId[ROAD_POS[i]+','+ROAD_POS[j+1]]);
   }
+  /* pont de la mer : chaîne de nœuds raccordée aux avenues */
+  {
+    const bids=[];
+    for(let x=BRIDGE.x0;x<=BRIDGE.x1;x+=15)
+      bids.push(addNode(x,bridgeCenterZ(x),-2));
+    for(let i=0;i<bids.length-1;i++)link(bids[i],bids[i+1]);
+    link(bids[0],cityId['-330,440']);
+    link(bids[bids.length-1],cityId['330,440']);
+  }
   /* routes et chemins de campagne (polylignes échantillonnées) */
   const countryIds=[];
   COUNTRY_ROUTE_PTS.forEach((route,ri)=>{
@@ -5008,6 +5046,19 @@ function planCity(seed){
         addSegCollider(a[0]+px*5.6*side,a[1]+pz*5.6*side,
           b[0]+px*5.6*side,b[1]+pz*5.6*side,0.3);
     }
+    /* barrières du pont de la mer : segments des deux côtés */
+    for(let x=BRIDGE.x0;x<BRIDGE.x1;x+=15){
+      for(const side of[-1,1]){
+        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+15);
+        const sl1=(bridgeCenterZ(x+2)-bridgeCenterZ(x-2))/4;
+        const sl2=(bridgeCenterZ(x+17)-bridgeCenterZ(x+13))/4;
+        const n1=1/Math.sqrt(1+sl1*sl1),n2=1/Math.sqrt(1+sl2*sl2);
+        addSegCollider(x-sl1*n1*side*(BRIDGE.halfW+0.4),
+          z1+n1*side*(BRIDGE.halfW+0.4),
+          x+15-sl2*n2*side*(BRIDGE.halfW+0.4),
+          z2+n2*side*(BRIDGE.halfW+0.4),0.35);
+      }
+    }
     addCollider(CIRCUIT.cx-14,CIRCUIT.cz+66,48,11,true);  /* tribune */
     addCollider(CIRCUIT.cx+48,CIRCUIT.cz+70,32,9,true);  /* stands */
   }
@@ -5281,8 +5332,8 @@ const PARKED_RAW="https://raw.githubusercontent.com/DRemensp/lanerunner/797d962a
 let parkedLoaded=false;
 function loadParkedModels(parked,fallbackGroup){
   if(parkedLoaded||!GLTFLoader)return;parkedLoaded=true;
-  const tints=[0xffffff,0xdfe3e8,0xb9c2cc,0x8fa3b8,0xe8d8c8,0xc8d8c0,
-    0xf0c8c8,0xc8d4f0,0x9aa0a8,0x707880];
+  const tints=[0xffffff,0xd7dbe0,0x9aa3ad,0x2e4a73,0x7a1f24,0x39586b,
+    0xb8b0a2,0x4a5d4f,0x1f2733,0x8a8f96];
   const byType=PARKED_MODELS.map(()=>[]);
   parked.forEach((c,i)=>byType[(i*7+c.col*3)%PARKED_MODELS.length].push(c));
   let done=0,failed=0;
@@ -5314,8 +5365,10 @@ function loadParkedModels(parked,fallbackGroup){
           root.traverse(o=>{
             if(!o.isMesh)return;
             const mat=o.material.clone();
-            mat.roughness=0.42;mat.metalness=0.25;
-            if('envMapIntensity' in mat)mat.envMapIntensity=0.35;
+            /* peinture de voiture du quotidien : reflets doux
+               comme la BMW, sans coût supplémentaire */
+            mat.roughness=0.3;mat.metalness=0.45;
+            if('envMapIntensity' in mat)mat.envMapIntensity=0.6;
             const im=new THREE.InstancedMesh(o.geometry,mat,spots.length);
             const localM=new THREE.Matrix4().multiplyMatrices(baseM,o.matrixWorld);
             spots.forEach((c,i)=>{
@@ -7111,7 +7164,23 @@ function buildCity(){
         roughness:0.92,envMapIntensity:0.18});
       const concDark=new THREE.MeshStandardMaterial({color:0x454c55,
         roughness:0.95,envMapIntensity:0.12,side:THREE.DoubleSide});
-      const wallMat=new THREE.MeshStandardMaterial({color:0xa7aeb8,
+      const wallTex=canvasTexture(512,512,(g,w,h)=>{
+        g.fillStyle='#9aa3ad';g.fillRect(0,0,w,h);
+        for(let i=0;i<2600;i++){
+          g.fillStyle=rand()<0.5?'rgba(255,255,255,.07)':'rgba(40,48,58,.09)';
+          g.fillRect(rand()*w,rand()*h,3,3);}
+        g.strokeStyle='rgba(52,60,70,.65)';g.lineWidth=4;
+        for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);
+          g.lineTo(x,h);g.stroke();}
+        for(let y=0;y<=h;y+=128){g.beginPath();g.moveTo(0,y);
+          g.lineTo(w,y);g.stroke();}
+        g.fillStyle='rgba(255,255,255,.10)';
+        for(let x=0;x<w;x+=64)g.fillRect(x+4,0,18,h);
+        g.fillStyle='rgba(30,90,160,.85)';g.fillRect(0,h-46,w,16);
+      });
+      wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping;
+      wallTex.repeat.set(30,2);wallTex.anisotropy=4;
+      const wallMat=new THREE.MeshStandardMaterial({map:wallTex,
         roughness:0.8,metalness:0.15,envMapIntensity:0.25});
       const wallInMat=new THREE.MeshStandardMaterial({color:0x7e8791,
         roughness:0.9,envMapIntensity:0.15,side:THREE.BackSide});
@@ -7130,7 +7199,7 @@ function buildCity(){
         for(let x=0;x<w;x+=64)g.fillRect(x,0,26,h);
       });
       domeTex.wrapS=domeTex.wrapT=THREE.RepeatWrapping;
-      domeTex.repeat.set(10,3);
+      domeTex.repeat.set(28,6);
       const domeMat=new THREE.MeshStandardMaterial({map:domeTex,
         roughness:0.55,metalness:0.25,side:THREE.DoubleSide,
         emissive:0xffffff,emissiveIntensity:0.04,envMapIntensity:0.2});
@@ -7256,6 +7325,41 @@ function buildCity(){
       addInstanced(new THREE.BoxGeometry(1.1,C.wallH,1.1),steelMat,
         pillarSpots,(p)=>{dummy.position.set(p[0],FY+C.wallH/2,p[1]);
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
+      /* extérieur : contreforts béton, soubassement, enseignes —
+         fini la grande paroi grise vide et étirée (photo -5) */
+      const buttressSpots=[];
+      for(let i=0;i<36;i+=2){
+        const a=i/36*Math.PI*2;
+        const px=C.cx+Math.cos(a)*(C.rx+0.75);
+        const pz=C.cz+Math.sin(a)*(C.rz+0.75);
+        if(px>C.portalX-14&&Math.abs(pz-C.portalZ)<13)continue;
+        buttressSpots.push([px,pz,-a]);
+      }
+      addInstanced(new THREE.BoxGeometry(1.5,C.wallH,2.2),concMat,
+        buttressSpots,(p)=>{dummy.position.set(p[0],FY+C.wallH/2,p[1]);
+          dummy.rotation.set(0,p[2],0);dummy.scale.set(1,1,1);});
+      const plinthGeo=new THREE.CylinderGeometry(1,1,1.3,96,1,true,
+        Math.PI/2-portalTheta+0.055,Math.PI*2-0.11);
+      const plinth=new THREE.Mesh(plinthGeo,concDark);
+      plinth.scale.set(C.rx+0.45,1,C.rz+0.45);
+      plinth.position.set(C.cx,FY+0.65,C.cz);
+      plinth.receiveShadow=true;cityGroup.add(plinth);
+      const extSignTex=canvasTexture(1536,192,(g,w,h)=>{
+        g.fillStyle='#0d1524';g.fillRect(0,0,w,h);
+        g.strokeStyle='#2e9bff';g.lineWidth=10;g.strokeRect(10,10,w-20,h-20);
+        g.fillStyle='#fff';g.textAlign='center';
+        g.font='900 118px system-ui,sans-serif';
+        g.fillText('🏁 CIRCUIT DÔME',w/2,138);
+      });
+      const extSignMat=new THREE.MeshStandardMaterial({map:extSignTex,
+        emissive:0xffffff,emissiveMap:extSignTex,emissiveIntensity:0.4,
+        envMapIntensity:0.2});
+      batchAdd(extSignMat,new THREE.PlaneGeometry(46,5.75),
+        mat4(C.cx,FY+10.5,C.cz+C.rz+1.1,0));
+      batchAdd(extSignMat,new THREE.PlaneGeometry(40,5),
+        mat4(C.cx-C.rx-1.1,FY+10.5,C.cz,-Math.PI/2));
+      batchAdd(extSignMat,new THREE.PlaneGeometry(40,5),
+        mat4(C.cx,FY+10.5,C.cz-C.rz-1.1,Math.PI));
       /* ---- piste : ruban suivant les échantillons ---- */
       const S=CIRCUIT_SAMPLES,n=S.length;
       const ribbon=(offsets,mat,yOff,uvScale)=>{
@@ -7624,6 +7728,136 @@ function buildCity(){
           dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
     }
   }
+
+    /* ===== Pont de la Mer (2026.12.14-6) : tablier en arc
+       au-dessus de l'eau, pylônes haubanés, piles dans l'eau,
+       barrières, lampadaires émissifs. Fusionné/instancié,
+       hauteur dessinée = bridgeSurfaceAt. ===== */
+    {
+      const deckTex=groundTex('#262a31',['#1e2229','#31363f'],(g,w,h)=>{
+        g.fillStyle='rgba(240,244,248,.9)';
+        g.fillRect(14,0,7,h);g.fillRect(w-21,0,7,h);
+        g.fillStyle='#f2c94c';g.fillRect(w/2-9,0,6,h);g.fillRect(w/2+3,0,6,h);
+        g.fillStyle='rgba(240,244,248,.85)';
+        for(const fx of[0.27,0.73])
+          for(let d=0;d<h;d+=128)g.fillRect(w*fx-3,d,6,58);
+      });
+      deckTex.wrapS=deckTex.wrapT=THREE.RepeatWrapping;deckTex.anisotropy=4;
+      const deckMat=new THREE.MeshStandardMaterial({map:deckTex,
+        roughness:0.92,envMapIntensity:0.1,side:THREE.DoubleSide});
+      const concB=new THREE.MeshStandardMaterial({color:0x8b929a,
+        roughness:0.9,envMapIntensity:0.18,side:THREE.DoubleSide});
+      const steelB=new THREE.MeshStandardMaterial({color:0x3d6ea8,
+        roughness:0.42,metalness:0.55,envMapIntensity:0.4});
+      const railMat=new THREE.MeshStandardMaterial({color:0xc7cfd8,
+        roughness:0.45,metalness:0.5,envMapIntensity:0.35});
+      const lampMatB=new THREE.MeshBasicMaterial({
+        color:new THREE.Color(0xfff3d0).multiplyScalar(1.7),
+        toneMapped:false});
+      const pts=[];
+      for(let x=BRIDGE.x0-14;x<=BRIDGE.x1+14;x+=11){
+        const cx2=Math.max(BRIDGE.x0,Math.min(BRIDGE.x1,x));
+        pts.push({x,z:bridgeCenterZ(cx2),y:0.06+bridgeHeight(cx2)});
+      }
+      const ribbonB=(cols,mat)=>{
+        const cn=cols.length,pos=new Float32Array(pts.length*cn*3);
+        const uv=new Float32Array(pts.length*cn*2),idx=[];
+        let dist=0;
+        pts.forEach((pt,i)=>{
+          const q=pts[Math.min(pts.length-1,i+1)],o=pts[Math.max(0,i-1)];
+          let ux=q.x-o.x,uz=q.z-o.z;const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
+          if(i>0)dist+=Math.hypot(pt.x-pts[i-1].x,pt.z-pts[i-1].z);
+          cols.forEach((c,j)=>{
+            const k=(i*cn+j)*3;
+            pos[k]=pt.x-uz*c[0];pos[k+1]=pt.y+c[1];pos[k+2]=pt.z+ux*c[0];
+            uv[(i*cn+j)*2]=(c[0]+BRIDGE.halfW)/(BRIDGE.halfW*2);
+            uv[(i*cn+j)*2+1]=dist/24;
+          });
+          if(i<pts.length-1)for(let j=0;j<cn-1;j++){
+            const a=i*cn+j,b=(i+1)*cn+j;
+            idx.push(a,a+1,b,b,a+1,b+1);
+          }
+        });
+        const geo=new THREE.BufferGeometry();
+        geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+        geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+        geo.setIndex(idx);geo.computeVertexNormals();
+        batchAdd(mat,geo);
+      };
+      ribbonB([[-BRIDGE.halfW,0],[0,0],[BRIDGE.halfW,0]],deckMat);
+      ribbonB([[-BRIDGE.halfW-0.7,-1.15],[-BRIDGE.halfW,0]],concB);
+      ribbonB([[BRIDGE.halfW,0],[BRIDGE.halfW+0.7,-1.15]],concB);
+      ribbonB([[-BRIDGE.halfW-0.7,-1.15],[BRIDGE.halfW+0.7,-1.15]],concB);
+      /* barrières + lampadaires le long du tablier */
+      const railSpots=[],lampSpotsB=[];
+      for(let x=BRIDGE.x0;x<BRIDGE.x1;x+=11){
+        const z1=bridgeCenterZ(x),z2=bridgeCenterZ(x+11);
+        const y1=0.06+bridgeHeight(x),y2=0.06+bridgeHeight(x+11);
+        const rot=Math.atan2(-(z2-z1),11);
+        for(const side of[-1,1]){
+          const sl=(bridgeCenterZ(x+13)-bridgeCenterZ(x-2))/15;
+          const nn=1/Math.sqrt(1+sl*sl);
+          railSpots.push([x+5.5-sl*nn*side*(BRIDGE.halfW+0.35),
+            (y1+y2)/2+0.55,(z1+z2)/2+nn*side*(BRIDGE.halfW+0.35),rot]);
+        }
+        if(((x-BRIDGE.x0)/11)%4===0)
+          for(const side of[-1,1])
+            lampSpotsB.push([x,y1,z1+side*(BRIDGE.halfW+0.2),side]);
+      }
+      addInstanced(new THREE.BoxGeometry(11.3,0.55,0.16),railMat,
+        railSpots,(p)=>{dummy.position.set(p[0],p[1],p[2]);
+          dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);});
+      addInstanced(new THREE.CylinderGeometry(0.08,0.11,6.2,7),steelB,
+        lampSpotsB,(p)=>{dummy.position.set(p[0],p[1]+3.1,p[2]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);});
+      addInstanced(new THREE.BoxGeometry(0.36,0.2,1.6),lampMatB,
+        lampSpotsB,(p)=>{dummy.position.set(p[0],p[1]+6.25,p[2]-p[3]*0.8);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);},false);
+      /* piles dans l'eau */
+      const pierSpots=[];
+      for(const x of[-275,-220,-165,-55,0,55,165,220,275]){
+        const z=bridgeCenterZ(x),y=0.06+bridgeHeight(x);
+        for(const side of[-1,1])
+          pierSpots.push([x,z+side*4.6,Math.max(2,y-1.1)]);
+      }
+      addInstanced(new THREE.CylinderGeometry(1.5,1.9,1,12),concB,
+        pierSpots,(p)=>{dummy.position.set(p[0],p[2]/2-1,p[1]);
+          dummy.rotation.set(0,0,0);dummy.scale.set(1,p[2]+2,1);});
+      /* pylônes haubanés + haubans */
+      const cablePts=[];
+      for(const tx of[-110,110]){
+        const tz=bridgeCenterZ(tx),ty=0.06+bridgeHeight(tx);
+        const topY=ty+40;
+        for(const side of[-1,1]){
+          const pz=tz+side*(BRIDGE.halfW+0.9);
+          const tower=new THREE.Mesh(
+            new THREE.BoxGeometry(1.7,topY+2,1.7),steelB);
+          tower.position.set(tx,(topY-2)/2,pz);
+          tower.castShadow=true;cityGroup.add(tower);
+          const tip=new THREE.Mesh(new THREE.BoxGeometry(0.5,3.2,0.5),
+            lampMatB);
+          tip.position.set(tx,topY+1.4,pz);cityGroup.add(tip);
+          for(let k=1;k<=7;k++){
+            for(const dir of[-1,1]){
+              const ax=tx+dir*k*14;
+              if(ax<BRIDGE.x0+8||ax>BRIDGE.x1-8)continue;
+              cablePts.push(tx,topY-k*2.6,pz,
+                ax,0.4+bridgeHeight(ax),
+                bridgeCenterZ(ax)+side*(BRIDGE.halfW+0.3));
+            }
+          }
+        }
+        const cross=new THREE.Mesh(
+          new THREE.BoxGeometry(1.1,1.1,(BRIDGE.halfW+0.9)*2),steelB);
+        cross.position.set(tx,ty+13,tz);cityGroup.add(cross);
+      }
+      const cableGeo=new THREE.BufferGeometry();
+      cableGeo.setAttribute('position',
+        new THREE.BufferAttribute(new Float32Array(cablePts),3));
+      const cables=new THREE.LineSegments(cableGeo,
+        new THREE.LineBasicMaterial({color:0xdfe8f2}));
+      cables.frustumCulled=false;cityGroup.add(cables);
+    }
   flushBatches(true);
   /* Toits : clim, antennes, châteaux d'eau en instancing */
   addInstanced(new THREE.BoxGeometry(1,1,1),
@@ -7941,6 +8175,58 @@ function buildCity(){
     wheelSpots,(p)=>{dummy.position.set(p[0],0.39,p[1]);
       dummy.rotation.set(0,p[2],0);dummy.rotateX(Math.PI/2);
       dummy.scale.set(1,1,1);},true,parkedFallback);
+  /* Détails instanciés sur les voitures garées (citadines,
+     berlines, SUV du quotidien façon françaises, sans logo) :
+     feux, calandre, rétros, jantes, plaque. Alignés sur les
+     dimensions du modèle de chaque emplacement, toujours
+     visibles que le modèle détaillé charge ou non. */
+  {
+    const hlSpots=[],tlSpots=[],grilleSpots=[],mirrorSpots=[],
+      rimSpots=[],plateSpots=[];
+    cityPlan.parked.forEach((c,i)=>{
+      const def=PARKED_MODELS[(i*7+c.col*3)%PARKED_MODELS.length];
+      const fx=Math.cos(c.rot),fz=-Math.sin(c.rot);
+      const rx=Math.sin(c.rot),rz=Math.cos(c.rot);
+      const put=(list,a,y,b)=>list.push(
+        [c.x+fx*a+rx*b,y,c.z+fz*a+rz*b,c.rot]);
+      for(const sd of[-1,1]){
+        put(hlSpots,def.L/2-0.03,0.70,sd*def.W*0.32);
+        put(tlSpots,-def.L/2+0.03,0.72,sd*def.W*0.32);
+        put(mirrorSpots,def.L*0.16,1.06,sd*(def.W/2+0.07));
+      }
+      put(grilleSpots,def.L/2-0.02,0.50,0);
+      put(plateSpots,-def.L/2-0.01,0.48,0);
+      for(const a of[-def.L*0.32,def.L*0.32])
+        for(const b of[-def.W/2+0.02,def.W/2-0.02])
+          put(rimSpots,a,0.34,b);
+    });
+    const detail=(geo,mat,list)=>addInstanced(geo,mat,list,(p)=>{
+      dummy.position.set(p[0],p[1],p[2]);
+      dummy.rotation.set(0,p[3],0);dummy.scale.set(1,1,1);},false);
+    detail(new THREE.BoxGeometry(0.09,0.15,0.46),
+      new THREE.MeshStandardMaterial({color:0xe8f0f8,roughness:0.15,
+        metalness:0.4,envMapIntensity:0.7,emissive:0xfff2c0,
+        emissiveIntensity:0.25}),hlSpots);
+    detail(new THREE.BoxGeometry(0.09,0.14,0.44),
+      new THREE.MeshStandardMaterial({color:0xb01020,roughness:0.25,
+        envMapIntensity:0.5,emissive:0xff2a2a,emissiveIntensity:0.3}),
+      tlSpots);
+    detail(new THREE.BoxGeometry(0.07,0.24,0.85),
+      new THREE.MeshStandardMaterial({color:0x14181f,roughness:0.5,
+        metalness:0.4,envMapIntensity:0.4}),grilleSpots);
+    detail(new THREE.BoxGeometry(0.24,0.13,0.09),
+      new THREE.MeshStandardMaterial({color:0x22262e,roughness:0.4,
+        envMapIntensity:0.4}),mirrorSpots);
+    detail(new THREE.BoxGeometry(0.04,0.13,0.52),
+      new THREE.MeshStandardMaterial({color:0xf2f4f6,roughness:0.6}),
+      plateSpots);
+    addInstanced(new THREE.CylinderGeometry(0.21,0.21,0.27,14),
+      new THREE.MeshStandardMaterial({color:0xb9c0c8,roughness:0.3,
+        metalness:0.85,envMapIntensity:0.6}),rimSpots,(p)=>{
+        dummy.position.set(p[0],p[1],p[2]);
+        dummy.rotation.set(0,p[3],0);dummy.rotateX(Math.PI/2);
+        dummy.scale.set(1,1,1);},false);
+  }
   try{loadParkedModels(cityPlan.parked,parkedFallback);}
   catch(e){console.warn('Voitures garées détaillées indisponibles',e);}
   /* ---- Ciel, soleil, nuages, skyline lointaine, collines ---- */
@@ -9003,6 +9289,24 @@ function buildMinimapBase(){
     g.font='16px system-ui';g.textAlign='center';g.textBaseline='middle';
     g.fillText('🏁',e[0],e[1]+0.5);
   }
+  /* pont de la mer : arc au-dessus de l'eau + icône */
+  {
+    g.strokeStyle='#22262c';g.lineCap='round';
+    g.lineWidth=Math.max(3,14*sc);
+    g.beginPath();
+    for(let x=BRIDGE.x0;x<=BRIDGE.x1;x+=15){
+      const q=worldToMap(x,bridgeCenterZ(x),S);
+      if(x===BRIDGE.x0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);
+    }
+    g.stroke();
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.4;
+    g.setLineDash([6,6]);g.stroke();g.setLineDash([]);
+    const bp=worldToMap(0,bridgeCenterZ(0),S);
+    g.fillStyle='rgba(10,16,28,.92)';g.strokeStyle='#fff';g.lineWidth=2.4;
+    g.beginPath();g.arc(bp[0],bp[1],14,0,Math.PI*2);g.fill();g.stroke();
+    g.font='16px system-ui';g.textAlign='center';g.textBaseline='middle';
+    g.fillText('🌉',bp[0],bp[1]+0.5);
+  }
   /* limite de map */
   const limTL=worldToMap(-MAP_LIMIT,-MAP_LIMIT,S);
   const limBR=worldToMap(MAP_LIMIT,MAP_LIMIT_SOUTH,S);
@@ -9671,9 +9975,10 @@ function closeBigMap(){
   document.getElementById('housePanel').hidden=true;
 }
 function setUserGpsPoint(x,z){
-  userGpsTarget={
-    x:Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,x)),
-    z:Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT_SOUTH,z))};
+  const gx=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,x));
+  userGpsTarget={x:gx,
+    z:Math.max(-MAP_LIMIT,Math.min(
+      Math.abs(gx)<=BRIDGE.x1+14?640:MAP_LIMIT_SOUTH,z))};
   userGpsRoute=planGpsRoute(driveState,userGpsTarget);
   userGpsTurn=userGpsRoute?gpsNextTurn(userGpsRoute,driveState):null;
   userGpsTimer=1;
@@ -10103,21 +10408,43 @@ function playerPos(){
   return{x:driveState.x,z:driveState.z};
 }
 function buildPhoneTaxiMesh(){
+  /* Berline du quotidien détaillée (style française, sans logo),
+     même niveau de finition que la BMW : profil extrudé,
+     peinture vernie, vitres teintées, vraies roues à jantes. */
   const g=new THREE.Group();
-  const yellow=new THREE.MeshStandardMaterial({color:0xf7b500,
-    roughness:0.35,metalness:0.25});
+  const paint=new THREE.MeshPhysicalMaterial({color:0xf5f6f7,
+    roughness:0.24,metalness:0.5,clearcoat:0.7,
+    clearcoatRoughness:0.18,envMapIntensity:0.65});
   const dark=new THREE.MeshStandardMaterial({color:0x14181f,
-    roughness:0.6});
-  const glass=new THREE.MeshStandardMaterial({color:0x1a2c3d,
-    roughness:0.15,metalness:0.5});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(4.55,0.62,1.86),yellow);
-  body.position.y=0.58;body.castShadow=true;g.add(body);
-  const nose=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.4,1.8),yellow);
-  nose.position.set(2.35,0.48,0);nose.castShadow=true;g.add(nose);
-  const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.62,1.7),glass);
-  cabin.position.set(-0.15,1.16,0);cabin.castShadow=true;g.add(cabin);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.09,1.62),yellow);
-  roof.position.set(-0.15,1.50,0);g.add(roof);
+    roughness:0.55,envMapIntensity:0.3});
+  const glass=new THREE.MeshPhysicalMaterial({color:0x16242f,
+    roughness:0.08,metalness:0.4,clearcoat:0.6,envMapIntensity:0.7});
+  const chrome=new THREE.MeshStandardMaterial({color:0xc9d1d9,
+    roughness:0.22,metalness:0.9,envMapIntensity:0.6});
+  const L=4.72,W=1.86;
+  const bodyPts=[[-L/2+0.05,0.24],[-L/2,0.52,1],[-L/2+0.08,0.92,1],
+    [-L/2+0.55,0.98,1],[L/2-0.95,0.94,1],[L/2-0.22,0.84,1],
+    [L/2,0.52,1],[L/2-0.04,0.24,1]];
+  g.add(profileMesh(bodyPts,W,0.09,paint));
+  const cabinPts=[[-1.18,0.90],[-1.02,1.34,1],[-0.62,1.44,1],
+    [0.42,1.44,1],[1.02,0.90,1]];
+  g.add(profileMesh(cabinPts,W*0.84,0.07,glass));
+  const roof=roundedBox(1.35,0.06,W*0.76,0.025,paint);
+  roof.position.set(-0.12,1.46,0);g.add(roof);
+  /* bandeau taxi + enseigne lumineuse */
+  for(const sd of[-1,1]){
+    const band=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.17,0.03),
+      new THREE.MeshStandardMaterial({color:0xf7b500,roughness:0.4,
+        envMapIntensity:0.4}));
+    band.position.set(-0.1,0.66,sd*(W/2+0.005));g.add(band);
+    const mirror=roundedBox(0.24,0.13,0.09,0.03,dark);
+    mirror.position.set(0.82,1.02,sd*(W/2+0.08));g.add(mirror);
+    for(const hx of[-0.72,0.28]){
+      const handle=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.045,0.03),
+        chrome);
+      handle.position.set(hx,0.86,sd*(W/2+0.01));g.add(handle);
+    }
+  }
   const signTex=canvasTexture(256,80,(c,w,h)=>{
     c.fillStyle='#111';c.fillRect(0,0,w,h);
     c.fillStyle='#ffd23e';c.textAlign='center';
@@ -10125,30 +10452,43 @@ function buildPhoneTaxiMesh(){
     c.fillText('TAXI',w/2,58);
   });
   const signMat=new THREE.MeshStandardMaterial({map:signTex,
-    emissive:0xffffff,emissiveMap:signTex,emissiveIntensity:0.8,
+    emissive:0xffffff,emissiveMap:signTex,emissiveIntensity:0.85,
     side:THREE.DoubleSide});
-  const sign=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.30,0.16),
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.32,0.18),
     [dark,dark,dark,dark,signMat,signMat]);
-  sign.position.set(-0.15,1.72,0);g.add(sign);
+  sign.position.set(-0.12,1.70,0);sign.castShadow=true;g.add(sign);
+  /* calandre + plaques */
+  const grille=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.26,0.95),dark);
+  grille.position.set(L/2-0.01,0.58,0);g.add(grille);
+  const plateMat=new THREE.MeshStandardMaterial({color:0xf2f4f6,
+    roughness:0.6});
+  for(const sd of[-1,1]){
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.15,0.54),
+      plateMat);
+    plate.position.set(sd*(L/2+0.01),0.42,0);g.add(plate);
+  }
   const wheels=[];
-  for(const a of[-1.5,1.5])for(const b of[-0.84,0.84]){
-    const w=new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34,0.34,0.24,14),dark);
-    w.rotation.x=Math.PI/2;
-    w.position.set(a,0.34,b);w.castShadow=true;
-    g.add(w);wheels.push(w);
+  for(const a of[-1.52,1.52])for(const b of[-0.82,0.82]){
+    const arch=new THREE.Mesh(new THREE.CircleGeometry(0.42,24),dark);
+    arch.position.set(a,0.36,b>0?W/2+0.006:-W/2-0.006);
+    if(b<0)arch.rotation.y=Math.PI;
+    g.add(arch);
+    const w=buildWheel(0.345);
+    w.position.set(a,0.345,b);g.add(w);wheels.push(w);
   }
   const hlMat=new THREE.MeshBasicMaterial({
-    color:new THREE.Color(0xfff2c0).multiplyScalar(2.0),
+    color:new THREE.Color(0xfff2c0).multiplyScalar(1.9),
     toneMapped:false});
   const tlMat=new THREE.MeshBasicMaterial({
-    color:new THREE.Color(0xff2a2a).multiplyScalar(1.6),
+    color:new THREE.Color(0xff2a2a).multiplyScalar(1.5),
     toneMapped:false});
   for(const sd of[-1,1]){
-    const hl=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.16,0.42),hlMat);
-    hl.position.set(2.72,0.55,sd*0.62);g.add(hl);
-    const tl=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.16,0.42),tlMat);
-    tl.position.set(-2.30,0.62,sd*0.62);g.add(tl);
+    const hl=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.16,0.48),hlMat);
+    hl.position.set(L/2-0.03,0.74,sd*0.60);g.add(hl);
+    const drl=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.05,0.48),hlMat);
+    drl.position.set(L/2-0.03,0.60,sd*0.60);g.add(drl);
+    const tl=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.15,0.50),tlMat);
+    tl.position.set(-L/2+0.03,0.78,sd*0.58);g.add(tl);
   }
   return{group:g,wheels};
 }
@@ -10208,7 +10548,7 @@ function placePhoneTaxi(dt){
   t.mesh.position.set(t.x,y+0.02,t.z);
   t.mesh.rotation.y=t.heading;
   t.wheelRot+=(t.speed*dt)/0.34;
-  t.wheels.forEach(w=>{w.rotation.y=t.wheelRot;});
+  t.wheels.forEach(w=>{w.rotation.z=-t.wheelRot;});
 }
 function removePhoneTaxi(){
   if(!phoneTaxi)return;
@@ -13299,7 +13639,10 @@ function resolveFootCollision(pos,r,skipCar){
     p=footCollide(p,r,circles);
   }
   p.x=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT,p.x));
-  p.z=Math.max(-MAP_LIMIT,Math.min(MAP_LIMIT_SOUTH+6,p.z));
+  const southLim=(Math.abs(p.x)<=BRIDGE.x1+14)
+    ?Math.max(MAP_LIMIT_SOUTH+6,bridgeCenterZ(p.x)+12)
+    :MAP_LIMIT_SOUTH+6;
+  p.z=Math.max(-MAP_LIMIT,Math.min(southLim,p.z));
   return p;
 }
 /* Caméra 3e personne douce, souris/tactile pour orbiter */
@@ -13646,7 +13989,8 @@ const DISCOVERY_SPOTS=[
   {id:'place',x:0,z:0,label:'la grande place'},
   {id:'ferme-nord',x:-180,z:-640,label:'une ferme du nord'},
   {id:'foret-est',x:660,z:-160,label:'la forêt de l’est'},
-  {id:'circuit',x:-520,z:330,label:'le Circuit Dôme'}
+  {id:'circuit',x:-520,z:330,label:'le Circuit Dôme'},
+  {id:'pont',x:0,z:600,label:'le Pont de la Mer'}
 ];
 function updateEconomy(dt,phys){
   const speed=Math.abs(phys.vf);
