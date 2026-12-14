@@ -392,6 +392,31 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-2 (circuit sous dôme + téléphone +
+  anti micro-lags + lunettes)** : **Circuit Dôme** à l'ouest de
+  la campagne — énorme bâtiment elliptique (300 × 256 m) avec
+  dôme, bande vitrée, portail à enseigne et rampe d'entrée
+  éclairée depuis la route de la rocade ouest ; dedans, circuit
+  fermé de **640 m** (dénivelé 0–13 m, banking léger, épingles,
+  esses, courbes rapides), vibreurs rouge/blanc, barrières avec
+  glissement, tribune, stands/paddock, portique de départ,
+  éclairage intérieur émissif sans lumière ponctuelle ajoutée ;
+  sol physique suivant le tracé roue par roue, icône 🏁 minimap
+  et grande carte, GPS jusqu'à l'entrée. **Téléphone** (flèche
+  haut ou bouton 📱, navigation flèches + Entrée, flèche gauche
+  pour fermer) : **taxi IA** qui vient chercher le personnage
+  en suivant les routes et l'emmène au point GPS (course payée
+  à l'arrivée), **livraison de voiture** au choix du modèle,
+  carte. **Anti micro-lags** : géométries fusionnées et
+  instances découpées par régions de 440 m avec frustum culling
+  (avant : toute la carte dessinée à chaque image), index
+  spatiaux pour la physique des pneus, zéro allocation par image
+  dans la boucle pneus, environnement recalculé 10 fois/s,
+  carte d'ombres une image sur deux, qualité auto à hystérésis
+  renforcée. **Bug lunettes corrigé** : l'armature du personnage
+  est en centimètres (échelle 100), les lunettes faisaient 8,5 m
+  de large — le gros rectangle noir signalé ; réduites à la
+  bonne échelle sur le visage.
   **Version 2026.12.14-1 (portes intérieures automatiques +
   souris verrouillée)** : dans la maison, les **portes des
   pièces** (chambre, salle de bain, bureau, couloir/garage)
