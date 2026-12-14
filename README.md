@@ -394,6 +394,31 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-16 (nettoyage des 6 bâtiments)** :
+  retour de test : les anciens bâtiments étaient mélangés aux
+  nouveaux. Cause : le nettoyage des emplacements filtrait par
+  centre et ratait des listes entières — les 8 maisons, clôtures
+  et allées de l'îlot résidentiel dans l'entrepôt, les arbres/
+  lampadaires/bancs en tableaux (jamais retirés), les flèches de
+  l'ancien parking sous l'auto-école et le parking à étages, les
+  voitures garées en travers des portails casse/auto-école.
+  Nettoyage refait par chevauchement réel de toutes les listes,
+  sol d'îlot neutre, corridors de portail dégagés, promenade du
+  front de mer interrompue à l'accès du port. Parking à étages :
+  roues désalignées corrigées (une roue dépassant le mur sur un
+  palier retombait sur le trottoir, chute de 3,2 m ; dalle pleine
+  qui fermait les trémies de rampes retirée, poutres de rive à la
+  place). Finitions ajoutées partout : marches/bornes/haies de
+  l'hôtel, flèches et piles de pneus de l'auto-école,
+  cheminement piéton et bouées du port, panneaux PNEUS/MOTEURS
+  de la casse, bandes de niveau colorées et cage d'escalier du
+  parking, numéros de quai et voies peintes de l'entrepôt
+  (conteneurs superposés au même endroit corrigés). Vérifié en
+  simulation, deux fois : intersections anciens éléments = 0 sur
+  les 6 emplacements, montée/descente complète du parking à
+  3/6/10 m/s sans saut de roue, accès tous libres. Note : il
+  reste 11 maisons à vendre (les 2 de l'ancien îlot de
+  l'entrepôt ont disparu avec lui).
   **Version 2026.12.14-15 (Entrepôt logistique)** : sixième
   et dernier bâtiment utile de la liste, à l'est de la ville :
   grand hall avec bandeau bleu et enseigne, 5 quais de

@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-15</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-16</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-15. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-16. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -551,7 +551,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-15";
+var APP_VERSION="2026.12.14-16";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -2859,18 +2859,18 @@ const POIS=[
    rect:[14,-99,99,-14],price:4500},
   {id:'ecole',icon:'🎓',name:'Auto-école',
    x:-273,z:273,entryX:-280,entryZ:267,gpsX:-220,gpsZ:290,
-   rect:[-319,227,-227,319]},
+   rect:[-319,227,-227,319],gates:[[-229,290,9],[-265,317,10]]},
   {id:'port',icon:'⚓',name:'Port',
    x:470,z:500,entryX:455,entryZ:500,gpsX:440,gpsZ:472},
   {id:'casse',icon:'🪝',name:'Casse / Remorquage',
    x:385,z:-56,entryX:352,entryZ:-56,gpsX:330,gpsZ:-56,
-   rect:[341,-99,430,-14]},
+   rect:[341,-99,430,-14],gates:[[343,-56,9]]},
   {id:'parking',icon:'🅿️',name:'Parking à étages',
    x:273,z:-273,entryX:243,entryZ:-232,gpsX:243,gpsZ:-220,
-   rect:[227,-319,319,-227]},
+   rect:[227,-319,319,-227],gates:[[243,-233,9],[315.5,-240,7]]},
   {id:'entrepot',icon:'🏭',name:'Entrepôt logistique',
    x:385,z:167,entryX:385,entryZ:192,gpsX:330,gpsZ:192,
-   rect:[341,121,430,213]}
+   rect:[341,121,430,213],gates:[[343,192,9]]}
 ];
 /* Parking à étages : 4 niveaux superposés au même endroit.
    surfaceAt reçoit une hauteur de référence (caisse ou pieds)
@@ -2881,28 +2881,43 @@ const PARKING={x0:235,x1:311,z0:-311,z1:-235,
   levels:[0.18,3.38,6.58,9.78]};
 function parkingSurfaceAt(x,z,refY,out){
   const P=PARKING;
-  if(x<P.x0||x>P.x1||z<P.z0||z>P.z1)return null;
-  const west=x<251,east=x>295;
+  /* Marge de 3 m autour de l'emprise, coordonnées bornées : une
+     roue qui dépasse le mur nord/ouest pendant un virage sur le
+     palier retombait sur le trottoir (0,18), chute de 3,2 m
+     mesurée, roues désalignées d'un coup (retour sur la -15). */
+  if(x<P.x0-3||x>P.x1+3||z<P.z0-3||z>P.z1+3)return null;
+  x=Math.max(P.x0,Math.min(P.x1,x));
+  z=Math.max(P.z0,Math.min(P.z1,z));
+  const westCore=x<251,eastCore=x>295;
+  /* Bandes de rampe élargies de 4 m vers le centre et de 2 m
+     aux paliers (t borné) : une roue qui franchit le garde-corps
+     ou la jonction rampe/palier garde la hauteur de rampe,
+     continue avec le niveau, au lieu de sauter sur une dalle. */
+  const west=x<255,east=x>291;
   const midZ=z>-303&&z<-243;
   const cands=[P.levels[0]];
-  if(!(midZ&&(west||east)))cands.push(P.levels[1],P.levels[2]);
-  if(!(midZ&&west))cands.push(P.levels[3]);
-  if(west&&z>=-303&&z<=-243){
-    const t=(-243-z)/60; /* 0 sud -> 1 nord */
+  if(!(midZ&&(westCore||eastCore)))cands.push(P.levels[1],P.levels[2]);
+  if(!(midZ&&westCore))cands.push(P.levels[3]);
+  if(west&&z>=-305&&z<=-241){
+    const t=Math.max(0,Math.min(1,(-243-z)/60)); /* 0 sud -> 1 nord */
     cands.push(P.levels[0]+(P.levels[1]-P.levels[0])*t);
     cands.push(P.levels[2]+(P.levels[3]-P.levels[2])*t);
   }
-  if(east&&z>=-303&&z<=-243){
-    const t=(z+303)/60; /* 0 nord -> 1 sud */
+  if(east&&z>=-305&&z<=-241){
+    const t=Math.max(0,Math.min(1,(z+303)/60)); /* 0 nord -> 1 sud */
     cands.push(P.levels[1]+(P.levels[2]-P.levels[1])*t);
   }
   const ref=Number.isFinite(refY)?refY:P.levels[0];
-  /* Plus haut niveau sous la référence (+ marge) : le plus
-     proche choisirait toujours le rez-de-chaussée sur une
-     rampe, puisque la caisse part du bas. */
+  /* Plus haut candidat sous caisse+0,85 m : monter une rampe
+     exige d'accepter une surface au-dessus de la caisse (roues
+     avant), mais jamais le niveau du dessus (3,2 m plus haut).
+     Le « plus proche » ne montait jamais (le rez-de-chaussée
+     gagne toujours au pied de la rampe, prouvé en simulation),
+     l'ancien +0,55 perdait la rampe quand la caisse retardait
+     aux jonctions. */
   let best=null;
   for(const c of cands)
-    if(c<=ref+0.55&&(best===null||c>best))best=c;
+    if(c<=ref+0.85&&(best===null||c>best))best=c;
   if(best===null)best=Math.min(...cands);
   return surfRet(out||{},best,'parking',SURFACE_GRIP.parking);
 }
@@ -5311,26 +5326,74 @@ function planCity(seed){
     }
     if(!poi.rect)continue;
     const [rx0,rz0,rx1,rz1]=poi.rect;
-    const inRect=(x,z,m)=>x>rx0+(m||0)&&x<rx1-(m||0)&&
-      z>rz0+(m||0)&&z<rz1-(m||0);
-    plan.buildings=plan.buildings.filter(b=>!inRect(b.x,b.z));
-    plan.signs=plan.signs.filter(b=>!inRect(b.x,b.z));
-    plan.parked=plan.parked.filter(b=>!inRect(b.x,b.z));
-    plan.parkingSpots=plan.parkingSpots.filter(b=>!inRect(b.x,b.z));
-    plan.parkingAisles=plan.parkingAisles.filter(b=>!inRect(b.x,b.z));
-    plan.trees=plan.trees.filter(b=>!inRect(b.x,b.z,2));
-    plan.lamps=plan.lamps.filter(b=>!inRect(b.x,b.z,2));
-    plan.benches=plan.benches.filter(b=>!inRect(b.x,b.z,2));
+    /* Nettoyage COMPLET de l'emplacement (correction
+       2026.12.14-16, retour de Léo-Paul : anciens bâtiments
+       mélangés aux nouveaux). L'ancienne version filtrait par
+       CENTRE seulement et ratait des listes entières : maisons,
+       clôtures et allées de l'îlot résidentiel de l'entrepôt
+       (8 maisons dans le hall !), arbres/lampadaires/bancs en
+       tableaux [x,z] (b.x indéfini, jamais retirés), palmiers,
+       allées de l'ancien parking (flèches au sol), stations.
+       Ici : chevauchement réel des emprises, toutes les listes.
+       Les arbres/lampadaires de trottoir en périphérie (à ~2 m
+       du bord) restent : c'est l'alignement de rue, propre ;
+       ceux de l'intérieur et ceux devant l'entrée partent,
+       avec leurs colliders. */
+    const overlap=(cx,cz,hw,hd)=>cx+hw>rx0&&cx-hw<rx1&&
+      cz+hd>rz0&&cz-hd<rz1;
+    const inside=(x,z,m)=>x>rx0+m&&x<rx1-m&&z>rz0+m&&z<rz1-m;
+    const nearEntry=(x,z,d)=>Math.hypot(x-poi.entryX,z-poi.entryZ)<=d;
+    plan.buildings=plan.buildings.filter(b=>!overlap(b.x,b.z,
+      (b.w+(b.podium?15:0))/2,(b.d+(b.podium?15:0))/2));
+    plan.signs=plan.signs.filter(b=>!inside(b.x,b.z,-1));
+    const inGate=(x,z,extra)=>(poi.gates||[]).some(g=>
+      Math.hypot(x-g[0],z-g[1])<=g[2]+(extra||0));
+    plan.parked=plan.parked.filter(b=>!overlap(b.x,b.z,2.7,2.7)&&
+      !nearEntry(b.x,b.z,17)&&!inGate(b.x,b.z,5));
+    plan.parkingSpots=plan.parkingSpots.filter(b=>
+      !overlap(b.x,b.z,b.w/2,b.d/2));
+    plan.parkingAisles=plan.parkingAisles.filter(a=>
+      !(a.x1>rx0&&a.x0<rx1&&a.z>rz0&&a.z<rz1));
+    /* maisons + jardins (emprise parcelle ~27 m), clôtures, allées */
+    plan.houses=plan.houses.filter(h=>!overlap(h.x,h.z,13.5,13.5));
+    plan.fences=plan.fences.filter(f=>!overlap(f.x,f.z,f.w/2,f.d/2));
+    plan.driveways=plan.driveways.filter(f=>!overlap(f.x,f.z,f.w/2,f.d/2));
+    plan.stations=plan.stations.filter(s=>!overlap(s.x,s.z,s.w/2,s.d/2));
+    /* végétation/mobilier en tableaux [x,z] : intérieur + entrée.
+       Bâtiments clôturés (auto-école, casse, entrepôt) : marge
+       0,5 m, les arbres/lampadaires de trottoir tombaient sur
+       la clôture et dans les portails. Hôtel/parking : alignement
+       de trottoir conservé (marge 2,5 m), corridors de portail
+       dégagés dans tous les cas. */
+    const ptMargin=(poi.id==='hotel'||poi.id==='parking')?2.5:0.5;
+    const clearPts=arr=>arr.filter(p=>!inside(p[0],p[1],ptMargin)&&
+      !nearEntry(p[0],p[1],7)&&!inGate(p[0],p[1]));
+    plan.trees=clearPts(plan.trees);
+    plan.palms=clearPts(plan.palms);
+    plan.lamps=clearPts(plan.lamps);
+    plan.benches=clearPts(plan.benches);
+    /* sol de l'îlot neutre (plus de pelouse résidentielle ni de
+       parking générique sous le nouveau bâtiment) */
+    for(const b of plan.blocks)
+      if(b.x1>rx0&&b.x0<rx1&&b.z1>rz0&&b.z0<rz1)b.kind='poi';
+    /* colliders génériques : chevauchement réel, sauf ceux des
+       arbres de trottoir conservés (centre hors intérieur) et
+       les terre-pleins du boulevard (hors emprise de toute façon).
+       Entrée dégagée aussi. */
     plan.colliders=plan.colliders.filter(c=>{
-      const cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
-      return !inRect(cx,cz);});
-    /* abords de l'entrée libres : pas de voiture garée générique
-       en travers du portail (cas de la casse sur l'avenue) */
-    plan.parked=plan.parked.filter(b=>
-      Math.hypot(b.x-poi.entryX,b.z-poi.entryZ)>17);
-    plan.colliders=plan.colliders.filter(c=>{
-      const cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
-      return Math.hypot(cx-poi.entryX,cz-poi.entryZ)>16;});
+      if(c.tree){
+        const cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
+        return !inside(cx,cz,ptMargin)&&!nearEntry(cx,cz,7)&&
+          !inGate(cx,cz);
+      }
+      /* tout collider générique qui touche l'emprise part :
+         aucun mur invisible d'ancien bâtiment/clôture/voiture.
+         Idem dans les corridors de portail (voiture garée
+         générique en travers de l'accès casse/auto-école). */
+      const ccx=(c.minX+c.maxX)/2,ccz=(c.minZ+c.maxZ)/2;
+      if(inGate(ccx,ccz,5))return false;
+      return !(c.maxX>rx0&&c.minX<rx1&&c.maxZ>rz0&&c.minZ<rz1);
+    });
     if(poi.id==='hotel'){
       /* Podium + tour : solides, parvis et parking libres devant */
       addCollider(56,-65,62,54,true);
@@ -5369,6 +5432,8 @@ function planCity(seed){
       for(const px of[259,273,287])
         for(const pz of[-303,-288,-273,-258,-243])
           addCollider(px,pz,0.7,0.7,false);
+      addCollider(315.5,-240,8,9,true);  /* cage d'escalier */
+      addCollider(231,-240,6,8,true);    /* guérite */
       /* voitures garées aux niveaux */
       for(let i=0;i<4;i++)
         plan.parked.push({x:262+i*8,z:-306,rot:Math.PI/2,
@@ -6200,7 +6265,9 @@ function buildCity(){
      coupait la chaussée du pont aux deux entrées. */
   addBox(plazaMat,-396,0.09,452,108,0.18,14,8);
   addBox(plazaMat,0,0.09,452,636,0.18,14,8);
-  addBox(plazaMat,396,0.09,452,108,0.18,14,8);
+  /* interrompue aussi à l'accès du port (x=440) : la dalle
+     traversait la route d'accès et coupait la chaussée */
+  addBox(plazaMat,386.5,0.09,452,89,0.18,14,8);
   for(const b of cityPlan.blocks){
     const mat=(b.kind==='park'||b.kind==='residential')?grassMat:b.kind==='plaza'?plazaMat
       :(b.kind==='parking'||b.kind==='station')?parkingMat:pavingMat;
@@ -8435,6 +8502,33 @@ function buildCity(){
         addBox(poiWhite,52.5,84.9,-65,0.25,4.2,24);
         addBox(new THREE.MeshStandardMaterial({color:0x9a3a3a,
           roughness:1}),59,83.02,-65,16,0.05,18);
+        /* finitions -16 : marches d'entrée, bornes dorées,
+           haies du parvis, bandeau lumineux sous auvent,
+           garde-corps de toit, clim de toit, places numérotées */
+        for(let i=0;i<3;i++)
+          addBox(concreteMat,56,0.10+i*0.07,-32.6+i*0.55,14,0.14,0.6,4);
+        for(const bx of[44,50,62,68]){
+          const bol=new THREE.CylinderGeometry(0.14,0.16,0.85,10);
+          batchAdd(poiGold,bol,mat4(bx,0.62,-31.8));
+        }
+        addBox(hedgeMat,20,0.75,-26,1.2,1.1,22,3);
+        addBox(hedgeMat,92,0.75,-26,1.2,1.1,22,3);
+        addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
+          emissive:0xffdf9e,emissiveIntensity:0.85}),
+          56,4.38,-33.55,15.6,0.12,0.12);
+        for(const [gx,gz,gw,gd] of [[56,-45.4,39,0.25],[56,-84.6,39,0.25],
+            [36.4,-65,0.25,39],[75.6,-65,0.25,39]])
+          addBox(poiDark,gx,89.75,gz,gw,0.9,gd);
+        for(const [ax,az] of [[46,-74],[66,-74],[56,-56]])
+          addBox(new THREE.MeshStandardMaterial({color:0x9aa1a8,
+            roughness:0.6,metalness:0.5}),ax,90.35,az,3.2,0.9,2.2);
+        for(let i=0;i<5;i++) /* butées de roue des places */
+          addBox(concreteMat,30+i*13,0.30,-18.2,1.8,0.18,0.25,2);
+        /* fenêtres du podium, rythme régulier des deux côtés */
+        for(let i=0;i<6;i++){
+          poiPlane(poiGlass,31+i*10,3.4,-37.92,6.5,4.6,0);
+          poiPlane(poiGlass,31+i*10,3.4,-92.08,6.5,4.6,Math.PI);
+        }
       }
       if(poi.id==='ecole'){
         /* Auto-école : bâtiment, piste d'exercices asphaltée,
@@ -8506,6 +8600,48 @@ function buildCity(){
         poiPlane(rules,-252,2.2,266,9,6,0);
         addBox(poiDark,-255.5,1.1,266,0.18,2.2,0.18);
         addBox(poiDark,-248.5,1.1,266,0.18,2.2,0.18);
+        /* finitions -16 : flèches de sens peintes sur la piste,
+           piles de pneus aux coins, places des voitures école,
+           haies le long de la clôture, banc + support vélos */
+        const arrowM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
+          roughness:0.8,emissive:0xffffff,emissiveIntensity:0.05});
+        for(const [ax,az,ry] of [[-300,292,-Math.PI/2],[-268,292,-Math.PI/2],
+            [-236,301,Math.PI],[-268,310,Math.PI/2]]){
+          addBox(arrowM,ax,0.225,az,0.5,0.02,3.2);
+          const head=new THREE.CylinderGeometry(0.01,1.15,0.02,3);
+          batchAdd(arrowM,head,mat4(ax+(ry===-Math.PI/2?2.4:ry===Math.PI/2?-2.4:0),
+            0.225,az+(ry===Math.PI?2.4:0),ry));
+        }
+        const tireM2=new THREE.MeshStandardMaterial({color:0x14161a,
+          roughness:0.95});
+        for(const [tx,tz] of [[-313,272],[-313,312],[-233,272]]){
+          for(let lv=0;lv<3;lv++){
+            const t=new THREE.CylinderGeometry(0.42,0.42,0.28,14);
+            batchAdd(tireM2,t,mat4(tx,0.35+lv*0.29,tz));
+          }
+          addBox(coneM,tx,1.45,tz,0.5,0.5,0.5);
+        }
+        for(let i=0;i<3;i++){
+          addBox(lineM,-309+i*14,0.22,267,0.18,0.02,5.6);
+          addBox(lineM,-302+i*14,0.22,264.2,14,0.02,0.18);
+        }
+        addBox(hedgeMat,-273,0.7,231.5,88,1.0,1.1,14);
+        addBox(hedgeMat,-315.5,0.7,273,1.1,1.0,84,14);
+        addBox(poiDark,-240,0.55,266,4.5,0.15,0.6);
+        addBox(poiDark,-241.8,0.3,266,0.15,0.6,0.6);
+        addBox(poiDark,-238.2,0.3,266,0.15,0.6,0.6);
+        for(let i=0;i<4;i++)
+          addBox(poiDark,-236+i*1.1,0.55,269.5,0.1,1.1,0.1);
+        addBox(poiDark,-234.35,1.05,269.5,4.4,0.1,0.1);
+        /* fenêtres latérales + clim de toit du bâtiment */
+        for(let i=0;i<3;i++){
+          poiPlane(poiGlass,-312.15,4.6,243+i*8,5,3, -Math.PI/2);
+          poiPlane(poiGlass,-247.85,4.6,243+i*8,5,3,Math.PI/2);
+        }
+        addBox(new THREE.MeshStandardMaterial({color:0x9aa1a8,
+          roughness:0.6,metalness:0.5}),-292,10.05,251,4,0.9,2.6);
+        addBox(new THREE.MeshStandardMaterial({color:0x9aa1a8,
+          roughness:0.6,metalness:0.5}),-268,10.05,251,4,0.9,2.6);
       }
       if(poi.id==='port'){
         /* Port : quai béton sur la mer, route d'accès, conteneurs,
@@ -8593,6 +8729,52 @@ function buildCity(){
           addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
             emissive:0xffdf9e,emissiveIntensity:0.5}),x,9.1,458,1.6,0.25,0.5);
         }
+        /* finitions -16 : cheminement piéton vert bordé de blanc,
+           bouées de sauvetage sur le garde-corps, palettes et
+           fûts alignés, cônes de sécurité, bouées en mer,
+           nervures des portes de conteneurs côté quai */
+        const walkM=new THREE.MeshStandardMaterial({color:0x1e7a4a,
+          roughness:0.9});
+        addBox(walkM,470,0.205,466,196,0.02,2.6);
+        addBox(poiWhite,470,0.21,464.6,196,0.02,0.18);
+        addBox(poiWhite,470,0.21,467.4,196,0.02,0.18);
+        const ringM=new THREE.MeshStandardMaterial({color:0xe85d10,
+          roughness:0.7});
+        for(let x=396;x<=556;x+=40){
+          const ring=new THREE.TorusGeometry(0.42,0.14,8,18);
+          batchAdd(ringM,ring,mat4(x,1.05,546.3));
+          const ring2=new THREE.TorusGeometry(0.42,0.14,8,18);
+          batchAdd(poiWhite,ring2,mat4(x,1.05,546.32));
+        }
+        const palletM=new THREE.MeshStandardMaterial({color:0xb98a56,
+          roughness:0.9});
+        for(let i=0;i<6;i++)
+          addBox(palletM,382+i*3.2,0.55,536,1.6,0.75,1.6);
+        const drumM=new THREE.MeshStandardMaterial({color:0x1c5d8a,
+          roughness:0.6,metalness:0.35});
+        for(let i=0;i<5;i++){
+          const drum=new THREE.CylinderGeometry(0.32,0.32,0.92,12);
+          batchAdd(drumM,drum,mat4(556+i*1.1,0.64,462));
+        }
+        const coneM2=new THREE.MeshStandardMaterial({color:0xe85d10,
+          roughness:0.7});
+        for(const [cx2,cz2] of [[432,458],[448,458],[432,474],[448,474]]){
+          const cone=new THREE.CylinderGeometry(0.07,0.30,0.72,12);
+          batchAdd(coneM2,cone,mat4(cx2,0.54,cz2));
+          addBox(coneM2,cx2,0.20,cz2,0.62,0.05,0.62);
+        }
+        for(const [bx,bz] of [[400,578],[470,586],[545,578]]){
+          const buoy=new THREE.CylinderGeometry(0.7,0.9,1.4,10);
+          batchAdd(ringM,buoy,mat4(bx,0.35,bz));
+          addBox(poiWhite,bx,0.85,bz,1.5,0.3,1.5);
+        }
+        /* échelles + plateformes des grues */
+        for(const gx of[455,505]){
+          addBox(poiDark,gx-11,13,512.9,0.9,26,0.15);
+          for(let ly=2;ly<26;ly+=2)
+            addBox(poiWhite,gx-11,ly,512.8,0.9,0.1,0.1);
+          addBox(poiDark,gx,25.6,523,27,0.18,4.6);
+        }
       }
       if(poi.id==='casse'){
         /* Casse : cour gravier, atelier, épaves, grue, pneus. */
@@ -8647,6 +8829,52 @@ function buildCity(){
           roughness:0.5,metalness:0.2}),350.2,1.75,-74,2.2,1.15,2.2);
         poiPlane(poiGlass,349.05,1.95,-74,2.0,0.7,-Math.PI/2);
         addBox(poiDark,354.5,1.55,-74,3.6,0.18,2.2);
+        /* finitions -16 : panneaux de sections lisibles, fûts
+           d'huile alignés, blocs moteur sur palettes, roues de
+           la dépanneuse, portail battant ouvert, gravier clair
+           sur l'allée d'entrée, éclairage de cour émissif */
+        const sec1=poiSign('PNEUS','#3a2a12','#ffd23e');
+        poiPlane(sec1,362,3.4,-78.8,14,2.6,0);
+        const sec2=poiSign('MOTEURS','#3a2a12','#ffd23e');
+        poiPlane(sec2,408,3.4,-78.8,16,2.6,0);
+        const drumM2=new THREE.MeshStandardMaterial({color:0x2a4a6a,
+          roughness:0.6,metalness:0.35});
+        for(let i=0;i<6;i++){
+          const drum=new THREE.CylinderGeometry(0.32,0.32,0.92,12);
+          batchAdd(drumM2,drum,mat4(424,0.67,-78+i*1.15));
+        }
+        for(let i=0;i<4;i++){
+          addBox(new THREE.MeshStandardMaterial({color:0xb98a56,
+            roughness:0.9}),396+i*4.4,0.32,-74,1.7,0.25,1.7);
+          addBox(poiDark,396+i*4.4,0.85,-74,1.15,0.8,0.9);
+          addBox(new THREE.MeshStandardMaterial({color:0x8a939c,
+            roughness:0.5,metalness:0.6}),396+i*4.4,1.35,-74,0.9,0.22,0.7);
+        }
+        for(const [wx,wz] of [[349.6,-75.25],[349.6,-72.75],
+            [354.6,-75.25],[354.6,-72.75]]){
+          const wh=new THREE.CylinderGeometry(0.42,0.42,0.3,14);
+          batchAdd(tireM,wh,mat4(wx,0.42,wz));
+        }
+        /* battants du portail, ouverts contre la clôture */
+        addBox(fenceM,343.4,1.1,-70.5,0.12,2.2,9);
+        addBox(fenceM,343.4,1.1,-41.5,0.12,2.2,9);
+        addBox(new THREE.MeshStandardMaterial({color:0x9a968c,
+          roughness:1}),352,0.215,-56,20,0.03,15,6);
+        for(const [lx,lz] of [[356,-92],[414,-92],[356,-20],[414,-20]]){
+          addBox(poiDark,lx,3.6,lz,0.22,7.2,0.22);
+          addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
+            emissive:0xffdf9e,emissiveIntensity:0.6}),
+            lx,7.3,lz,1.5,0.22,0.5);
+        }
+        /* étagères de pièces contre l'atelier */
+        for(let i=0;i<3;i++){
+          addBox(poiDark,376+i*9,1.5,-76.5,7,0.15,1.2);
+          addBox(poiDark,376+i*9,2.6,-76.5,7,0.15,1.2);
+          for(let bx2=0;bx2<4;bx2++)
+            addBox(new THREE.MeshStandardMaterial({
+              color:[0xb98a56,0x7a8a9a,0x9a6a4a,0x6a7a5a][bx2],
+              roughness:0.9}),373.5+i*9+bx2*1.7,1.95,-76.5,1.3,0.75,1.0);
+        }
       }
       if(poi.id==='parking'){
         /* Parking à étages : dalles, rampes inclinées alignées
@@ -8665,7 +8893,15 @@ function buildCity(){
           addBox(deckM,273,L[lv]-0.18,-273,44,0.36,76,16);
           addBox(deckM,273,L[lv]-0.18,-307,76,0.36,8,16);
           addBox(deckM,273,L[lv]-0.18,-239,76,0.36,8,16);
-          addBox(slabM,273,L[lv]-0.42,-273,76,0.14,76);
+          /* poutres de rive autour des trémies de rampe (avant :
+             une dalle pleine 76x76 fermait les ouvertures, la
+             voiture traversait le plafond en montant) */
+          addBox(slabM,251,L[lv]-0.42,-273,0.5,0.5,60);
+          addBox(slabM,295,L[lv]-0.42,-273,0.5,0.5,60);
+          addBox(slabM,243,L[lv]-0.42,-303,16,0.5,0.5);
+          addBox(slabM,243,L[lv]-0.42,-243,16,0.5,0.5);
+          addBox(slabM,303,L[lv]-0.42,-303,16,0.5,0.5);
+          addBox(slabM,303,L[lv]-0.42,-243,16,0.5,0.5);
         }
         /* toit : centre + est + bandes, ouverture rampe ouest */
         addBox(deckM,281,L[3]-0.18,-273,60,0.36,76,16);
@@ -8732,6 +8968,49 @@ function buildCity(){
           roughness:0.6}),arm,dummy.matrix.clone());
         dummy.rotation.set(0,0,0);
         addBuildingBox(facadeMats[5],roofMat,231,-240,6,8,3.2,6,3.2,0);
+        /* finitions -16 : flèches de sens peintes (rampes et
+           paliers), bande de couleur par niveau sur les piliers,
+           butées de roue, panneau hauteur libre à l'entrée,
+           cage d'escalier vitrée au coin sud-est, cheminement
+           piéton au rez-de-chaussée */
+        const arrowM2=new THREE.MeshStandardMaterial({color:0xf5c518,
+          roughness:0.8,emissive:0xf5c518,emissiveIntensity:0.10});
+        const flatArrow=(ax,ay,az,ry)=>{
+          addBox(arrowM2,ax,ay,az,0.55,0.02,3.4);
+          const head=new THREE.CylinderGeometry(0.01,1.2,0.02,3);
+          batchAdd(arrowM2,head,mat4(ax,ay,az-2.4,ry));
+        };
+        flatArrow(243,L[0]+0.02,-240,0);
+        flatArrow(262,L[1]+0.02,-307,0);
+        flatArrow(303,L[1]+0.02,-240,Math.PI);
+        flatArrow(262,L[2]+0.02,-240,0);
+        flatArrow(243,L[2]+0.02,-240,0);
+        flatArrow(273,L[3]+0.02,-307,0);
+        const lvlCols=[0x1c69d4,0x1e7a4a,0xd97c16,0xb03a2e];
+        for(let lv=0;lv<4;lv++){
+          const bandM=new THREE.MeshStandardMaterial({
+            color:lvlCols[lv],roughness:0.7});
+          for(const px of[259,273,287])
+            for(const pz of[-303,-273,-243])
+              addBox(bandM,px,L[lv]+1.15,pz,0.78,0.55,0.78);
+          for(let i=0;i<7;i++){
+            addBox(concreteMat,260.2+i*4.3,L[lv]+0.10,-305.6,1.7,0.16,0.25,2);
+            addBox(concreteMat,260.2+i*4.3,L[lv]+0.10,-240.4,1.7,0.16,0.25,2);
+          }
+        }
+        const hSign=poiSign('HAUTEUR 2,10 m','#0d2e6e','#ffffff');
+        poiPlane(hSign,243,3.1,-234.2,13,2.4,0);
+        addBox(poiDark,237.5,1.55,-234.5,0.25,3.1,0.25);
+        addBox(poiDark,248.5,1.55,-234.5,0.25,3.1,0.25);
+        /* cage d'escalier : tour vitrée sud-est, enseigne SORTIE */
+        addBuildingBox(facadeMats[0],roofMat,315.5,-240,8,9,L[3]+2.6,8,L[3]+2.6,0);
+        const exitSign=poiSign('SORTIE ↓','#0d4d2e','#ffffff');
+        poiPlane(exitSign,315.5,2.9,-235.35,7.5,1.5,0);
+        poiPlane(poiGlass,315.5,1.5,-235.35,5,2.6,0);
+        const walkM2=new THREE.MeshStandardMaterial({color:0x1e7a4a,
+          roughness:0.9});
+        addBox(walkM2,262,L[0]+0.015,-236.8,52,0.02,1.8);
+        addBox(poiWhite,262,L[0]+0.02,-235.95,52,0.02,0.15);
       }
       if(poi.id==='entrepot'){
         /* Entrepôt logistique : grand hall, quais de chargement
@@ -8774,10 +9053,13 @@ function buildCity(){
         poiPlane(gSign,342.8,4.6,192,15,2.8,-Math.PI/2);
         /* conteneurs + palettes dans la cour */
         const contCols=[0xb03a2e,0x1c5d8a,0x1e7a4a,0xd97c16];
+        /* avant : 4 conteneurs dessinés EXACTEMENT au même
+           endroit (z=186+i*0), mélangés. Rangée propre le long
+           de la clôture est, deux niveaux. */
         for(let i=0;i<4;i++)
           addBox(new THREE.MeshStandardMaterial({color:contCols[i],
             roughness:0.65,metalness:0.25,envMapIntensity:0.3}),
-            418,1.48,186+i*0,10,2.6,12.2,6);
+            421,1.48+(i%2)*2.6,186+Math.floor(i/2)*13,10,2.6,12.2,6);
         for(let i=0;i<3;i++)
           addBox(new THREE.MeshStandardMaterial({color:0xb98a56,
             roughness:0.9}),368+i*5,0.65,202,1.6,0.9,1.6);
@@ -8796,6 +9078,57 @@ function buildCity(){
           addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
             emissive:0xffdf9e,emissiveIntensity:0.5}),lx,9.1,208,1.6,0.25,0.5);
         }
+        /* finitions -16 : numéros de quai lisibles, auvent sur
+           les portes, butoirs et bornes jaunes, voies de cour
+           peintes avec flèches, palettes empilées, clôture à
+           poteaux, cheminement piéton vers le bureau */
+        for(let i=0;i<5;i++){
+          const dx=357+i*14;
+          const num=poiSign('QUAI '+(i+1),'#10243e','#ffd23e');
+          poiPlane(num,dx,5.6,175.38,6.4,1.2,0);
+          addBox(poiDark,dx-3.2,0.55,179.6,0.5,0.75,0.5);
+          addBox(poiDark,dx+3.2,0.55,179.6,0.5,0.75,0.5);
+          const bol=new THREE.CylinderGeometry(0.14,0.16,0.9,10);
+          batchAdd(new THREE.MeshStandardMaterial({color:0xf5c518,
+            roughness:0.6}),bol,mat4(dx-4.2,0.65,181));
+          const bol2=new THREE.CylinderGeometry(0.14,0.16,0.9,10);
+          batchAdd(new THREE.MeshStandardMaterial({color:0xf5c518,
+            roughness:0.6}),bol2,mat4(dx+4.2,0.65,181));
+        }
+        addBox(poiDark,385,5.15,177.6,72,0.25,5.2);
+        addBox(new THREE.MeshStandardMaterial({color:0x1c69d4,
+          roughness:0.55}),385,4.95,180.15,72,0.35,0.25);
+        const laneM=new THREE.MeshStandardMaterial({color:0xf5f7f9,
+          roughness:0.8});
+        addBox(laneM,385,0.225,188,80,0.02,0.25);
+        addBox(laneM,385,0.225,204,80,0.02,0.25);
+        for(const ax of[360,385,410]){
+          addBox(laneM,ax,0.225,196,3.4,0.02,0.55);
+          const head=new THREE.CylinderGeometry(0.01,1.2,0.02,3);
+          batchAdd(laneM,head,mat4(ax+2.4,0.225,196,-Math.PI/2));
+        }
+        for(let i=0;i<4;i++)
+          for(let lv=0;lv<3;lv++)
+            addBox(new THREE.MeshStandardMaterial({color:0xb98a56,
+              roughness:0.9}),356+i*3.4,0.45+lv*0.55,206,1.7,0.5,1.7);
+        for(let x=345;x<=427;x+=8){
+          addBox(poiDark,x,1.1,211,0.14,2.2,0.14);
+          addBox(poiDark,x,1.1,123,0.14,2.2,0.14);
+        }
+        for(let z=125;z<=209;z+=8)
+          addBox(poiDark,428,1.1,z,0.14,2.2,0.14);
+        const walkM3=new THREE.MeshStandardMaterial({color:0x1e7a4a,
+          roughness:0.9});
+        addBox(walkM3,352,0.225,200,2.2,0.02,18);
+        addBox(poiWhite,350.8,0.23,200,0.15,0.02,18);
+        /* fenêtres latérales du hall + clim de toit */
+        for(let i=0;i<4;i++){
+          poiPlane(poiGlass,348.85,8.5,138+i*10,7,2.2,-Math.PI/2);
+          poiPlane(poiGlass,421.15,8.5,138+i*10,7,2.2,Math.PI/2);
+        }
+        for(const [ax,az] of [[368,145],[402,145],[385,162]])
+          addBox(new THREE.MeshStandardMaterial({color:0x9aa1a8,
+            roughness:0.6,metalness:0.5}),ax,13.15,az,4.5,0.9,3);
       }
     }
   }
