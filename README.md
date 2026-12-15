@@ -394,6 +394,17 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-23 (Lot 1 : fin des plaques
+  qui vibrent)** : priorités d'affichage
+  (`polygonOffset`) sur bordures, dalle du parking,
+  sol lointain, tablier/bretelles/gravier de
+  l'autoroute, raccords du Pont de la Mer, champs,
+  chemins et routes de campagne, marquages du port ;
+  place 432 du parking réparée (symbole handicapé
+  sorti de l'atlas des numéros dans sa propre
+  texture) ; vitre et poignée de la porte d'entrée
+  des maisons décalées de 5 mm. Hauteurs de conduite
+  inchangées, voitures jouables non touchées.
   **Version 2026.12.14-22 (correction urgente monde
   blanc)** : les coques du port ajoutées en -19
   (cargo et voiliers, `ExtrudeGeometry` non indexées)
