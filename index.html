@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-21</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-22</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-21. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-22. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -553,7 +553,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-21";
+var APP_VERSION="2026.12.14-22";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -6598,6 +6598,21 @@ function buildCity(){
   const batches=new Map();
   const batchAdd=(mat,geo,matrix)=>{
     if(matrix)geo.applyMatrix4(matrix);
+    /* 2026.12.14-22 : les géométries non indexées (ExtrudeGeometry
+       des coques du port, -19) faisaient planter flushBatches sur
+       g.index.count (null) -> monde blanc, conduite impossible.
+       On indexe ici, au centre, pour toutes les géométries. */
+    if(!geo.index){
+      const n=geo.attributes.position.count,idx=new Uint32Array(n);
+      for(let i=0;i<n;i++)idx[i]=i;
+      geo.setIndex(new THREE.BufferAttribute(idx,1));
+    }
+    if(!geo.attributes.normal)geo.computeVertexNormals();
+    if(!geo.attributes.uv){
+      const n=geo.attributes.position.count;
+      geo.setAttribute('uv',new THREE.BufferAttribute(
+        new Float32Array(n*2),2));
+    }
     if(!batches.has(mat))batches.set(mat,[]);
     batches.get(mat).push(geo);
   };

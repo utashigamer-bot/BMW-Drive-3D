@@ -394,6 +394,15 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-22 (correction urgente monde
+  blanc)** : les coques du port ajoutées en -19
+  (cargo et voiliers, `ExtrudeGeometry` non indexées)
+  faisaient planter la fusion des géométries
+  (`g.index.count` sur null) : le monde ne se générait
+  plus et le mode conduite refusait de démarrer.
+  `batchAdd` indexe maintenant toute géométrie non
+  indexée (et garantit normales/UV), au centre, pour
+  toutes les zones. Rien d'autre changé.
   **Version 2026.12.14-21 (autoroute périphérique en
   hauteur)** : grosse autoroute **A1 sur piliers** autour
   des extrémités de la ville (axe à ±485 m, tablier à
