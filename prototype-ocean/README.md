@@ -1,6 +1,7 @@
 # Prototype Ocean Drive — BMW Drive 3D
 
-Prototype jetable : map Ocean Drive (Miami Beach) seule, voitures et conduite BMW Drive 3D inchangées.
+Prototype jetable v2 : map Ocean Drive (Miami Beach) seule, voitures et conduite BMW Drive 3D inchangées.
+Remis/adaptés en v2 : traces de pneus au sol, reflets sunrise, minimap Ocean Drive, voitures garées, oiseaux, téléphone (livraison voiture/banque/photo), mission taxi adaptée à Ocean Drive (G).
 La version principale du jeu reste à la racine du dépôt, intacte.
 
 ## Crédits

@@ -553,7 +553,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="prototype-ocean-1";
+var APP_VERSION="prototype-ocean-2";
 window.__OCEAN_PROTO=true;
 var diagShown=false;
 function afficherDiag(texte){
@@ -3226,6 +3226,8 @@ function limitForKind(kind){
 }
 /* Limitation actuelle selon la zone et la surface. */
 function speedLimitAt(x,z,surface){
+  if(window.__OCEAN_PROTO)
+    return surface==='road'?50:20;
   if(surface==='highway')return 130; /* autoroute (2026.12.14-21) */
   if(surface==='ramp')return 70; /* bretelles d'insertion/sortie */
   if(surface==='dirt'||surface==='path')return 30;
@@ -5086,6 +5088,15 @@ function buildGpsGraph(){
   return _gpsGraph;
 }
 function planGpsRoute(start,target){
+  if(window.__OCEAN_PROTO){
+    const pts=[{x:start.x,z:start.z},{x:-18,z:start.z},
+      {x:-18,z:target.z},{x:target.x,z:target.z}]
+      .filter((p,i,a)=>i===0||Math.hypot(p.x-a[i-1].x,p.z-a[i-1].z)>1);
+    let length=0;
+    for(let i=1;i<pts.length;i++)
+      length+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
+    return{points:pts,length};
+  }
   const g=buildGpsGraph();
   const nearest=pt=>{
     let bi=0,bd=1e18;
@@ -6620,10 +6631,97 @@ async function buildCity(){
   cols.push({minX:104,maxX:106,minZ:-560,maxZ:560,building:true});
   cols.push({minX:-92,maxX:106,minZ:-562,maxZ:-560,building:true});
   cols.push({minX:-92,maxX:106,minZ:560,maxZ:562,building:true});
+  /* v2 : voitures garées remises le long de la voie de stationnement
+     d'Ocean Drive (modèles communs Kenney CC0 déjà utilisés par BMW,
+     instanciés ; moins nombreuses en qualité low). */
+  const parkedSpots=[];
+  const step=qualityM.QUALITY.tier==='low'?17:12;
+  let pi=0;
+  for(let z=-332;z<=332;z+=step,pi++){
+    if(OD_CROSS_Z.some(c=>Math.abs(z-c)<15))continue;
+    if(Math.abs(Math.sin(z*12.9898)*43758.5453%1)<0.30)continue;
+    const zz=z+((pi*37)%5)-2;
+    parkedSpots.push({x:-22.75,z:zz,rot:Math.PI/2,
+      col:pi%10,y:odGroundHeight(-22.75,zz)});
+    cols.push({minX:-23.8,maxX:-21.7,minZ:zz-2.45,maxZ:zz+2.45,
+      y:0,h:1.95,building:false,kind:'poiCar'});
+  }
+  cityPlan.parked=parkedSpots;
+  /* v2 : oiseaux remis (ceux du jeu principal, quasi gratuits),
+     centrés sur la plage. L'animation existante les fait voler. */
+  birdGroup=new THREE.Group();
+  const birdMat=new THREE.MeshBasicMaterial({color:0x22303e,
+    side:THREE.DoubleSide});
+  for(let i=0;i<14;i++){
+    const bird=new THREE.Group();
+    for(const sd of[-1,1]){
+      const wing=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.42),birdMat);
+      wing.position.x=sd*0.85;wing.rotation.z=sd*0.35;
+      const pivot=new THREE.Group();pivot.add(wing);pivot.userData.sd=sd;
+      bird.add(pivot);
+    }
+    bird.userData={r:90+Math.random()*220,h:55+Math.random()*55,
+      a:Math.random()*Math.PI*2,sp:0.02+Math.random()*0.025,
+      ph:Math.random()*9};
+    birdGroup.add(bird);
+  }
+  birdGroup.position.set(35,0,0);
+  cityGroup.add(birdGroup);
+  /* v2 : reflets remis — environnement sunrise (ciel orange à l'est,
+     bleu à l'ouest, sable en bas) généré une fois en PMREM, à la
+     place de l'environnement studio sombre qui éteignait la
+     carrosserie sur cette map. Coût par image : nul, c'est la même
+     envMap échantillonnée par les matériaux existants. */
+  try{
+    const env=new THREE.Scene();
+    env.background=new THREE.Color(0x8fa3c8);
+    const panel=(w,h,c,i,x,y,z,rx,ry)=>{
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+        new THREE.MeshBasicMaterial({
+          color:new THREE.Color(c).multiplyScalar(i),
+          side:THREE.DoubleSide}));
+      m.position.set(x,y,z);m.rotation.set(rx,ry,0);env.add(m);
+    };
+    panel(16,5,0xff8a3c,9,9,2.2,0,0,-Math.PI/2);   /* soleil levant est */
+    panel(16,3,0xffd9a8,4,9,5.5,0,0,-Math.PI/2);   /* halo chaud */
+    panel(14,4,0xbfd8ff,3.2,0,8,0,Math.PI/2,0);    /* ciel bleu dessus */
+    panel(12,4,0x7d94c4,2.2,-9,3,0,0,Math.PI/2);   /* ouest froid/hôtels */
+    panel(14,3,0xe8c9a0,2.4,0,-4,0,-Math.PI/2,0);  /* sable en bas */
+    panel(12,2.4,0xffe2c4,2.6,0,3,-9,0,0);
+    panel(12,2.4,0xd9c4e8,2.0,0,3,9,0,Math.PI);
+    const pm=new THREE.PMREMGenerator(renderer);
+    scene.environment=pm.fromScene(env,0.06).texture;
+    pm.dispose();
+  }catch(e){console.warn('env sunrise',e);}
+  /* v2 : mission taxi adaptée — points de prise/dépose sur Ocean
+     Drive (trottoir hôtels et côté parc, aux rues transversales). */
+  TAXI_SPOTS.length=0;
+  for(const c of OD_CROSS_Z){
+    TAXI_SPOTS.push([-25.6,c+10,'devant les hôtels, '+(c<0?'nord':'sud')]);
+    TAXI_SPOTS.push([-12.2,c-10,'côté parc et plage']);
+  }
+  TAXI_SPOTS.push([-25.6,-40,'devant les hôtels']);
+  TAXI_SPOTS.push([-25.6,40,'devant les hôtels']);
+  TAXI_SPOTS.push([-12.2,0,'face à la plage']);
   colliders=cols;cityPlan.colliders=cols;
   colliderIndex=buildSpatialGrid(colliders,55);
   cityGroup.visible=false;
   scene.add(cityGroup);
+  /* v2 : chargement des voitures garées (repli vide si CDN absent) */
+  const parkedFallback=new THREE.Group();cityGroup.add(parkedFallback);
+  try{loadParkedModels(cityPlan.parked,parkedFallback);}catch(e){}
+  /* v2 : reflets carrosserie/vitres/chrome renforcés dans le
+     prototype (base relevée, le curseur Reflets des réglages
+     continue de multiplier par-dessus). */
+  if(car)car.traverse(o=>{
+    const mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    for(const mt of mats){
+      if(!mt||mt.envMapIntensity===undefined)continue;
+      const shiny=/paint|body|glass|window|chrome|rim/i.test(mt.name||'');
+      mt.userData.baseEnv=Math.max(mt.userData.baseEnv||0,
+        mt.envMapIntensity,shiny?0.95:0.55);
+    }
+  });
   applyReflectionSettings(true);
   console.info('[prototype-ocean] décor construit en',
     Math.round(oceanState.buildMs),'ms, colliders',cols.length,
@@ -7652,7 +7750,54 @@ function buildMinimapBase(){
   g.setLineDash([]);
 }
 let minimapRadius=95; /* rayon visible en mètres, lissé selon la vitesse */
-function drawMinimap(dt){if(window.__OCEAN_PROTO){const e=document.getElementById('minimap');if(e)e.style.display='none';return;}
+function drawOceanMinimap(dt){
+  const e=document.getElementById('minimap');if(e)e.style.display='block';
+  const g=minimapCtx;if(!g)return;
+  const st=(playerMode==='foot'&&foot)
+    ?{x:foot.x,z:foot.z,heading:foot.camYaw}:driveState;
+  if(!st)return;
+  const S=320,C=S/2,R=156,sc=R/175;
+  const X=x=>C+(x-st.x)*sc, Y=z=>C+(z-st.z)*sc;
+  g.clearRect(0,0,S,S);g.save();
+  g.beginPath();g.arc(C,C,R,0,Math.PI*2);g.clip();
+  const band=(x0,x1,col)=>{g.fillStyle=col;
+    g.fillRect(X(x0),0,Math.max(1,(x1-x0)*sc),S);};
+  band(-400,-24,'#c9a689');       /* hôtels */
+  band(-24,-14.5,'#33383f');      /* Ocean Drive */
+  band(-14.5,12,'#4d7a4a');       /* trottoir + parc */
+  band(12,86,'#e6d3a3');          /* plage */
+  band(86,400,'#2e7fa8');         /* océan */
+  g.fillStyle='#33383f';
+  for(const c of OD_CROSS_Z)
+    g.fillRect(X(-90),Y(c-5.5),(-14.5+90)*sc,11*sc);
+  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=2;
+  g.beginPath();g.moveTo(X(-18),0);g.lineTo(X(-18),S);g.stroke();
+  if(taxiOn&&gpsRoute&&gpsRoute.points.length>1){
+    g.strokeStyle='#c05aff';g.lineWidth=5;g.lineJoin='round';
+    g.beginPath();
+    gpsProgress(gpsRoute,st).remaining.forEach((pt,i)=>{
+      if(i===0)g.moveTo(X(pt.x),Y(pt.z));else g.lineTo(X(pt.x),Y(pt.z));
+    });g.stroke();
+  }
+  if(taxiOn&&taxiMission){
+    const tg=missionTarget();
+    if(tg){g.fillStyle=taxiPhase==='toDest'?'#2eff6a':'#ffd23e';
+      g.beginPath();g.arc(X(tg.x),Y(tg.z),9,0,Math.PI*2);g.fill();}
+  }
+  /* flèche joueur */
+  const a=Math.atan2(-Math.sin(st.heading),Math.cos(st.heading));
+  g.translate(C,C);g.rotate(a);
+  g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;
+  g.beginPath();g.moveTo(13,0);g.lineTo(-9,-8);g.lineTo(-5,0);
+  g.lineTo(-9,8);g.closePath();g.fill();g.stroke();
+  g.restore();
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;
+  g.beginPath();g.arc(C,C,R-1.5,0,Math.PI*2);g.stroke();
+  g.fillStyle='#ff5a5a';g.font='bold 19px system-ui';
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText('N',C,20);
+}
+function drawMinimap(dt){if(window.__OCEAN_PROTO){drawOceanMinimap(dt);return;}
   if(!minimapBase)buildMinimapBase();
   const g=minimapCtx;
   const st=(playerMode==='foot'&&foot)
@@ -7798,7 +7943,7 @@ function ensureSmoke(){
     scene.add(sp);smokePool.push(sp);
   }
   const skidGeo=new THREE.PlaneGeometry(0.34,1);skidGeo.rotateX(-Math.PI/2);
-  for(let i=0;i<60;i++){
+  for(let i=0;i<140;i++){
     const m=new THREE.Mesh(skidGeo,new THREE.MeshBasicMaterial({
       color:0x0a0b0d,transparent:true,opacity:0,depthWrite:false}));
     m.visible=false;m.renderOrder=2;m.userData={life:0};
@@ -7821,9 +7966,11 @@ function puffSmoke(x,y,z,vx,vz,strength){
 }
 function laySkid(x,z,heading,len){
   const m=skidPool[skidIdx++%skidPool.length];
-  m.visible=true;m.position.set(x,0.115,z);
+  const y=(window.__OCEAN_PROTO&&typeof odGroundHeight==='function')
+    ?odGroundHeight(x,z)+0.025:0.115;
+  m.visible=true;m.position.set(x,y,z);
   m.rotation.y=heading;m.scale.set(1,1,Math.max(len,0.4));
-  m.material.opacity=0.22;m.userData.life=1;
+  m.material.opacity=0.42;m.userData.life=1;m.userData.op=0.42;
 }
 function updateSmoke(dt){
   for(const sp of smokePool){
@@ -7838,7 +7985,7 @@ function updateSmoke(dt){
     if(!m.visible)continue;
     m.userData.life-=dt/7;
     if(m.userData.life<=0){m.visible=false;m.material.opacity=0;}
-    else m.material.opacity=0.22*Math.min(1,m.userData.life*2);
+    else m.material.opacity=(m.userData.op||0.22)*Math.min(1,m.userData.life*2);
   }
 }
 
@@ -8574,6 +8721,21 @@ function phoneTimeLabel(){
     :SETTINGS.timeMode==='nuit'?'🌙 Nuit':'🔄 Auto (cycle)';
 }
 function phoneItems(){
+  if(window.__OCEAN_PROTO&&phoneScreen==='home')return[
+    {icon:'🚗',label:'Faire livrer une voiture',
+     sub:'Choisis le modèle, elle arrive près de toi',action:'cars'},
+    {icon:'🎯',label:'Missions',
+     sub:taxiOn?'Mission taxi en cours… (G pour arrêter)'
+       :'Mission taxi sur Ocean Drive (G)',action:'missions'},
+    {icon:'🏦',label:'Banque',sub:'Solde : '+fmtMoney(taxiMoney),
+     action:'bank'},
+    {icon:'📸',label:'Photo',sub:'Capture PNG de l’écran',
+     action:'photo'},
+    {icon:'✕',label:'Fermer',sub:'Flèche gauche ou Échap',action:'close'}];
+  if(window.__OCEAN_PROTO&&phoneScreen==='missions')return[
+    {icon:'🚕',label:taxiOn?'Arrêter la mission taxi':'Mission taxi',
+     sub:'Chercher un client sur Ocean Drive (G)',action:'missionTaxi'},
+    {icon:'↩️',label:'Retour',sub:'',action:'back'}];
   if(phoneScreen==='cars')
     return MODELS.map(m=>({icon:'🚗',label:m.name.replace('BMW ',''),
       sub:m.power+' · '+m.vmax,model:m}));
@@ -8605,14 +8767,14 @@ function phoneItems(){
        sub:'Porte-monnaie sauvegardé',action:'none'},
       {icon:'🏠',label:'Maisons : '+ownedHouses.size,
        sub:ownedHouses.size?'À toi, garage automatique'
-         :'Achète-en une via l’appli Carte',action:'none'},
+         :'Pas encore de maisons sur Ocean Drive',action:'none'},
       {icon:'🏨',label:hotelOwned?'Suite hôtel : à toi'
         :'Suite hôtel : '+fmtMoney(4500),
        sub:hotelOwned?'Dormir et vue sur la ville, tout en haut'
-         :'À acheter devant l’Hôtel Panoramique',action:'none'},
+         :'Hôtels Art Déco pas encore achetables',action:'none'},
       {icon:'⛽',label:'Carburant : '+Math.round(fuelLevel)+' %',
        sub:currentModel&&(currentModel.body==='ev'||
-         currentModel.body==='evsuv')?'Batterie':'Plein à la station',
+         currentModel.body==='evsuv')?'Batterie':'Consommation en pause dans le prototype',
        action:'none'}];
     for(const e of moneyLog.slice(0,5))
       items.push({icon:e.n>0?'➕':'➖',
@@ -8675,7 +8837,7 @@ function renderPhone(){
     if(i===phoneSel)b.scrollIntoView({block:'nearest'});
   });
 }
-function openPhone(){if(window.__OCEAN_PROTO){showPrompt('📱 Téléphone/GPS désactivés dans le prototype Ocean Drive',2.5);return;}
+function openPhone(){
   if(!gameMode||insideHouse||insideHotel||bigMapOpen)return;
   phoneOpen=true;phoneScreen='home';phoneSel=0;
   Object.keys(input).forEach(k=>input[k]=false);
@@ -9066,7 +9228,10 @@ function deliverCar(m){
   closePhone();
   const p=playerPos();
   let sx=p.x+14,sz=p.z,heading=driveState?driveState.heading:0;
-  if(playerMode!=='car'){
+  if(window.__OCEAN_PROTO&&playerMode!=='car'){
+    sx=-19.5;sz=Math.max(-520,Math.min(520,p.z+18));
+    heading=Math.PI/2;
+  }else if(playerMode!=='car'){
     const g=buildGpsGraph();
     let best=null,bScore=1e18;
     for(const nd of g.nodes){
@@ -9151,7 +9316,7 @@ addEventListener('keydown',e=>{
     if(actionIn){input[actionIn]=true;initAudio();e.preventDefault();}
     return;
   }
-  if(false&&k==='g'){if(!e.repeat)toggleTaxi();return;}
+  if(k==='g'){if(!e.repeat)toggleTaxi();return;}
   if(false&&k==='j'){if(!e.repeat)toggleDelivery();return;}
   /* Manuel : Shift = embrayage, Shift+E/A rapports.
      Semi-auto : E/A palettes sans embrayage (A ne tourne plus à
@@ -10013,6 +10178,10 @@ function stopTaxi(announce){
 }
 function toggleMission(kind){
   if(!gameMode)return;
+  if(window.__OCEAN_PROTO&&kind!=='taxi'){
+    showPrompt('📦 Livraison et remorquage pas encore sur Ocean Drive — mission taxi avec G',3.5);
+    return;
+  }
   initAudio();
   if(taxiOn&&missionKind===kind){stopTaxi(true);return;}
   missionKind=kind;taxiOn=true;
@@ -10021,7 +10190,10 @@ function toggleMission(kind){
 function toggleTaxi(){toggleMission('taxi');}
 function toggleDelivery(){toggleMission('delivery');}
 document.getElementById('btnTaxi').onclick=toggleTaxi;
-document.getElementById('btnDelivery').onclick=toggleDelivery;
+document.getElementById('btnDelivery').onclick=()=>{
+  if(window.__OCEAN_PROTO){showPrompt('📦 Livraison pas encore sur Ocean Drive — mission taxi avec G',3.5);return;}
+  toggleDelivery();
+};
 document.getElementById('tTaxi').addEventListener('click',e=>{
   e.preventDefault();toggleTaxi();});
 function fmtTime(sec){
@@ -12829,7 +13001,7 @@ function updateFuel(dt,phys,rpmShow){
   const electric=currentModel.body==='ev'||currentModel.body==='evsuv';
   const icon=electric?'🔋':'⛽';
   const engRunning=engineOn&&!engineCranking;
-  if(engRunning&&fuelLevel>0){
+  if(!window.__OCEAN_PROTO&&engRunning&&fuelLevel>0){
     fuelLevel=Math.max(0,fuelLevel-fuelConsumptionRate({
       engineOn:true,gas:input.gas?1:0,rpm:rpmShow,
       speedFrac:Math.abs(phys.vf)/driveParams.vmax,
@@ -13337,7 +13509,7 @@ function updateGame(dt){
       if(smokeEmitAcc>=1){smokeEmitAcc-=1;
         puffSmoke(wp[0],0.30+(st.bodyY||0),wp[1],st.vx,st.vz,
           smokePlan.strength||0.55);}
-      if(!smokePlan.front&&lastSkid&&lastSkid[i]){
+      if(lastSkid&&lastSkid[i]){
         const dd=Math.hypot(wp[0]-lastSkid[i][0],wp[1]-lastSkid[i][1]);
         if(dd>0.55&&dd<4)laySkid((wp[0]+lastSkid[i][0])/2,
           (wp[1]+lastSkid[i][1])/2,st.heading,dd+0.3);
@@ -13519,6 +13691,7 @@ const QUALITY_TIERS=[
   {id:'tresfaible',pr:0.85,bloom:false,bloomRes:0.4,fxaa:false,grade:false,shadow:512,fogFar:540,shadowExtent:40}
 ];
 const qualityIndexById=id=>Math.max(0,QUALITY_TIERS.findIndex(q=>q.id===id));
+SETTINGS.reflections=Math.max(SETTINGS.reflections,70);
 let qualityIdx=(()=>{const q=new URLSearchParams(location.search).get('quality');
   if(q==='low')return 3;if(q==='medium')return 2;if(q==='high')return 1;
   const touch=matchMedia('(pointer: coarse)').matches;
@@ -13733,7 +13906,7 @@ requestAnimationFrame(loop);
 })();
 </script>
 <div id="oceanProtoBadge" style="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(10,14,20,.72);color:#fff;font:12px system-ui;padding:7px 10px;border-radius:10px;pointer-events:none;max-width:78vw">
-<b>Prototype Ocean Drive</b> · map Miami Beach par Prasenjit (StarKnightt), licence MIT · BMW Drive 3D, voitures inchangées · GPS/missions/maisons désactivés dans ce prototype
+<b>Prototype Ocean Drive v2</b> · map Miami Beach par Prasenjit (StarKnightt), licence MIT · traces, reflets, minimap, voitures garées, téléphone et mission taxi (G) remis · maisons/livraison pas encore
 </div>
 </body>
 </html>
