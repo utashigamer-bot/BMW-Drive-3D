@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-23</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-24</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-23. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-24. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -553,7 +553,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-23";
+var APP_VERSION="2026.12.14-24";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -7822,9 +7822,9 @@ function buildCity(){
     });
     const fieldMatsByType={
       ploughed:new THREE.MeshStandardMaterial({map:ploughedTex,bumpMap:ploughedTex,bumpScale:0.9,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),
-      crop:new THREE.MeshStandardMaterial({map:cropTex,bumpMap:cropTex,bumpScale:0.7,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),
-      wheat:new THREE.MeshStandardMaterial({map:wheatTex,bumpMap:wheatTex,bumpScale:0.6,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),
-      meadow:new THREE.MeshStandardMaterial({map:meadowTex,bumpMap:meadowTex,bumpScale:0.5,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})};
+      crop:new THREE.MeshStandardMaterial({map:cropTex,bumpMap:cropTex,bumpScale:0.7,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
+      wheat:new THREE.MeshStandardMaterial({map:wheatTex,bumpMap:wheatTex,bumpScale:0.6,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3}),
+      meadow:new THREE.MeshStandardMaterial({map:meadowTex,bumpMap:meadowTex,bumpScale:0.5,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4})};
     const dirtTex=groundTex('#8a6b48',['#75582f','#9c7f56','#654a2a'],(g,w,h)=>{
       /* ornières : deux traces creusées + bande centrale herbeuse */
       const rut=(x)=>{const gr=g.createLinearGradient(x-34,0,x+34,0);
@@ -7847,12 +7847,12 @@ function buildCity(){
     });
     dirtTex.wrapS=dirtTex.wrapT=THREE.RepeatWrapping;dirtTex.anisotropy=4;
     const dirtMat=new THREE.MeshStandardMaterial({map:dirtTex,
-      bumpMap:dirtTex,bumpScale:0.7,roughness:1,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+      bumpMap:dirtTex,bumpScale:0.7,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6});
     const shoulderMat=new THREE.MeshStandardMaterial({map:meadowTex,
-      color:0xb9a06a,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+      color:0xb9a06a,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-5});
     const countryAsphaltMat=new THREE.MeshStandardMaterial({color:0x33373d,
-      roughness:0.92,envMapIntensity:0.15,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
-    const dashMat=new THREE.MeshStandardMaterial({color:0xe8ecf0,roughness:0.8,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5});
+      roughness:0.92,envMapIntensity:0.15,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6});
+    const dashMat=new THREE.MeshStandardMaterial({color:0xe8ecf0,roughness:0.8,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-7});
     const woodTex=groundTex('#7a5c3e',['#66492c','#8d6f4c'],(g,w,h)=>{
       for(let x=0;x<w;x+=64){g.fillStyle='rgba(40,26,14,.6)';
         g.fillRect(x,0,4,h);}
@@ -9269,7 +9269,7 @@ function buildCity(){
       const rampMatH=new THREE.MeshStandardMaterial({map:rampTexH,
         roughness:0.92,envMapIntensity:0.12,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
       const connMatH=new THREE.MeshStandardMaterial({map:connTexH,
-        roughness:0.92,envMapIntensity:0.12,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+        roughness:0.92,envMapIntensity:0.12,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-9});
       const concTexH=groundTex('#8b929a',['#7c838c','#9aa1a9'],
         (g,w,h)=>{
           g.strokeStyle='rgba(52,58,66,.55)';g.lineWidth=3;
@@ -9311,7 +9311,7 @@ function buildCity(){
         });
       gravelTexH.wrapS=gravelTexH.wrapT=THREE.RepeatWrapping;
       const gravelMatH=new THREE.MeshStandardMaterial({map:gravelTexH,
-        roughness:1,envMapIntensity:0.08,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+        roughness:1,envMapIntensity:0.08,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-8});
       /* Ruban générique découpé en tronçons (culling par régions
          respecté : un ruban de 2,7 km en un seul batch serait
          écarté dès que son centre sort du champ). */
@@ -9588,7 +9588,17 @@ function buildCity(){
         batchAdd(mat,geo,dummy.matrix.clone());
         dummy.quaternion.identity();dummy.rotation.set(0,0,0);
       };
+      /* textures partagées : les panneaux « limit » et « entry » sont
+         identiques d'un panneau à l'autre (8 copies de chaque avant) */
+      const signTexCacheH={};
       const signTextureH=(sg)=>{
+        const ck=(sg.kind==='limit'||sg.kind==='entry')?sg.kind:null;
+        if(ck&&signTexCacheH[ck])return signTexCacheH[ck];
+        const t=signTextureBuildH(sg);
+        if(ck)signTexCacheH[ck]=t;
+        return t;
+      };
+      const signTextureBuildH=(sg)=>{
         if(sg.kind==='limit')return canvasTexture(384,384,
           (g,w,h)=>{
             g.fillStyle='#f4f6f8';g.fillRect(0,0,w,h);
@@ -9724,13 +9734,15 @@ function buildCity(){
 
   /* ---- Bâtiments utiles : rendu fusionné par matériau ---- */
   {
+    const poiSignTex={};
     const poiSign=(text,bg,fg)=>new THREE.MeshStandardMaterial({
-      map:canvasTexture(1024,192,(g,w,h)=>{
+      map:poiSignTex[text+'|'+bg+'|'+fg]||
+        (poiSignTex[text+'|'+bg+'|'+fg]=canvasTexture(1024,192,(g,w,h)=>{
         g.fillStyle=bg;g.fillRect(0,0,w,h);
         g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
         g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
         g.font='bold 92px Arial';g.fillText(text,w/2,h/2+4);
-      }),roughness:0.5,envMapIntensity:0.25,
+      })),roughness:0.5,envMapIntensity:0.25,
       emissive:0xffffff,emissiveIntensity:0.08});
     const poiPlane=(mat,x,y,z,w,h,ry)=>{
       batchAdd(mat,new THREE.PlaneGeometry(w,h),mat4(x,y,z,ry||0));};
@@ -10189,7 +10201,7 @@ function buildCity(){
         addBox(hedgeMat,92,0.75,-26,1.2,1.1,22,3);
         addBox(new THREE.MeshStandardMaterial({color:0xfff2cc,
           emissive:0xffdf9e,emissiveIntensity:0.85}),
-          56,4.38,-33.55,15.6,0.12,0.12);
+          56,4.34,-33.44,15.6,0.12,0.12);
         for(const [gx,gz,gw,gd] of [[56,-45.4,39,0.25],[56,-84.6,39,0.25],
             [36.4,-65,0.25,39],[75.6,-65,0.25,39]])
           addBox(poiDark,gx,89.75,gz,gw,0.9,gd);
@@ -11416,7 +11428,7 @@ function buildCity(){
           const hz2=new THREE.PlaneGeometry(7.4,0.55);
           scaleUV(hz2,7.4/1.1,1);hz2.rotateX(-Math.PI/2);
           batchAdd(hazardMat19,hz2,mat4(dx,0.925,178.7));
-          addBox(poiDark,dx,0.55,179.05,3.4,0.7,0.18); /* niveleur */
+          addBox(poiDark,dx,0.55,179.1,3.4,0.7,0.18); /* niveleur */
           addBox(markYellow,dx,0.245,182,0.3,0.02,6);
           addBox(markYellow,dx-3.4,0.245,183,0.22,0.02,8);
           addBox(markYellow,dx+3.4,0.245,183,0.22,0.02,8);
@@ -11424,7 +11436,7 @@ function buildCity(){
         /* porte piétonne + marches + rampe */
         addBox(doorMat19,351.2,1.6,175.28,2.2,3.2,0.22);
         addBox(concreteMat,351.2,0.3,176.6,3.2,0.24,2.2,3);
-        addBox(concreteMat,351.2,0.14,177.9,3.2,0.14,1.2,3);
+        addBox(concreteMat,351.2,0.155,177.9,3.2,0.31,1.2,3);
         /* bureau vitré au coin sud-ouest de la cour : le
            portail et son axe z=192 restent libres (avant,
            bureau en plein portail, passage de 4 m) */
@@ -15922,6 +15934,7 @@ function refuelBeep(){
    on se met devant, intérieur détaillé chargé seulement pour une
    maison achetée proche (perf), visite à pied simple. */
 let ownedHouses=new Set();
+let homeMarkTexShared=null; /* texture du marqueur 🏠, partagée par toutes les maisons */
 try{ownedHouses=new Set(JSON.parse(
   localStorage.getItem('bmwDrive3dOwnedHouses')||'[]'));}catch(e){}
 let houseFx={};           /* id -> {sign,door,slats,open,interior} */
@@ -16026,14 +16039,14 @@ function buildHouseFx(){
     sign.visible=!ownedHouses.has(hh.id);
     cityGroup.add(sign);
     /* Marqueur maison achetée (sprite 🏠 au-dessus du toit) */
-    const homeTex=canvasTexture(160,160,g=>{
+    const homeTex=homeMarkTexShared||(homeMarkTexShared=canvasTexture(160,160,g=>{
       g.clearRect(0,0,160,160);
       g.fillStyle='rgba(10,16,28,.82)';
       g.beginPath();g.arc(80,80,72,0,7);g.fill();
       g.strokeStyle='#2eff6a';g.lineWidth=7;g.stroke();
       g.font='80px system-ui';g.textAlign='center';
       g.textBaseline='middle';g.fillText('🏠',80,86);
-    });
+    }));
     const homeMark=new THREE.Sprite(new THREE.SpriteMaterial({
       map:homeTex,transparent:true,depthWrite:false}));
     homeMark.scale.set(3.4,3.4,1);

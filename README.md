@@ -394,6 +394,16 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-24 (Lots 1b + 2A)** :
+  priorités d'affichage affinées (champs, chemins,
+  routes de campagne, raccords et gravier de
+  l'autoroute), marche et niveleur de l'entrepôt et
+  bandeau lumineux de l'hôtel recalés ; textures
+  partagées pour les panneaux d'autoroute
+  « limit »/« entry », les enseignes des bâtiments
+  utiles et le marqueur 🏠 des maisons achetées
+  (moins de mémoire, rendu identique). Voitures
+  jouables non touchées.
   **Version 2026.12.14-23 (Lot 1 : fin des plaques
   qui vibrent)** : priorités d'affichage
   (`polygonOffset`) sur bordures, dalle du parking,
