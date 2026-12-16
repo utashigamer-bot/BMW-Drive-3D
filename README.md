@@ -394,6 +394,20 @@ sur la carrosserie. Si aucun feu n'est identifiable sur un modèle
   dessinée : porte ouverte, on voit l'intérieur du garage et
   la voiture depuis l'allée ; porte fermée, fermée proprement,
   animation et collisions inchangées.
+  **Version 2026.12.14-25 (Lots 2B + 3A)** :
+  panneaux d'autoroute et enseignes des bâtiments
+  utiles à 75 % de résolution (mémoire GPU
+  allégée, texte net à distance normale) ;
+  intérieurs des maisons : échelle de texture par
+  mètre (parquet, carrelage, béton, enduit des
+  murs et du plafond à échelle cohérente),
+  chambranles de portes décalés (fin des
+  vibrations), porte d'entrée à vraie ouverture
+  vitrée avec cadre, plinthes recalées et corniche
+  blanche, petits recalages (tapis, chaises,
+  plaid, carrelage bain, tablettes garage).
+  Voitures jouables et obstacles intérieurs non
+  touchés.
   **Version 2026.12.14-24 (Lots 1b + 2A)** :
   priorités d'affichage affinées (champs, chemins,
   routes de campagne, raccords et gravier de

@@ -329,7 +329,7 @@
 </div>
 <header>
   <h1>BMW <span class="m">Drive 3D</span></h1>
-  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-24</span></p>
+  <p>Choisis ton modèle M, personnalise-le, tourne autour. Glisse pour pivoter, pince ou molette pour zoomer.<span id="versionBadge">version 2026.12.14-25</span></p>
 </header>
 <button id="btnDrive">🏁 Conduire</button>
 <button id="btnTogglePanel" aria-expanded="true" aria-controls="panel">🙈 Masquer l'interface</button>
@@ -453,7 +453,7 @@
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="box">
     <h2 id="settingsTitle">⚙️ Réglages</h2>
-    <p class="intro">Version 2026.12.14-24. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
+    <p class="intro">Version 2026.12.14-25. Choisis la qualité selon ton appareil. Tes réglages sont sauvegardés sur cet appareil.</p>
     <h3>Qualité graphique</h3>
     <div id="qualityChoices">
       <button class="btn" data-quality="auto">Auto</button>
@@ -553,7 +553,7 @@
 </div>
 <script>
 "use strict";
-var APP_VERSION="2026.12.14-24";
+var APP_VERSION="2026.12.14-25";
 var diagShown=false;
 function afficherDiag(texte){
   var d=document.getElementById("diag");
@@ -6479,6 +6479,13 @@ function canvasTexture(w,h,draw){
   t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
   return t;
 }
+/* Lot 2B (Claude) : même dessin, image réduite (panneaux à 75 % :
+   texte un peu plus doux de près, net à distance normale, mémoire
+   GPU allégée). lw/lh = taille logique du dessin d'origine. */
+function canvasTextureScaled(w,h,lw,lh,draw){
+  return canvasTexture(w,h,(g,cw,ch)=>{
+    g.scale(cw/lw,ch/lh);draw(g,lw,lh);});
+}
 let cityPlan=null,colliderIndex=null,waterMat=null,fountainMat=null,cloudMeshRef=null,birdGroup=null;
 /* Références pour le mode nuit / météo (2026.12.12-11) */
 let skyMatRef=null,sunSpriteRef=null,moonSpriteRef=null,starsRef=null;
@@ -9636,7 +9643,7 @@ function buildCity(){
             g.fillStyle='#111418';g.font='900 52px Arial,sans-serif';
             g.fillText('130',428,318);
           });
-        return canvasTexture(1024,288,(g,w,h)=>{
+        return canvasTextureScaled(768,216,1024,288,(g,w,h)=>{
           const gr=g.createLinearGradient(0,0,0,h);
           gr.addColorStop(0,'#0e5ab5');gr.addColorStop(1,'#083f82');
           g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -9737,7 +9744,7 @@ function buildCity(){
     const poiSignTex={};
     const poiSign=(text,bg,fg)=>new THREE.MeshStandardMaterial({
       map:poiSignTex[text+'|'+bg+'|'+fg]||
-        (poiSignTex[text+'|'+bg+'|'+fg]=canvasTexture(1024,192,(g,w,h)=>{
+        (poiSignTex[text+'|'+bg+'|'+fg]=canvasTextureScaled(768,144,1024,192,(g,w,h)=>{
         g.fillStyle=bg;g.fillRect(0,0,w,h);
         g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
         g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
@@ -16090,7 +16097,7 @@ function buildHouseInterior(hh){
     }
   });
   texFloor.wrapS=texFloor.wrapT=THREE.RepeatWrapping;
-  texFloor.repeat.set(3,4);
+  texFloor.repeat.set(1,1); /* échelle gérée par boîte (uvP) */
   const texTile=canvasTexture(128,128,(g,w,h)=>{
     g.fillStyle='#cfe2e8';g.fillRect(0,0,w,h);
     g.strokeStyle='#8fb2bc';g.lineWidth=3;
@@ -16101,7 +16108,7 @@ function buildHouseInterior(hh){
     g.fillRect(4,4,24,10);g.fillRect(68,68,24,10);
   });
   texTile.wrapS=texTile.wrapT=THREE.RepeatWrapping;
-  texTile.repeat.set(2,4);
+  texTile.repeat.set(1,1); /* échelle gérée par boîte (uvP) */
   const texConcrete=canvasTexture(128,128,(g,w,h)=>{
     g.fillStyle='#969ca2';g.fillRect(0,0,w,h);
     for(let i=0;i<900;i++){
@@ -16112,7 +16119,7 @@ function buildHouseInterior(hh){
     g.strokeRect(1,1,w-2,h-2);
   });
   texConcrete.wrapS=texConcrete.wrapT=THREE.RepeatWrapping;
-  texConcrete.repeat.set(3,5);
+  texConcrete.repeat.set(1,1); /* échelle gérée par boîte (uvP) */
   const texRug=canvasTexture(128,128,(g,w,h)=>{
     g.fillStyle='#9c3340';g.fillRect(0,0,w,h);
     g.strokeStyle='#e8c98a';g.lineWidth=4;g.strokeRect(8,8,w-16,h-16);
@@ -16121,16 +16128,27 @@ function buildHouseInterior(hh){
     for(let x=32;x<w-20;x+=24)for(let y=32;y<h-20;y+=24){
       g.beginPath();g.arc(x,y,3,0,7);g.fill();}
   });
+  /* Lot 3A (Claude) : enduit fin des murs/plafond, teinte neutre
+     multipliée par la couleur de chaque matériau (couleurs inchangées) */
+  const texPlaster=canvasTexture(256,256,(g,w,h)=>{
+    g.fillStyle='#f7f7f5';g.fillRect(0,0,w,h);
+    let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;
+      return seed/2147483648;};
+    for(let i=0;i<2600;i++){
+      g.fillStyle=rnd()<0.5?'rgba(120,115,105,.10)':'rgba(255,255,255,.35)';
+      g.fillRect(rnd()*w,rnd()*h,2,2);}
+  });
+  texPlaster.wrapS=texPlaster.wrapT=THREE.RepeatWrapping;
   const mats={
     floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:0.72}),
     rug:new THREE.MeshStandardMaterial({map:texRug,roughness:0.96}),
-    wall:new THREE.MeshStandardMaterial({color:0xf3ead9,roughness:0.94,
+    wall:new THREE.MeshStandardMaterial({map:texPlaster,color:0xf3ead9,roughness:0.94,
       side:THREE.DoubleSide}),
-    wallBlue:new THREE.MeshStandardMaterial({color:0xc9d9e8,roughness:0.94,
+    wallBlue:new THREE.MeshStandardMaterial({map:texPlaster,color:0xc9d9e8,roughness:0.94,
       side:THREE.DoubleSide}),
-    wallGreen:new THREE.MeshStandardMaterial({color:0xcfe0cd,roughness:0.94,
+    wallGreen:new THREE.MeshStandardMaterial({map:texPlaster,color:0xcfe0cd,roughness:0.94,
       side:THREE.DoubleSide}),
-    ceil:new THREE.MeshStandardMaterial({color:0xfbf7ee,roughness:0.96,
+    ceil:new THREE.MeshStandardMaterial({map:texPlaster,color:0xfbf7ee,roughness:0.96,
       side:THREE.DoubleSide}),
     wood:new THREE.MeshStandardMaterial({color:0x8a5a34,roughness:0.72}),
     woodLight:new THREE.MeshStandardMaterial({color:0xc99a63,roughness:0.72}),
@@ -16153,10 +16171,28 @@ function buildHouseInterior(hh){
       emissive:0x9fd0ee,emissiveIntensity:0.10,side:THREE.DoubleSide}),
     yellow:new THREE.MeshStandardMaterial({color:0xf2c94c,roughness:0.85})
   };
+  /* Lot 3A (Claude) : échelle de texture par mètre, par matériau,
+     appliquée aux UV de chaque boîte (parquet/carrelage/béton/enduit
+     à la même échelle dans toutes les pièces) */
+  mats.floor.userData.uvP=2.2;
+  mats.concrete.userData.uvP=1.7;
+  mats.tile.userData.uvP=0.8;
+  mats.wall.userData.uvP=2.0;
+  mats.wallBlue.userData.uvP=2.0;
+  mats.wallGreen.userData.uvP=2.0;
+  mats.ceil.userData.uvP=2.0;
+  const scaleBoxUV=(geo,w,h,d,P)=>{
+    const dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    const uv=geo.attributes.uv;
+    for(let f=0;f<6;f++)for(let i=0;i<4;i++){
+      const k=f*4+i;
+      uv.setXY(k,uv.getX(k)*dims[f][0]/P,uv.getY(k)*dims[f][1]/P);}
+  };
   const batches=new Map();
   const dummy=new THREE.Object3D();
   const box=(mat,u,y,v,w,h,d,ry)=>{
     const geo=new THREE.BoxGeometry(w,h,d);
+    if(mat.userData.uvP)scaleBoxUV(geo,w,h,d,mat.userData.uvP);
     dummy.position.set(s*u,y,v);
     dummy.rotation.set(0,(ry||0)*(s<0?-1:1),0);
     dummy.scale.set(1,1,1);dummy.updateMatrix();
@@ -16168,7 +16204,7 @@ function buildHouseInterior(hh){
   box(mats.floor,-2.45,0.03,0,6.6,0.06,9.4);
   box(mats.concrete,3.30,0.03,0,4.9,0.06,9.4);
   box(mats.floor,3.15,0.055,-3.10,4.7,0.05,3.0);   /* bureau parquet */
-  box(mats.tile,-0.20,0.07,-3.0,1.5,0.04,3.3);     /* salle de bain */
+  box(mats.tile,-0.20,0.07,-3.0,1.52,0.04,3.3);     /* salle de bain */
   box(mats.ceil,0,3.08,0,11.5,0.10,9.5);
   for(const bu of[-4,-1.4,1.2,3.8])
     box(mats.wood,bu,2.94,0,0.22,0.20,9.3);
@@ -16233,14 +16269,16 @@ function buildHouseInterior(hh){
   for(const def of INTERIOR_DOORS){
     const d=-def.hinge; /* sens du panneau le long du mur */
     const hingePos=def.center+def.hinge*def.w/2;
+    /* chambranles décalés de 1,5 mm (Lot 3A Claude) : plus de face
+       à la même profondeur que le mur, donc plus de vibration */
     if(def.axis==='u'){
-      box(mats.white,def.center-def.w/2-0.045,1.075,def.at,0.09,2.15,0.20);
-      box(mats.white,def.center+def.w/2+0.045,1.075,def.at,0.09,2.15,0.20);
-      box(mats.white,def.center,2.195,def.at,def.w+0.18,0.09,0.20);
+      box(mats.white,def.center-def.w/2-0.0435,1.075,def.at,0.093,2.15,0.20);
+      box(mats.white,def.center+def.w/2+0.0435,1.075,def.at,0.093,2.15,0.20);
+      box(mats.white,def.center,2.1935,def.at,def.w+0.18,0.093,0.20);
     }else{
-      box(mats.white,def.at,1.075,def.center-def.w/2-0.045,0.20,2.15,0.09);
-      box(mats.white,def.at,1.075,def.center+def.w/2+0.045,0.20,2.15,0.09);
-      box(mats.white,def.at,2.195,def.center,0.20,0.09,def.w+0.18);
+      box(mats.white,def.at,1.075,def.center-def.w/2-0.0435,0.20,2.15,0.093);
+      box(mats.white,def.at,1.075,def.center+def.w/2+0.0435,0.20,2.15,0.093);
+      box(mats.white,def.at,2.1935,def.center,0.20,0.093,def.w+0.18);
     }
     const pivot=new THREE.Group();
     if(def.axis==='u')pivot.position.set(s*hingePos,0,def.at);
@@ -16304,10 +16342,17 @@ function buildHouseInterior(hh){
   winV(-5.62,1.55,1.70,1.25,2.55,true);
   winV(5.62,-3.20,1.30,1.25,2.45,false);
   winV(5.62,2.60,1.00,1.60,2.40,false);
-  /* Porte d'entrée fermée, vitrée en haut */
-  box(mats.wood,-2.60,1.07,4.60,1.04,2.14,0.09);
-  box(mats.glass,-2.60,1.62,4.60,0.62,0.72,0.11);
-  box(mats.white,-2.60,1.62,4.575,0.72,0.82,0.05);
+  /* Porte d'entrée fermée, vitrée en haut (Lot 3A Claude : vantail
+     découpé autour de la vitre, vraie ouverture vitrée, cadre blanc) */
+  box(mats.wood,-2.60,0.63,4.60,1.04,1.26,0.09);      /* bas plein */
+  box(mats.wood,-2.60,2.06,4.60,1.04,0.16,0.09);      /* haut */
+  box(mats.wood,-3.015,1.62,4.60,0.21,0.72,0.09);     /* côtés */
+  box(mats.wood,-2.185,1.62,4.60,0.21,0.72,0.09);
+  box(mats.glass,-2.60,1.62,4.60,0.62,0.72,0.03);     /* vitre */
+  box(mats.white,-2.60,2.003,4.565,0.72,0.054,0.04);  /* cadre */
+  box(mats.white,-2.60,1.237,4.565,0.72,0.054,0.04);
+  box(mats.white,-2.933,1.62,4.565,0.054,0.72,0.04);
+  box(mats.white,-2.267,1.62,4.565,0.054,0.72,0.04);
   box(mats.steel,-2.18,1.02,4.525,0.16,0.05,0.06);
   const bookCols=[mats.red,mats.fabric,mats.green,mats.yellow,mats.wallBlue];
   const plant=(u,v,big)=>{
@@ -16323,7 +16368,7 @@ function buildHouseInterior(hh){
       box(mats.wood,u+a,0.22,v+b,0.07,0.44,0.07);
   };
   /* ---- Salon (gauche) : canapé contre le mur, TV en face ---- */
-  box(mats.rug,-3.80,0.09,1.55,2.95,0.045,3.05);
+  box(mats.rug,-3.825,0.09,1.55,2.90,0.045,3.05);
   box(mats.fabric,-4.85,0.42,1.55,1.00,0.55,2.70);       /* assise */
   box(mats.fabric,-5.20,0.82,1.55,0.30,0.95,2.70);       /* dossier */
   box(mats.fabric,-4.85,0.68,0.32,1.00,0.85,0.28);       /* accoudoirs */
@@ -16376,8 +16421,8 @@ function buildHouseInterior(hh){
   box(mats.wood,-0.75,0.76,2.75,1.50,0.09,1.00);         /* table */
   for(const a of[-0.64,0.64])for(const b of[-0.40,0.40])
     box(mats.wood,-0.75+a,0.37,2.75+b,0.09,0.74,0.09);
-  chair(-1.05,2.02,[0,-1]);chair(-0.45,2.02,[0,-1]);
-  chair(-1.05,3.48,[0,1]);chair(-0.45,3.48,[0,1]);
+  chair(-1.05,2.11,[0,-1]);chair(-0.45,2.11,[0,-1]);
+  chair(-1.05,3.39,[0,1]);chair(-0.45,3.39,[0,1]);
   box(mats.lamp,-0.75,2.12,2.75,0.52,0.30,0.52);         /* suspension */
   box(mats.black,-0.75,2.55,2.75,0.05,0.60,0.05);
   /* ---- Chambre : lit au fond, tête sous la fenêtre ---- */
@@ -16385,7 +16430,7 @@ function buildHouseInterior(hh){
   box(mats.wood,-3.90,0.30,-3.20,1.80,0.42,2.30);        /* cadre lit */
   box(mats.white,-3.90,0.56,-3.20,1.68,0.24,2.16);       /* matelas */
   box(mats.fabric,-3.90,0.66,-2.82,1.72,0.15,1.42);      /* couette */
-  box(mats.red,-3.90,0.72,-2.28,1.72,0.08,0.42);         /* plaid */
+  box(mats.red,-3.90,0.72,-2.28,1.76,0.08,0.42);         /* plaid */
   box(mats.white,-4.32,0.74,-4.02,0.68,0.18,0.46);       /* oreillers */
   box(mats.white,-3.48,0.74,-4.02,0.68,0.18,0.46);
   box(mats.wood,-3.90,0.82,-4.42,1.85,1.20,0.14);        /* tête de lit */
@@ -16430,7 +16475,7 @@ function buildHouseInterior(hh){
   /* ---- Garage : rangements au fond et sur le côté libre ---- */
   box(mats.wood,2.40,1.00,-1.18,2.90,2.00,0.42);         /* étagères */
   for(let sh=0;sh<3;sh++){
-    box(mats.woodLight,2.40,0.45+sh*0.60,-0.94,2.90,0.07,0.10);
+    box(mats.woodLight,2.40,0.45+sh*0.60,-0.94,2.92,0.07,0.10);
     box(bookCols[sh%5],1.70,0.72+sh*0.60,-0.98,0.80,0.45,0.36);
     box(mats.yellow,3.10,0.72+sh*0.60,-0.98,0.80,0.45,0.36);
   }
@@ -16445,10 +16490,15 @@ function buildHouseInterior(hh){
   box(mats.lamp,2.40,2.60,1.60,1.45,0.06,0.34);
   /* Plinthes + plafonniers */
   for(const[pu,pv,pw,pd]of[
-    [-2.45,4.50,6.5,0.06],[-5.50,0,0.06,9.3],[0,-4.50,11.3,0.06],
-    [5.50,0,0.06,9.3],[-4.64,-1.24,2.12,0.06],[-1.915,-1.24,1.33,0.06],
-    [0.225,-1.24,1.15,0.06]])
+    [-2.45,4.52,6.5,0.06],[-5.52,0,0.06,9.3],[0,-4.52,11.3,0.06],
+    [5.52,0,0.06,9.3],[-4.64,-1.25,2.12,0.06],[-1.915,-1.25,1.33,0.06],
+    [0.225,-1.25,1.15,0.06]])
     box(mats.woodLight,pu,0.12,pv,pw,0.16,pd);
+  /* Corniche blanche en haut des 4 murs (Lot 3A Claude) */
+  for(const[cu,cv,cw,cd]of[
+    [0,4.52,11.1,0.06],[0,-4.52,11.1,0.06],
+    [-5.52,0,0.06,9.1],[5.52,0,0.06,9.1]])
+    box(mats.white,cu,2.985,cv,cw,0.09,cd);
   for(const[lu,lv]of[[-3.8,1.55],[-0.75,2.75],[-3.9,-3.0],
       [-0.2,-2.9],[3.0,-3.3],[0.85,0.8]]){
     box(mats.black,lu,2.98,lv,0.10,0.12,0.10);
